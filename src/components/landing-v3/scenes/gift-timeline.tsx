@@ -1,341 +1,220 @@
 "use client";
 /**
- * A gift from the venue: the funding request deck's slide 3 (December 2026), on the weddings page.
+ * A gift from the venue: what the venue pays, and the page its couples' guests are given.
  * Hand-placed, not from the canvas port. Keep this file when re-porting.
  *
- * The real shared timeline page is mounted twice, a page and a phone, from the deck's own component
- * (timeline-embed.ts: loaded only as the scene comes near, isolated in a shadow root). Two stations, as the slide's two steps:
+ * The page is not a copy. It is the live Timeline showcase, a page of the app (TIMELINE_SHOWCASE_URL in
+ * lib/product-urls.ts), framed here: the real guest Timeline for Mara & Finn, played by its own script
+ * with a drawn pointer, on a loop. A real click or key inside it hands it to the visitor, and the
+ * showcase then offers "Replay". Its motion, its pause out of view and its answer to reduced motion
+ * are its own; this file adds none. (The script takes focus as it presses the page's controls; this
+ * file gives focus back to the reader unless they put it in the frame themselves.)
  *
- *   0  The page alone, centred, playing its own entrance once it is in view (the count rolls to 39).
- *   1  The move, one clock: the page glides 641px aside (0 to 1200ms), the phone comes out from under it
- *      (200 to 1100ms, showing the page's settled count, then playing on), the price lands row by row
- *      (560ms, 40ms apart), the caption last (720ms).
- *
- * Moving back draws station 0 at rest. Phones and reduced motion get the deck's stack: everything shown,
- * each view playing once in view (reduced motion: settled). The rest picture, station 1, is what the
- * server sends.
+ *   - One frame, two shapes. On a wide screen it is a browser window: the frame is laid out at
+ *     1440 x 900 and scaled down to the window, so the page inside always has its desktop layout.
+ *     To 1080px it is a phone: the frame is 390 x 720, where the showcase plays its phone script.
+ *     The showcase picks its script once, as it opens, so crossing between the two loads it again.
+ *   - Lazy. The frame gets its address only as the section comes within a screen of view. Until the
+ *     showcase is loaded and well in view (the same four tenths it waits for before it starts), a
+ *     still of its first settled frame stands over it, in a box of the same size: never a blank box,
+ *     and nothing moves when one takes the other's place.
+ *   - On a touch screen a thumb scrolling the page lands on the frame, which would end the script and
+ *     scroll the page inside it. So there the frame sits under a clear button until it is tapped:
+ *     the page scrolls past it, and one tap hands the frame over.
+ * Sample names throughout: Beech Avenue House, Mara & Finn.
  */
-import { useEffect, useRef, type CSSProperties } from "react";
-import { clamp, ease, lerp, type Ctx } from "../motion/clock";
-import { readMotion, useFit, useStations } from "../motion/scene";
-import { mountTimeline, type Timeline } from "./timeline-embed";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { TIMELINE_SHOWCASE_URL } from "@/lib/product-urls";
+import { readMotion, useScene } from "../motion/scene";
 import "./gift-timeline.css";
 
-/** The move's windows, in ms from its first frame: the deck's FORWARD, unchanged. */
-const FORWARD = { total: 1200, page: [0, 1200], phoneX: [200, 1100], phoneO: [280, 420], rows: [560, 920], stagger: 40, cap: [720, 1080], out: 200, rise: 12 } as const;
-/** The phone's own instant with its count at rest and its list not yet moving (measured on the deck). */
-const PHONE_AT = 1650;
-
-/** The slide's own logic, over the section's DOM. Every style it sets is inline and it takes them all off again. */
-function makeSlide(root: HTMLElement) {
-  const q = <E extends HTMLElement>(sel: string) => root.querySelector(sel) as E;
-  const frame = q(".tl-frame");
-  const view = q(".tl-view");
-  const device = q(".tl-device");
-  const cap = q(".tl-cap");
-  const price = q(".tl-price");
-  const fitPhone = q(".tl-fit-phone");
-  const rows = Array.from(root.querySelectorAll<HTMLElement>(".tl-row"));
-  const MOVED = [frame, device, cap, ...rows];
-  const film = () => readMotion().slow > 1;
-
-  let page: Timeline | null = null;
-  let phone: Timeline | null = null;
-  let built: Promise<void> | null = null;
-  /** Both views, once the scene's nearness (or a station's beat) has asked for them; waiting never asks. */
-  let onBuilt = () => {};
-  const builtLater = new Promise<void>((r) => (onBuilt = r));
-  let dead = false;
-  let gen = 0;
-  let primed = false;
-  let waits: Array<() => void> = [];
-
-  const look = (i: number) => {
-    root.setAttribute("data-at", String(i));
-    for (const n of [device, cap, price]) {
-      if (i === 0) n.setAttribute("aria-hidden", "true");
-      else n.removeAttribute("aria-hidden");
-    }
-  };
-  const bare = () => {
-    for (const n of MOVED) for (const p of ["transform", "opacity", "transition", "will-change"]) n.style.removeProperty(p);
-  };
-  const measure = () => {
-    const w = phone?.el ? Number.parseFloat(getComputedStyle(phone.el).width) : 0;
-    if (w > 0) fitPhone.style.setProperty("--tl-pw", String(w));
-    flowFit();
-  };
-  /** The stack sizes both views to the column: the phone to its box, the page to the column's width, whole. */
-  const flowFit = () => {
-    const pw = Number.parseFloat(fitPhone.style.getPropertyValue("--tl-pw")) || 418;
-    const sw = page?.el ? Number.parseFloat(getComputedStyle(page.el).width) || 1440 : 1440;
-    if (device.clientWidth > 0) device.style.setProperty("--tl-fz", (device.clientWidth / pw).toFixed(4));
-    if (view.clientWidth > 0) view.style.setProperty("--tl-sz", (view.clientWidth / sw).toFixed(4));
-  };
-  const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(flowFit);
-  ro?.observe(device);
-  ro?.observe(view);
-
-  const ensure = () => {
-    if (built) return built;
-    built = Promise.all([mountTimeline(q(".tl-host-page"), "stage"), mountTimeline(q(".tl-host-phone"), "phone")]).then(([a, b]) => {
-      page = a;
-      phone = b;
-      if (dead) return;
-      measure();
-      // Still waiting out of view: show the page's first frame, so its entrance never starts from the end.
-      if (primed && page) page.seek(0);
-    });
-    built.then(onBuilt);
-    return built;
-  };
-
-  /** Everything at rest, now. Safe at any time, any number of times. */
-  const still = () => {
-    gen += 1;
-    for (const w of waits) w();
-    waits = [];
-    bare();
-    page?.settle();
-    phone?.settle();
-  };
-  /** Run fn once both views are built, inside the beat that asked, unless that beat has been stopped. */
-  const whenBuilt = (ctx: Ctx, fn: () => void) => {
-    const g = gen;
-    const done = ctx.hold();
-    ensure().then(() => {
-      if (g === gen && !dead) fn();
-      done();
-    }, done);
-  };
-  /** Hold the beat until el is well in view (a pinned scene arrives before its middle can be seen). */
-  const whenSeen = (ctx: Ctx, el: HTMLElement, fn: () => void) => {
-    const g = gen;
-    const done = ctx.hold();
-    const io = new IntersectionObserver(
-      (es) => {
-        if (!es.some((e) => e.isIntersecting)) return;
-        io.disconnect();
-        if (g === gen && !dead) fn();
-        done();
-      },
-      { threshold: 0.4 },
-    );
-    io.observe(el);
-    waits.push(() => io.disconnect());
-  };
-  /**
-   * Play one view's own animation, as part of the beat. With `from`, it starts at that instant of its own
-   * clock, held there for `wait` ms first; then (and under ?slow) it is stepped from the beat's clock.
-   */
-  const run = (c: Timeline, ctx: Ctx, from = 0, wait = 0) => {
-    from = Math.max(0, Math.min(from, c.choreography || 0));
-    wait = from > 0 ? Math.max(0, wait) : 0;
-    const g = gen;
-    const total = c.duration - from + wait;
-    let over = false;
-    const end = () => {
-      if (over) return;
-      over = true;
-      if (g === gen) c.settle();
-    };
-    if ((film() || from > 0) && total > 0) {
-      if (from > 0) c.seek(from);
-      ctx.clock(total, (_p, ms) => {
-        if (g !== gen || over) return;
-        if (ms >= total) end();
-        else c.seek(from + Math.max(0, ms - wait));
-      });
-      return;
-    }
-    const done = ctx.hold();
-    c.play().then(
-      () => {
-        end();
-        done();
-      },
-      () => {
-        end();
-        done();
-      },
-    );
-  };
-
-  /** The move to station 1, one clock, by FLIP: the classes go to the destination, a transform brings the page from where it was. */
-  const glide = (ctx: Ctx) => {
-    const g = gen;
-    const x0 = frame.offsetLeft;
-    bare();
-    look(1);
-    const dx = x0 - frame.offsetLeft;
-    for (const n of MOVED) n.style.transition = "none";
-    frame.style.willChange = "transform";
-    const e = (ms: number, w: readonly [number, number]) => ease(clamp((ms - w[0]) / (w[1] - w[0]), 0, 1));
-    const draw = (ms: number) => {
-      frame.style.transform = `translateX(${(dx * (1 - e(ms, FORWARD.page))).toFixed(2)}px)`;
-      device.style.transform = `translateX(${(FORWARD.out * (1 - e(ms, FORWARD.phoneX))).toFixed(2)}px)`;
-      device.style.opacity = lerp(0, 1, e(ms, FORWARD.phoneO)).toFixed(3);
-      cap.style.opacity = lerp(0, 1, e(ms, FORWARD.cap)).toFixed(3);
-      rows.forEach((r, i) => {
-        const p = e(ms, [FORWARD.rows[0] + i * FORWARD.stagger, FORWARD.rows[1] + i * FORWARD.stagger]);
-        r.style.opacity = p.toFixed(3);
-        r.style.transform = `translateY(${lerp(FORWARD.rise, 0, p).toFixed(2)}px)`;
-      });
-    };
-    draw(0);
-    ctx.clock(FORWARD.total, (_p, ms) => {
-      if (g !== gen) return;
-      if (ms >= FORWARD.total) bare();
-      else draw(ms);
-    });
-  };
-
-  return {
-    ensure,
-    flowFit,
-    look,
-    prime() {
-      still();
-      look(0);
-      primed = true;
-      if (page && built) page.seek(0);
-    },
-    step(i: number, ctx: Ctx) {
-      primed = false;
-      if (!ctx.animate) {
-        still();
-        look(i);
-        return;
-      }
-      if (i === 0) {
-        still();
-        look(0);
-        whenBuilt(ctx, () => {
-          page?.seek(0);
-          whenSeen(ctx, frame, () => {
-            if (page) run(page, ctx);
-          });
-        });
-        return;
-      }
-      // Station 1. Arriving from a cut-short station 0, the kit has already settled it at rest.
-      still();
-      glide(ctx);
-      whenBuilt(ctx, () => {
-        if (phone && root.getAttribute("data-at") === "1") run(phone, ctx, PHONE_AT, FORWARD.phoneX[1]);
-      });
-    },
-    /** The stack: everything shown; each view plays once, as it comes into view (settled under reduced motion or ?rest). */
-    stack() {
-      still();
-      look(1);
-      primed = false;
-      const m = readMotion();
-      const ios: IntersectionObserver[] = [];
-      let off = false;
-      // The component loads as the scene comes near (below), not with the page: the stack waits for it.
-      builtLater.then(() => {
-        if (off || dead) return;
-        flowFit();
-        if (m.rest || m.reduced) return;
-        for (const [c, el] of [
-          [page, frame],
-          [phone, device],
-        ] as const) {
-          if (!c) continue;
-          const r = el.getBoundingClientRect();
-          if (r.top < window.innerHeight && r.bottom > 0) continue; // already in view: it stays settled
-          c.seek(0);
-          const io = new IntersectionObserver(
-            (es) => {
-              if (!es.some((e) => e.isIntersecting)) return;
-              io.disconnect();
-              c.play();
-            },
-            { threshold: 0.3 },
-          );
-          io.observe(el);
-          ios.push(io);
-        }
-      });
-      return () => {
-        off = true;
-        for (const io of ios) io.disconnect();
-      };
-    },
-    destroy() {
-      dead = true;
-      still();
-      ro?.disconnect();
-      page?.destroy();
-      phone?.destroy();
-    },
-  };
-}
-
-type Slide = ReturnType<typeof makeSlide>;
+/** The one address of the showcase: the frame and the link both use it. */
+export const SHOWCASE_SRC = TIMELINE_SHOWCASE_URL;
+/** The frame's own layout size in each shape, before it is scaled to its box. */
+export const SHAPES = {
+  window: { width: 1440, height: 900, poster: "/landing/timeline/showcase-desktop.webp" },
+  phone: { width: 390, height: 720, poster: "/landing/timeline/showcase-phone.webp" },
+} as const;
+type Shape = keyof typeof SHAPES;
+/** Where the window gives way to the phone: the page's own stack breakpoint. */
+export const PHONE_QUERY = "(max-width: 1080px)";
+/** How much of the frame must show before the still gives way: what the showcase waits for to start. */
+const LIVE_AT = 0.4;
+/** Focus that reaches the frame this soon after Tab was pressed came from the keyboard. */
+const TAB_MS = 500;
 
 export function GiftTimeline() {
-  const slide = useRef<Slide | null>(null);
-  const get = () => {
-    const el = ref.current;
-    if (!slide.current && el) slide.current = makeSlide(el);
-    return slide.current;
-  };
-  const { ref, stacked } = useStations<HTMLElement>(
-    {
-      count: 2,
-      prime: () => get()?.prime(),
-      step: (i, ctx) => get()?.step(i, ctx),
-    },
-    { span: 0.7, lead: 0.7 },
-  );
-  const fitRef = useFit<HTMLDivElement>();
+  const { ref } = useScene<HTMLElement>({});
+  const view = useRef<HTMLDivElement>(null);
+  const frame = useRef<HTMLIFrameElement>(null);
+  /** Unknown until the page is live: the server sends the still alone. */
+  const [shape, setShape] = useState<Shape | null>(null);
+  const [near, setNear] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const [seen, setSeen] = useState(false);
+  const [taken, setTaken] = useState(false);
 
-  // Load the component as the scene comes near (a screen and a half ahead), not with the page.
+  // Which shape, and the scale that fits the frame's own layout to its box.
   useEffect(() => {
-    const el = ref.current;
+    const el = view.current;
     if (!el) return;
-    const io = new IntersectionObserver(
-      (es) => {
-        if (!es.some((e) => e.isIntersecting)) return;
-        io.disconnect();
-        get()?.ensure();
-      },
-      { rootMargin: "150% 0px 150% 0px" },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    const mq = window.matchMedia(PHONE_QUERY);
+    const fit = () => {
+      const s: Shape = mq.matches ? "phone" : "window";
+      if (el.clientWidth > 0) el.style.setProperty("--tl-s", (el.clientWidth / SHAPES[s].width).toFixed(5));
+    };
+    const pick = () => {
+      setShape(mq.matches ? "phone" : "window");
+      // A new shape is a new load of the showcase: the still stands in again until it is ready.
+      setLoaded(false);
+      fit();
+    };
+    pick();
+    mq.addEventListener("change", pick);
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    return () => {
+      mq.removeEventListener("change", pick);
+      ro.disconnect();
+    };
   }, []);
 
+  // Lazily: the frame gets its address as it comes within a screen of view. Then, is it well in view.
   useEffect(() => {
-    if (!stacked) return;
-    return get()?.stack();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stacked]);
+    const el = view.current;
+    if (!el) return;
+    const lazy = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        lazy.disconnect();
+        setNear(true);
+      },
+      { rootMargin: "100% 0px 100% 0px" },
+    );
+    const well = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.intersectionRatio >= LIVE_AT)) return;
+        well.disconnect();
+        setSeen(true);
+      },
+      { threshold: [LIVE_AT] },
+    );
+    lazy.observe(el);
+    well.observe(el);
+    return () => {
+      lazy.disconnect();
+      well.disconnect();
+    };
+  }, []);
 
-  useEffect(
-    () => () => {
-      slide.current?.destroy();
-      slide.current = null;
-    },
-    [],
-  );
+  // With reduced motion (and ?rest) the showcase is a still page with "Play": it shows as soon as it has loaded.
+  const [calm, setCalm] = useState(false);
+  useEffect(() => {
+    const m = readMotion();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time sync to the reader's motion preference
+    if (m.rest || m.reduced) setCalm(true);
+  }, []);
+
+  // The showcase's script presses the page's real controls, and they take focus as it does: the frame
+  // would pull the keyboard away from wherever the reader is. Focus stays in the frame only when the
+  // reader put it there (a click with the pointer over it, Tab, or a tap once it is theirs); otherwise
+  // it goes straight back to where it was, without scrolling.
+  const takenRef = useRef(false);
+  const [keyed, setKeyed] = useState(false);
+  useEffect(() => {
+    const box = view.current;
+    if (!box) return;
+    let last: HTMLElement | null = null;
+    let over = false;
+    let tabAt = -Infinity;
+    let pending = 0;
+    const onFocusIn = (e: FocusEvent) => {
+      if (e.target instanceof HTMLElement && e.target !== frame.current) last = e.target;
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Tab") tabAt = performance.now();
+    };
+    const onEnter = (e: PointerEvent) => {
+      if (e.pointerType === "mouse") over = true;
+    };
+    const onLeave = () => {
+      over = false;
+    };
+    const onBack = () => setKeyed(false);
+    const onBlur = () => {
+      window.clearTimeout(pending);
+      pending = window.setTimeout(() => {
+        const el = frame.current;
+        if (!el || document.activeElement !== el) return;
+        const byKey = performance.now() - tabAt < TAB_MS;
+        if (over || takenRef.current || byKey) {
+          takenRef.current = true;
+          setTaken(true);
+          // The keyboard is in the frame: the window wears the focus ring until it comes back out.
+          if (byKey) setKeyed(true);
+          return;
+        }
+        window.focus();
+        if (last && last.isConnected) last.focus({ preventScroll: true });
+        else el.blur();
+      }, 0);
+    };
+    document.addEventListener("focusin", onFocusIn);
+    document.addEventListener("keydown", onKey, true);
+    box.addEventListener("pointerenter", onEnter);
+    box.addEventListener("pointerleave", onLeave);
+    window.addEventListener("blur", onBlur);
+    window.addEventListener("focus", onBack);
+    return () => {
+      document.removeEventListener("focusin", onFocusIn);
+      document.removeEventListener("keydown", onKey, true);
+      box.removeEventListener("pointerenter", onEnter);
+      box.removeEventListener("pointerleave", onLeave);
+      window.removeEventListener("blur", onBlur);
+      window.removeEventListener("focus", onBack);
+      window.clearTimeout(pending);
+    };
+  }, []);
+
+  const live = loaded && (seen || calm || taken);
 
   return (
-    <section ref={ref} className="tls m-stations" id="timeline" aria-labelledby="tl-title" data-at="1">
+    <section ref={ref} className="tls m-stations" id="timeline" aria-labelledby="tl-title">
       <div className="m-stage dk g-ink">
-        <div className="dk-fit" ref={fitRef}>
+        <div className="dk-fit">
           <div className="dk-canvas">
             <p className="d-kicker d-label" data-m="">
               How venues pay
             </p>
-            <h2 className="d-head d-headline tl-head" id="tl-title" data-m="">
+            <h2 className="d-head d-headline tl-head" id="tl-title" data-m="" style={{ "--d": "80ms" } as CSSProperties}>
               A gift from the venue.
             </h2>
 
-            <div className="tl-frame" data-m="window" style={{ "--d": "80ms" } as CSSProperties}>
+            <ol className="tl-price" data-m="" style={{ "--d": "160ms" } as CSSProperties}>
+              <li className="tl-row tl-row-fig">
+                <span className="tl-k">The venue pays</span>
+                <span className="tl-figline">
+                  <b className="d-figure d-hang-euro tl-fig">€125</b> <span className="d-small tl-unit">a month</span>
+                </span>
+              </li>
+              <li className="tl-row">
+                <span className="tl-k">Couples included</span>
+                <span className="tl-a">up to 80</span>
+              </li>
+              <li className="tl-row">
+                <span className="tl-k">Couples pay</span>
+                <span className="tl-a">nothing</span>
+              </li>
+            </ol>
+
+            <div
+              className="tl-frame"
+              data-m="window"
+              data-live={live ? "" : undefined}
+              data-taken={taken ? "" : undefined}
+              data-keyed={keyed ? "" : undefined}
+              style={{ "--d": "240ms" } as CSSProperties}
+            >
               {/* A window's own title bar, as a Mac draws it: its three controls, and the page's address. */}
               <div className="tl-bar" aria-hidden="true">
                 <span className="tl-lights">
@@ -351,51 +230,46 @@ export function GiftTimeline() {
                   signalstudio.ie/t/k7Qm2v
                 </span>
               </div>
-              <div
-                className="tl-view"
-                role="img"
-                aria-label="Sample of the shared timeline page for Mara & Finn: 39 days until the wedding day, Saturday 2 October 2027, at The Orchard, Adare. 5 of 9 dates are done."
-              >
-                <div className="tl-fit tl-fit-page">
-                  <div className="tl-host tl-host-page" aria-hidden="true" inert />
-                </div>
+              <div className="tl-view" ref={view}>
+                <iframe
+                  key={shape ?? "none"}
+                  ref={frame}
+                  className="tl-live"
+                  title="Timeline demo: Mara & Finn’s shared wedding timeline"
+                  src={near && shape ? SHOWCASE_SRC : undefined}
+                  width={SHAPES[shape ?? "window"].width}
+                  height={SHAPES[shape ?? "window"].height}
+                  onLoad={(e) => {
+                    if (e.currentTarget.getAttribute("src")) setLoaded(true);
+                  }}
+                />
+                <picture className="tl-poster">
+                  <source media={PHONE_QUERY} srcSet={SHAPES.phone.poster} width={SHAPES.phone.width} height={SHAPES.phone.height} />
+                  <img src={SHAPES.window.poster} width={SHAPES.window.width} height={SHAPES.window.height} alt="" loading="lazy" decoding="async" />
+                </picture>
+                <button
+                  type="button"
+                  className="tl-try"
+                  aria-label="Use the Timeline demo yourself"
+                  onClick={() => {
+                    takenRef.current = true;
+                    setTaken(true);
+                    frame.current?.focus({ preventScroll: true });
+                  }}
+                />
               </div>
             </div>
 
-            <p className="d-small tl-cap" id="timeline-cap">
-              The same page, opened on a phone.
+            <p className="d-small tl-cap" data-m="fade" style={{ "--d": "320ms" } as CSSProperties}>
+              <span className="tl-cap-fine">This is the real page a couple’s guests are given. Click anything in it to use it yourself.</span>
+              <span className="tl-cap-coarse">This is the real page a couple’s guests are given. Tap it to use it yourself.</span>{" "}
+              <a className="tl-open" href={SHOWCASE_SRC}>
+                Open the Timeline demo
+              </a>
             </p>
-            <div
-              className="tl-device"
-              role="img"
-              aria-label="The same page on a phone: Mara & Finn's dates in order, down to the wedding day. Next is Evening music chosen, in 4 days, and the RSVP deadline is marked for you."
-            >
-              <div className="tl-fit tl-fit-phone">
-                <div className="tl-host tl-host-phone" aria-hidden="true" inert />
-              </div>
-            </div>
 
-            <div className="d-zone tl-zone">
-              <ol className="d-ledger is-lead tl-price">
-                <li className="tl-row tl-row-fig">
-                  <span className="d-ledger-n tl-k">The venue pays</span>
-                  <span className="tl-figline">
-                    <b className="d-figure d-hang-euro tl-fig">€125</b> <span className="d-small tl-unit">a month</span>
-                  </span>
-                </li>
-                <li className="tl-row">
-                  <span className="d-ledger-n tl-k">Couples included</span>
-                  <span className="d-ledger-a">up to 80</span>
-                </li>
-                <li className="tl-row">
-                  <span className="d-ledger-n tl-k">Couples pay</span>
-                  <span className="d-ledger-a">nothing</span>
-                </li>
-              </ol>
-            </div>
-
-            <p className="d-foot d-small" data-m="fade" style={{ "--d": "240ms" } as CSSProperties}>
-              The Orchard and Mara &amp; Finn are the product’s own sample, not customers.
+            <p className="d-foot d-small" data-m="fade" style={{ "--d": "320ms" } as CSSProperties}>
+              Beech Avenue House and Mara &amp; Finn are the product’s own sample, not customers.
             </p>
           </div>
         </div>

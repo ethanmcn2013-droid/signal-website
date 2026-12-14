@@ -9,9 +9,17 @@ import {
   STUDIO_ORIGIN,
   TASKS_PUBLIC_ORIGIN,
   TIMELINE_PUBLIC_ORIGIN,
+  TIMELINE_SHOWCASE_URL,
 } from "./product-urls";
 
 describe("product URL contract", () => {
+  it("frames the Timeline showcase from the app unless told otherwise", () => {
+    assert.equal(TIMELINE_SHOWCASE_URL, "https://app.signalstudio.ie/showcase/timeline");
+    const source = readFileSync(new URL("./product-urls.ts", import.meta.url), "utf8");
+    assert.match(source, /process\.env\.NEXT_PUBLIC_TIMELINE_SHOWCASE_URL \?\?/);
+    assert.match(source, /process\.env\.NODE_ENV === "development"\s*\? "http:\/\/localhost:3217\/showcase\/timeline"/);
+  });
+
   it("keeps marketing links on the umbrella and app links on the consolidated app", () => {
     assert.equal(STUDIO_ORIGIN, "https://signalstudio.ie");
     assert.equal(APP_ORIGIN, "https://app.signalstudio.ie");
@@ -98,6 +106,12 @@ describe("product URL contract", () => {
       }
     }
     assert.doesNotMatch(homeSources, /target=["']_blank["']/);
+    // The one link off the umbrella: the Timeline section's "Open the Timeline demo", to the showcase
+    // it frames. Its address is the one configured value, never written into the page.
+    assert.deepEqual(
+      [...homeSources.matchAll(/href=\{([^}]+)\}/g)].map((match) => match[1]).filter((value) => /URL|SRC|ORIGIN/.test(value)),
+      ["SHOWCASE_SRC"],
+    );
     assert.doesNotMatch(homeSources, /app\.signalstudio\.ie/);
     assert.doesNotMatch(
       homeSources,

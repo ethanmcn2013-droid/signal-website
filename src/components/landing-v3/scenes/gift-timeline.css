@@ -1,19 +1,26 @@
 /*
- * A gift from the venue: the funding request deck's slide 3, on the weddings page.
- * Positions are the slide's own, on its 1440 x 900 canvas. Hand-placed, not from the canvas port.
+ * A gift from the venue: what the venue pays, then the live Timeline showcase in a window.
+ * Hand-placed, not from the canvas port.
+ *
+ * The frame is the app's own page (see gift-timeline.tsx). It is laid out at its own size, 1440 x 900
+ * in the window and 390 x 720 in the phone, and scaled to its box by --tl-s, which script sets from the
+ * box's width. The box keeps the frame's proportions by itself, so the still and the frame fill the
+ * same place and nothing moves when one takes over from the other.
  */
 
 .ss #timeline { position: relative; }
-.ss #timeline .tl-head { white-space: nowrap; }
-.ss #timeline .tl-zone { top: 183px; height: auto; }
-.ss #timeline .tl-price { grid-column: 1 / span 4; width: 404px; border-top: 0; }
-.ss #timeline .tl-row { grid-template-columns: 1fr auto; column-gap: 16px; }
-.ss #timeline .tl-row-fig { display: block; padding: 13px 0 20px; border-top: 1px solid var(--dk-rule2); }
+
+/* ── What the venue pays: three figures in a row. ───────────────────────── */
+.ss #timeline .tl-price { display: grid; grid-template-columns: 5fr 4fr 3fr; column-gap: 24px; margin-top: 40px; }
+.ss #timeline .tl-row { display: flex; flex-direction: column; justify-content: space-between; row-gap: 10px; padding: 13px 0 0; border-top: 1px solid var(--dk-rule2); font-size: 28px; line-height: 36px; letter-spacing: -0.015em; }
 .ss #timeline .tl-k { color: var(--dk-fg2); }
-.ss #timeline .tl-figline { display: flex; align-items: last baseline; column-gap: 12px; margin-top: 10px; }
+.ss #timeline .tl-a { font-weight: 600; font-size: 64px; line-height: 64px; letter-spacing: -0.04em; color: var(--dk-fg); white-space: nowrap; }
+.ss #timeline .tl-figline { display: flex; align-items: last baseline; column-gap: 12px; }
+.ss #timeline .tl-fig { font-size: 64px; line-height: 64px; letter-spacing: -0.04em; }
 .ss #timeline .tl-unit { flex: none; color: var(--dk-fg); }
 
-.ss #timeline .tl-frame { position: absolute; left: 842px; top: 183px; z-index: 2; overflow: hidden; border: 1px solid var(--dk-rule); border-radius: 12px; background: var(--dk-bg); }
+/* ── The window. ────────────────────────────────────────────────────────── */
+.ss #timeline .tl-frame { position: relative; overflow: hidden; border: 1px solid var(--dk-rule); border-radius: 12px; background: var(--dk-bg); }
 /* The window's title bar, as macOS draws one: close, minimise and zoom at the left, the address centred in a
    quiet field. The controls keep the system's own colours, with the faint rim macOS gives them. */
 .ss #timeline .tl-bar { display: grid; grid-template-columns: 1fr minmax(0, auto) 1fr; align-items: center; column-gap: 12px; height: 36px; padding: 0 14px; background: var(--dk-fill); border-bottom: 1px solid var(--dk-rule); }
@@ -25,42 +32,70 @@
 .ss #timeline .tl-lights i:nth-child(3) { background: rgb(40, 200, 64); }
 .ss #timeline .tl-url { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; height: 24px; padding: 0 28px; border-radius: 7px; background: var(--dk-fill); font-size: 13px; line-height: 16px; color: var(--dk-fg2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ss #timeline .tl-url svg { flex: none; width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 1.2; stroke-linecap: round; }
-.ss #timeline .tl-view { width: 1036.8px; height: 583.2px; overflow: hidden; }
-.ss #timeline .tl-fit-page { zoom: 0.72; }
-.ss #timeline .tl-device { position: absolute; left: 521px; top: 231px; width: 276px; z-index: 1; }
-.ss #timeline .tl-fit-phone { zoom: calc(276 / var(--tl-pw, 418)); }
-.ss #timeline .tl-cap { position: absolute; left: 521px; top: 183px; width: 300px; z-index: 1; }
-.ss #timeline .tl-host { min-height: 1px; }
 
-/* Station 0: the page alone, centred; the phone, its caption and the prices wait under it. */
-.ss #timeline[data-at="0"] .tl-frame { left: 201px; }
-.ss #timeline[data-at="0"] :is(.tl-device, .tl-cap, .tl-row) { opacity: 0; }
+/* The page in the window: a box of the frame's proportions, the frame scaled into it, the still over it.
+   The showcase's own ground is white, so the box is too: nothing dark shows through as it loads. */
+.ss #timeline .tl-view { position: relative; overflow: hidden; aspect-ratio: 1440 / 900; background: var(--m-on-ink); }
+.ss #timeline .tl-live { position: absolute; left: 0; top: 0; display: block; width: 1440px; height: 900px; border: 0; background: var(--m-on-ink); color-scheme: light; transform-origin: 0 0; transform: scale(var(--tl-s, 1)); }
+.ss #timeline .tl-live:focus-visible { outline: none; }
+/* The keyboard in the frame shows on the window itself: a scaled frame's own ring would be clipped by its box. */
+.ss #timeline .tl-frame[data-keyed] { outline: 2px solid var(--dk-acc); outline-offset: 3px; }
+/* The still gives way a moment after the showcase starts: its script opens on white and lifts that over
+   380ms, so the still fades into the page as it arrives and the white is never seen. */
+.ss #timeline .tl-poster { position: absolute; inset: 0; display: block; transition: opacity var(--m-land) var(--m-ease) calc(420ms * var(--m-slow)); }
+.ss #timeline .tl-poster img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+.ss #timeline .tl-frame[data-live] .tl-poster { opacity: 0; pointer-events: none; }
 
-/* Phones and tablets: the deck's stack. Prices first, then the page at the column's width, then the phone. */
-@media (max-width: 1080px) {
-  .ss #timeline .tl-head { white-space: normal; }
-  .ss #timeline .tl-zone { order: 1; margin-top: 24px; }
-  .ss #timeline :is(.tl-frame, .tl-cap, .tl-device) { order: 2; }
-  .ss #timeline .d-foot { order: 3; }
-  .ss #timeline .tl-frame { position: static; margin-top: 40px; }
-  .ss #timeline .tl-view { width: auto; height: auto; aspect-ratio: 16 / 9; }
-  .ss #timeline .tl-fit-page { zoom: var(--tl-sz, 0.2486); }
-  .ss #timeline .tl-bar { height: 32px; padding: 0 10px; column-gap: 8px; }
-  .ss #timeline .tl-lights { gap: 6px; }
-  .ss #timeline .tl-bar::after { width: 42px; }
-  .ss #timeline .tl-lights i { width: 10px; height: 10px; }
-  .ss #timeline .tl-url { height: 22px; padding: 0 12px; font-size: 12px; }
-  .ss #timeline .tl-cap { position: static; width: auto; margin-top: 32px; }
-  .ss #timeline .tl-device { position: static; align-self: center; width: min(100%, 390px); aspect-ratio: 418 / 868; margin-top: 12px; }
-  .ss #timeline .tl-fit-phone { zoom: var(--tl-fz, 0.8565); }
-  .ss #timeline .tl-price { width: auto; }
-  .ss #timeline .tl-row-fig { padding: 10px 0 14px; }
-  .ss #timeline .tl-figline { margin-top: 6px; }
-  .ss #timeline[data-at="0"] .tl-frame { left: auto; }
-  .ss #timeline[data-at="0"] :is(.tl-device, .tl-cap, .tl-row) { opacity: 1; }
+/* On a touch screen the frame waits under a clear button, so a thumb scrolling the page passes over it. */
+.ss #timeline .tl-try { position: absolute; inset: 0; display: none; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; border-radius: inherit; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.ss #timeline .tl-try:focus-visible { outline: 2px solid var(--dk-acc); outline-offset: -4px; }
+@media (hover: none) and (pointer: coarse) {
+  .ss #timeline .tl-frame:not([data-taken]) .tl-try { display: block; }
 }
-/* The narrowest phones: the address whole, without its lock. */
-@media (max-width: 359px) {
-  .ss #timeline .tl-url { padding: 0 8px; font-size: 11.5px; }
-  .ss #timeline .tl-url svg { display: none; }
+
+/* Under the window: what it is, and the way to it at full size. */
+.ss #timeline .tl-cap { margin-top: 16px; max-width: 900px; }
+.ss #timeline .tl-cap-coarse { display: none; }
+@media (hover: none) and (pointer: coarse) {
+  .ss #timeline .tl-cap-fine { display: none; }
+  .ss #timeline .tl-cap-coarse { display: inline; }
+}
+.ss #timeline .tl-open { color: var(--dk-fg); text-decoration: underline; text-decoration-color: var(--dk-rule2); text-underline-offset: 4px; white-space: nowrap; transition: text-decoration-color var(--m-hover) var(--m-ease); }
+.ss #timeline .tl-open:hover { text-decoration-color: currentColor; }
+.ss #timeline .tl-open:focus-visible { outline: 2px solid var(--dk-acc); outline-offset: 3px; border-radius: 4px; }
+
+/* ── A wide screen: nothing pins; the slide flows at its own height. ───── */
+@media (min-width: 1081px) {
+  .ss #timeline { --tl-w: min(100%, max(1040px, calc((100svh - var(--hdr-h, 72px) - 36px - 48px) * 1.6))); }
+  .ss #timeline .dk-fit { height: auto; }
+  .ss #timeline .dk-canvas { position: static; display: flex; flex-direction: column; box-sizing: border-box; width: auto; max-width: 1440px; height: auto; margin: 0 auto; padding: 24px 72px 72px; transform: none; }
+  .ss #timeline .dk-canvas :is(.d-kicker, .d-head, .d-foot) { position: static; }
+  .ss #timeline .d-head { margin-top: 12px; }
+  .ss #timeline .d-foot { margin-top: 32px; }
+  /* The window is as wide as the column, or as wide as keeps the whole of it in one screen under the
+     header, whichever is less; never so small that the page inside is hard to read. */
+  .ss #timeline .tl-frame { align-self: center; width: var(--tl-w); margin-top: 48px; }
+  .ss #timeline .tl-cap { align-self: center; width: var(--tl-w); max-width: none; }
+}
+
+/* ── Phones and tablets: one column, and the frame is a phone. ─────────── */
+@media (max-width: 1080px) {
+  .ss #timeline .tl-price { display: block; margin-top: 24px; border-top: 1px solid var(--dk-rule2); }
+  .ss #timeline .tl-row { flex-direction: row; align-items: baseline; column-gap: 16px; padding: 10px 0 9px; border-top: 0; border-bottom: 1px solid var(--dk-rule); font-size: 20px; line-height: 30px; letter-spacing: 0; }
+  .ss #timeline .tl-a { font-weight: 400; font-size: inherit; line-height: inherit; letter-spacing: 0; }
+  .ss #timeline .tl-row-fig { display: block; padding: 10px 0 14px; }
+  .ss #timeline .tl-figline { margin-top: 6px; }
+  .ss #timeline .tl-fig { font-size: 96px; line-height: 96px; letter-spacing: -0.055em; }
+
+  .ss #timeline .tl-frame { align-self: center; box-sizing: border-box; width: min(100%, 410px); margin-top: 40px; padding: 9px; border-radius: 52px; background: var(--dk-fill); border-color: var(--dk-rule2); }
+  .ss #timeline .tl-bar { display: none; }
+  .ss #timeline .tl-view { aspect-ratio: 390 / 720; border-radius: 42px; }
+  .ss #timeline .tl-live { width: 390px; height: 720px; }
+  .ss #timeline .tl-cap { margin-top: 20px; }
+  /* The link on a line of its own, tall enough for a thumb. */
+  .ss #timeline .tl-open { display: flex; align-items: center; width: fit-content; min-height: 44px; margin-top: 4px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ss #timeline .tl-poster, .ss #timeline .tl-open { transition: none; }
 }

@@ -54,6 +54,22 @@ export const PRODUCT_APP_URLS: Readonly<Record<ProductId, string>> =
   });
 
 /**
+ * The live Timeline showcase: the real guest page, played by a script, served by the app and framed
+ * by the landing page (components/landing-v3/scenes/gift-timeline.tsx). This is the one place its
+ * address is set: the frame, the "Open the Timeline demo" link and the frame-src allowance in
+ * next.config.ts all read it.
+ *
+ * NEXT_PUBLIC_TIMELINE_SHOWCASE_URL overrides it (a preview of the app, say). Otherwise production
+ * frames the app's own page, and local development frames the app's dev server.
+ */
+export const TIMELINE_SHOWCASE_URL = (
+  process.env.NEXT_PUBLIC_TIMELINE_SHOWCASE_URL ??
+  (process.env.NODE_ENV === "development"
+    ? "http://localhost:3217/showcase/timeline"
+    : `${APP_ORIGIN}/showcase/timeline`)
+).replace(/\/$/, "");
+
+/**
  * Retired product origins. These remain useful as redirect entry points and,
  * in the cases called out below, as stable public/service origins.
  */

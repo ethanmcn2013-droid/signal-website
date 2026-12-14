@@ -108,10 +108,13 @@ test("only the gift film may be framed, and only by the site itself", async () =
   // The film is part of the home page, not a page of its own: kept out of every index.
   assert.equal(last(film, "X-Robots-Tag"), "noindex, nofollow, noarchive");
   assert.equal(last("/", "X-Robots-Tag"), undefined);
-  for (const path of ["/", "/privacy", "/landing/timeline/timeline.js", "/landing/other.html"]) {
+  for (const path of ["/", "/privacy", "/landing/timeline/showcase-desktop.webp", "/landing/other.html"]) {
     assert.equal(last(path, "X-Frame-Options"), "DENY", path);
     assert.match(last(path, "Content-Security-Policy-Report-Only")!, /frame-ancestors 'none'/, path);
   }
+  // The page may frame the live Timeline showcase, a page of the app, and no other site.
+  const frames = /frame-src ([^;]+)/.exec(last("/", "Content-Security-Policy-Report-Only")!)![1].split(" ");
+  assert.deepEqual(frames, ["'self'", "https://challenges.cloudflare.com", "https://app.signalstudio.ie"]);
   // A sibling page under /landing is not let through the boundary with it.
   assert.equal((await route("/landing/other.html")).status, 302);
   assert.equal((await route("/landing/gift/other.html")).status, 302);
