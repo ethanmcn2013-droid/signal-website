@@ -11,22 +11,18 @@ in `docs/architecture/SUITE_URL_AND_NAMING_CONTRACT.md`.
 
 - The company, umbrella brand, and application are **Signal Studio**.
 - There is one web application. Refer to it as **Signal Studio** or **the
-  Signal Studio app**, never as the Tasks app or as four separate apps.
+  Signal Studio app**, never as the Tasks app or as separate apps.
 - The canonical application origin is `https://app.signalstudio.ie`.
 - `https://signalstudio.ie` is the canonical company and marketing origin.
 
-## The four products
+## Products
 
-The fixed product order is:
-
-`Signal Notes -> Signal Tasks -> Signal Timeline -> Signal`
+The fixed product order places Signal Tasks before Signal Timeline.
 
 | Product ID | Full marketing name | In-app label | Role |
 |---|---|---|---|
-| `notes` | Signal Notes | Notes | Capture clarity |
 | `tasks` | Signal Tasks | Tasks | Execution clarity |
 | `timeline` | Signal Timeline | Timeline | Direction clarity |
-| `signal` | Signal | Signal | Attention clarity |
 
 Rules:
 
@@ -37,25 +33,20 @@ Rules:
 - Do not use **Plans**, **Roadmap**, **Analytics**, or **Morning Briefing** as
   product names. Those words may describe a feature or an historical artifact
   when that meaning is accurate.
-- Do not call the products separate apps. They are four products in one app.
-- Do not use **Signal** as shorthand for the company; it names the
-  attention-clarity product.
+- Do not call the products separate apps. They are products in one app.
+- Do not use **Signal** alone as shorthand for the company.
 
 ## URL naming
 
-Marketing paths use product IDs:
+Marketing paths use product IDs, for example:
 
-- `signalstudio.ie/notes`
 - `signalstudio.ie/tasks`
 - `signalstudio.ie/timeline`
-- `signalstudio.ie/signal`
 
 Signed-in routes use the same product IDs:
 
-- Notes: `app.signalstudio.ie/app/notes`
 - Tasks: `app.signalstudio.ie/app/tasks`
 - Timeline: `app.signalstudio.ie/app/timeline`
-- Signal: `app.signalstudio.ie/app/signal`
 
 The product name is the stable top-level route. Views inside Tasks sit below
 `/app/tasks`, for example `/app/tasks/list`, `/app/tasks/timeline`, and

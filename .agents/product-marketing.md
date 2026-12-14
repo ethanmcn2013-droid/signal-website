@@ -26,4 +26,4 @@ Visuals follow Signal Design System 2.0 and the current repository design rules.
 
 ## Source conflicts
 
-The older [suite URL contract](../docs/architecture/SUITE_URL_AND_NAMING_CONTRACT.md), [HQ messaging](../content/hq/messaging.md), later BRAND examples and compatibility URL helpers retain four-product wording. The newer product-model amendment governs this context. Flag remaining contradictions; do not silently rewrite runtime routes, canonical decisions or customer sources as part of instruction maintenance.
+The older [suite URL contract](../docs/architecture/SUITE_URL_AND_NAMING_CONTRACT.md), [HQ messaging](../content/hq/messaging.md), later BRAND examples and compatibility URL helpers retain older product wording. The newer product-model amendment governs this context. Flag remaining contradictions; do not silently rewrite runtime routes, canonical decisions or customer sources as part of instruction maintenance.

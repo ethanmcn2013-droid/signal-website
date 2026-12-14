@@ -9,13 +9,13 @@ Owners: Signal Studio marketing and unified-app maintainers
 Signal Studio uses two canonical user-facing origins:
 
 1. `https://signalstudio.ie` for the company, shared commercial pages, and the
-   four canonical product marketing pages.
+   canonical product marketing pages.
 2. `https://app.signalstudio.ie` for the single signed-in application.
 
-The product model is **one app with four products**, not four apps and not four
-independent marketing sites.
+The product model is **one app that holds the products**, not separate apps and
+not independent marketing sites.
 
-The fixed product spine is `Notes -> Tasks -> Timeline -> Signal`. Route
+The fixed product spine places Tasks before Timeline. Route
 helpers, navigation, account surfaces, review fixtures, and documentation must
 preserve that order.
 
@@ -23,10 +23,8 @@ preserve that order.
 
 | Product | Marketing | App module | Stable public/service origin |
 |---|---|---|---|
-| Signal Notes | `https://signalstudio.ie/notes` | `https://app.signalstudio.ie/app/notes` | None; `notes.signalstudio.ie` is redirect-only |
 | Signal Tasks | `https://signalstudio.ie/tasks` | `https://app.signalstudio.ie/app/tasks` | `https://tasks.signalstudio.ie` for templates, embeds, invites, webhooks, and operational API compatibility |
 | Signal Timeline | `https://signalstudio.ie/timeline` | `https://app.signalstudio.ie/app/timeline` | `https://timeline.signalstudio.ie` for `/s/*` bearer artifacts and `/the-wedding` |
-| Signal | `https://signalstudio.ie/signal` | `https://app.signalstudio.ie/app/signal` | None; `signal.signalstudio.ie` is redirect-only |
 
 Tasks' own views are nested beneath the Tasks product root:
 `/app/tasks`, `/app/tasks/list`, `/app/tasks/timeline`, and
@@ -72,7 +70,7 @@ Current Vercel ownership:
 - Studio project: `signalstudio.ie`, `www`, and the retired Notes, Timeline,
   Signal, Roadmap, and Analytics hosts.
 - Tasks project: `app.signalstudio.ie` and `tasks.signalstudio.ie`.
-- Notes, Timeline, and Signal product applications are consolidated into the
+- The former Notes, Timeline, and Signal applications are consolidated into the
   Tasks codebase. Their former projects are not production authorities.
 
 ## Source files

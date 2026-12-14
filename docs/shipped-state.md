@@ -37,17 +37,15 @@ Authenticated provider journeys, production checkout amounts, restore recency an
 | Product | Production URL | Deployment | Access claim that is safe now |
 | --- | --- | --- | --- |
 | Signal Studio | `signalstudio.ie` | Deployed | Public marketing, pricing, waitlist, and private Signal HQ. |
-| Signal Notes | `app.signalstudio.ie/app/notes` | Deployed | Private capture and the exact user-approved Notes-to-Tasks handoff are in the unified app. |
 | Signal Tasks | `app.signalstudio.ie/app/tasks` | Deployed | Execution core in the unified app. Do not claim broad availability or certified checkout. |
 | Signal Timeline | `app.signalstudio.ie/app/timeline` | Deployed | Owner module and Option D link-only artifact are shipped. `timeline.signalstudio.ie` remains the branded public artifact origin. |
-| Signal | `app.signalstudio.ie/app/signal` | Deployed | Briefing-first attention product in the unified app. Provider journeys still require operator evidence. |
 
 Public conversion is waitlist-first. There is no authorized broad launch date. Dates used as internal targets do not become launch state automatically.
 
 ## Product-quality release boundary
 
 The 2026-07-26 product-quality programme does not change the shipped claims
-above merely by existing. Notes, Tasks, Timeline, and Signal may be described
+above merely by existing. A product may be described
 as passing the new 9.5 gate only after every required state-by-viewport cell
 has current evidence and reaches at least `50/52`, with no dimension below `3`
 and no hard veto. Products and cells are never averaged together.
@@ -75,22 +73,10 @@ promotion proof.
   strict DTO, immediate rotation/revocation, and a privacy-minimised qualified
   view receipt.
 - Legacy public-by-slug pages remain a separate historical publication model.
-- Do not claim that a private Task or Note is shared merely because a Timeline
+- Do not claim that a private Task is shared merely because a Timeline
   page hides fields in the UI.
 - Owner-workspace redesigns may change curation flow, but must preserve the
   selected artifact and publication boundary.
-
-### Notes
-
-- Notes are private working material.
-- Notes-to-Tasks sends a user-selected extract, not the raw private Note automatically.
-- Workspace association must degrade to unfiled capture if the Tasks catalog resolver is unavailable.
-
-### Signal
-
-- Signal must say why each surfaced item appears.
-- Planning Period scope is capped at three total, not three per category.
-- Removed Workspace Members must not retain derived access.
 
 ## Verified commercial facts
 
