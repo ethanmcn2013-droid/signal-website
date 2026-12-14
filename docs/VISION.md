@@ -8,16 +8,14 @@ Read this after BRAND.md, before touching code or copy.
 
 ## 1 · What Signal Studio is
 
-Signal Studio is a four-product suite for the 80% of working people who don't work in tech and have been failed by every productivity tool ever made for them. Wedding planners. Tradespeople. Freelance designers. Students. Small-business operators. Teachers. People whose work is real, deadline-bound, money-attached, and not described in the vocabulary of software product managers.
+Signal Studio is a suite for the 80% of working people who don't work in tech and have been failed by every productivity tool ever made for them. Wedding planners. Tradespeople. Freelance designers. Students. Small-business operators. Teachers. People whose work is real, deadline-bound, money-attached, and not described in the vocabulary of software product managers.
 
-The operating category is **operational clarity**. The current homepage tests "Project Management for the 80% who don't work in tech" as market-facing shorthand, but the product should still avoid productivity-platform framing, PM jargon, and signal-as-dashboard theatre. The four products each surface a different kind of clarity:
+The operating category is **operational clarity**. The current homepage tests "Project Management for the 80% who don't work in tech" as market-facing shorthand, but the product should still avoid productivity-platform framing, PM jargon, and signal-as-dashboard theatre. Each product surfaces a different kind of clarity, for example:
 
-- **Signal Notes** — capture clarity. Hold the work as it happens.
 - **Signal Tasks** — execution clarity. Run the work.
 - **Signal Timeline** — direction clarity. Explain the work.
-- **Signal** — attention clarity. Surface what matters in the work.
 
-Each product solves one slice. The suite is the system. The umbrella site (this repo) is the brand surface that makes the relationship between the four legible without forcing a "platform" story.
+Each product solves one slice. The suite is the system. The umbrella site (this repo) is the brand surface that makes the relationship between the products legible without forcing a "platform" story.
 
 ## 2 · The thesis (one paragraph)
 
@@ -33,16 +31,14 @@ Discipline moats are slower than feature moats. There will be cycles where Signa
 
 ## 4 · Current state (as of 2026-07-25)
 
-Signal Studio is one application with four products. Marketing lives on the
+Signal Studio is one application that holds its products. Marketing lives on the
 umbrella; signed-in work lives on `app.signalstudio.ie`.
 
 | Surface | Marketing | App entry | Status |
 |---|---|---|---|
 | Signal Studio | `signalstudio.ie` | `app.signalstudio.ie` | Umbrella marketing, shared commercial pages, and one unified app. |
-| Signal Notes | `signalstudio.ie/notes` | `/app/notes` | Consolidated module. Private capture with user-initiated Notes -> Tasks promotion. |
 | Signal Tasks | `signalstudio.ie/tasks` | `/app/tasks` | Consolidated module and execution core. |
 | Signal Timeline | `signalstudio.ie/timeline` | `/app/timeline` | Consolidated owner module; bearer artifacts retain the branded Timeline public origin. |
-| Signal | `signalstudio.ie/signal` | `/app/signal` | Consolidated attention-clarity module. |
 
 The route and compatibility rules are locked in
 `docs/architecture/SUITE_URL_AND_NAMING_CONTRACT.md`.
@@ -57,12 +53,9 @@ The route and compatibility rules are locked in
 
 ## 5 · Where we're heading (next 2–4 cycles)
 
-- **Direction C — Daily Signal as page.** Alternative experiment for the umbrella landing: the umbrella IS a Daily Signal briefing (Signal's product format applied to the studio itself, dated, timestamped, sectioned). Strategically distinctive — only Signal Studio could ship this. Build off main on a fresh branch, do NOT replace production.
-- **Notes v1 scaffolding.** Turn the first live Notes surface into the real product. Position: capture clarity. One-way Notes→Tasks promotion only — never auto-detect todos (that's a refusal locked in `notes/docs/PRODUCT.md`).
 - **Signal HQ operating cadence.** Keep product, launch, growth, decisions, risks, and next actions current inside `/hq` as the suite changes. HQ is now the internal source of truth for meaningful strategic movement.
-- **Unified-product chrome.** Keep the product rail labels and order stable:
-  Notes, Tasks, Timeline, Signal. Remove old cross-domain switchers that imply
-  separate apps.
+- **Unified-product chrome.** Keep the product rail labels and order stable.
+  Remove old cross-domain switchers that imply separate apps.
 - ~~**Audience archetype completion.**~~ Closed 2026-06-06. All 5 of 5 BRAND.md §2.1 archetypes carry dedicated Tasks landing pages: `/for/freelancers`, `/for/trades`, `/for/students`, `/for/small-business` (operators — restaurants, shops, clinics, studios; operational teal accent), `/for/community` (public-facing coordinators — teachers, coaches, parish coordinators, community organisers; community-violet accent). Sitemap and footer Resources column carry all five; the two newly-surfaced pages had shipped to the repo 2026-06-03 but were never wired to nav/sitemap until T·83.
 - **Performance pass with a real browser.** Plan 4 closed pragmatically without Lighthouse access. Owed: Core Web Vitals run against each deployed product, surface Largest Contentful Paint / Cumulative Layout Shift outliers, fix.
 - **CSP enforce-mode promotion.** Suite-wide Content-Security-Policy currently in Report-Only mode. Promote to enforce after browser verification confirms no false-positive blocks.
@@ -71,7 +64,7 @@ The route and compatibility rules are locked in
 
 These are locked refusals. Not "maybe later" — refusals.
 
-- **No "AI-powered" anything.** Ambient AI is fine inside the engine (Signal's trigger detection is rules-based today; if it ever uses an LLM, it stays unmarketed). Never named in copy. Never themed in marketing.
+- **No "AI-powered" anything.** Ambient AI is fine inside the engine; if it ever uses an LLM, it stays unmarketed. Never named in copy. Never themed in marketing.
 - **No "team tier" on Timeline.** v1 lock. Solo + Pro only.
 - **No private workspaces on Timeline.** Public-by-default is the position.
 - **No comment threading on Timeline.** Refused.

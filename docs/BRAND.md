@@ -18,18 +18,16 @@ This document is the reference for every future change to any Signal Studio prod
 
 ## 1 · The suite
 
-Signal Studio is the umbrella. Four products live under it.
+Signal Studio is the umbrella. Its products live under it.
 
 | Product | Position | Domain | Repo | Status |
 |---|---|---|---|---|
 | Signal Tasks | Execution clarity | tasks.signalstudio.ie | `tasks` | Private preview |
 | Signal Timeline | Direction clarity | timeline.signalstudio.ie | `roadmap` | Private preview |
-| Signal | Attention clarity | signal.signalstudio.ie | `analytics` | Private preview · product committed |
-| Signal Notes | Capture clarity | notes.signalstudio.ie | `notes` | Private build · product definition locked · full v1 pending |
 
 **Umbrella domain:** signalstudio.ie · **Defensive:** signalhq.ie (301 redirects to signalstudio.ie)
 
-The system: every product is a different *kind* of clarity. Tasks runs the work. Timeline explains the work. Signal surfaces what matters in the work. Notes captures the work as it happens. Each product solves one slice; the suite is the system.
+The system: every product is a different *kind* of clarity. Tasks runs the work. Timeline explains the work. Each product solves one slice; the suite is the system.
 
 ---
 
@@ -82,7 +80,7 @@ The moat is **disciplined refusal sustained across a suite of products over time
 - **Voice discipline.** Every page, every empty state, every error message, every email passes through one register (BRAND.md §3). Drift is treated as a bug. An incumbent cannot retrofit this without alienating their existing power-user audience, who are paying for the jargon.
 - **Refusal discipline.** Each product publishes its locked refusals (`PRODUCT.md` §7). Notion cannot refuse to be a wiki; it *is* a wiki. Asana cannot refuse to surface metrics; metrics are its conversion bait. Signal Studio's refusals compound — every "no" deepens the brand and shrinks the surface area, the inverse of standard SaaS timeline dynamics.
 - **Visual restraint.** One accent color across the suite. One per-product gesture. No category-colour fragmentation. No mascots. No 3-adjective hero grids. Boring on purpose. The rules are in BRAND.md §5 and they are easier to copy than to *sustain* against the gravitational pull of "let's just ship a chart".
-- **Suite coherence as a single product surface.** Tasks, Timeline, Signal, Notes are four products that read as one. Cross-product chrome is consistent (BRAND.md §6). An incumbent attacking one of these has to attack all four, against a brand that has been speaking with one voice while they did so.
+- **Suite coherence as a single product surface.** The products, including Tasks and Timeline, read as one. Cross-product chrome is consistent (BRAND.md §6). An incumbent attacking one of these has to attack the whole suite, against a brand that has been speaking with one voice while they did so.
 - **Audience-first scoping over feature-first scoping.** Every cycle asks "would a wedding planner / freelance designer / tradesperson use this?" first, and "would it look good in a comparison table" never. This sounds soft. It is the most load-bearing discipline of all because it is the one most easily abandoned under growth pressure.
 
 **The honest dissent inside this position:** discipline moats are real but slower than feature moats. There will be cycles where Signal Studio looks "behind" because an incumbent shipped a feature that Signal Studio refused to ship. That is the moat working, not failing. The metric to watch is *unprompted user language* — when a user says back to us "this isn't a dashboard" or "this doesn't talk like Jira", the moat is paying out. When users start using the incumbents' vocabulary to describe Signal Studio, the moat has been breached.
@@ -142,20 +140,18 @@ Not "AI nudges." but "Daily nudges" or "Cards that ask for attention."
 ## 4 · Naming conventions
 
 ### Product naming
-- **Full form (in marketing copy, footer suite, cross-product nav):** `Signal Tasks`, `Signal Timeline`, `Signal`, `Signal Notes`.
-- **Wordmark form (in each product's own header/logo):** lowercase `tasks·`, `timeline·`, `signal·`, `notes.` — each with its own indigo gesture inside one shared mark grammar:
+- **Full form (in marketing copy, footer suite, cross-product nav):** `Signal Tasks`, `Signal Timeline`.
+- **Wordmark form (in each product's own header/logo):** lowercase `tasks·`, `timeline·` — each with its own indigo gesture inside one shared mark grammar:
   - `tasks·` — dot **pulses** (live signal). `.tasks-dot` in CSS. Continuous.
   - `timeline·` — dot **sweeps** forward. `.timeline-dot` in CSS. Direction without urgency.
-  - `signal·` — dot **ticks** between sampled positions. `.signal-dot` in CSS. Reading the signal, not streaming it.
-  - `notes.` — dot **blinks as a caret**. `.notes-dot-caret` in CSS. The capture surface is ready for input.
-  - All five, including `signal studio.`, respect `prefers-reduced-motion`.
+  - All of them, including `signal studio.`, respect `prefers-reduced-motion`.
 - **Conversational form (within the product itself):** drop "Signal" — e.g. "Welcome to Tasks."
 - **Never:** "the Tasks app" · "our task manager" · "the suite of products" (use "Signal Studio").
 
 ### Umbrella naming
 - **Full form:** `Signal Studio` (capital S, capital S).
 - **Wordmark form:** lowercase `signal studio.` with indigo period.
-- **Cross-product nav prefix:** lowercase `signal studio.` (consistent across all four products).
+- **Cross-product nav prefix:** lowercase `signal studio.` (consistent across every product).
 - **Never:** just "Signal" alone in body copy — collides with Signal Messenger.
 
 ### Email
@@ -219,8 +215,6 @@ The H1 is the umbrella headline on every product. The eyebrow + sub do the diffe
 Standardize on `Open the [product]` for the primary hero CTA:
 - Tasks: `Open the project`
 - Timeline: `Open the timeline`
-- Signal: `Open the briefing`
-- Notes (planned): `Open the notebook`
 
 ### Footer columns
 4-column on desktop, cascading down: Product · Company · Resources · Suite. Cross-product links live in the Suite column with `↗` external arrows.

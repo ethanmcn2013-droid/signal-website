@@ -3,10 +3,10 @@
 **Compiled:** 2026-06-04 from live `globals.css` in each repo.
 **Authority:** When this file disagrees with BRAND.md §4, the live CSS is canonical (per AGENTS.md). Aspirational targets in BRAND.md are noted inline.
 
-These five gestures are the per-product identity moments — the only difference in the wordmark across products. Every other motion in the suite is utility (skeleton shimmer, loading dot, content arrive); the wordmark gesture is the one piece of branded motion.
+These gestures are the per-product identity moments — the only difference in the wordmark across products. Every other motion in the suite is utility (skeleton shimmer, loading dot, content arrive); the wordmark gesture is the one piece of branded motion.
 
 Single accent color suite-wide: `--indigo: #4f46e5`.
-Reduced-motion contract (all 5): `@media (prefers-reduced-motion: reduce) { animation: none; opacity: 1; transform: none; }` — static at full presence, never hidden.
+Reduced-motion contract (all of them): `@media (prefers-reduced-motion: reduce) { animation: none; opacity: 1; transform: none; }` — static at full presence, never hidden.
 
 ---
 
@@ -96,55 +96,6 @@ Reduced-motion contract (all 5): `@media (prefers-reduced-motion: reduce) { anim
 
 ---
 
-## 4 · Signal — `signal·` tick (sampled)
-
-**Wordmark:** `signal·` — same lowercase Geist semibold + middot dot.
-
-**Gesture:** The dot **jumps** between 4 discrete sample positions, never glides between them. `steps(1, end)` ensures the transition is instantaneous; the dot snaps to a new Y once per cycle, then holds. Read: discrete samples, not a continuous signal.
-
-**Live values (signal repo: `src/app/globals.css:441`)**
-- Duration: `3.6s`
-- Easing: `steps(1, end)` (timing function snaps between samples)
-- Iterations: `infinite`
-- Geometry: `5px × 5px` (max `8px × 8px` pre-hydration clamp)
-- Keyframes (`signal-tick`):
-  ```
-  0%   → translateY(-3px)
-  25%  → translateY(-6px)
-  50%  → translateY(-1px)
-  75%  → translateY(-5px)
-  100% → translateY(-3px)
-  ```
-- Read: every 900ms (3.6s / 4 samples) the dot jumps to a new height. The eye reads it as data being sampled.
-
-**Open question (P3 from audit):** Any old motion demo that renders a static Signal dot should be treated as pre-canon. The public wordmark gesture is the tick above.
-
----
-
-## 5 · Notes — `notes.` caret blink
-
-**Wordmark:** `notes.` — same lowercase Geist semibold + middot dot. **Two variants** in this repo, deliberately different:
-
-**5a · Marketing breadcrumb (`.notes-mark .dot`)** — **static**. No animation. Suite-wide breadcrumb consistency.
-
-**5b · In-app notebook header (`.wordmark .dot`)** — caret blink. Lives at the top of the notebook view; signals "this is the live writing surface, ready for keystrokes."
-
-**Live values for 5b (notes repo: `src/app/globals.css:399`)**
-- Duration: `1.1s`
-- Easing: `steps(1, end)` — sharp on/off, not faded
-- Iterations: `infinite`
-- Keyframes (`notes-dot-caret`):
-  ```
-  0%, 100% → opacity: 1
-  50%      → opacity: 0
-  ```
-
-**Hard caret behavior, like a real text cursor.** Do not soften to a smooth fade — the sharpness is the gesture.
-
-**Audit nit (P3 from notes audit):** add a comment at the keyframe block: `/* ~1.1s sharp on/off per BRAND.md §4 — caret gesture */` so animators reading CSS only have context.
-
----
-
 ## Summary table
 
 | Product   | Duration | Easing                     | Pattern                | Iterations         |
@@ -152,8 +103,6 @@ Reduced-motion contract (all 5): `@media (prefers-reduced-motion: reduce) { anim
 | Studio    | 2.6s     | `cubic-bezier(.16,1,.3,1)` | scale + ring expand    | 1 (one-shot)       |
 | Tasks     | 2.6s     | `ease-in-out` (live) / spring-glide (umbrella) | paired-beat scale | infinite           |
 | Timeline   | 3s       | `ease-in-out`              | opacity 0.85↔1.0       | infinite alternate |
-| Signal | 3.6s     | `steps(1, end)`            | 4 discrete translateY  | infinite           |
-| Notes     | 1.1s     | `steps(1, end)`            | opacity 1↔0 (sharp)    | infinite           |
 
 ## Reduced-motion contract (universal)
 
@@ -177,8 +126,6 @@ Result: brand presence is preserved (dot is visible at full opacity); motion is 
 - `tasks/src/app/globals.css:397–419` — tasks-dot-pulse (live product)
 - `studio/src/app/globals.css:441–469` — tasks-dot-pulse (umbrella variant)
 - `timeline/src/app/globals.css` — timeline-sweep
-- `signal/src/app/globals.css` — signal-tick
-- `notes/src/app/globals.css:399–410` — notes-dot-caret (notebook header)
 
 ## Authority chain
 

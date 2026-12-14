@@ -11,16 +11,15 @@ This document is the reference for every future change to any Signal Studio prod
 ## 1 · The suite
 
 **Product-model amendment (2026-08-04, ratified by the Signal → Home
-consolidation):** Signal Studio is the company and one signed-in app. Three
+consolidation):** Signal Studio is the company and one signed-in app. Its
 products live inside it. Home is the authenticated front door and carries
-Today's Signal plus the Full Briefing; it is not a fourth product. Any older
-four-product wording later in this handbook is historical voice guidance and
+Today's Signal plus the Full Briefing; it is not a product. Any older
+product-list wording later in this handbook is historical voice guidance and
 does not override this section or
 `docs/consolidation/signal-home-2026-08-04.md`.
 
 | Product | Position | Marketing | App module | Status |
 |---|---|---|---|---|
-| Signal Notes | Capture clarity | `signalstudio.ie/notes` | `app.signalstudio.ie/app/notes` | Live in the unified app |
 | Signal Tasks | Execution clarity | `signalstudio.ie/tasks` | `app.signalstudio.ie/app/tasks` | Live in the unified app |
 | Signal Timeline | Direction clarity | `signalstudio.ie/timeline` | `app.signalstudio.ie/app/timeline` | Live in the unified app |
 | Home | Daily orientation, not a product | `signalstudio.ie/features/daily-briefing` | `app.signalstudio.ie/app/home` | Authenticated front door; Full Briefing at `/app/home/briefing` |
@@ -29,9 +28,9 @@ does not override this section or
 **Defensive:** signalhq.ie (301 redirects to signalstudio.ie)
 
 The system: every product is a different *kind* of clarity. Tasks runs the
-work. Timeline explains the work. Notes captures the work as it happens. Home
-orients the person using those products and the briefing surfaces what matters.
-The three products solve distinct slices; the app is the system.
+work. Timeline explains the work. Home orients the person using those
+products and the briefing surfaces what matters. The products solve distinct
+slices; the app is the system.
 
 ---
 
@@ -84,8 +83,8 @@ The moat is **disciplined refusal sustained across a suite of products over time
 - **Voice discipline.** Every page, every empty state, every error message, every email passes through one register (BRAND.md §3). Drift is treated as a bug. An incumbent cannot retrofit this without alienating their existing power-user audience, who are paying for the jargon.
 - **Refusal discipline.** Each product publishes its locked refusals (`PRODUCT.md` §7). Notion cannot refuse to be a wiki; it *is* a wiki. Asana cannot refuse to surface metrics; metrics are its conversion bait. Signal Studio's refusals compound — every "no" deepens the brand and shrinks the surface area, the inverse of standard SaaS timeline dynamics.
 - **Visual restraint.** One accent color across the suite. One per-product gesture. No category-colour fragmentation. No mascots. No 3-adjective hero grids. Boring on purpose. The rules are in BRAND.md §5 and they are easier to copy than to *sustain* against the gravitational pull of "let's just ship a chart".
-- **Suite coherence as a single product surface.** Notes, Tasks, and Timeline
-  are three products that read as one through Home. Cross-product chrome is
+- **Suite coherence as a single product surface.** The products, including
+  Tasks and Timeline, read as one through Home. Cross-product chrome is
   consistent (BRAND.md §6). An incumbent attacking one of these has to attack
   the whole system, against a brand that has been speaking with one voice while
   they did so.
@@ -156,14 +155,12 @@ Not "AI nudges." but "Daily nudges" or "Cards that ask for attention."
 ## 4 · Naming conventions
 
 ### Product naming
-- **Full form (in marketing copy, footer suite, cross-product nav):** `Signal Tasks`, `Signal Timeline`, `Signal`, `Signal Notes`.
-- **Wordmark form (in each product's own header/logo):** lowercase `tasks·`, `timeline·`, `signal·`, `notes.` — each with its own indigo gesture inside **one shared mark grammar** (Geist 500, letter-spacing -0.025em, dot 0.16em indigo at the baseline lower-right). The dot is the brand. Same construction from a 16px favicon to a billboard. Per-product gestures encode each product's *relationship to time*:
+- **Full form (in marketing copy, footer suite, cross-product nav):** `Signal Tasks`, `Signal Timeline`.
+- **Wordmark form (in each product's own header/logo):** lowercase `tasks·`, `timeline·` — each with its own indigo gesture inside **one shared mark grammar** (Geist 500, letter-spacing -0.025em, dot 0.16em indigo at the baseline lower-right). The dot is the brand. Same construction from a 16px favicon to a billboard. Per-product gestures encode each product's *relationship to time*:
   - `tasks·` — **pulse** (continuous, ~2.6s). Now — the queue is alive.
   - `timeline·` — **sweep** (forward, ~5.4s). Timeline — past to future.
-  - `signal·` — **tick** (sampled, ~3.6s steps). Discrete reads — jumps between samples, never between them.
-  - `notes.` — **caret** (input, ~1.1s sharp on/off). A held cursor — there, then gone, then there.
   - `signal studio.` — **pulse-slow** (ambient, ~5.2s). The umbrella, calmer than tasks.
-  - All five respect `prefers-reduced-motion`.
+  - All of them respect `prefers-reduced-motion`.
   - Full keyframe spec lives in `studio/docs/brand-guide/BRAND_GUIDE_HANDOFF.md`.
 - **Conversational form (within the product itself):** drop "Signal" — e.g. "Welcome to Tasks."
 - **Never:** "the Tasks app" · "our task manager" · "the suite of products" (use "Signal Studio").
@@ -171,17 +168,17 @@ Not "AI nudges." but "Daily nudges" or "Cards that ask for attention."
 ### Umbrella naming
 - **Full form:** `Signal Studio` (capital S, capital S).
 - **Wordmark form:** lowercase `signal studio.` with indigo period.
-- **Cross-product nav prefix:** lowercase `signal studio.` (consistent across all four products).
+- **Cross-product nav prefix:** lowercase `signal studio.` (consistent across every product).
 - **Never:** just "Signal" alone in body copy — collides with Signal Messenger.
 
 ### Email
 Single canonical address: **`hello@signalstudio.ie`**. Not `contact@`, not `support@`, not `team@`.
 
 ### URLs
-- Production marketing: `signalstudio.ie/notes`, `/tasks`, `/timeline`, and
-  `/signal`.
-- Production app: one origin, `app.signalstudio.ie`, with the module entries
-  `/app/notes`, `/app/tasks`, `/app/timeline`, and `/app/signal`.
+- Production marketing: product pages on `signalstudio.ie`, for example
+  `/tasks` and `/timeline`.
+- Production app: one origin, `app.signalstudio.ie`, with module entries such
+  as `/app/tasks` and `/app/timeline`.
 - Retired functional paths such as `/app/board`, `/app/plan`, and
   `/app/brief` are compatibility inputs only. They redirect to the
   product-named entries and must not appear in new navigation or copy.
@@ -257,9 +254,9 @@ CTA primary: Open the [product]
 CTA secondary: [product-specific deeper link]
 ```
 
-**Update 2026-05-12:** the original lock used `"Cut through the noise."` as the umbrella H1 on every product. In practice each product evolved a sharper, product-specific H1 — Tasks ships "Execution clarity for live work.", Timeline "The plan your client can actually read." (R·-, 2026-07-03 — the prior "Show your work, not your Jira." is retired: the founder rated it off-taste, it now sits in TASTE.md as an anti-exemplar), Signal "A briefing, not a dashboard.", Notes "Not everything is ready for the room. Write it here first." (N·5, 2026-05-15 — the prior "Your private layer." used *layer*, system-architecture vocabulary the 80% would never say; §2.2/§3 drift, now retired) All four are stronger than a repeated umbrella headline would be, and each carries the umbrella thesis through its own register. The eyebrow + product wordmark do the umbrella anchoring on product pages.
+**Update 2026-05-12:** the original lock used `"Cut through the noise."` as the umbrella H1 on every product. In practice each product evolved a sharper, product-specific H1 — Tasks ships "Execution clarity for live work.", Timeline "The plan your client can actually read." (R·-, 2026-07-03 — the prior "Show your work, not your Jira." is retired: the founder rated it off-taste, it now sits in TASTE.md as an anti-exemplar). Each is stronger than a repeated umbrella headline would be, and each carries the umbrella thesis through its own register. The eyebrow + product wordmark do the umbrella anchoring on product pages.
 
-**Update 2026-05-15 (operator-ratified):** the signalstudio.ie umbrella hero H1 is now **"Project management for the 80% not in tech."** — confirmed twice by Ethan, overriding the prior `"Cut through the noise."` umbrella line. At ratification, `80%` carried the indigo highlight. `"Cut through the noise."` is retired as the umbrella signature; product-specific H1s are unaffected. Dissent on record (cycle log): this narrows a four-product suite toward Tasks' category and competes with Tasks' own positioning — kept anyway per explicit operator instruction. The alternative I recommended was "Software for the 80% not in tech."
+**Update 2026-05-15 (operator-ratified):** the signalstudio.ie umbrella hero H1 is now **"Project management for the 80% not in tech."** — confirmed twice by Ethan, overriding the prior `"Cut through the noise."` umbrella line. At ratification, `80%` carried the indigo highlight. `"Cut through the noise."` is retired as the umbrella signature; product-specific H1s are unaffected. Dissent on record (cycle log): this narrows the suite toward Tasks' category and competes with Tasks' own positioning — kept anyway per explicit operator instruction. The alternative I recommended was "Software for the 80% not in tech."
 
 **Update 2026-07-28 (operator correction):** the umbrella H1 wording remains locked, but the emphasis changes: only `not` is indigo and `80%` returns to ink. This supersedes the 2026-05-15 colour instruction without changing the sentence.
 
@@ -267,12 +264,10 @@ CTA secondary: [product-specific deeper link]
 Standardize on `Open the [product]` for the primary hero CTA:
 - Tasks: `Open the workspace`
 - Timeline: `Open the timeline`
-- Signal: `Open the briefing`
-- Notes (planned): `Open the notebook`
 
 ### Footer pattern (locked 2026-05-12)
 
-**Product surfaces** (Tasks, Timeline, Signal, Notes — once live) carry a 4-column desktop footer:
+**Product surfaces** (such as Tasks and Timeline) carry a 4-column desktop footer:
 
 ```
 [Brand col]        [Product]        [Resources]        [Suite]
@@ -280,8 +275,8 @@ Standardize on `Open the [product]` for the primary hero CTA:
 Wordmark           Feature links    Dispatch (→        Signal Studio ↗
 Tagline                             umbrella ↗)        Signal Tasks ↗
                    Pricing ↗                           Signal Timeline ↗
-A Signal Studio    Demo             About              Signal ↗
-product. ↗         …                Privacy / Terms    Signal Notes ↗
+A Signal Studio    Demo             About
+product. ↗         …                Privacy / Terms
                                     Contact (mailto)
 ```
 
@@ -293,15 +288,15 @@ product. ↗         …                Privacy / Terms    Signal Notes ↗
 
 The right-hand tagline is the **single locked suite tagline**: `Clarity, not configuration.` Apply verbatim across all product surfaces. Per-product variants ("Designed in motion.", "Built for direction clarity.") are retired — they fragment the suite voice.
 
-**The umbrella footer** (signalstudio.ie) deviates by design — it stays 2-column (Products + Pages) with no bottom strip. Adding the strip would duplicate the year and weight a page that needs to read as the umbrella, not a fifth product.
+**The umbrella footer** (signalstudio.ie) deviates by design — it stays 2-column (Products + Pages) with no bottom strip. Adding the strip would duplicate the year and weight a page that needs to read as the umbrella, not another product.
 
 **Required content in every product footer:**
-- Suite column must list **all four** Signal products (Studio + the other three siblings). Missing one is a visible drift signal.
+- Suite column must list Studio and every current product. Missing one is a visible drift signal.
 - Brand column must include the line `A Signal Studio product.` (the umbrella anchor).
 - Resources or Product column must include a Contact link (mailto:hello@signalstudio.ie) — no surface should silently dead-end visitors who want to reach out.
 - Dispatch link points to `https://signalstudio.ie/dispatch` (suite-wide, see Dispatch convention below). Per-product `/changelog` and `/dispatch` routes 308-redirect to it.
 
-Cross-product links use `target="_blank" rel="noopener noreferrer"`. The `↗` external-link glyph appears on Signal's pattern; Tasks/Timeline render link-only — both readings are acceptable, the discipline is on link presence, not glyph.
+Cross-product links use `target="_blank" rel="noopener noreferrer"`. Some surfaces show the `↗` external-link glyph; Tasks/Timeline render link-only — both readings are acceptable, the discipline is on link presence, not glyph.
 
 ### Dispatch convention (locked 2026-05-14, supersedes the 2026-05-12 Changelog convention)
 
@@ -326,7 +321,7 @@ detail welcome here, not in the bold lead.
 Four header elements, separated by middle dot (` · `, U+00B7 with spaces):
 
 1. **Date** in ISO. Scan anchor.
-2. **Cycle code** — `X·NN`. Single-letter product (`S` Studio · `T` Tasks · `R` Timeline · `A` Signal · `N` Notes), middle dot, zero-padded number. Grep target. The code is also the cycle's anchor in `phase.md` and commit messages. **Preflight against collisions:** before claiming a new `X·NN`, run `git log --oneline -20 | grep -oE '[STRAN]·[0-9]+' | sort -t·-k2 -nr | head -5` against the relevant repo to surface the highest in-flight numbers, then increment. Parallel sessions (multiple agents shipping in the same hour) are a known failure mode — two cycles claiming the same code at the same time is a small, recurring drift. The fix is preflight, not retroactive rewriting.
+2. **Cycle code** — `X·NN`. Single-letter product (`S` Studio · `T` Tasks · `R` Timeline), middle dot, zero-padded number. Grep target. The code is also the cycle's anchor in `phase.md` and commit messages. **Preflight against collisions:** before claiming a new `X·NN`, run `git log --oneline -20 | grep -oE '[STR]·[0-9]+' | sort -t·-k2 -nr | head -5` against the relevant repo to surface the highest in-flight numbers, then increment. Parallel sessions (multiple agents shipping in the same hour) are a known failure mode — two cycles claiming the same code at the same time is a small, recurring drift. The fix is preflight, not retroactive rewriting.
 3. **Verb** — exactly one of the five Signal verbs (see below). Lowercase.
 4. **Headline** — declarative present-tense, subject + active verb, no gerunds. Banned: "Improvements to X", "Adding Y", "Fixed Z", "Performance". Allowed: "Paper turns white", "The dot learns to heartbeat", "Burndown disappears from the one place we forgot to ban it".
 
@@ -354,7 +349,7 @@ Four header elements, separated by middle dot (` · `, U+00B7 with spaces):
 
 **Cadence.** Silence is also brand. The dispatch only updates when something is worth saying out loud — typically a fraction of what the engineering log carries.
 
-**Reference examples.** Two worked entries to anchor the shape (hypothetical — neither has shipped):
+**Reference example.** A worked entry to anchor the shape (hypothetical — it has not shipped):
 
 ```
 ## 2026-06-02 · T·12 · holds · Tasks refuses the smart-inbox auto-sort
@@ -373,22 +368,6 @@ in this workspace before. The keystrokes get shorter. The decision
 stays yours.
 ```
 
-```
-## 2026-06-05 · A·09 · ships · The briefing learns to skip a quiet day
-
-**If nothing in your workspace moved yesterday, the briefing doesn't
-arrive. No filler, no "no signal" placeholder — silence is the message.**
-
-The cron checks for movement before composing. If `attentionEvents` is
-empty for the user's workspace and no trigger fires, dispatch is
-skipped. `lastSentAt` is left untouched so the next eligible day still
-sends.
-
-This is a §2.2 anti-surface-bloat decision dressed as a feature. The
-brand promises to cut through the noise; the briefing that lands on a
-day with nothing to say is itself noise.
-```
-
 ### 6.6 · Operating vocabulary (locked 2026-05-22)
 
 How Signal Studio talks about its own work. Plain English. No PM-tool jargon. Two layers — one for readers (dispatch + umbrella copy), one for the operator (HQ, phase, commits, log).
@@ -400,7 +379,7 @@ How Signal Studio talks about its own work. Plain English. No PM-tool jargon. Tw
 | **pass**        | one focused arc of work on a theme             | sprint / phase / plan             | "the Tasks elevation pass"                             |
 | **step**        | one unit of work inside a pass                 | cycle / task / story              | "step three of the elevation pass"                     |
 | **update**      | something that went live for users             | release / deployment / shipment   | "an update on 20 May — wordmark loaders"               |
-| **fix**         | a small correction to something that shipped   | patch / hotfix                    | "a fix to Notes inline-edit scroll"                    |
+| **fix**         | a small correction to something that shipped   | patch / hotfix                    | "a fix to the inline-edit scroll"                    |
 | **re-do**       | a larger rebuild of something that already existed | refactor / pivot / overhaul   | "a re-do of the suite switcher — one pill row, not two"|
 | **push**        | a focused initiative spanning many passes      | epic / initiative / workstream    | "the calm push — quieter loading, slower fades"        |
 | **look-back**   | what was learned after a pass closed           | retro / post-mortem               | "the look-back from the wordmark loader pass"          |

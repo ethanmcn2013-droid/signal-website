@@ -7,9 +7,9 @@ Effective: 2026-07-26
 Scope: marketing, the unified web application, shared objects, product
 boundaries, and release evidence
 
-Signal Studio is one application with four products. This file is the
+Signal Studio is one application that holds its products. This file is the
 architecture-level primer for current work. It replaces the former model of
-four adjacent product applications.
+adjacent product applications.
 
 ## Authority
 
@@ -24,29 +24,25 @@ When current sources disagree, use this order:
 6. `docs/shipped-state.md` for what may be described as deployed, verified, or
    available.
 7. `docs/experience/SUITE_95_PRODUCT_RELEASE_GATE.md` for the current
-   four-product quality and release gate.
+   product quality and release gate.
 
 Older cycle plans, handoffs, review reports, standalone-repository records, and
 changelog entries are historical evidence. They do not override these current
 sources.
 
-## One app, four products
+## Products in one app
 
-The fixed suite spine is:
-
-`Notes -> Tasks -> Timeline -> Signal`
+The fixed suite spine places Tasks before Timeline.
 
 | Product | Job | Marketing | Canonical app entry |
 |---|---|---|---|
-| Signal Notes | Capture clarity. Hold private thinking and promote exact approved wording. | `signalstudio.ie/notes` | `app.signalstudio.ie/app/notes` |
 | Signal Tasks | Execution clarity. Run the work. | `signalstudio.ie/tasks` | `app.signalstudio.ie/app/tasks` |
 | Signal Timeline | Direction clarity. Author and publish the work's milestone story. | `signalstudio.ie/timeline` | `app.signalstudio.ie/app/timeline` |
-| Signal | Attention clarity. State what needs attention and prove why. | `signalstudio.ie/signal` | `app.signalstudio.ie/app/signal` |
 
 `signalstudio.ie` is the company and marketing origin.
 `app.signalstudio.ie` is the only canonical signed-in application origin.
-The product rail uses the short labels Notes, Tasks, Timeline, and Signal in
-that order. It never presents four separate applications.
+The product rail uses short labels, such as Tasks and Timeline, in the fixed
+order. It never presents separate applications.
 
 Tasks views sit below the Tasks product:
 
@@ -62,8 +58,8 @@ must not be emitted by current navigation.
 ## Deployment and source topology
 
 The customer application is one deployable codebase, currently held in the
-repository historically named `tasks`. Notes, Tasks, Timeline, and Signal are
-modules inside that application. The Studio repository owns company marketing,
+repository historically named `tasks`. The products, including Tasks and
+Timeline, are modules inside that application. The Studio repository owns company marketing,
 shared commercial pages, compatibility redirects, and private Signal HQ.
 
 Former Notes, Timeline, and Signal application repositories remain provenance
@@ -88,34 +84,14 @@ The shared frame owns only suite-wide concerns:
 - shared focus, keyboard, loading, error, and mobile behavior.
 
 Product-local data and controls belong inside the product module. A Tasks data
-failure must not block Notes capture, a Timeline owner view, or a Signal
-briefing. A URL hint may request context but never authorize it; the server
+failure must not block a Timeline owner view or another product module. A URL hint may request context but never authorize it; the server
 revalidates every workspace and project selection.
 
 The frame stays visually stable while the canvas changes. Suite cohesion means
 shared geometry, typography, focus treatment, interaction language, and one
-indigo accent. It does not mean forcing four different jobs into one card grid.
+indigo accent. It does not mean forcing different jobs into one card grid.
 
 ## Accepted product archetypes
-
-### Notes · private capture notebook
-
-The accepted direction is the founder-selected Hybrid notebook:
-
-- immediate capture is first;
-- saved notes form a flat, newest-first stream;
-- reading uses an editorial measure and a desktop stream/detail composition;
-- mobile detail is a focused view, not a squeezed desktop split;
-- local search is distinct from suite search;
-- raw Notes remain private;
-- only exact user-selected wording enters the approval flow;
-- approved wording remains editable before an explicit send to Tasks;
-- the source Note is not removed or silently changed;
-- delivery is idempotent and failure stays inside the downstream extraction
-  flow, never over private capture.
-
-Automatic todo detection, automatic extraction, and raw-note propagation are
-refused.
 
 ### Tasks · editorial execution workbench
 
@@ -155,7 +131,7 @@ recipient artifact, publish, copy, inspect freshness, and revoke without
 confusing owner controls with public content.
 
 The frozen allowlisted public DTO, publication lifecycle, qualified-view
-privacy, and exact revocation behavior are protected contracts. Private Notes,
+privacy, and exact revocation behavior are protected contracts. Private
 Tasks detail, comments, attachments, membership, source relations, and owner
 controls never enter the public response.
 
@@ -163,35 +139,12 @@ controls never enter the public response.
 `timeline.signalstudio.ie/the-wedding` remain branded public-artifact
 exceptions. They are not a second signed-in application.
 
-### Signal · quiet briefing ledger
-
-The accepted default is the Quiet Briefing Ledger:
-
-- a finite, prose-first read;
-- zero to three genuinely useful items;
-- workspace and observation window stated plainly;
-- the first viewport answers what changed, why it matters, and what to do;
-- one restrained receipt and exact authorized evidence path per claim;
-- duplicate, stale, inaccessible, unsupported, or cross-tenant claims do not
-  render;
-- unavailable sources are named honestly;
-- a quiet day may be quiet.
-
-Overview, Trends, and Evidence may provide progressive depth beneath the
-briefing. They do not turn the default into a dashboard, a configurable report
-builder, or a fifth product. Query parameters, environment flags, and provider
-availability must not silently swap the product's visual identity.
-
 ## Cross-product lineage
 
 The suite should preserve one understandable chain:
 
-1. Notes captures private context.
-2. A person selects exact wording and approves it.
-3. Tasks receives one idempotent item with source provenance.
-4. Chosen, authorized Tasks milestones inform the Timeline owner surface.
-5. A frozen Timeline publication produces the recipient artifact.
-6. Signal surfaces a real change or risk with an authorized evidence receipt.
+1. Chosen, authorized Tasks milestones inform the Timeline owner surface.
+2. A frozen Timeline publication produces the recipient artifact.
 
 This lineage is directional, not an excuse to expose every object everywhere.
 Each transfer has its own authorization, privacy, freshness, and failure

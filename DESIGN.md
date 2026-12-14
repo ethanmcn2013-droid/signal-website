@@ -1,22 +1,22 @@
 # Signal Studio · DESIGN.md
 
-> **⚠️ DEPRECATED — superseded by Signal Design System 2.0 (2026-07-02).**
-> The canonical system now lives in the `signal-design-system` repo (`@signal/ds`): docs in `docs/`, tokens in `tokens/tokens.css`. This file describes the v1 lock (2026-05-13) and is kept as history only — where it disagrees with @signal/ds 2.0, the new system wins. Do not extend this file.
+> **Retired history.** The design canon is `../brand/DESIGN.md` in the workspace repo. This file describes the v1 lock (2026-05-13), when Signal Studio was a suite of separate products (Tasks, Roadmap, Studio). Where it disagrees with the canon, the canon wins. Do not extend this file.
 
 **Agent-readable design system for the Signal Studio suite.**
 
 This file is the consumable subset of [`BRAND.md`](./BRAND.md) for AI agents (Claude Code, Codex, Stitch, any DESIGN.md-aware tool). It contains tokens, primitives, and refusals — *not* positioning or voice strategy. For the strategic register, read BRAND.md first. When the two conflict, BRAND.md wins; fix this file to match.
 
-Same family across all five repos: Studio (umbrella), Tasks, Roadmap, Analytics, Notes. Differentiation comes from one per-product gesture, not from colour or typography variation.
+The suite of separate product repos and subdomains below (Tasks, Roadmap) is history. Today there is one app, described in section 1.
 
 ---
 
 ## 1 · Identity
 
-- **Name:** Signal Studio. The wordmark is `signal studio.` (lowercase, with period). In running body copy use `Signal Studio` (title case) for the umbrella.
-- **Product names (operator decision 2026-06-22):** in product lists, footers, nav, and wordmarks, the products are bare words — `Notes`, `Tasks`, `Timeline`, `Signal` — with no `Signal` prefix. Reserve the full `Signal Tasks` / `Signal Notes` form for prose that needs to disambiguate from the generic word. `Signal Studio` stays for the umbrella. The fourth product is `Signal` (the analytics rebrand); never write `Signal` to mean the suite.
-- **Student pricing (operator decision 2026-06-22):** the student rate is **€9.99 a year**, not free. Verify with any student email (honour system); `.edu` is not required. Never say "free for students" or "two years".
-- **Headline (umbrella):** `Cut through the noise.`
+Signal Studio is project management for weddings: Home, Analytics, Files, Projects, Tasks (Board, List, Calendar), Timeline and the Wedding hub's Guest list. Analytics is never called Signal, and Notes is not a product. The canon, with each section's purpose and the experience bar, is `../brand/DESIGN.md`, Product.
+
+- **Name:** always `Signal Studio`, never `Signal` alone. The lowercase `signal studio.` wordmark is retired; the lockup is the ring-and-dot mark plus `Signal Studio`.
+- **Section names:** bare words, for example `Tasks` and `Timeline`, with no `Signal` prefix.
+- **Headline (umbrella):** `Project management for weddings.`
 - **Operating principle:** `Everything important. Nothing distracting.`
 - **Suite tagline (locked):** `Clarity, not configuration.`
 - **Reference register:** Apple, Linear, Arc, Notion Calendar, Raycast.
@@ -176,19 +176,14 @@ differently per product.
 | Studio | broadcast | Wordmark period sends concentric rings outward, once | one-shot |
 | Tasks | pulse | Dot breathes at rest, quickens with load | 2.6s ease-in-out |
 | Roadmap | sweep | Dot tracks left→right along a timeline | 5.4s `cubic-bezier(.22,.7,.2,1)` |
-| Analytics | tick | Dot jumps between samples, never between them | 3.6s `steps(1,end)` |
-| Notes | caret | Dot blinks like a held cursor | 1.1s `steps(1,end)` |
 
 These are the *only* product-level animations. Don't invent new
-gestures. **Suite-wide migration complete (2026-05-16):** all five
-repos now implement the canonical vocabulary in code/CSS — keyframes,
+gestures. **Suite-wide migration complete (2026-05-16):** every
+repo now implements the canonical vocabulary in code/CSS — keyframes,
 animation tokens, timings, easings, and component docstrings conformed
 (Tasks `heartbeat`→`pulse` 2.6s ease-in-out, Roadmap `advance`→`sweep`
-5.4s cubic-bezier(.22,.7,.2,1), Analytics continuous-pulse→`tick` 3.6s
-steps(1,end), Notes `settle`→`caret` 1.1s steps(1,end), Studio
-`broadcast` one-shot). The old vocabulary (Tasks `tick` — now
-Analytics, Roadmap `advance`, Analytics `heartbeat`, Notes `settle`)
-is fully retired from product code. **White-lock held, ratified again
+5.4s cubic-bezier(.22,.7,.2,1), Studio `broadcast` one-shot). The old
+vocabulary (Tasks `tick`, Roadmap `advance`) is fully retired from product code. **White-lock held, ratified again
 2026-05-16:** the handed brand guide's warm Stone neutral ramp was
 *not* adopted for product use — paper stays `#ffffff`/`#fafafa`, ink
 `#111111`, one indigo `#4f46e5`. The guide's warm ramp is brand-book
@@ -209,7 +204,7 @@ chrome only, never product tokens.
 
 **Secondary** — hairline outline, ink text, pill radius. No `bg-`.
 
-**CTA verbs (locked):** `Open the [product]`. Tasks: *Open the workspace*. Roadmap: *Open the roadmap*. Analytics: *Open the briefing*. Notes: *Open the notebook*. Never "Get started", "Try it", "Sign up free".
+**CTA verbs (locked):** `Open the [product]`. Tasks: *Open the workspace*. Roadmap: *Open the roadmap*. Never "Get started", "Try it", "Sign up free".
 
 ### Hero pattern (every product homepage)
 ```
@@ -227,7 +222,7 @@ Use sparingly. Default to hairline-separated rows over card grids. When using a 
 Four-column desktop footer on product surfaces. Bottom strip with `© YYYY Signal [Product]. A Signal Studio product.` left-justified and `Clarity, not configuration.` right-justified. Umbrella footer (signalstudio.ie) is 2-column, no strip.
 
 Required content in every product footer:
-- Suite column lists **all four** Signal products
+- Suite column lists the current products
 - Brand column includes `A Signal Studio product.`
 - Contact link to `mailto:hello@signalstudio.ie`
 - Dispatch link to `https://signalstudio.ie/dispatch`
@@ -338,10 +333,6 @@ The suite is one design system. Each product carries one structural accent the o
 | Studio | signalstudio.ie | broadcast wordmark gesture; umbrella footer 2-col | umbrella, oriented to the suite as one thing |
 | Tasks | tasks.signalstudio.ie | pulse-dot gesture; cinematic demo on homepage | execution-first, present tense, "your week" |
 | Roadmap | roadmap.signalstudio.ie | sweep-dot gesture; public-viewer share surface | direction-first, plain prose for non-tech stakeholders |
-| Analytics | analytics.signalstudio.ie | tick-dot gesture; briefing-not-dashboard layout | observational, never prescriptive, "you might want to look at" |
-| Notes | notes.signalstudio.ie | caret-dot gesture; warm-paper notebook chrome | sotto voce, single-column reading, no chrome on focus |
-
-Notes's green/mustard/Inter aesthetic is **intentional and locked** (see [`feedback_notes_aesthetic.md`](~/.claude/projects/-Users-ethanmcnamara/memory/feedback_notes_aesthetic.md)). Do not file it as a BRAND.md violation.
 
 ---
 
@@ -349,9 +340,9 @@ Notes's green/mustard/Inter aesthetic is **intentional and locked** (see [`feedb
 
 ---
 
-## 13 · Loading boundary (canonical spec — all five repos)
+## 13 · Loading boundary (canonical spec — every repo)
 
-**Authored 2026-05-17. This section is the contract that Notes, Tasks, Roadmap, and Analytics implement against — copy the spec exactly, do not diverge.**
+**Authored 2026-05-17. This section is the contract that every product repo implements against — copy the spec exactly, do not diverge.**
 
 ### Problem
 Zero `loading.tsx` files exist across the suite. Without a Suspense fallback the bare RSC shell paints during route-transition and hydration. The wordmark `.md` (middot dot) is `0.16em` — before Geist Sans resolves, the em unit inherits from the root element's unhydrated size, and the dot balloons to ~250px. This reads as a crash.
@@ -360,7 +351,7 @@ Zero `loading.tsx` files exist across the suite. Without a Suspense fallback the
 
 Every App Router repo mounts a `loading.tsx` at the app root. The file:
 
-1. **Visual** — renders the product's per-product brand gesture mark (the `.md` dot for verbs: Tasks/Roadmap/Analytics/Notes; the `.pd` period for nouns: Studio/Notes) as a static indigo circle, centered on the product's paper background.
+1. **Visual** — renders the product's per-product brand gesture mark (the `.md` dot for verbs: Tasks/Roadmap; the `.pd` period for nouns: Studio) as a static indigo circle, centered on the product's paper background.
 2. **Background** — `var(--paper, #ffffff)`. Never bare white via `background: white` — always the CSS custom property so it inherits the product's paper token if it ever diverges.
 3. **Size** — `10px × 10px` hard-coded in `px` (not `em`). This is the intended ceiling: `0.16em` at the wordmark's `xl` size (`clamp(2.25rem,…,4rem)`) = ~10.24px at max viewport. Hard-coding in px makes the loading dot immune to font-size inheritance before the web font resolves.
 4. **Dot ceiling in CSS** — The `.brand-mark .md` rule in every product's `globals.css` (or equivalent) must also apply `width: min(0.16em, 10px); height: min(0.16em, 10px)` so the dot is clamped in *all* contexts (nav, footer, loading state), not only inside `loading.tsx`.
@@ -420,23 +411,21 @@ export default function Loading() {
 | Studio | `--paper` | `#ffffff` |
 | Tasks | `--paper` | `#ffffff` |
 | Roadmap | `--paper` | `#ffffff` |
-| Analytics | `--paper` | `#ffffff` |
-| Notes | `--paper` | `#ffffff` (Notes green/mustard is typography, not background) |
 
-All five products share `--paper: #ffffff` as of design-system v1 (2026-05-13 lock). The white-lock ratified 2026-05-16 (warm Stone ramp rejected for product use).
+Every product shares `--paper: #ffffff` as of design-system v1 (2026-05-13 lock). The white-lock ratified 2026-05-16 (warm Stone ramp rejected for product use).
 
 ### Shimmer skeleton — Roadmap-only (2026-05-22 clarification)
 
-The §13 dot loader above is the canonical loading-boundary pattern for **all five** repos. Roadmap **also** carries a `.skeleton-shimmer` CSS rule and a paired `--paper-bone` (#ebebec, ~L*92) trough token in its own `globals.css`, used inside the curation surface for in-flow row skeletons. This is intentional and Roadmap-only — the other four repos do not (and as of 2026-05-22 should not) carry the shimmer rule or the `--paper-bone` token. If a future suite-wide skeleton pattern is reintroduced, the canonical pairing is trough `--paper-bone` at 0%/100% + peak `--paper-deep` (#f4f4f5, ~L*96) at 40-60% — a ~4 L* delta that reads as motion without flashing. Provenance: `roadmap/ELEVATION_C2_TICKET.md § SUITE-SKELETON-RECONCILE` (closed 2026-05-22 as not-applicable post-wordmark-loader pass).
+The §13 dot loader above is the canonical loading-boundary pattern for **every** repo. Roadmap **also** carries a `.skeleton-shimmer` CSS rule and a paired `--paper-bone` (#ebebec, ~L*92) trough token in its own `globals.css`, used inside the curation surface for in-flow row skeletons. This is intentional and Roadmap-only — the other repos do not (and as of 2026-05-22 should not) carry the shimmer rule or the `--paper-bone` token. If a future suite-wide skeleton pattern is reintroduced, the canonical pairing is trough `--paper-bone` at 0%/100% + peak `--paper-deep` (#f4f4f5, ~L*96) at 40-60% — a ~4 L* delta that reads as motion without flashing. Provenance: `roadmap/ELEVATION_C2_TICKET.md § SUITE-SKELETON-RECONCILE` (closed 2026-05-22 as not-applicable post-wordmark-loader pass).
 
 ### Loading canon amendments (2026-07-01 review)
 
 Ratified by the loading review (ten moments, one system — review room at `/hq/loading-review`, decision record `content/hq/decisions/loading-canon-2026-07.md`):
 
-1. **10px is the single dot authority.** The D8 remediation (2026-05-18, 10px→12px "perceptibility floor") is superseded — it forked the canon from §13.3's derivation, which ties the boundary dot to the wordmark ceiling `min(0.16em, 10px)`. `--load-dot-size` is 10px in all five repos; SuiteLoader inline fallbacks match; the SuiteLoader identity hash was resealed.
-2. **Visible loader names are `notes`, `tasks`, `timeline`, `signal` only.** Never `roadmap` or `analytics` (purged from the Timeline and Signal boot loaders this pass).
+1. **10px is the single dot authority.** The D8 remediation (2026-05-18, 10px→12px "perceptibility floor") is superseded — it forked the canon from §13.3's derivation, which ties the boundary dot to the wordmark ceiling `min(0.16em, 10px)`. `--load-dot-size` is 10px in every repo; SuiteLoader inline fallbacks match; the SuiteLoader identity hash was resealed.
+2. **Visible loader names.** `tasks` and `timeline` are valid; never `roadmap` or `analytics` (purged from the boot loaders this pass).
 3. **Cross-product handoff: source press ≤120ms, never delays navigation.** `suiteJump` holds 120ms, not 380ms. The destination's boundary owns the arrival.
-4. **Long-wait escalation is boot-only and honest.** After a real ~5s timer, one calm line ("Opening the workspace / the timeline / the briefing / the notebook") appears with `role="status"` + `aria-live="polite"`, outside the aria-hidden decorative mark. No extra animation. Never on local region fetches.
+4. **Long-wait escalation is boot-only and honest.** After a real ~5s timer, one calm line ("Opening the workspace / the timeline") appears with `role="status"` + `aria-live="polite"`, outside the aria-hidden decorative mark. No extra animation. Never on local region fetches.
 5. **Wordmark boot loaders (the cold `/app` entry moment) may animate** — letters rise 280ms, dot lands 360ms, then the product's wait-safe gesture only while waiting. §13.5's "no animation" continues to govern the *root* Layer-0 boundary, which stays a static quiet dot.
 6. **Root fixed-overlay boundaries stay deliberate.** Studio's SEV-0 record (stuck root Suspense fallback covering every page) means new root `loading.tsx` overlays are added only with per-repo browser verification, not by contract default.
 
@@ -455,18 +444,18 @@ Ratified by the loading review (ten moments, one system — review room at `/hq/
 
 ---
 
-## 14 · Suite shell and auth-aware switcher (canonical spec — all five repos)
+## 14 · Suite shell and auth-aware switcher (canonical spec — every repo)
 
-**Authored 2026-05-18. This section is the contract that Tasks, Notes, Analytics, and Roadmap implement against. Copy the spec exactly; do not diverge. Studio is the reference implementation.**
+**Authored 2026-05-18. This section is the contract that every product repo, including Tasks and Roadmap, implements against. Copy the spec exactly; do not diverge. Studio is the reference implementation.**
 
 > **AMENDMENT 2026-05-19 — the authed switcher is always-visible pills, not a popover.**
 > The original §14 specified the cross-product switcher as a *dropdown behind
 > the "signal studio." text trigger* (the `SuiteLauncher` popover). In authed
-> app context this proved a discoverability failure: zero of the four products
-> are visible until the operator finds and clicks a faint text label. The
-> authed switcher is now an **always-visible 4-product pill row** —
+> app context this proved a discoverability failure: none of the products
+> were visible until the operator finds and clicks a faint text label. The
+> authed switcher is now an **always-visible product pill row** —
 > `SuiteSwitcher` in `src/components/layout/suite-switcher-pills.tsx`,
-> copied **byte-identical** into all five repos (only the `current` prop
+> copied **byte-identical** into every repo (only the `current` prop
 > differs; omit `current` and pass `showUmbrella={false}` on the umbrella
 > launcher). It carries the umbrella anchor exactly once, the dot-morph
 > transition, hover-prefetch, and origin preconnect. It is portable
@@ -485,8 +474,8 @@ Ratified by the loading review (ten moments, one system — review room at `/hq/
 > indigo gesture dot + a faint wash. Deferred polish (named, not silently
 > dropped): the retired `product-pills.tsx` had a gliding rest-state dot;
 > porting it into the byte-identical canonical component is optional future
-> refinement, held back here because it cannot be pixel-verified across five
-> repos in one pass.
+> refinement, held back here because it cannot be pixel-verified across every
+> repo in one pass.
 
 ### Problem
 
@@ -497,7 +486,7 @@ When a user is signed in, every product currently renders its public marketing h
 Every redirect decision defers to the Layer 0 per-product route allowlist. The allowlist is the binding contract; this spec references it, not duplicates it. Implement the redirect in `src/middleware.ts` (Next.js 16 middleware location; not `src/proxy.ts` unless the repo already uses that name for Clerk middleware).
 
 - **M routes** (marketing) — authed user → 307 to that product's app entry.
-- **C routes** (content: published roadmaps, shared briefings, brand assets) — never redirected. Reachable by everyone, signed in or not. A miscategorised C route detonates the no-auth-for-viewers promise.
+- **C routes** (content: published roadmaps, brand assets) — never redirected. Reachable by everyone, signed in or not. A miscategorised C route detonates the no-auth-for-viewers promise.
 - **A routes** (app) — the authed destination; never redirected.
 - **X routes** (infra) — `/api/*`, `/hq/*`, OG images, feeds, sitemaps, robots; never touched.
 
@@ -511,11 +500,11 @@ Every authed **app surface** mounts a byte-identical top chrome. The exact visua
 └─────────────────────────────────────────────────────────────┘
 ```
 
-- **Left slot — breadcrumb:** `signal studio.` (the umbrella wordmark, lowercase with period, indigo dot, links to `https://signalstudio.ie`) + a `/` separator in `var(--ink-ghost)` + the product mark in `var(--ink-soft)` (e.g. `tasks`, `roadmap`, `notes`, `analytics` — lowercase, no period/middot in this breadcrumb context).
+- **Left slot — breadcrumb:** `signal studio.` (the umbrella wordmark, lowercase with period, indigo dot, links to `https://signalstudio.ie`) + a `/` separator in `var(--ink-ghost)` + the product mark in `var(--ink-soft)` (e.g. `tasks`, `roadmap` — lowercase, no period/middot in this breadcrumb context).
 - **Right slot — controls:** the cross-product switcher dropdown (label "Products" or the current product name — see below) + the account menu (Clerk `<UserButton />`).
 - **Height:** `h-14` (56px). Sticky top-0, `z-40`. Backdrop blur: `backdrop-blur-md`. Background: `color-mix(in srgb, var(--bg) 85%, transparent)`. Hairline border bottom on scroll: `1px solid var(--border-soft)`, transparent at rest — same transition as studio's `SiteNav`.
 - **Max width:** `80rem` (app content width per §4), `px-6` padding.
-- **Positional identity:** the chrome is identical in pixel geometry across all five products. A cross-product jump swaps only the body; the chrome appears not to move. This is the "feels like one app" mechanism.
+- **Positional identity:** the chrome is identical in pixel geometry across every product. A cross-product jump swaps only the body; the chrome appears not to move. This is the "feels like one app" mechanism.
 - **Honest ceiling (state in code comments):** this is *perceived* continuity. A hard document navigation still occurs between subdomains. True cross-product SPA is ruled out by the locked no-monorepo and no-DB-merge decisions. The correct implementation note is: "perceived continuity, not a true SPA."
 
 ### Auth-aware switcher
@@ -526,13 +515,9 @@ The switcher dropdown has two modes based on auth state.
 - Trigger label: `Products` (or current product word if space-constrained at mobile).
 - Each product entry deep-links to that product's **app entry**, not its marketing homepage:
   - Tasks → `https://tasks.signalstudio.ie/app`
-  - Notes → `https://notes.signalstudio.ie/app`
-  - Analytics → `https://analytics.signalstudio.ie/app`
   - Roadmap → `https://roadmap.signalstudio.ie/app`
 - Each item shows an **app-context label** (not a marketing tagline):
   - Tasks: "Open the workspace"
-  - Notes: "Open the notebook"
-  - Analytics: "Open the briefing"
   - Roadmap: "Open the roadmap"
 - The current product is indicated (bold or a subtle active state) but is still a tappable link (useful to reset to app home within the product).
 - Studio entry: "Back to Signal Studio" → `https://signalstudio.ie` (the suite launcher if authed, the hero if unauthed — the redirect handles it).
@@ -589,7 +574,7 @@ if (isAuthed && !isPreview && MARKETING_ROUTES.has(pathname)) {
 Studio has no end-user product app. Its authed destination is the **suite launcher** — the existing cross-product switcher rendered as a full page.
 
 - **Route:** `/` (authed variant). Same URL, different render. The middleware (or a server component auth check) determines which variant to return.
-- **Content:** "Jump back in" header + a 2×2 grid of product cards (same four products, operator-directed order 2026-05-18: Notes → Tasks → Roadmap → Analytics). Each card: product wordmark + app-context label ("Open the notebook", "Open the workspace", etc.) + a right-arrow. Card links go to app entries (as in authed switcher above). Below the grid: the account menu inline or a "Sign out" text link via Clerk.
+- **Content:** "Jump back in" header + a grid of product cards, one per current product. Each card: product wordmark + app-context label ("Open the workspace", "Open the roadmap", etc.) + a right-arrow. Card links go to app entries (as in authed switcher above). Below the grid: the account menu inline or a "Sign out" text link via Clerk.
 - **Chrome:** mounts the persistent top chrome from this spec (§14 above). Left slot shows `signal studio.` only (no `/ product` — the launcher IS studio). Right slot: switcher + account menu.
 - **Unauthed `/`:** unchanged marketing hero. The middleware passes through; `page.tsx` renders `<RevealHero />` etc. as today.
 - **Brand voice on new copy:** "Jump back in." is the only heading. No marketing copy on the launcher. No taglines. No "Get started." One verb per card. This is a utility surface, not a selling surface.
@@ -661,11 +646,11 @@ if (isAuthed && !isPreview) {
 
 ### Per-product M route lists (implementing repos)
 
-Each product repo defines its own `MARKETING_PATHS` set matching the Layer 0 allowlist for that product. The redirect target is always that product's own app entry (not studio). Tasks/Notes/Analytics redirect to `/app`. Roadmap redirects to `/app` (the owner's workspace). None of the products' middlewares should redirect to studio — they redirect within their own subdomain.
+Each product repo defines its own `MARKETING_PATHS` set matching the Layer 0 allowlist for that product. The redirect target is always that product's own app entry (not studio). Tasks redirects to `/app`. Roadmap redirects to `/app` (the owner's workspace). None of the products' middlewares should redirect to studio — they redirect within their own subdomain.
 
 ### Verification gates (all repos before merge)
 
-1. Authed request to a **C** route returns the public view (HTTP 200), not a redirect. Test `roadmap.signalstudio.ie/the-wedding`, an analytics shared briefing, `signalstudio.ie/brand`. This is the single most critical test.
+1. Authed request to a **C** route returns the public view (HTTP 200), not a redirect. Test `roadmap.signalstudio.ie/the-wedding` and `signalstudio.ie/brand`. This is the single most critical test.
 2. Authed request to an **M** route (e.g. `signalstudio.ie/`, `tasks.signalstudio.ie/`) renders the app surface, not marketing.
 3. Unauthed request to an **M** route renders marketing — no redirect, no auth wall.
 4. Product nav renders **no** "Sign in" or "Start for free" string when the user is authed.
@@ -675,25 +660,25 @@ Each product repo defines its own `MARKETING_PATHS` set matching the Layer 0 all
 
 ### Canonical product marketing header (v1, 2026-06-02)
 
-One spec, all four product marketing surfaces. The umbrella (`signalstudio.ie`)
+One spec, every product marketing surface. The umbrella (`signalstudio.ie`)
 is the visual reference; products carry a breadcrumb + wider container because
 they sit one level down and need cross-product reach.
 
-- **Container.** `mx-auto flex h-14 w-full max-w-[1240px] items-center justify-between px-6`. (Analytics was `max-w-[80rem]` — corrected.)
-- **Left lockup.** `SuiteLauncher current=<product>` + `/` separator (`var(--ink-faint)`, 12px) + `<Wordmark size="md" />`. No size variants — analytics' `0.9375rem` corrected to `md`.
-- **Breadcrumb dot.** Static indigo `#4f46e5`, tight to the wordmark. Per-product motion gestures (caret/pulse/sweep/tick) live ONLY in the big hero wordmark — never the nav chrome. (Notes' breadcrumb dot was running the caret blink; corrected to static.)
+- **Container.** `mx-auto flex h-14 w-full max-w-[1240px] items-center justify-between px-6`.
+- **Left lockup.** `SuiteLauncher current=<product>` + `/` separator (`var(--ink-faint)`, 12px) + `<Wordmark size="md" />`. No size variants.
+- **Breadcrumb dot.** Static indigo `#4f46e5`, tight to the wordmark. Per-product motion gestures (pulse/sweep) live ONLY in the big hero wordmark — never the nav chrome.
 - **Nav links.** `text-[13px] text-ink-soft`, `gap-7`, `hover:text-ink`. Labels are product-specific (real routes) — the spec governs treatment, not the label set. `Pricing` points at the umbrella.
-- **Sign in.** ALWAYS present when unauthed — a visible affordance, never a gate. Public scanning stays fully open; the user signs in when *they* decide, and knows where to click. Canonical treatment: `rounded-full px-3.5 py-1.5 text-[13px] font-medium text-ink-soft hover:text-ink`. Replaced by the account menu (`UserButton`) when authed (see "Kill the false Sign in"). Analytics and Notes were missing it entirely; added. Notes renders the affordance in its own register (protected aesthetic, §11) rather than the suite pill.
+- **Sign in.** ALWAYS present when unauthed — a visible affordance, never a gate. Public scanning stays fully open; the user signs in when *they* decide, and knows where to click. Canonical treatment: `rounded-full px-3.5 py-1.5 text-[13px] font-medium text-ink-soft hover:text-ink`. Replaced by the account menu (`UserButton`) when authed (see "Kill the false Sign in").
 
 ### Cross-product pivot arrows (v1, 2026-06-02)
 
 `SuiteArrows` — ghost edge chevrons that walk the intended workflow:
-`notes → tasks → roadmap → analytics` (capture → execute → plan → measure).
+`tasks → roadmap` (execute → plan).
 
-- **Endpoints terminal, no wrap.** Notes = forward only; analytics = back only; tasks/roadmap = both.
+- **Endpoints terminal, no wrap.** The first product is forward only; the last is back only.
 - **Treatment.** Fixed, vertically centred, screen edges. ~24% opacity at rest; rise to full + reveal destination wordmark (with indigo dot) on hover/focus. Neighbour `prefetch`ed on intent. Desktop `←/→` mirror the arrows (suppressed in form fields). Hidden below 860px — the `SuiteLauncher` covers mobile cross-nav.
 - **Cross-subdomain.** Each jump is a real navigation between product subdomains; the prefetch hint keeps the warm-cache path instant. The umbrella is the hub (reached via breadcrumb), not a station in the cycle.
-- **Source.** One component, copied byte-identical into all four product repos (`src/components/suite-arrows.tsx`); order + URLs derive from `@/lib/product-urls`.
+- **Source.** One component, copied byte-identical into every product repo (`src/components/suite-arrows.tsx`); order + URLs derive from `@/lib/product-urls`.
 
 ---
 
