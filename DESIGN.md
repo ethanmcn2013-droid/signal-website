@@ -1,24 +1,22 @@
 # Signal Studio · DESIGN.md
 
-> **⚠️ DEPRECATED — superseded by Signal Design System 2.0 (2026-07-02).**
-> The canonical system now lives in the `signal-design-system` repo (`@signal/ds`): docs in `docs/`, tokens in `tokens/tokens.css`. This file describes the v1 lock (2026-05-13) and is kept as history only — where it disagrees with @signal/ds 2.0, the new system wins. Do not extend this file.
+> **Retired history.** The design canon is `../brand/DESIGN.md` in the workspace repo. This file describes the v1 lock (2026-05-13), when Signal Studio was a suite of separate products (Tasks, Roadmap, Studio). Where it disagrees with the canon, the canon wins. Do not extend this file.
 
 **Agent-readable design system for the Signal Studio suite.**
 
 This file is the consumable subset of [`BRAND.md`](./BRAND.md) for AI agents (Claude Code, Codex, Stitch, any DESIGN.md-aware tool). It contains tokens, primitives, and refusals — *not* positioning or voice strategy. For the strategic register, read BRAND.md first. When the two conflict, BRAND.md wins; fix this file to match.
 
-Same family across every product repo, including Studio (umbrella), Tasks and Roadmap. Differentiation comes from one per-product gesture, not from colour or typography variation.
+The suite of separate product repos and subdomains below (Tasks, Roadmap) is history. Today there is one app, described in section 1.
 
 ---
 
 ## 1 · Identity
 
-Product line (founder, 14 Dec 2026): Notes is retired, and Signal is no longer an analytics product. Do not describe either as a current product.
+Signal Studio is project management for weddings, launching on 1 March 2027: Home, Analytics, Files, Projects, Tasks (Board, List, Calendar), Timeline and the Wedding hub's Guest list. Analytics is never called Signal, and Notes is not a product. The canon, with each section's purpose and the experience bar, is `../brand/DESIGN.md`, Product.
 
-- **Name:** Signal Studio. The wordmark is `signal studio.` (lowercase, with period). In running body copy use `Signal Studio` (title case) for the umbrella.
-- **Product names (operator decision 2026-06-22):** in product lists, footers, nav, and wordmarks, product names are bare words, for example `Tasks` and `Timeline`, with no `Signal` prefix. Reserve the full `Signal Tasks` form for prose that needs to disambiguate from the generic word. `Signal Studio` stays for the umbrella; never write `Signal` alone to mean the suite.
-- **Student pricing (operator decision 2026-06-22):** the student rate is **€9.99 a year**, not free. Verify with any student email (honour system); `.edu` is not required. Never say "free for students" or "two years".
-- **Headline (umbrella):** `Cut through the noise.`
+- **Name:** always `Signal Studio`, never `Signal` alone. The lowercase `signal studio.` wordmark is retired; the lockup is the ring-and-dot mark plus `Signal Studio`.
+- **Section names:** bare words, for example `Tasks` and `Timeline`, with no `Signal` prefix.
+- **Headline (umbrella):** `Project management for weddings.`
 - **Operating principle:** `Everything important. Nothing distracting.`
 - **Suite tagline (locked):** `Clarity, not configuration.`
 - **Reference register:** Apple, Linear, Arc, Notion Calendar, Raycast.
