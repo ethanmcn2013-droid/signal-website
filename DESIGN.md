@@ -12,7 +12,7 @@ The suite of separate product repos and subdomains below (Tasks, Roadmap) is his
 
 ## 1 · Identity
 
-Signal Studio is project management for weddings, launching on 1 March 2027: Home, Analytics, Files, Projects, Tasks (Board, List, Calendar), Timeline and the Wedding hub's Guest list. Analytics is never called Signal, and Notes is not a product. The canon, with each section's purpose and the experience bar, is `../brand/DESIGN.md`, Product.
+Signal Studio is project management for weddings: Home, Analytics, Files, Projects, Tasks (Board, List, Calendar), Timeline and the Wedding hub's Guest list. Analytics is never called Signal, and Notes is not a product. The canon, with each section's purpose and the experience bar, is `../brand/DESIGN.md`, Product.
 
 - **Name:** always `Signal Studio`, never `Signal` alone. The lowercase `signal studio.` wordmark is retired; the lockup is the ring-and-dot mark plus `Signal Studio`.
 - **Section names:** bare words, for example `Tasks` and `Timeline`, with no `Signal` prefix.
