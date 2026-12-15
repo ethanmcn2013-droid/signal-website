@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { LANDING_ONLY, LANDING_ONLY_SECTIONS, LANDING_ONLY_SOURCE } from "./src/lib/landing-only";
+import { TIMELINE_SHOWCASE_URL } from "./src/lib/product-urls";
 
 /**
  * ── Security headers (Plan 4.1) ────────────────────────────────────
@@ -32,6 +33,11 @@ const turnstile = "https://challenges.cloudflare.com";
 // outlives its script is a re-entry point, not documentation. See
 // docs/ANALYTICS.md for the decision and what measurement remains.
 
+// The landing page frames the live Timeline showcase, a page of the app (src/lib/product-urls.ts:
+// TIMELINE_SHOWCASE_URL). The app's origin is always allowed; wherever the showcase is configured to
+// be served from is allowed with it, which in development is the app's local server and nothing else.
+const showcaseFrames = [...new Set(["https://app.signalstudio.ie", new URL(TIMELINE_SHOWCASE_URL).origin])].join(" ");
+
 const csp = [
   `default-src 'self'`,
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://va.vercel-scripts.com ${clerkHosts} ${turnstile}`,
@@ -39,7 +45,7 @@ const csp = [
   `img-src 'self' data: blob: https:`,
   `font-src 'self' data:`,
   `connect-src 'self' https://va.vercel-scripts.com ${clerkHosts}`,
-  `frame-src 'self' ${turnstile}`,
+  `frame-src 'self' ${turnstile} ${showcaseFrames}`,
   `worker-src 'self' blob:`,
   `frame-ancestors 'none'`,
   `base-uri 'self'`,
