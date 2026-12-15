@@ -588,7 +588,7 @@ function Tour() {
                   <rect x="2.5" y="5.25" width="7" height="5" rx="1.25" />
                   <path d="M4 5.25V4a2 2 0 0 1 4 0v1.25" />
                 </svg>
-                app.signalstudio.ie
+                signalstudio.ie
               </span>
             </div>
             <div className="wt-box" ref={boxRef} aria-hidden="true" data-ready={ready ? "" : undefined}>
