@@ -21,4 +21,4 @@ export const LANDING_ONLY_SECTIONS = ["pricing", "waitlist", "venues"] as const;
  * a file that is not there gets a 404 and not the home page.
  */
 export const LANDING_ONLY_SOURCE =
-  "/:path((?!api(?:/|$)|hq(?:/|$)|_next(?:/|$)|\\.well-known(?:/|$)|(?:privacy|terms)$|brand/business-loan-pack-2026\\.html$|landing/gift/gift-film\\.html$|landing/wedding-tour/player\\.html$|(?:robots\\.txt|sitemap\\.xml|manifest\\.webmanifest|icon[1-4]?|apple-icon|opengraph-image|about/opengraph-image|twitter-image)$|.*\\.(?:svg|png|jpe?g|gif|webp|avif|woff2?|ttf|eot|ico|css|js|map|mp4|webm)$).+)";
+  "/:path((?!api(?:/|$)|hq(?:/|$)|_next(?:/|$)|\\.well-known(?:/|$)|(?:privacy|terms)$|brand/business-loan-pack-2026\\.html$|landing/gift/gift-film\\.html$|landing/wedding-tour/live/index\\.html$|(?:robots\\.txt|sitemap\\.xml|manifest\\.webmanifest|icon[1-4]?|apple-icon|opengraph-image|about/opengraph-image|twitter-image)$|.*\\.(?:svg|png|jpe?g|gif|webp|avif|woff2?|ttf|eot|ico|css|js|map|mp4|webm)$).+)";

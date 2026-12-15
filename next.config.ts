@@ -389,8 +389,8 @@ const nextConfig: NextConfig = {
         ),
       },
       {
-        // The home page frames the wedding tools film's own page, same-origin (scenes/wedding-tour.tsx).
-        source: "/landing/wedding-tour/player.html",
+        // The home page frames the live wedding tools tour, same-origin (scenes/wedding-tour.tsx).
+        source: "/landing/wedding-tour/live/index.html",
         headers: securityHeaders.map((h) =>
           h.key === "X-Frame-Options"
             ? { ...h, value: "SAMEORIGIN" }
