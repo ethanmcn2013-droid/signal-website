@@ -5,11 +5,12 @@
  * The section is one of the page's own: its .sec rhythm, .wrap, .eyebrow, .h2 and .sub, the hero board's
  * window (line, 18px corners, the page's shadow) and the motion kit's clock. Only what is new is here.
  *
- * Three layouts, by how large the product can be shown (its body text is 13px; 0.72 keeps it near 9.5px):
- *   912px and wider   the wide frame (1200 x 750) at 0.72 or more, caption and transport under it. The
- *                     stage is as wide as keeps all three inside one screen under the header (--wt-w),
- *                     never under 879px (0.73: 13px shown at 9.5px) and never over the product's own 1200px.
- *   700px to 911px    the phone frame (390 x 760) in a quiet outline, caption and chapters beside it.
+ * Three layouts:
+ *   1081px and wider  the window, sized and placed exactly as the Timeline's window in the venue gift
+ *                     section (gift-timeline.css): the product laid out at 1440 x 900 under a 36px bar, as
+ *                     wide as keeps it in one screen under the header (--wt-w), never under 1040px, in the
+ *                     same 1440px column with 72px sides, 48px under the heading.
+ *   700px to 1080px   the phone frame (390 x 760) in a quiet outline, caption and chapters beside it.
  *   under 700px       the phone frame, caption and transport under it, sized so that all of it stands
  *                     clear of the page's fixed Join bar on one screen (--wt-ph).
  * The box inside the window keeps the product's shape before anything has loaded: the picture and then
@@ -18,9 +19,14 @@
 
 .ss #tools {
   padding-bottom: 136px;
-  --wt-fw: 1200;
-  --wt-fh: 750;
-  --wt-w: min(100%, 1200px, max(879px, calc((100svh - var(--hdr-h, 72px) - 212px) * 1.6)));
+  --wt-fw: 1440;
+  --wt-fh: 900;
+  /* The Timeline window's own rule (gift-timeline.css, --tl-w). */
+  --wt-w: min(100%, max(1040px, calc((100svh - var(--hdr-h, 72px) - 36px - 48px) * 1.6)));
+}
+@media (min-width: 1081px) {
+  /* The Timeline's column: 1440 at most, 72px each side. */
+  .ss #tools > .wrap { max-width: 1440px; padding: 0 72px; }
 }
 .ss #tools .wt-head { max-width: 760px; margin: 0 auto; text-align: center; }
 .ss #tools .wt-head .eyebrow { margin-bottom: 16px; }
@@ -29,7 +35,7 @@
 .ss #tools .wt-head .sub { max-width: 50ch; margin: 16px auto 0; }
 
 /* ── The stage ──────────────────────────────────────────────────────────── */
-.ss #tools .wt-fig { width: var(--wt-w); margin: 56px auto 0; }
+.ss #tools .wt-fig { width: var(--wt-w); margin: 48px auto 0; }
 .ss #tools .wt-win {
   position: relative;
   border: 1px solid var(--line);
@@ -200,8 +206,8 @@
 
 .ss #tools .wt-note { margin-top: 20px; font-size: 13px; line-height: 20px; text-align: center; text-wrap: balance; color: var(--ink-3); }
 
-/* ── Under 912px: the product's real phone layout, in a quiet outline (no notch, no buttons) ───────── */
-@media (max-width: 911px) {
+/* ── To 1080px: the product's real phone layout, in a quiet outline (no notch, no buttons) ───────── */
+@media (max-width: 1080px) {
   .ss #tools {
     --wt-fw: 390;
     --wt-fh: 760;
@@ -215,8 +221,8 @@
   .ss #tools .wt-box { border-radius: 33px; }
 }
 
-/* 700px to 911px: the phone on the left; its caption, chapters, button and note in a column beside it. */
-@media (min-width: 700px) and (max-width: 911px) {
+/* 700px to 1080px: the phone on the left; its caption, chapters, button and note in a column beside it. */
+@media (min-width: 700px) and (max-width: 1080px) {
   .ss #tools .wt-fig {
     display: grid;
     grid-template-columns: var(--wt-pw) minmax(0, 1fr);

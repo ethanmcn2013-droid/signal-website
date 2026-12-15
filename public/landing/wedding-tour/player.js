@@ -2,7 +2,7 @@
  * The wedding tools tour as a film, for the home page to frame (scenes/wedding-tour.tsx).
  *
  * The film is a recording of the real tools playing their own script on the sample wedding, in four
- * versions: tour-<light|dark>-<1200|390>.mp4, with the times its fourteen beats begin kept below. This page plays one of them and speaks to the page that frames it:
+ * versions: tour-<light|dark>-<1440|390>.mp4, with the times its fourteen beats begin kept below. This page plays one of them and speaks to the page that frames it:
  *
  *   it says   { type: "wedding-tour", event: "ready" | "beat" | "playing" | "paused" | "ended", beat, total, tool }
  *   it hears  { type: "wedding-tour", command: "play" | "pause" | "replay" | "seek", tool? }
@@ -15,7 +15,7 @@
   if (window.parent === window) return;
   var q = new URLSearchParams(location.search);
   var theme = q.get("theme") === "dark" ? "dark" : "light";
-  var width = window.innerWidth < 600 ? 390 : 1200;
+  var width = window.innerWidth < 600 ? 390 : 1440;
   var slow = Number(q.get("slow"));
   var base = "tour-" + theme + "-" + width;
   var video = document.getElementById("film");
@@ -108,7 +108,7 @@
   });
 
   // When each of the fourteen beats begins in each film, in seconds (measured as it was recorded).
-  var BEATS = {"tour-light-1200":[0.039,0.904,2.287,6.554,9.292,11.853,13.137,15.738,18.003,23.288,28.605,29.92,33.104,38.486],"tour-dark-1200":[0.037,0.904,2.286,6.552,9.338,11.902,13.186,15.804,18.068,23.356,28.672,30.002,33.171,38.587],"tour-light-390":[0.035,1.242,2.941,7.641,10.754,13.04,14.691,17.813,19.325,23.626,28.592,30.372,33.175,37.893],"tour-dark-390":[0.039,1.253,2.952,7.618,10.717,12.984,14.635,17.823,19.359,23.72,28.705,30.483,33.454,38.187]};
+  var BEATS = {"tour-light-1440":[0.072,0.935,2.35,6.784,9.562,11.865,13.167,15.804,18.081,23.402,28.702,30.032,33.268,38.7],"tour-light-390":[0.067,1.286,3.033,7.716,10.813,13.132,14.783,17.936,19.434,23.735,28.7,30.481,33.387,38.509],"tour-dark-1440":[0.082,0.942,2.341,6.776,9.546,11.84,13.123,15.758,18.039,23.349,28.629,29.941,33.176,38.625],"tour-dark-390":[0.062,1.275,3.005,7.706,10.803,13.122,14.773,17.933,19.424,23.741,28.707,30.487,33.395,38.478]};
   starts = BEATS[base];
   if (!starts || starts.length !== TOTAL) return say("ready", 0, true);
   var go = function () {
