@@ -51,62 +51,18 @@ function requireText(file, text, reason) {
 }
 
 requireText(
-  "src/app/pricing/page.tsx",
-  "getConsumerPricingPresentation",
-  "current pricing must consume the canonical customer-facing contract adapter",
-);
-requireText(
   "src/lib/commercial-terms.ts",
   "event.amountCents",
   "the pricing adapter must derive the Event amount from the canonical contract",
-);
-requireText(
-  "src/app/students/page.tsx",
-  'requireVerifiedAmount("student")',
-  "current Student price must consume the canonical verified amount",
-);
-forbid(
-  "src/app/pricing/page.tsx",
-  "€79",
-  "current Event copy must not contain the retired price",
-);
-forbid(
-  "src/app/pricing/page.tsx",
-  "€100",
-  "unresolved Pro annual pricing must not be advertised",
-);
-forbid(
-  "src/app/pricing/page.tsx",
-  "verified student email",
-  "Student verification is unresolved",
-);
-forbid(
-  "src/app/students/page.tsx",
-  "€49",
-  "Committee Workspace is not an authorised offer",
 );
 forbid(
   "src/app/weddings/page.tsx",
   "twelve months",
   "Venue-sponsored access is eighteen months",
 );
-forbid(
-  "src/app/venues/page.tsx",
-  "See every couple’s plan",
-  "sponsorship cannot promise private plan access",
-);
-forbid(
-  "src/app/venues/page.tsx",
-  "On track",
-  "the public example must not invent a composite state",
-);
 for (const file of [
   "src/components/home/home-hero.tsx",
   "src/components/home/home-closing.tsx",
-  "src/app/waitlist/page.tsx",
-  "src/app/waitlist/waitlist-line.tsx",
-  "src/app/students/page.tsx",
-  "src/app/press/page.tsx",
 ]) {
   forbid(file, "1 September 2026", "broad launch date is unresolved");
   forbid(file, "from 1 September", "staged access must not be clock-authorized");

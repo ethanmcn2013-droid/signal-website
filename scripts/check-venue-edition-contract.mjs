@@ -66,7 +66,6 @@ const currentCommercialSources = [
   "signal-growth/assets/year-one-asset-library.md",
   "signal-growth/outbound/venue-edition-A1-staged.md",
   "signal-growth/outbound/venue-edition-outreach.md",
-  "src/app/venues/page.tsx",
   "src/components/hq/marketing-deck.tsx",
   // src/lib/comparison-pages.ts was a commercial source until the
   // 2026-08-12 estate consolidation cut the five /compare pages. The

@@ -1,4 +1,3 @@
-import { LANDING_ONLY } from "@/lib/landing-only";
 import type { MetadataRoute } from "next";
 import { SIGNAL_TILE } from "@/lib/brand/suite-mark";
 import { SITE_DESCRIPTION } from "@/lib/site-description";
@@ -71,25 +70,6 @@ export default function manifest(): MetadataRoute.Manifest {
         purpose: "maskable",
       },
     ],
-    shortcuts: LANDING_ONLY ? [] : [
-      {
-        name: "Pricing",
-        short_name: "Pricing",
-        url: "/pricing",
-        description: "Free, Student, Pro and Enterprise, one clear comparison.",
-      },
-      {
-        name: "Join the waitlist",
-        short_name: "Waitlist",
-        url: "/waitlist",
-        description: "Leave your email. Access opens in small batches.",
-      },
-      {
-        name: "About",
-        short_name: "About",
-        url: "/about",
-        description: "Who builds Signal Studio, and how to reach us.",
-      },
-    ],
+    shortcuts: [],
   };
 }
