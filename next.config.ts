@@ -82,6 +82,12 @@ const dayThenRevalidate = [
   { key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" },
 ];
 /** The share card carries its version in its filename. */
+/**
+ * The live film pages and their bundle change with each release but keep their names, so a browser
+ * holding a day-fresh copy kept showing the old walkthrough after a release (16 Dec 2026). These
+ * are always checked: an unchanged file is a cheap 304.
+ */
+const alwaysRevalidate = [{ key: "Cache-Control", value: "public, max-age=0, must-revalidate" }];
 const yearImmutable = [
   { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
 ];
@@ -361,6 +367,8 @@ const nextConfig: NextConfig = {
         headers: securityHeaders,
       },
       { source: "/landing/:path*", headers: dayThenRevalidate },
+      { source: "/landing/gift/gift-film.html", headers: alwaysRevalidate },
+      { source: "/landing/wedding-tour/live/:file(index\\.html|tour\\.js|tour\\.css)", headers: alwaysRevalidate },
       { source: "/favicon.ico", headers: dayThenRevalidate },
       { source: "/icon.svg", headers: dayThenRevalidate },
       { source: "/icon", headers: dayThenRevalidate },

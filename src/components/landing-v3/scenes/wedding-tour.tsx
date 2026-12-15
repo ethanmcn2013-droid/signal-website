@@ -109,8 +109,10 @@ const ASKED_AT = 0.25;
 /** How long the frame has to say it is ready. */
 const READY_WAIT = 8000;
 
+/** Bumped with each release of the live bundle (also on tour.js and tour.css in its index.html). */
+export const TOUR_VERSION = "2026-12-16";
 export const tourSrc = (origin: string, theme: Theme, slow: number) =>
-  `${origin}/landing/wedding-tour/live/index.html?theme=${theme}${slow > 1 ? `&slow=${slow}` : ""}`;
+  `${origin}/landing/wedding-tour/live/index.html?v=${TOUR_VERSION}&theme=${theme}${slow > 1 ? `&slow=${slow}` : ""}`;
 
 /**
  * How long each beat ran when last measured (ms, 14 December 2026, the wide and phone tours averaged).
