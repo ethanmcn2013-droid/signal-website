@@ -3,9 +3,17 @@
  * Hand-placed, not from the canvas port.
  *
  * The frame is the app's own page (see gift-timeline.tsx). It is laid out at its own size, 1440 x 900
- * in the window and 390 x 720 in the phone, and scaled to its box by --tl-s, which script sets from the
+ * in the window and 390 x 770 in the phone, and scaled to its box by --tl-s, which script sets from the
  * box's width. The box keeps the frame's proportions by itself, so the still and the frame fill the
  * same place and nothing moves when one takes over from the other.
+ *
+ * To 1080px the window is an iPhone: the drawing the section had before the showcase, kept measure for
+ * measure (a 390 x 844 screen, 12 of bezel and band, a 418 x 868 canvas with its keys). It is drawn in
+ * CSS alone, in --u, one unit of that canvas at the width the device has been given, so it is the right
+ * size before any script runs. The screen is the showcase's own white: a status bar of 54 with the
+ * island in it, the page (770), and 20 for the home indicator, so nothing of the page is under either.
+ * The page is another origin's and cannot tell the device its colour: when it goes dark for its player,
+ * the status bar and the indicator's strip stay the white of the page behind the player.
  */
 
 .ss #timeline { position: relative; }
@@ -45,6 +53,9 @@
 .ss #timeline .tl-poster { position: absolute; inset: 0; display: block; transition: opacity var(--m-land) var(--m-ease) calc(420ms * var(--m-slow)); }
 .ss #timeline .tl-poster img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
 .ss #timeline .tl-frame[data-live] .tl-poster { opacity: 0; pointer-events: none; }
+
+/* The iPhone's drawing is for the phone shape alone. */
+.ss #timeline .tl-ph { display: none; }
 
 /* On a touch screen the frame waits under a clear button, so a thumb scrolling the page passes over it. */
 .ss #timeline .tl-try { position: absolute; inset: 0; display: none; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; border-radius: inherit; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -87,10 +98,45 @@
   .ss #timeline .tl-figline { margin-top: 6px; }
   .ss #timeline .tl-fig { font-size: 96px; line-height: 96px; letter-spacing: -0.055em; }
 
-  .ss #timeline .tl-frame { align-self: center; box-sizing: border-box; width: min(100%, 410px); margin-top: 40px; padding: 9px; border-radius: 52px; background: var(--dk-fill); border-color: var(--dk-rule2); }
+  /* The device: the old drawing's canvas, 418 x 868, as wide as the column to 390px. */
+  .ss #timeline .tl-frame { --u: calc(100cqw / 418); --ph-ink: #0e0e12; container-type: inline-size; align-self: center; box-sizing: border-box; width: min(100%, 390px); aspect-ratio: 418 / 868; margin-top: 40px; padding: 0; overflow: visible; border: 0; border-radius: 0; background: none; }
+  .ss #timeline .tl-frame[data-keyed] { outline: none; }
+  .ss #timeline .tl-frame[data-keyed] .ph-band { outline: 2px solid var(--dk-acc); outline-offset: 3px; }
   .ss #timeline .tl-bar { display: none; }
-  .ss #timeline .tl-view { aspect-ratio: 390 / 720; border-radius: 42px; }
-  .ss #timeline .tl-live { width: 390px; height: 720px; }
+  .ss #timeline .tl-ph { display: block; pointer-events: none; }
+  .ss #timeline .ph-key { position: absolute; width: calc(var(--u) * 4); border-radius: calc(var(--u) * 2); background: linear-gradient(90deg, #17171b, #3b3b42 45%, #1c1c21); }
+  .ss #timeline .ph-key-a { left: 0; top: calc(var(--u) * 122); height: calc(var(--u) * 30); }
+  .ss #timeline .ph-key-b { left: 0; top: calc(var(--u) * 182); height: calc(var(--u) * 56); }
+  .ss #timeline .ph-key-c { left: 0; top: calc(var(--u) * 250); height: calc(var(--u) * 56); }
+  .ss #timeline .ph-key-d { right: 0; top: calc(var(--u) * 214); height: calc(var(--u) * 92); background: linear-gradient(270deg, #17171b, #3b3b42 45%, #1c1c21); }
+  .ss #timeline .ph-band { position: absolute; inset: 0 calc(var(--u) * 2); border-radius: calc(var(--u) * 60); background: linear-gradient(135deg, #55555d 0%, #26262b 22%, #3a3a41 50%, #1b1b20 78%, #44444b 100%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14), inset 0 0 2px 1px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(0, 0, 0, 0.55), 0 calc(var(--u) * 44) calc(var(--u) * 70) calc(var(--u) * -34) rgba(8, 8, 14, 0.5), 0 calc(var(--u) * 18) calc(var(--u) * 30) calc(var(--u) * -18) rgba(8, 8, 14, 0.34); }
+  .ss #timeline .ph-bezel { position: absolute; inset: calc(var(--u) * 3) calc(var(--u) * 5); border-radius: calc(var(--u) * 57); background: #050507; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05); }
+  /* The bezel's lip sits over the screen's edge: the scaled page is its own layer, and at an odd scale the
+     browser cuts that layer a pixel outside the screen. Without the lip a row of the page shows there. */
+  .ss #timeline .ph-lip { position: absolute; inset: calc(var(--u) * 9.5) calc(var(--u) * 11.5); border: calc(var(--u) * 3) solid #050507; border-radius: calc(var(--u) * 50.5); pointer-events: none; }
+
+  /* The screen: 390 x 844, its corners concentric with the body's (60 less the 12 of bezel and band). */
+  .ss #timeline .tl-view { position: absolute; left: calc(var(--u) * 14); top: calc(var(--u) * 12); width: calc(var(--u) * 390); height: calc(var(--u) * 844); aspect-ratio: auto; border-radius: calc(var(--u) * 48); isolation: isolate; }
+  .ss #timeline .tl-live { top: calc(var(--u) * 54); width: 390px; height: 770px; }
+  .ss #timeline .tl-poster { inset: calc(var(--u) * 54) 0 calc(var(--u) * 20); }
+
+  /* What iOS draws on the screen, dark on the page's white: the status bar, the island, the home indicator. */
+  .ss #timeline .ph-status { position: absolute; left: 0; top: 0; width: 100%; height: calc(var(--u) * 54); color: var(--ph-ink); }
+  .ss #timeline .ph-time { position: absolute; left: 0; top: calc(var(--u) * 19); width: calc(var(--u) * 132); text-align: center; font-size: calc(var(--u) * 17); line-height: calc(var(--u) * 22); font-weight: 600; letter-spacing: -0.02em; }
+  .ss #timeline .ph-sys { position: absolute; left: calc(var(--u) * 258); top: calc(var(--u) * 24); display: flex; align-items: flex-end; justify-content: center; gap: calc(var(--u) * 6); width: calc(var(--u) * 132); height: calc(var(--u) * 12); }
+  .ss #timeline .ph-signal { display: flex; align-items: flex-end; gap: calc(var(--u) * 2); height: calc(var(--u) * 12); }
+  .ss #timeline .ph-signal i { display: block; width: calc(var(--u) * 3); border-radius: calc(var(--u) * 1); background: currentColor; }
+  .ss #timeline .ph-signal i:nth-child(1) { height: calc(var(--u) * 4); }
+  .ss #timeline .ph-signal i:nth-child(2) { height: calc(var(--u) * 6.5); }
+  .ss #timeline .ph-signal i:nth-child(3) { height: calc(var(--u) * 9); }
+  .ss #timeline .ph-signal i:nth-child(4) { height: calc(var(--u) * 12); }
+  .ss #timeline .ph-wifi { display: block; width: calc(var(--u) * 17); height: calc(var(--u) * 12); background: radial-gradient(circle at 50% 100%, currentColor 0 calc(var(--u) * 2.7), transparent calc(var(--u) * 3.2) calc(var(--u) * 4.9), currentColor calc(var(--u) * 5.4) calc(var(--u) * 7.6), transparent calc(var(--u) * 8.1) calc(var(--u) * 9.6), currentColor calc(var(--u) * 10.1) calc(var(--u) * 12), transparent calc(var(--u) * 12.4)); clip-path: polygon(50% 100%, 0 29%, 0 0, 100% 0, 100% 29%); }
+  .ss #timeline .ph-batt { position: relative; display: block; width: calc(var(--u) * 25); height: calc(var(--u) * 12); margin-right: calc(var(--u) * 2.5); border-radius: calc(var(--u) * 3.8); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 42%, transparent); }
+  .ss #timeline .ph-batt i { position: absolute; inset: calc(var(--u) * 2); border-radius: calc(var(--u) * 2); background: currentColor; }
+  .ss #timeline .ph-batt::after { content: ""; position: absolute; right: calc(var(--u) * -2.5); top: calc(var(--u) * 4); width: calc(var(--u) * 1.5); height: calc(var(--u) * 4); border-radius: 0 calc(var(--u) * 1) calc(var(--u) * 1) 0; background: color-mix(in srgb, currentColor 45%, transparent); }
+  .ss #timeline .ph-island { position: absolute; left: calc(var(--u) * 132); top: calc(var(--u) * 11); width: calc(var(--u) * 126); height: calc(var(--u) * 37); border-radius: calc(var(--u) * 19); background: #000; }
+  .ss #timeline .ph-island::after { content: ""; position: absolute; right: calc(var(--u) * 13); top: calc(var(--u) * 12.5); width: calc(var(--u) * 12); height: calc(var(--u) * 12); border-radius: 50%; background: radial-gradient(circle at 38% 36%, #27304a 0, #0d1020 42%, #05060b 70%); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.04); }
+  .ss #timeline .ph-home { position: absolute; left: calc(var(--u) * 128); bottom: calc(var(--u) * 8); width: calc(var(--u) * 134); height: calc(var(--u) * 5); border-radius: calc(var(--u) * 3); background: var(--ph-ink); }
   .ss #timeline .tl-cap { margin-top: 20px; }
   /* The link on a line of its own, tall enough for a thumb. */
   .ss #timeline .tl-open { display: flex; align-items: center; width: fit-content; min-height: 44px; margin-top: 4px; }

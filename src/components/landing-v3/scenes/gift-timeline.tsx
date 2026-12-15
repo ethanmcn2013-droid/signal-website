@@ -12,7 +12,9 @@
  *
  *   - One frame, two shapes. On a wide screen it is a browser window: the frame is laid out at
  *     1440 x 900 and scaled down to the window, so the page inside always has its desktop layout.
- *     To 1080px it is a phone: the frame is 390 x 720, where the showcase plays its phone script.
+ *     To 1080px it is an iPhone, the one this section has always drawn: the frame is its screen's page,
+ *     390 x 770 between the status bar and the home indicator, where the showcase plays its phone script. The device is drawn
+ *     in CSS and is decoration: it is hidden from assistive technology, its clock included.
  *     The showcase picks its script once, as it opens, so crossing between the two loads it again.
  *   - Lazy. The frame gets its address only as the section comes within a screen of view. Until the
  *     showcase is loaded and well in view (the same four tenths it waits for before it starts), a
@@ -33,7 +35,7 @@ export const SHOWCASE_SRC = TIMELINE_SHOWCASE_URL;
 /** The frame's own layout size in each shape, before it is scaled to its box. */
 export const SHAPES = {
   window: { width: 1440, height: 900, poster: "/landing/timeline/showcase-desktop.webp" },
-  phone: { width: 390, height: 720, poster: "/landing/timeline/showcase-phone.webp" },
+  phone: { width: 390, height: 770, poster: "/landing/timeline/showcase-phone.webp" },
 } as const;
 type Shape = keyof typeof SHAPES;
 /** Where the window gives way to the phone: the page's own stack breakpoint. */
@@ -47,6 +49,7 @@ export function GiftTimeline() {
   const { ref } = useScene<HTMLElement>({});
   const view = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
+  const still = useRef<HTMLElement>(null);
   /** Unknown until the page is live: the server sends the still alone. */
   const [shape, setShape] = useState<Shape | null>(null);
   const [near, setNear] = useState(false);
@@ -61,7 +64,9 @@ export function GiftTimeline() {
     const mq = window.matchMedia(PHONE_QUERY);
     const fit = () => {
       const s: Shape = mq.matches ? "phone" : "window";
-      if (el.clientWidth > 0) el.style.setProperty("--tl-s", (el.clientWidth / SHAPES[s].width).toFixed(5));
+      // The box's laid-out width, to the fraction: the phone's screen is rarely a whole number of pixels wide.
+      const w = Number.parseFloat(getComputedStyle(el).width);
+      if (w > 0) el.style.setProperty("--tl-s", (w / SHAPES[s].width).toFixed(5));
     };
     const pick = () => {
       setShape(mq.matches ? "phone" : "window");
@@ -79,10 +84,13 @@ export function GiftTimeline() {
     };
   }, []);
 
-  // Lazily: the frame gets its address as it comes within a screen of view. Then, is it well in view.
+  // Lazily: the frame gets its address as it comes within a screen of view. Then, is it well in view:
+  // measured on the still, which fills the frame's own place (in the phone that is less than the screen,
+  // which has the status bar above it and the home indicator below), so this sees what the showcase sees.
   useEffect(() => {
     const el = view.current;
-    if (!el) return;
+    const page = still.current;
+    if (!el || !page) return;
     const lazy = new IntersectionObserver(
       (entries) => {
         if (!entries.some((e) => e.isIntersecting)) return;
@@ -100,7 +108,7 @@ export function GiftTimeline() {
       { threshold: [LIVE_AT] },
     );
     lazy.observe(el);
-    well.observe(el);
+    well.observe(page);
     return () => {
       lazy.disconnect();
       well.disconnect();
@@ -230,6 +238,15 @@ export function GiftTimeline() {
                   signalstudio.ie/t/k7Qm2v
                 </span>
               </div>
+              {/* The iPhone, to 1080px: its keys, its band and its bezel, under the screen. */}
+              <span className="tl-ph" aria-hidden="true">
+                <span className="ph-key ph-key-a" />
+                <span className="ph-key ph-key-b" />
+                <span className="ph-key ph-key-c" />
+                <span className="ph-key ph-key-d" />
+                <span className="ph-band" />
+                <span className="ph-bezel" />
+              </span>
               <div className="tl-view" ref={view}>
                 <iframe
                   key={shape ?? "none"}
@@ -243,7 +260,7 @@ export function GiftTimeline() {
                     if (e.currentTarget.getAttribute("src")) setLoaded(true);
                   }}
                 />
-                <picture className="tl-poster">
+                <picture className="tl-poster" ref={still}>
                   <source media={PHONE_QUERY} srcSet={SHAPES.phone.poster} width={SHAPES.phone.width} height={SHAPES.phone.height} />
                   <img src={SHAPES.window.poster} width={SHAPES.window.width} height={SHAPES.window.height} alt="" loading="lazy" decoding="async" />
                 </picture>
@@ -257,7 +274,28 @@ export function GiftTimeline() {
                     frame.current?.focus({ preventScroll: true });
                   }}
                 />
+                {/* What iOS draws on the screen: the status bar, the island and the home indicator. */}
+                <span className="tl-ph" aria-hidden="true">
+                  <span className="ph-status">
+                    <span className="ph-time">9:41</span>
+                    <span className="ph-sys">
+                      <span className="ph-signal">
+                        <i />
+                        <i />
+                        <i />
+                        <i />
+                      </span>
+                      <span className="ph-wifi" />
+                      <span className="ph-batt">
+                        <i />
+                      </span>
+                    </span>
+                  </span>
+                  <span className="ph-island" />
+                  <span className="ph-home" />
+                </span>
               </div>
+              <span className="tl-ph ph-lip" aria-hidden="true" />
             </div>
 
             <p className="d-small tl-cap" data-m="fade" style={{ "--d": "320ms" } as CSSProperties}>

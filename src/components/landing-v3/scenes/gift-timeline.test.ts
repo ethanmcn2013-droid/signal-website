@@ -23,13 +23,36 @@ test("the timeline section frames the live showcase from the one configured addr
 
 test("the frame keeps its own layout and is scaled to its box", () => {
   assert.match(scene, /window: \{ width: 1440, height: 900,/);
-  assert.match(scene, /phone: \{ width: 390, height: 720,/);
+  assert.match(scene, /phone: \{ width: 390, height: 770,/);
   assert.match(scene, /PHONE_QUERY = "\(max-width: 1080px\)"/);
   assert.match(css, /\.tl-view \{[^}]*aspect-ratio: 1440 \/ 900;/);
   assert.match(css, /\.tl-live \{[^}]*width: 1440px; height: 900px;[^}]*transform: scale\(var\(--tl-s, 1\)\);/);
   const phone = css.slice(css.indexOf("@media (max-width: 1080px)"));
-  assert.match(phone, /\.tl-view \{[^}]*aspect-ratio: 390 \/ 720;/);
-  assert.match(phone, /\.tl-live \{ width: 390px; height: 720px; \}/);
+  assert.match(phone, /\.tl-live \{[^}]*width: 390px; height: 770px; \}/);
+});
+
+test("to 1080px the frame is the iPhone: its screen 390 x 844, drawn in CSS and hidden from assistive technology", () => {
+  const phone = css.slice(css.indexOf("@media (max-width: 1080px)"));
+  const u = (n: number) => `calc\\(var\\(--u\\) \\* ${n}\\)`;
+  // The old drawing's canvas, 418 x 868, measured in units of the width it is given: no script sizes it.
+  assert.match(phone, /\.tl-frame \{ --u: calc\(100cqw \/ 418\);[^}]*container-type: inline-size;[^}]*aspect-ratio: 418 \/ 868;/);
+  // The screen: 12 in from the body, its corners concentric with the body's (60 - 12 = 48).
+  assert.match(phone, new RegExp(`\\.ph-band \\{[^}]*border-radius: ${u(60)};`));
+  assert.match(phone, new RegExp(`\\.tl-view \\{[^}]*top: ${u(12)}; width: ${u(390)}; height: ${u(844)};[^}]*border-radius: ${u(48)};`));
+  // The page sits between the status bar (and so the island) and the home indicator: 54 + 770 + 20 = 844.
+  assert.match(phone, new RegExp(`\\.tl-live \\{ top: ${u(54)};`));
+  assert.match(phone, new RegExp(`\\.tl-poster \\{ inset: ${u(54)} 0 ${u(20)}; \\}`));
+  assert.match(phone, new RegExp(`\\.ph-status \\{[^}]*height: ${u(54)};`));
+  assert.match(phone, new RegExp(`\\.ph-home \\{[^}]*bottom: ${u(8)};[^}]*height: ${u(5)};`));
+  assert.match(phone, new RegExp(`\\.ph-island \\{[^}]*top: ${u(11)};[^}]*height: ${u(37)};[^}]*background: #000;`));
+  // None of it shows in the window, and none of it is read aloud: every piece sits under an aria-hidden .tl-ph.
+  assert.match(css, /\.ss #timeline \.tl-ph \{ display: none; \}/);
+  const pieces = [...scene.matchAll(/className="(ph-[a-z-]+)/g)];
+  assert.ok(pieces.length >= 12);
+  assert.equal(scene.match(/className="tl-ph[^"]*" aria-hidden="true"/g)?.length, 3);
+  assert.equal(scene.match(/className="tl-ph/g)?.length, 3);
+  // The still stands exactly where the page will: it is what "well in view" is measured on.
+  assert.match(scene, /well\.observe\(page\);/);
 });
 
 test("it loads lazily, with a still of the showcase in its place until it is ready and in view", () => {
