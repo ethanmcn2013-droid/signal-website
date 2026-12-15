@@ -5,7 +5,7 @@
  *
  * Two films of the real gift prototype, one under the other, as a hand-over down the page: the venue
  * gives a plan at its desk, then the couple open it. Each film is the prototype itself in film mode
- * (public/landing/gift/gift-film.html: the gift at 1440 x 900, scaled to its frame, a drawn pointer
+ * (public/landing/gift/gift-film.html: the gift at 1920 x 1080, scaled to its frame, a drawn pointer
  * pressing its real controls, a caption row under it, no sound), framed same-origin. Not a video.
  *
  *   - Each frame gets its src only as it comes within a screen of view (#side=...&pace=0.8&wait), and
@@ -30,7 +30,7 @@ export const FILM_SRC = "/landing/gift/gift-film.html";
 /** The reading pace: shorter holds and caption leads, the gift's own motion untouched. */
 export const FILM_PACE = 0.8;
 /** Bumped with each release of the film, so a copy a browser already holds is not reused. */
-export const FILM_VERSION = "2026-12-16";
+export const FILM_VERSION = "2026-12-16b";
 export const filmSrc = (side: Side) => `${FILM_SRC}?v=${FILM_VERSION}#side=${side}&pace=${FILM_PACE}&wait`;
 
 type Side = "venue" | "couple";

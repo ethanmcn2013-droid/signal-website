@@ -11,7 +11,7 @@
  * file gives focus back to the reader unless they put it in the frame themselves.)
  *
  *   - One frame, two shapes. On a wide screen it is a browser window: the frame is laid out at
- *     1440 x 900 and scaled down to the window, so the page inside always has its desktop layout.
+ *     1920 x 1080 (a 16:9 desktop screen) and scaled down to the window, so the page inside always has its desktop layout.
  *     To 1080px it is an iPhone, the one this section has always drawn: the frame is its screen's page,
  *     390 x 770 between the status bar and the home indicator, where the showcase plays its phone script. The device is drawn
  *     in CSS and is decoration: it is hidden from assistive technology, its clock included.
@@ -40,7 +40,7 @@ export const SHOWCASE_SRC = TIMELINE_SHOWCASE_URL;
 export const LIVE_FRAME = TIMELINE_SHOWCASE_LIVE;
 /** The frame's own layout size in each shape, before it is scaled to its box. */
 export const SHAPES = {
-  window: { width: 1440, height: 900, poster: "/landing/timeline/showcase-desktop.webp", film: "/landing/timeline/showcase-desktop.mp4" },
+  window: { width: 1920, height: 1080, poster: "/landing/timeline/showcase-desktop.webp?v=2026-12-16b", film: "/landing/timeline/showcase-desktop.mp4?v=2026-12-16b" },
   phone: { width: 390, height: 770, poster: "/landing/timeline/showcase-phone.webp", film: "/landing/timeline/showcase-phone.mp4" },
 } as const;
 type Shape = keyof typeof SHAPES;
