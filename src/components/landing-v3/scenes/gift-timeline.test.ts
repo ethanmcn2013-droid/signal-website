@@ -91,7 +91,7 @@ test("until the app serves the showcase, the section plays its own film and need
   assert.match(scene, /if \(LIVE_FRAME \|\| calm \|\| !loaded\) return;/);
   assert.match(scene, /else v\.pause\(\);/);
   assert.match(scene, /href=\{TIMELINE_DEMO_URL\}/);
-  const films = [...scene.matchAll(/film: "(\/landing\/timeline\/[a-z-]+\.mp4)"/g)];
+  const films = [...scene.matchAll(/film: "(\/landing\/timeline\/[a-z-]+\.mp4)(?:\?v=[\w-]+)?"/g)];
   assert.equal(films.length, 2);
   for (const [, file] of films) {
     const f = new URL(`${PUBLIC}${file}`);
