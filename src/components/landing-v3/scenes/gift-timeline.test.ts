@@ -22,11 +22,11 @@ test("the timeline section frames the live showcase from the one configured addr
 });
 
 test("the frame keeps its own layout and is scaled to its box", () => {
-  assert.match(scene, /window: \{ width: 1440, height: 900,/);
+  assert.match(scene, /window: \{ width: 1920, height: 1080,/);
   assert.match(scene, /phone: \{ width: 390, height: 770,/);
   assert.match(scene, /PHONE_QUERY = "\(max-width: 1080px\)"/);
-  assert.match(css, /\.tl-view \{[^}]*aspect-ratio: 1440 \/ 900;/);
-  assert.match(css, /\.tl-live \{[^}]*width: 1440px; height: 900px;[^}]*transform: scale\(var\(--tl-s, 1\)\);/);
+  assert.match(css, /\.tl-view \{[^}]*aspect-ratio: 1920 \/ 1080;/);
+  assert.match(css, /\.tl-live \{[^}]*width: 1920px; height: 1080px;[^}]*transform: scale\(var\(--tl-s, 1\)\);/);
   const phone = css.slice(css.indexOf("@media (max-width: 1080px)"));
   assert.match(phone, /\.tl-live \{[^}]*width: 390px; height: 770px; \}/);
 });
@@ -91,7 +91,7 @@ test("until the app serves the showcase, the section plays its own film and need
   assert.match(scene, /if \(LIVE_FRAME \|\| calm \|\| !loaded\) return;/);
   assert.match(scene, /else v\.pause\(\);/);
   assert.match(scene, /href=\{TIMELINE_DEMO_URL\}/);
-  const films = [...scene.matchAll(/film: "(\/landing\/timeline\/[a-z-]+\.mp4)"/g)];
+  const films = [...scene.matchAll(/film: "(\/landing\/timeline\/[a-z-]+\.mp4)(?:\?v=[\w-]+)?"/g)];
   assert.equal(films.length, 2);
   for (const [, file] of films) {
     const f = new URL(`${PUBLIC}${file}`);

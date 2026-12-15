@@ -3,9 +3,9 @@
  * Two films of the real gift prototype, the venue's side and then the couple's, handed down the page.
  * Hand-placed, not from the canvas port. Keep this file when re-porting.
  *
- * Each frame is sized to the film inside it: the film draws the gift at 1440 x 900 scaled to the frame's
+ * Each frame is sized to the film inside it: the film draws the gift at 1920 x 1080 scaled to the frame's
  * width less its own 24px sides, and puts its caption row under it. So a frame is the film's width plus
- * 48px, and the film's height (5/8 of its width) plus the caption row (--gf-cap).
+ * 48px, and the film's height (9/16 of its width) plus the caption row (--gf-cap).
  *
  * On a wide screen each act is a row that wraps. The film asks for the width that keeps it and its
  * caption inside one screen under the header (--gf-fit). Where that leaves room beside it (short,
@@ -37,7 +37,7 @@
   --gf-w: 100cqi;
   display: block;
   width: var(--gf-w);
-  height: calc((var(--gf-w) - 2 * var(--gf-side)) * 0.625 + var(--gf-cap));
+  height: calc((var(--gf-w) - 2 * var(--gf-side)) * 0.5625 + var(--gf-cap));
   border: 0;
   background: transparent;
   color-scheme: dark;
@@ -90,7 +90,7 @@
   /* Each act: the words, then the film; side by side where the film leaves room, else stacked. */
   .ss #venues {
     /* The film's width (without its sides) that keeps it and its caption in one screen under the header. */
-    --gf-fit: calc((100svh - var(--hdr-h, 72px) - 32px - var(--gf-cap)) * 1.6);
+    --gf-fit: calc((100svh - var(--hdr-h, 72px) - 32px - var(--gf-cap)) * 16 / 9);
   }
   .ss #venues .gf-act { display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: 48px; row-gap: 24px; }
   .ss #venues .gf-say { flex: 1 0 240px; min-width: 0; }
@@ -120,4 +120,11 @@
 
 @media (prefers-reduced-motion: reduce) {
   .ss #venues .gf-hand, .ss #venues .gf-hand::after { transition: none; }
+}
+
+/* A large screen: the films grow past the 1440 column (see wedding-tour.css). */
+@media (min-width: 1600px) {
+  .ss #venues .dk-canvas { max-width: 1824px; }
+  /* As wide as the Timeline and tools windows, centred, so all three line up. */
+  .ss #venues .gf-film { flex-grow: 0; flex-basis: min(100%, calc((100svh - var(--hdr-h, 72px) - 36px - 48px) * 16 / 9)); margin-inline: auto; }
 }

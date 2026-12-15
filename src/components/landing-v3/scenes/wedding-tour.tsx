@@ -12,7 +12,7 @@
  *     is added only once the section is within a screen of view and the browser is idle, over the
  *     picture, in a box whose shape is reserved: nothing moves when it arrives.
  *   - The frame is drawn at the product's own size and scaled to its box, so the product lays itself
- *     out as it really does. The wide frame (1440 x 900) is sized as the Timeline's window in the venue
+ *     out as it really does. The wide frame (1920 x 1080) is sized as the Timeline's window in the venue
  *     gift section, and from 1080px down the phone frame (390 x 760) stands
  *     in a quiet outline, beside the caption and chapters from 700px and above them on a phone.
  *   - It plays once: from `ready`, while half of it is in view and the tab is showing. It pauses as it
@@ -35,18 +35,18 @@ import { readMotion, useScene } from "../motion/scene";
 import "./wedding-tour.css";
 // The tour's pictures (see STILLS below). Imported, so each address carries its file's hash: replace a
 // file under the same name and the page asks for the new one.
-import l1440_0 from "../../../../public/landing/wedding-tour/tour-light-1440-0.png";
-import l1440_5 from "../../../../public/landing/wedding-tour/tour-light-1440-5.png";
-import l1440_9 from "../../../../public/landing/wedding-tour/tour-light-1440-9.png";
-import l1440_13 from "../../../../public/landing/wedding-tour/tour-light-1440-13.png";
+import l1920_0 from "../../../../public/landing/wedding-tour/tour-light-1920-0.png";
+import l1920_5 from "../../../../public/landing/wedding-tour/tour-light-1920-5.png";
+import l1920_9 from "../../../../public/landing/wedding-tour/tour-light-1920-9.png";
+import l1920_13 from "../../../../public/landing/wedding-tour/tour-light-1920-13.png";
 import l390_0 from "../../../../public/landing/wedding-tour/tour-light-390-0.png";
 import l390_5 from "../../../../public/landing/wedding-tour/tour-light-390-5.png";
 import l390_9 from "../../../../public/landing/wedding-tour/tour-light-390-9.png";
 import l390_13 from "../../../../public/landing/wedding-tour/tour-light-390-13.png";
-import d1440_0 from "../../../../public/landing/wedding-tour/tour-dark-1440-0.png";
-import d1440_5 from "../../../../public/landing/wedding-tour/tour-dark-1440-5.png";
-import d1440_9 from "../../../../public/landing/wedding-tour/tour-dark-1440-9.png";
-import d1440_13 from "../../../../public/landing/wedding-tour/tour-dark-1440-13.png";
+import d1920_0 from "../../../../public/landing/wedding-tour/tour-dark-1920-0.png";
+import d1920_5 from "../../../../public/landing/wedding-tour/tour-dark-1920-5.png";
+import d1920_9 from "../../../../public/landing/wedding-tour/tour-dark-1920-9.png";
+import d1920_13 from "../../../../public/landing/wedding-tour/tour-dark-1920-13.png";
 import d390_0 from "../../../../public/landing/wedding-tour/tour-dark-390-0.png";
 import d390_5 from "../../../../public/landing/wedding-tour/tour-dark-390-5.png";
 import d390_9 from "../../../../public/landing/wedding-tour/tour-dark-390-9.png";
@@ -83,17 +83,18 @@ export const CHAPTERS: ReadonlyArray<{ tool: Tool; label: string; from: number; 
 ];
 
 /**
- * Pictures of the tour: tour-<theme>-<width>-<beat>.png for light and dark, 1440 and 390 wide, and beats
+ * Pictures of the tour: tour-<theme>-<width>-<beat>.png for light and dark, 1920 and 390 wide, and beats
  * 0 (the first frame), 5, 9 and 13 (the ends of those beats).
- * PLACEHOLDERS, 14 Dec 2026: the sixteen files there now were shot from the embed while it was still
- * being finished (.frames/tour-placeholders.mjs). Replace them with the tour's own stills, same names.
+ * The 1920 x 1080 pictures (15 Dec 2026) are cut from the live bundle this site serves: beat 0 at rest
+ * before play, the others with ?hold=N. The 390 pictures are still the PLACEHOLDERS of 14 Dec 2026, shot
+ * from the embed while it was being finished; replace them with the tour's own stills, same names.
  */
-const STILLS: Record<Theme, Record<1440 | 390, Record<number, StaticImageData>>> = {
-  light: { 1440: { 0: l1440_0, 5: l1440_5, 9: l1440_9, 13: l1440_13 }, 390: { 0: l390_0, 5: l390_5, 9: l390_9, 13: l390_13 } },
-  dark: { 1440: { 0: d1440_0, 5: d1440_5, 9: d1440_9, 13: d1440_13 }, 390: { 0: d390_0, 5: d390_5, 9: d390_9, 13: d390_13 } },
+const STILLS: Record<Theme, Record<1920 | 390, Record<number, StaticImageData>>> = {
+  light: { 1920: { 0: l1920_0, 5: l1920_5, 9: l1920_9, 13: l1920_13 }, 390: { 0: l390_0, 5: l390_5, 9: l390_9, 13: l390_13 } },
+  dark: { 1920: { 0: d1920_0, 5: d1920_5, 9: d1920_9, 13: d1920_13 }, 390: { 0: d390_0, 5: d390_5, 9: d390_9, 13: d390_13 } },
 };
 /** One picture through the site's image pipeline: WebP where the browser takes it, the PNG where not. */
-function still(theme: Theme, width: 1440 | 390, beat: number) {
+function still(theme: Theme, width: 1920 | 390, beat: number) {
   // Only the addresses are taken from here; the element below sets its own lazy loading. "eager" is said
   // to the pipeline so that its development-only check (a lazy picture as the largest paint) stays quiet
   // about a picture that is a screen below the fold.
@@ -110,7 +111,7 @@ const ASKED_AT = 0.25;
 const READY_WAIT = 8000;
 
 /** Bumped with each release of the live bundle (also on tour.js and tour.css in its index.html). */
-export const TOUR_VERSION = "2026-12-16";
+export const TOUR_VERSION = "2026-12-16b";
 export const tourSrc = (origin: string, theme: Theme, slow: number) =>
   `${origin}/landing/wedding-tour/live/index.html?v=${TOUR_VERSION}&theme=${theme}${slow > 1 ? `&slow=${slow}` : ""}`;
 
@@ -171,7 +172,7 @@ function whenIdle(run: () => void) {
 
 /** One picture of the tour, for the wide stage or the phone. Until the theme is known, the device decides. */
 function Still({ beat, theme, on = true }: { beat: number; theme: Theme | null; on?: boolean }) {
-  const wide = still(theme ?? "light", 1440, beat);
+  const wide = still(theme ?? "light", 1920, beat);
   const phone = (t: Theme, media: string) => {
     const p = still(t, 390, beat);
     return <source media={media} srcSet={p.srcSet ?? p.src} width={p.width} height={p.height} />;
@@ -184,7 +185,7 @@ function Still({ beat, theme, on = true }: { beat: number; theme: Theme | null; 
         <>
           {phone("dark", `${PHONE} and (prefers-color-scheme: dark)`)}
           {phone("light", PHONE)}
-          <source media="(prefers-color-scheme: dark)" srcSet={still("dark", 1440, beat).srcSet} width={1440} height={900} />
+          <source media="(prefers-color-scheme: dark)" srcSet={still("dark", 1920, beat).srcSet} width={1920} height={1080} />
         </>
       )}
       <img src={wide.src} srcSet={wide.srcSet} width={wide.width} height={wide.height} alt="" loading="lazy" decoding="async" draggable={false} />
@@ -281,7 +282,7 @@ function Tour() {
     const phone = window.matchMedia(PHONE);
     // The product's width is the stylesheet's to say (--wt-fw); the box's is measured to the part of a pixel.
     const fit = (width = box.getBoundingClientRect().width) => {
-      const own = Number.parseFloat(getComputedStyle(box).getPropertyValue("--wt-fw")) || 1440;
+      const own = Number.parseFloat(getComputedStyle(box).getPropertyValue("--wt-fw")) || 1920;
       if (width > 0) box.style.setProperty("--wt-s", (width / own).toFixed(5));
     };
     const ro = new ResizeObserver((entries) => fit(entries[0]?.contentBoxSize?.[0]?.inlineSize));

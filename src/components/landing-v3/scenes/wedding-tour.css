@@ -7,7 +7,7 @@
  *
  * Three layouts:
  *   1081px and wider  the window, sized and placed exactly as the Timeline's window in the venue gift
- *                     section (gift-timeline.css): the product laid out at 1440 x 900 under a 36px bar, as
+ *                     section (gift-timeline.css): the product laid out at 1920 x 1080 under a 36px bar, as
  *                     wide as keeps it in one screen under the header (--wt-w), never under 1040px, in the
  *                     same 1440px column with 72px sides, 48px under the heading.
  *   700px to 1080px   the phone frame (390 x 760) in a quiet outline, caption and chapters beside it.
@@ -19,10 +19,10 @@
 
 .ss #tools {
   padding-bottom: 136px;
-  --wt-fw: 1440;
-  --wt-fh: 900;
+  --wt-fw: 1920;
+  --wt-fh: 1080;
   /* The Timeline window's own rule (gift-timeline.css, --tl-w). */
-  --wt-w: min(100%, max(1040px, calc((100svh - var(--hdr-h, 72px) - 36px - 48px) * 1.6)));
+  --wt-w: min(100%, max(1040px, calc((100svh - var(--hdr-h, 72px) - 36px - 48px) * 16 / 9)));
 }
 @media (min-width: 1081px) {
   /* The Timeline's column: 1440 at most, 72px each side. */
@@ -267,4 +267,10 @@
   .ss #tools .wt-still, .ss #tools .wt-frame, .ss #tools .wt-ch i, .ss #tools .wt-ch::before, .ss #tools .wt-ch > span, .ss #tools .wt-bar { transition: none; }
   .ss #tools .wt-cap-in { animation: none; }
   .ss #tools .wt-cap-out { display: none; }
+}
+
+/* A large screen (16 Dec 2026): the product is drawn at 1920 x 1080, so the window grows past the
+   1440 column to keep its type readable. Same rule in gift-timeline.css and gift-scene.css. */
+@media (min-width: 1600px) {
+  .ss #tools > .wrap { max-width: 1824px; }
 }

@@ -2,7 +2,7 @@
  * A gift from the venue: what the venue pays, then the live Timeline showcase in a window.
  * Hand-placed, not from the canvas port.
  *
- * The frame is the app's own page (see gift-timeline.tsx). It is laid out at its own size, 1440 x 900
+ * The frame is the app's own page (see gift-timeline.tsx). It is laid out at its own size, 1920 x 1080
  * in the window and 390 x 770 in the phone, and scaled to its box by --tl-s, which script sets from the
  * box's width. The box keeps the frame's proportions by itself, so the still and the frame fill the
  * same place and nothing moves when one takes over from the other.
@@ -43,8 +43,8 @@
 
 /* The page in the window: a box of the frame's proportions, the frame scaled into it, the still over it.
    The showcase's own ground is white, so the box is too: nothing dark shows through as it loads. */
-.ss #timeline .tl-view { position: relative; overflow: hidden; aspect-ratio: 1440 / 900; background: var(--m-on-ink); }
-.ss #timeline .tl-live { position: absolute; left: 0; top: 0; display: block; width: 1440px; height: 900px; border: 0; background: var(--m-on-ink); color-scheme: light; transform-origin: 0 0; transform: scale(var(--tl-s, 1)); }
+.ss #timeline .tl-view { position: relative; overflow: hidden; aspect-ratio: 1920 / 1080; background: var(--m-on-ink); }
+.ss #timeline .tl-live { position: absolute; left: 0; top: 0; display: block; width: 1920px; height: 1080px; border: 0; background: var(--m-on-ink); color-scheme: light; transform-origin: 0 0; transform: scale(var(--tl-s, 1)); }
 .ss #timeline .tl-live:focus-visible { outline: none; }
 /* The film stands in the frame's own place, at the frame's own size. */
 .ss #timeline .tl-film { max-width: none; object-fit: fill; pointer-events: none; }
@@ -79,7 +79,7 @@
 
 /* ── A wide screen: nothing pins; the slide flows at its own height. ───── */
 @media (min-width: 1081px) {
-  .ss #timeline { --tl-w: min(100%, max(1040px, calc((100svh - var(--hdr-h, 72px) - 36px - 48px) * 1.6))); }
+  .ss #timeline { --tl-w: min(100%, max(1040px, calc((100svh - var(--hdr-h, 72px) - 36px - 48px) * 16 / 9))); }
   .ss #timeline .dk-fit { height: auto; }
   .ss #timeline .dk-canvas { position: static; display: flex; flex-direction: column; box-sizing: border-box; width: auto; max-width: 1440px; height: auto; margin: 0 auto; padding: 24px 72px 72px; transform: none; }
   .ss #timeline .dk-canvas :is(.d-kicker, .d-head, .d-foot) { position: static; }
@@ -146,4 +146,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   .ss #timeline .tl-poster, .ss #timeline .tl-open { transition: none; }
+}
+
+/* A large screen: the window grows past the 1440 column (see wedding-tour.css). */
+@media (min-width: 1600px) {
+  .ss #timeline .dk-canvas { max-width: 1824px; }
 }
