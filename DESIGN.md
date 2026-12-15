@@ -265,6 +265,7 @@ A 78%-height indigo highlight at 82% baseline offset. Use for one or two words p
 - **No mascots, no characters, no illustrated peoplework scenes.**
 - **No holographic gradients, robot iconography, glow blooms** (the AI-generic aesthetic).
 - **Photography that ships:** real captured screenshots of the product, treated with hairline borders and `--shadow-3`. Real wedding/venue/freelance work-product when illustrating an audience.
+- **Product screenshots and product windows are 1920 x 1080.** Every desktop capture of the product, and every product page framed on the site (the gift films, the Timeline, the wedding tools), is laid out at 1920 x 1080, 16:9, at device scale 1, the size of a common desktop monitor, then scaled to its frame. Not 1440 x 900 or any other size. Phone captures stay 390 x 844. (Ethan, 16 Dec 2026.)
 
 ---
 
