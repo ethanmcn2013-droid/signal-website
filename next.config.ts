@@ -133,20 +133,17 @@ const nextConfig: NextConfig = {
       { source: "/about/opengraph-image", destination: "/share/signal-studio-card-v4.png", permanent: true },
       { source: "/twitter-image", destination: "/share/signal-studio-card-v4.png", permanent: true },
       {
-        // The brand page retired 2026-07-06 and the design page left the
-        // public estate 2026-09-08 (archived behind the design-lab gate).
-        // Both land on /principles, the public statement of the system.
-        // Exact-path match only — /brand/* static assets (kit, collateral,
-        // loader.html) keep serving from public/brand/.
+        // The brand page retired 2026-07-06 and the marketing pages were
+        // deleted 2026-12-16: both land on the home page. Exact-path match
+        // only, so /brand/* static assets keep serving from public/brand/.
         source: "/brand",
-        destination: "/principles",
+        destination: "/",
         permanent: true,
       },
       {
-        // Archived, not deleted: the page lives at /__design-lab/design for
-        // previews. Temporary so the decision stays easy to reverse.
+        // The design page was deleted with the marketing pages (2026-12-16).
         source: "/design",
-        destination: "/principles",
+        destination: "/",
         permanent: false,
       },
       {
@@ -278,7 +275,7 @@ const nextConfig: NextConfig = {
       // that is now archived, and a redirect into a redirect is a dead
       // link with extra steps.
       { source: "/proof", destination: "/", permanent: true },
-      { source: "/work", destination: "/about", permanent: true },
+      { source: "/work", destination: "/", permanent: true },
       { source: "/ios", destination: "/", permanent: true },
       { source: "/teachers", destination: "/", permanent: true },
       // D5. Contact is now an anchored section on /about, machinery intact.

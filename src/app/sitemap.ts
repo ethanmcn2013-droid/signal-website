@@ -32,15 +32,7 @@ const routes: Array<{
 }> = [
   // The argument.
   { path: "", lastModified: "2026-11-30", priority: 1.0, changeFrequency: "monthly" },
-  { path: "/waitlist", lastModified: "2026-10-02", priority: 0.95, changeFrequency: "monthly" },
-  { path: "/pricing", lastModified: "2026-10-02", priority: 0.9, changeFrequency: "monthly" },
-  // Contact is an anchored section on /about (D5), so the subject-prefilled
-  // tracked mailto lives at /about#contact rather than on a page of its own.
-  { path: "/about", lastModified: "2026-10-02", priority: 0.8, changeFrequency: "monthly" },
 
-  // Background — must exist and be findable, not compete for attention.
-  { path: "/principles", lastModified: "2026-09-11", priority: 0.7, changeFrequency: "monthly" },
-  { path: "/press", lastModified: "2026-09-08", priority: 0.6, changeFrequency: "monthly" },
   { path: "/privacy", lastModified: "2026-11-30", priority: 0.3, changeFrequency: "yearly" },
   { path: "/terms", lastModified: "2026-11-30", priority: 0.3, changeFrequency: "yearly" },
 ];

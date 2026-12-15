@@ -3,8 +3,8 @@
 "use client";
 
 import React from "react";
-import { joinWaitlistAction } from "@/app/waitlist/actions";
-import { initialWaitlistFormState } from "@/app/waitlist/types";
+import { joinWaitlistAction } from "@/lib/waitlist-form/actions";
+import { initialWaitlistFormState } from "@/lib/waitlist-form/types";
 import "./landing-v3-palette.css";
 import "./landing-v3.css";
 // Hand-placed, not from the canvas port: the weddings page. Keep this import when re-porting.

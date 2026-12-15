@@ -94,7 +94,7 @@ describe("waitlist", () => {
   let client: Client;
   let appClient: Client | undefined;
   let joinWaitlist: typeof import("./waitlist").joinWaitlist;
-  let joinWaitlistAction: typeof import("../app/waitlist/actions").joinWaitlistAction;
+  let joinWaitlistAction: typeof import("./waitlist-form/actions").joinWaitlistAction;
   const previousUrl = process.env.STUDIO_DATABASE_URL;
   const previousToken = process.env.STUDIO_AUTH_TOKEN;
 
@@ -114,7 +114,7 @@ describe("waitlist", () => {
     client = createClient({ url: process.env.STUDIO_DATABASE_URL });
     await client.executeMultiple(await readFile(new URL("../../drizzle/0000_init.sql", import.meta.url), "utf8"));
     ({ joinWaitlist } = await import("./waitlist"));
-    ({ joinWaitlistAction } = await import("../app/waitlist/actions"));
+    ({ joinWaitlistAction } = await import("./waitlist-form/actions"));
     appClient = (await import("./db")).db.$client;
   });
 

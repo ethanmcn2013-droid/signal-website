@@ -1,8 +1,8 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
-import { joinWaitlistAction } from "@/app/waitlist/actions";
-import { initialWaitlistFormState, type WaitlistFormState } from "@/app/waitlist/types";
+import { joinWaitlistAction } from "@/lib/waitlist-form/actions";
+import { initialWaitlistFormState, type WaitlistFormState } from "@/lib/waitlist-form/types";
 import { v } from "./style-vars";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
