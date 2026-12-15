@@ -20,7 +20,7 @@
   padding-bottom: 136px;
   --wt-fw: 1200;
   --wt-fh: 750;
-  --wt-w: min(100%, 1200px, max(879px, calc((100svh - var(--hdr-h, 72px) - 216px) * 1.6)));
+  --wt-w: min(100%, 1200px, max(879px, calc((100svh - var(--hdr-h, 72px) - 212px) * 1.6)));
 }
 .ss #tools .wt-head { max-width: 760px; margin: 0 auto; text-align: center; }
 .ss #tools .wt-head .eyebrow { margin-bottom: 16px; }
@@ -33,7 +33,7 @@
 .ss #tools .wt-win {
   position: relative;
   border: 1px solid var(--line);
-  border-radius: 18px;
+  border-radius: 12px;
   background: var(--surface);
   box-shadow: var(--shadow);
   overflow: hidden;
@@ -42,32 +42,42 @@
 @media (prefers-color-scheme: dark) {
   .ss:not(.light) #tools .wt-win { box-shadow: var(--shadow), 0 0 0 1px var(--line-2); }
 }
-/* The window's title bar, as a Mac draws it: the three lights on the left, the app's name in the middle.
-   The lights are the system's own colours, the one place here that is not a page token. */
+/* The window's title bar: the same one the Timeline's window wears in the venue gift section (its
+   .tl-bar), dark in both themes: the three controls in the system's own colours, the address centred in
+   a quiet field. */
 .ss #tools .wt-mac {
-  position: relative;
+  display: grid;
+  grid-template-columns: 1fr minmax(0, auto) 1fr;
+  align-items: center;
+  column-gap: 12px;
+  height: 36px;
+  padding: 0 14px;
+  background: linear-gradient(rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.08)), var(--m-ink);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+}
+.ss #tools .wt-mac::after { content: ""; width: 52px; justify-self: end; }
+.ss #tools .wt-lights { display: flex; gap: 8px; }
+.ss #tools .wt-lights i { width: 12px; height: 12px; border-radius: 50%; background: rgb(255, 95, 87); box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.24); }
+.ss #tools .wt-lights i:nth-child(2) { background: rgb(254, 188, 46); }
+.ss #tools .wt-lights i:nth-child(3) { background: rgb(40, 200, 64); }
+.ss #tools .wt-url {
   display: flex;
   align-items: center;
-  height: 40px;
-  padding: 0 16px;
-  border-bottom: 1px solid var(--line);
-  background: var(--bg-2);
-}
-.ss #tools .wt-lights { display: flex; gap: 8px; }
-.ss #tools .wt-lights i { width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.14); }
-.ss #tools .wt-lights i:nth-child(1) { background: #ff5f57; }
-.ss #tools .wt-lights i:nth-child(2) { background: #febc2e; }
-.ss #tools .wt-lights i:nth-child(3) { background: #28c840; }
-.ss #tools .wt-mac-title {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  height: 24px;
+  padding: 0 28px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.08);
   font-size: 13px;
-  line-height: 20px;
-  font-weight: 600;
-  letter-spacing: -0.005em;
-  color: var(--ink-2, var(--ink-3));
+  line-height: 16px;
+  color: rgba(255, 255, 255, 0.72);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
+.ss #tools .wt-url svg { flex: none; width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 1.2; stroke-linecap: round; }
 .ss #tools .wt-box { position: relative; aspect-ratio: var(--wt-fw) / var(--wt-fh); overflow: hidden; }
 .ss #tools .wt-still { position: absolute; inset: 0; display: block; opacity: 0; transition: opacity calc(200ms * var(--m-slow)) var(--m-ease); }
 .ss #tools .wt-still[data-on] { opacity: 1; }

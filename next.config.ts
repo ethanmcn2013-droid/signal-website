@@ -389,6 +389,17 @@ const nextConfig: NextConfig = {
         ),
       },
       {
+        // The home page frames the wedding tools film's own page, same-origin (scenes/wedding-tour.tsx).
+        source: "/landing/wedding-tour/player.html",
+        headers: securityHeaders.map((h) =>
+          h.key === "X-Frame-Options"
+            ? { ...h, value: "SAMEORIGIN" }
+            : h.key.startsWith("Content-Security-Policy")
+              ? { ...h, value: h.value.replace("frame-ancestors 'none'", "frame-ancestors 'self'") }
+              : h,
+        ),
+      },
+      {
         source: "/brand/business-loan-pack-2026.html",
         headers: securityHeaders.map((h) =>
           h.key === "X-Frame-Options" ? { ...h, value: "SAMEORIGIN" } : h,

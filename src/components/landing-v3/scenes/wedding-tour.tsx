@@ -3,8 +3,9 @@
  * The couple's three tools (Guests, Money, Seating), played through under the hero.
  * Hand-placed, not from the canvas port. Keep this file, and its element after the hero, when re-porting.
  *
- * The walkthrough is the real product, not a video: the app serves it at ORIGIN/embed/wedding-tour and
- * this section frames it. While NEXT_PUBLIC_WEDDING_TOUR_ORIGIN is unset the section does not render.
+ * The walkthrough is a film of the real product playing its own script on the sample wedding. It is
+ * served by this site (public/landing/wedding-tour/player.html and its four films) and framed here, so
+ * the page asks nothing of the app. The film's page speaks as the product's own tour does.
  *
  *   - What loads first is a picture of the tour's first frame (public/landing/wedding-tour/). The frame
  *     is added only once the section is within a screen of view and the browser is idle, over the
@@ -29,7 +30,6 @@
  */
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent } from "react";
 import { getImageProps, type StaticImageData } from "next/image";
-import { WEDDING_TOUR_ORIGIN } from "@/lib/wedding-tour";
 import { readMotion, useScene } from "../motion/scene";
 import "./wedding-tour.css";
 // The tour's pictures (see STILLS below). Imported, so each address carries its file's hash: replace a
@@ -109,7 +109,7 @@ const ASKED_AT = 0.25;
 const READY_WAIT = 8000;
 
 export const tourSrc = (origin: string, theme: Theme, slow: number) =>
-  `${origin}/embed/wedding-tour?theme=${theme}&autoplay=0${slow > 1 ? `&slow=${slow}` : ""}`;
+  `${origin}/landing/wedding-tour/player.html?theme=${theme}${slow > 1 ? `&slow=${slow}` : ""}`;
 
 /**
  * How long each beat ran when last measured (ms, 14 December 2026, the wide and phone tours averaged).
@@ -207,7 +207,7 @@ function Icon({ name }: { name: keyof typeof ICONS }) {
 }
 
 export function WeddingTour() {
-  return WEDDING_TOUR_ORIGIN ? <Tour origin={WEDDING_TOUR_ORIGIN} /> : null;
+  return <Tour />;
 }
 
 /** Where the chapter lines are: the beat on show, how long it has run, and how long each beat is taken to be. */
@@ -239,7 +239,9 @@ function cue(g: Glide, beat: number) {
   g.kick();
 }
 
-function Tour({ origin }: { origin: string }) {
+function Tour() {
+  /** The film is this site's own page: the frame and every message are held to this origin. */
+  const origin = typeof window === "undefined" ? "" : window.location.origin;
   const { ref } = useScene<HTMLElement>({});
   const theme = useSyncExternalStore<Theme | null>(watchScheme, readTheme, unknown);
   const motion = useSyncExternalStore<Mode | null>(watchMotion, readMode, unknown);
@@ -337,14 +339,6 @@ function Tour({ origin }: { origin: string }) {
       (entries) => {
         if (!entries.some((e) => e.isIntersecting)) return;
         near.disconnect();
-        // The connection is opened now, as the stage nears, and only now: the page's head never names the app.
-        const open = Array.from(document.head.querySelectorAll<HTMLLinkElement>('link[rel="preconnect"]'));
-        if (!open.some((l) => l.href.replace(/\/$/, "") === origin)) {
-          const link = document.createElement("link");
-          link.rel = "preconnect";
-          link.href = origin;
-          document.head.append(link);
-        }
         cancel = whenIdle(() => {
           const slow = readMotion().slow;
           glide.current.ms = BEAT_MS.map((ms) => ms * slow);
@@ -358,7 +352,7 @@ function Tour({ origin }: { origin: string }) {
       near.disconnect();
       cancel();
     };
-  }, [mode, origin]);
+  }, [mode]);
 
   // One session with one frame: listen, decide when it plays, and give up on it if it never answers.
   useEffect(() => {
@@ -589,7 +583,13 @@ function Tour({ origin }: { origin: string }) {
                 <i />
                 <i />
               </span>
-              <span className="wt-mac-title">Signal Studio</span>
+              <span className="wt-url">
+                <svg viewBox="0 0 12 12">
+                  <rect x="2.5" y="5.25" width="7" height="5" rx="1.25" />
+                  <path d="M4 5.25V4a2 2 0 0 1 4 0v1.25" />
+                </svg>
+                app.signalstudio.ie
+              </span>
             </div>
             <div className="wt-box" ref={boxRef} aria-hidden="true" data-ready={ready ? "" : undefined}>
               {stills ? CHAPTERS.map((c, i) => <Still key={c.tool} beat={c.still} theme={theme} on={i === step} />) : <Still beat={0} theme={theme} />}
