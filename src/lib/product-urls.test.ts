@@ -17,7 +17,8 @@ describe("product URL contract", () => {
     assert.equal(TIMELINE_SHOWCASE_URL, "https://app.signalstudio.ie/showcase/timeline");
     const source = readFileSync(new URL("./product-urls.ts", import.meta.url), "utf8");
     assert.match(source, /process\.env\.NEXT_PUBLIC_TIMELINE_SHOWCASE_URL \?\?/);
-    assert.match(source, /process\.env\.NODE_ENV === "development"\s*\? "http:\/\/localhost:3217\/showcase\/timeline"/);
+    // The frame is used only when that address is set; otherwise the page plays its own film.
+    assert.match(source, /TIMELINE_SHOWCASE_LIVE = Boolean\(process\.env\.NEXT_PUBLIC_TIMELINE_SHOWCASE_URL\);/);
   });
 
   it("keeps marketing links on the umbrella and app links on the consolidated app", () => {
@@ -106,11 +107,12 @@ describe("product URL contract", () => {
       }
     }
     assert.doesNotMatch(homeSources, /target=["']_blank["']/);
-    // The one link off the umbrella: the Timeline section's "Open the Timeline demo", to the showcase
-    // it frames. Its address is the one configured value, never written into the page.
+    // The one link off the umbrella: the Timeline section's "Open the Timeline demo". It goes to the
+    // showcase when the page frames it, and to the app's sample guest page while the page plays its
+    // film. Both addresses are configured values, never written into the page.
     assert.deepEqual(
       [...homeSources.matchAll(/href=\{([^}]+)\}/g)].map((match) => match[1]).filter((value) => /URL|SRC|ORIGIN/.test(value)),
-      ["SHOWCASE_SRC"],
+      ["SHOWCASE_SRC", "TIMELINE_DEMO_URL"],
     );
     assert.doesNotMatch(homeSources, /app\.signalstudio\.ie/);
     assert.doesNotMatch(

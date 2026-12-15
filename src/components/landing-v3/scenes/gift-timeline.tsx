@@ -26,16 +26,22 @@
  * Sample names throughout: Beech Avenue House, Mara & Finn.
  */
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { TIMELINE_SHOWCASE_URL } from "@/lib/product-urls";
+import { TIMELINE_DEMO_URL, TIMELINE_SHOWCASE_LIVE, TIMELINE_SHOWCASE_URL } from "@/lib/product-urls";
 import { readMotion, useScene } from "../motion/scene";
 import "./gift-timeline.css";
 
 /** The one address of the showcase: the frame and the link both use it. */
 export const SHOWCASE_SRC = TIMELINE_SHOWCASE_URL;
+/**
+ * Framed live, or filmed. Until the app serves the showcase the section plays a film of it from this
+ * site's own files: the same page and the same script, recorded frame by frame. The film is muted,
+ * loops, plays only while it is well in view, and with reduced motion it stays on its still.
+ */
+export const LIVE_FRAME = TIMELINE_SHOWCASE_LIVE;
 /** The frame's own layout size in each shape, before it is scaled to its box. */
 export const SHAPES = {
-  window: { width: 1440, height: 900, poster: "/landing/timeline/showcase-desktop.webp" },
-  phone: { width: 390, height: 770, poster: "/landing/timeline/showcase-phone.webp" },
+  window: { width: 1440, height: 900, poster: "/landing/timeline/showcase-desktop.webp", film: "/landing/timeline/showcase-desktop.mp4" },
+  phone: { width: 390, height: 770, poster: "/landing/timeline/showcase-phone.webp", film: "/landing/timeline/showcase-phone.mp4" },
 } as const;
 type Shape = keyof typeof SHAPES;
 /** Where the window gives way to the phone: the page's own stack breakpoint. */
@@ -49,6 +55,7 @@ export function GiftTimeline() {
   const { ref } = useScene<HTMLElement>({});
   const view = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
+  const film = useRef<HTMLVideoElement>(null);
   const still = useRef<HTMLElement>(null);
   /** Unknown until the page is live: the server sends the still alone. */
   const [shape, setShape] = useState<Shape | null>(null);
@@ -184,7 +191,25 @@ export function GiftTimeline() {
     };
   }, []);
 
-  const live = loaded && (seen || calm || taken);
+  // The film plays while it is well in view and rests when it is not. With reduced motion it never starts.
+  useEffect(() => {
+    if (LIVE_FRAME || calm || !loaded) return;
+    const page = still.current;
+    const v = film.current;
+    if (!page || !v) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        const e = entries[entries.length - 1];
+        if (e.intersectionRatio >= LIVE_AT) void v.play().catch(() => {});
+        else v.pause();
+      },
+      { threshold: [0, LIVE_AT] },
+    );
+    io.observe(page);
+    return () => io.disconnect();
+  }, [calm, loaded, shape]);
+
+  const live = LIVE_FRAME ? loaded && (seen || calm || taken) : loaded && seen && !calm;
 
   return (
     <section ref={ref} className="tls m-stations" id="timeline" aria-labelledby="tl-title">
@@ -248,32 +273,52 @@ export function GiftTimeline() {
                 <span className="ph-bezel" />
               </span>
               <div className="tl-view" ref={view}>
-                <iframe
-                  key={shape ?? "none"}
-                  ref={frame}
-                  className="tl-live"
-                  title="Timeline demo: Mara & Finn’s shared wedding timeline"
-                  src={near && shape ? SHOWCASE_SRC : undefined}
-                  width={SHAPES[shape ?? "window"].width}
-                  height={SHAPES[shape ?? "window"].height}
-                  onLoad={(e) => {
-                    if (e.currentTarget.getAttribute("src")) setLoaded(true);
-                  }}
-                />
+{LIVE_FRAME ? (
+                  <iframe
+                    key={shape ?? "none"}
+                    ref={frame}
+                    className="tl-live"
+                    title="Timeline demo: Mara & Finn’s shared wedding timeline"
+                    src={near && shape ? SHOWCASE_SRC : undefined}
+                    width={SHAPES[shape ?? "window"].width}
+                    height={SHAPES[shape ?? "window"].height}
+                    onLoad={(e) => {
+                      if (e.currentTarget.getAttribute("src")) setLoaded(true);
+                    }}
+                  />
+                ) : (
+                  <video
+                    key={shape ?? "none"}
+                    ref={film}
+                    className="tl-live tl-film"
+                    aria-label="A film of Mara & Finn’s shared wedding timeline being used"
+                    src={near && shape ? SHAPES[shape].film : undefined}
+                    width={SHAPES[shape ?? "window"].width}
+                    height={SHAPES[shape ?? "window"].height}
+                    muted
+                    loop
+                    playsInline
+                    preload="auto"
+                    disablePictureInPicture
+                    onLoadedData={() => setLoaded(true)}
+                  />
+                )}
                 <picture className="tl-poster" ref={still}>
                   <source media={PHONE_QUERY} srcSet={SHAPES.phone.poster} width={SHAPES.phone.width} height={SHAPES.phone.height} />
                   <img src={SHAPES.window.poster} width={SHAPES.window.width} height={SHAPES.window.height} alt="" loading="lazy" decoding="async" />
                 </picture>
-                <button
-                  type="button"
-                  className="tl-try"
-                  aria-label="Use the Timeline demo yourself"
-                  onClick={() => {
-                    takenRef.current = true;
-                    setTaken(true);
-                    frame.current?.focus({ preventScroll: true });
-                  }}
-                />
+{LIVE_FRAME ? (
+                  <button
+                    type="button"
+                    className="tl-try"
+                    aria-label="Use the Timeline demo yourself"
+                    onClick={() => {
+                      takenRef.current = true;
+                      setTaken(true);
+                      frame.current?.focus({ preventScroll: true });
+                    }}
+                  />
+                ) : null}
                 {/* What iOS draws on the screen: the status bar, the island and the home indicator. */}
                 <span className="tl-ph" aria-hidden="true">
                   <span className="ph-status">
@@ -299,11 +344,22 @@ export function GiftTimeline() {
             </div>
 
             <p className="d-small tl-cap" data-m="fade" style={{ "--d": "320ms" } as CSSProperties}>
-              <span className="tl-cap-fine">This is the real page a couple’s guests are given. Click anything in it to use it yourself.</span>
-              <span className="tl-cap-coarse">This is the real page a couple’s guests are given. Tap it to use it yourself.</span>{" "}
-              <a className="tl-open" href={SHOWCASE_SRC}>
-                Open the Timeline demo
-              </a>
+{LIVE_FRAME ? (
+                <>
+                  <span className="tl-cap-fine">This is the real page a couple’s guests are given. Click anything in it to use it yourself.</span>
+                  <span className="tl-cap-coarse">This is the real page a couple’s guests are given. Tap it to use it yourself.</span>{" "}
+                  <a className="tl-open" href={SHOWCASE_SRC}>
+                    Open the Timeline demo
+                  </a>
+                </>
+              ) : (
+                <>
+                  This is the real page a couple’s guests are given.{" "}
+                  <a className="tl-open" href={TIMELINE_DEMO_URL}>
+                    Open the Timeline demo
+                  </a>
+                </>
+              )}
             </p>
 
             <p className="d-foot d-small" data-m="fade" style={{ "--d": "320ms" } as CSSProperties}>

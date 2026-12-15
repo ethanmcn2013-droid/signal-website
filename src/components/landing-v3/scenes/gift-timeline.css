@@ -46,6 +46,8 @@
 .ss #timeline .tl-view { position: relative; overflow: hidden; aspect-ratio: 1440 / 900; background: var(--m-on-ink); }
 .ss #timeline .tl-live { position: absolute; left: 0; top: 0; display: block; width: 1440px; height: 900px; border: 0; background: var(--m-on-ink); color-scheme: light; transform-origin: 0 0; transform: scale(var(--tl-s, 1)); }
 .ss #timeline .tl-live:focus-visible { outline: none; }
+/* The film stands in the frame's own place, at the frame's own size. */
+.ss #timeline .tl-film { max-width: none; object-fit: fill; pointer-events: none; }
 /* The keyboard in the frame shows on the window itself: a scaled frame's own ring would be clipped by its box. */
 .ss #timeline .tl-frame[data-keyed] { outline: 2px solid var(--dk-acc); outline-offset: 3px; }
 /* The still gives way a moment after the showcase starts: its script opens on white and lifts that over

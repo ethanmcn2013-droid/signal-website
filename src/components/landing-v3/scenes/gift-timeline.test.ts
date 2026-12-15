@@ -8,7 +8,7 @@ const css = read("./gift-timeline.css");
 const PUBLIC = new URL("../../../../public", import.meta.url).href;
 
 test("the timeline section frames the live showcase from the one configured address", () => {
-  assert.match(scene, /import \{ TIMELINE_SHOWCASE_URL \} from "@\/lib\/product-urls";/);
+  assert.match(scene, /import \{ TIMELINE_DEMO_URL, TIMELINE_SHOWCASE_LIVE, TIMELINE_SHOWCASE_URL \} from "@\/lib\/product-urls";/);
   assert.match(scene, /SHOWCASE_SRC = TIMELINE_SHOWCASE_URL;/);
   // No address of the showcase is written here: the frame and the link both read the one value.
   assert.doesNotMatch(scene, /https?:\/\//);
@@ -58,7 +58,7 @@ test("to 1080px the frame is the iPhone: its screen 390 x 844, drawn in CSS and 
 test("it loads lazily, with a still of the showcase in its place until it is ready and in view", () => {
   assert.match(scene, /rootMargin: "100% 0px 100% 0px"/);
   assert.match(scene, /LIVE_AT = 0\.4/);
-  assert.match(scene, /const live = loaded && \(seen \|\| calm \|\| taken\);/);
+  assert.match(scene, /const live = LIVE_FRAME \? loaded && \(seen \|\| calm \|\| taken\) : loaded && seen && !calm;/);
   for (const [, file] of scene.matchAll(/poster: "(\/landing\/timeline\/[a-z-]+\.webp)"/g)) {
     const still = new URL(`${PUBLIC}${file}`);
     assert.ok(existsSync(still), file);
@@ -79,4 +79,23 @@ test("the frame can be reached and used, and never takes the keyboard by itself"
   assert.match(css, /@media \(hover: none\) and \(pointer: coarse\) \{\s*\.ss #timeline \.tl-frame:not\(\[data-taken\]\) \.tl-try \{ display: block; \}/);
   // The poster's fade is the only transition here, and reduced motion takes it away.
   assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{\s*\.ss #timeline \.tl-poster, \.ss #timeline \.tl-open \{ transition: none; \}/);
+});
+
+test("until the app serves the showcase, the section plays its own film and needs nothing from the app", () => {
+  assert.match(scene, /export const LIVE_FRAME = TIMELINE_SHOWCASE_LIVE;/);
+  const film = scene.slice(scene.indexOf("<video"), scene.indexOf("/>", scene.indexOf("<video")));
+  for (const attr of ["muted", "loop", "playsInline"]) assert.match(film, new RegExp(`\\n\\s+${attr}\\n`));
+  assert.doesNotMatch(film, /autoPlay|controls/);
+  assert.match(film, /src=\{near && shape \? SHAPES\[shape\]\.film : undefined\}/);
+  // It plays only while well in view, and never with reduced motion.
+  assert.match(scene, /if \(LIVE_FRAME \|\| calm \|\| !loaded\) return;/);
+  assert.match(scene, /else v\.pause\(\);/);
+  assert.match(scene, /href=\{TIMELINE_DEMO_URL\}/);
+  const films = [...scene.matchAll(/film: "(\/landing\/timeline\/[a-z-]+\.mp4)"/g)];
+  assert.equal(films.length, 2);
+  for (const [, file] of films) {
+    const f = new URL(`${PUBLIC}${file}`);
+    assert.ok(existsSync(f), file);
+    assert.ok(statSync(f).size < 6_000_000, `${file} is light enough for a landing page`);
+  }
 });
