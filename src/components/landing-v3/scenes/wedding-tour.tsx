@@ -3,9 +3,10 @@
  * The couple's three tools (Guests, Money, Seating), played through under the hero.
  * Hand-placed, not from the canvas port. Keep this file, and its element after the hero, when re-porting.
  *
- * The walkthrough is a film of the real product playing its own script on the sample wedding. It is
- * served by this site (public/landing/wedding-tour/player.html and its four films) and framed here, so
- * the page asks nothing of the app. The film's page speaks as the product's own tour does.
+ * The walkthrough is the real product, live: the app's wedding tools and their scripted tour, bundled
+ * into one page this site serves (public/landing/wedding-tour/live/, built from the app's own source:
+ * TourStage with the sample wedding) and framed here same-origin, as the gift film is. Not a video, and
+ * the page asks nothing of the app.
  *
  *   - What loads first is a picture of the tour's first frame (public/landing/wedding-tour/). The frame
  *     is added only once the section is within a screen of view and the browser is idle, over the
@@ -109,7 +110,7 @@ const ASKED_AT = 0.25;
 const READY_WAIT = 8000;
 
 export const tourSrc = (origin: string, theme: Theme, slow: number) =>
-  `${origin}/landing/wedding-tour/player.html?theme=${theme}${slow > 1 ? `&slow=${slow}` : ""}`;
+  `${origin}/landing/wedding-tour/live/index.html?theme=${theme}${slow > 1 ? `&slow=${slow}` : ""}`;
 
 /**
  * How long each beat ran when last measured (ms, 14 December 2026, the wide and phone tours averaged).
