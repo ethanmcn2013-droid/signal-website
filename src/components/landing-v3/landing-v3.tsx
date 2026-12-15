@@ -11,6 +11,8 @@ import "./landing-v3.css";
 import "./landing-weddings.css";
 // Hand-placed, not from the canvas port: the deck scenes. Keep these imports, and their elements below, when re-porting.
 import { GiftScene } from "./scenes/gift-scene";
+// Hand-placed: the couple's three tools, played through under the hero. Keep when re-porting.
+import { WeddingTour } from "./scenes/wedding-tour";
 import { GiftTimeline } from "./scenes/gift-timeline";
 import { VenueMap } from "./scenes/venue-map";
 import { PricingEnter } from "./scenes/pricing-enter";
@@ -872,6 +874,7 @@ class LandingV3 extends React.Component<any, any> {
 <p className="win-cap rise d4">A working sample. Tick any card. Nothing here is saved or sent.</p>
 </div>
 </section>
+<WeddingTour />
 <GiftScene />
 <GiftTimeline />
 <VenueMap />
