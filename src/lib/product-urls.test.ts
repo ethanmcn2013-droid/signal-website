@@ -106,14 +106,17 @@ describe("product URL contract", () => {
         );
       }
     }
-    assert.doesNotMatch(homeSources, /target=["']_blank["']/);
-    // The one link off the umbrella: the Timeline section's "Open the Timeline demo". It goes to the
-    // showcase when the page frames it, and to the app's sample guest page while the page plays its
-    // film. Both addresses are configured values, never written into the page.
+    // The one link off the umbrella: the Timeline section's "Open the sample page", to the app's sample
+    // guest page. Its address is a configured value, never written into the page. It is also the one
+    // link that opens a new tab (landing-review/build/05-timeline.md), so the visitor keeps their place.
     assert.deepEqual(
       [...homeSources.matchAll(/href=\{([^}]+)\}/g)].map((match) => match[1]).filter((value) => /URL|SRC|ORIGIN/.test(value)),
-      ["SHOWCASE_SRC", "TIMELINE_DEMO_URL"],
+      ["TIMELINE_DEMO_URL"],
     );
+    const newTabs = [...homeSources.matchAll(/<a\b[^>]*target=["']_blank["'][^>]*>/g)].map((match) => match[0]);
+    assert.equal(newTabs.length, 1, "only the sample page opens a new tab");
+    assert.match(newTabs[0], /href=\{TIMELINE_DEMO_URL\}/);
+    assert.match(newTabs[0], /rel="noopener noreferrer"/);
     assert.doesNotMatch(homeSources, /app\.signalstudio\.ie/);
     assert.doesNotMatch(
       homeSources,

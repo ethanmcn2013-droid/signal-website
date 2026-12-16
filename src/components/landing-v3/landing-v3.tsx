@@ -13,7 +13,8 @@ import "./landing-weddings.css";
 import { GiftHandover } from "./scenes/gift/gift-handover";
 // Hand-placed: the couple's three tools, drawn for the page, under the hero (scenes/wedding-tools/). Keep when re-porting.
 import { WeddingTools } from "./scenes/wedding-tools/wedding-tools";
-import { GiftTimeline } from "./scenes/gift-timeline";
+// Hand-placed: how venues pay, and the guest Timeline drawn in the page (landing-review/build/05-timeline.md). Keep when re-porting.
+import { GuestTimeline } from "./scenes/timeline/guest-timeline";
 import { VenueMap } from "./scenes/venue-map";
 import { PricingEnter } from "./scenes/pricing-enter";
 import { WaitlistMap } from "./scenes/waitlist-map";
@@ -494,7 +495,7 @@ class LandingV3 extends React.Component<any, any> {
 </section>
 <WeddingTools />
 <GiftHandover />
-<GiftTimeline />
+<GuestTimeline />
 <VenueMap />
 <section className="sec pr-sec" id="pricing" aria-labelledby="price-title" data-reveal="pricing">
 <div className="wrap">
