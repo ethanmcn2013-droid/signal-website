@@ -163,7 +163,7 @@
 .ss #venues .gi-dev:has([data-screen="lock"]) .gi-home { background: rgba(255, 255, 255, 0.92); }
 
 /* The screen: 393 x 852 points. Its layers, bottom to top. */
-.ss #venues .gi-scr { position: absolute; left: 14px; top: 14px; width: 393px; height: 852px; overflow: hidden; border-radius: 52px; background: var(--gi-night); isolation: isolate; }
+.ss #venues .gi-scr { position: absolute; left: 14px; top: 14px; width: 393px; height: 852px; overflow: hidden; border-radius: 52px; clip-path: inset(0 round 52px); background: var(--gi-night); isolation: isolate; }
 .ss #venues .gi-scr-art { position: static; }
 .ss #venues .gi-lock { position: absolute; inset: 0; z-index: 1; background: var(--gi-night); }
 .ss #venues .gi-ground { position: absolute; inset: 0; z-index: 2; background: radial-gradient(90% 46% at 50% 54%, rgba(111, 104, 238, 0.2), rgba(79, 70, 229, 0.06) 56%, rgba(79, 70, 229, 0) 80%), var(--gi-night); opacity: 0; }
