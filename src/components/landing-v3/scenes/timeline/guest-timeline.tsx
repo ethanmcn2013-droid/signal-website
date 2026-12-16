@@ -27,7 +27,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperti
 import { TIMELINE_DEMO_URL } from "@/lib/product-urls";
 import { CURVE, FilmPointer, FilmStage, holdOf, useFilm, usePointer, type Beat, type BeatCtx, type Pointer, type Pt } from "../../film";
 import { readMotion } from "../../motion/scene";
-import { DAYS_TODAY, MOMENTS, NAMES, VENUE, countAt, counterText } from "./timeline-data";
+import { CAPTION, DAYS_TODAY, MOMENTS, NAMES, VENUE, countAt, counterText } from "./timeline-data";
 import { TimelinePage } from "./timeline-page";
 import "./guest-timeline.css";
 
@@ -39,10 +39,10 @@ export const CHAPTERS = [
 ];
 
 export const SCRIPT = [
-  { id: "follow", chapter: "before", caption: "Their guests follow along, from the first photo.", hold: 2600, lead: "none" },
+  { id: "follow", chapter: "before", caption: "Their guests follow along, from the first photo.", hold: 2200, lead: "none" },
   { id: "walk", chapter: "before", caption: "Seven moments on the way to the day.", hold: 5400, lead: "none" },
   { id: "today", chapter: "day", caption: "And then it is the day.", hold: 3000, lead: "none" },
-  { id: "photo", chapter: "day", caption: "The photos, as big as the screen.", hold: 3300, lead: "none" },
+  { id: "photo", chapter: "day", caption: "The photos, as big as the screen.", hold: 2600, lead: "none" },
   { id: "married", chapter: "day", caption: `Married at ${VENUE}.`, hold: 4200, lead: "none" },
 ] as const satisfies ReadonlyArray<Pick<Beat, "id" | "chapter" | "caption" | "hold" | "lead">>;
 
@@ -93,7 +93,13 @@ export const PICS: Pic[] = (() => {
 })();
 
 const LOOP_FADE = 600;
+/** On a phone, or any screen without a hovering pointer, the hand is a touch: a disc where the finger lands. */
+const TOUCH_QUERY = "(max-width: 760px), (hover: none) and (pointer: coarse)";
+const isTouch = () => typeof window !== "undefined" && window.matchMedia(TOUCH_QUERY).matches;
 const LOOP_EASE = "cubic-bezier(0.4, 0, 0.2, 1)";
+/** The photo viewer's slow push-in across the hold: 1.00 to this, linear. */
+const DRIFT = 1.04;
+const STANDARD = "cubic-bezier(0.4, 0, 0.2, 1)";
 
 /* ── The scene: draws pictures and plays beats on the DOM ───────────── */
 
@@ -121,7 +127,9 @@ function createScene(root: HTMLElement, section: HTMLElement, pointer: Pointer) 
     dark: q("[data-dark-ground]"),
     full: q("[data-full]"),
     fullBox: q("[data-full-box]"),
+    fullImg: q("[data-full-box] img"),
     fly: q("[data-fly]"),
+    flyImg: q("[data-fly] img"),
     given: q("[data-given]"),
     ring: q("[data-ring]"),
     venue: q("[data-venue]"),
@@ -134,6 +142,8 @@ function createScene(root: HTMLElement, section: HTMLElement, pointer: Pointer) 
     freeFig: q('[data-col="free"] .tg-pf', section),
     note: q(".tg-note", section),
     noteLine: q(".tg-note-line", section),
+    touch: q(".tg-touch"),
+    progs: qa("[data-prog]"),
   };
   let cur: Pic = P0;
   let drawn = false;
@@ -248,14 +258,17 @@ function createScene(root: HTMLElement, section: HTMLElement, pointer: Pointer) 
     el.freeFig.style.color = "";
     root.closest("section")?.toggleAttribute("data-named", p.named);
     el.note.style.color = "";
-    el.noteLine.style.opacity = "";
-    if (p.ptr !== null) pointer.show(ptrAt(p.ptr));
+    el.noteLine.style.transform = "";
+    el.flyImg.style.transform = "";
+    el.touch.style.opacity = "0";
+    el.fullImg.style.transform = p.dark ? `scale(${DRIFT})` : "";
+    if (p.ptr !== null && !isTouch()) pointer.show(ptrAt(p.ptr));
     else pointer.hide();
     drawn = true;
   }
 
   function relayout() {
-    if (drawn && cur.ptr !== null) pointer.place(ptrAt(cur.ptr));
+    if (drawn && cur.ptr !== null && !isTouch()) pointer.place(ptrAt(cur.ptr));
   }
 
   /** The picture before a pass: drawn at once the first time; after a finished pass, beat 1 cross-fades back. */
@@ -399,7 +412,7 @@ export function GuestTimeline() {
           return track(e.animate(kf, { duration: o.d, delay: o.delay ?? 0, easing: o.e ?? CURVE.ease, fill: o.fill ?? "both" }));
         };
         const at = (ms: number) => new Promise<void>((r) => ctx.at(ms, r));
-        await body({ ctx, A, at, s: S(), ptr: pointer, loop });
+        await body({ ctx, A, at, s: S(), ptr: isTouch() ? touchHand(S(), A) : pointer, loop });
         await Promise.allSettled(list.map((a) => a.finished));
         if (ctx.cancelled) return;
         for (const a of list) a.cancel();
@@ -407,6 +420,48 @@ export function GuestTimeline() {
         S().apply(PICS[i], true);
       };
     const settle = (i: number) => () => S().apply(PICS[i]);
+    /**
+     * The hand on a phone: no arrow and no travel. A 28px disc appears where the finger lands, presses to 0.85
+     * over 120ms and fades over 240ms. It answers the pointer's calls so the beats read the same.
+     */
+    const touchHand = (s: Scene, A: Kit["A"]): Pointer => {
+      let pos: Pt = { x: 0, y: 0 };
+      const go = (p: Pt) => {
+        pos = { ...p };
+        return null;
+      };
+      const hand = {
+        attach: () => {},
+        configure: () => {},
+        get pos() {
+          return pos;
+        },
+        place: (p: Pt) => void go(p),
+        show: (p: Pt) => void go(p),
+        hide: () => {},
+        yield: () => {},
+        moveTo: (p: Pt) => go(p),
+        press: () => {
+          const h = parseFloat(getComputedStyle(s.el.touch.parentElement!).getPropertyValue("--fp-h")) || 20;
+          // The arrow's tip sits a little up and left of where a finger's middle would.
+          s.el.touch.style.transform = `translate(${pos.x + (h * 4) / 24}px, ${pos.y + (h * 3) / 24}px)`;
+          return A(
+            s.el.touch,
+            [
+              { opacity: 0, scale: "1" },
+              { opacity: 1, scale: "1", offset: 60 / 420 },
+              { opacity: 1, scale: "0.85", offset: 180 / 420 },
+              { opacity: 0, scale: "0.95" },
+            ],
+            { d: 420, e: "linear", fill: "none" },
+          );
+        },
+        release: () => null,
+        carry: () => null,
+        setDown: () => null,
+      };
+      return hand as unknown as Pointer;
+    };
 
     const press = async (k: Kit, t: number) => {
       await k.at(t);
@@ -457,7 +512,7 @@ export function GuestTimeline() {
     };
 
     const scripts: Array<(k: Kit) => Promise<void>> = [
-      // 1. Their guests follow along, from the first photo: the pointer comes in at 800ms and opens the first
+      // 1. Their guests follow along, from the first photo: the pointer comes in at 500ms and opens the first
       //    moment. After a finished pass, the married page cross-fades back to the page at 429 first (600ms).
       async (k) => {
         const { s, A } = k;
@@ -476,21 +531,21 @@ export function GuestTimeline() {
           const full = 6 / 2.12;
           A(s.el.ruleInk, [{ transformOrigin: "0 0", transform: down ? `scaleY(${full})` : `scaleX(${full})` }, { transformOrigin: "0 0", transform: "none" }], { d: LOOP_FADE, e: LOOP_EASE, fill: "backwards" });
           if (was.named) {
-            A(s.el.note, [{ color: s.tok("--dk-fg", s.el.note) }, { color: s.tok("--dk-fg3", s.el.note) }], { d: LOOP_FADE, e: LOOP_EASE, fill: "backwards" });
-            A(s.el.noteLine, [{ opacity: 1 }, { opacity: 0.5 }], { d: LOOP_FADE, e: LOOP_EASE, fill: "backwards" });
+            A(s.el.note, [{ color: s.tok("--tg-note-on", s.el.note) }, { color: s.tok("--tg-note", s.el.note) }], { d: LOOP_FADE, e: LOOP_EASE, fill: "backwards" });
+            A(s.el.noteLine, [{ transform: "none" }, { transform: "scaleY(0)" }], { d: 360, e: LOOP_EASE, fill: "backwards" });
           }
           t = LOOP_FADE;
         }
         const d0 = s.box(s.el.dots[0]);
         const start = { x: d0.x + d0.w * 2.2, y: d0.y + d0.h * 1.6 };
-        await k.at(t + 800);
+        await k.at(t + 500);
         k.ptr.place(start);
         k.ptr.show(start);
         k.ptr.moveTo(s.ptrAt(0), { ms: 520 });
-        await press(k, t + 800 + 540);
-        openCard(k, 0, t + 800 + 620, -1);
+        await press(k, t + 500 + 540);
+        openCard(k, 0, t + 500 + 620, -1);
         s.cur = { ...s.cur, card: 0, ptr: 0 };
-        await k.at(t + 800 + 620 + 220);
+        await k.at(t + 500 + 620 + 220);
       },
       // 2. Seven moments on the way to the day: the walk speeds up (1300, 1000, 800, 700 and 700ms), and the
       //    counter falls with the moments ahead of the page's today: 140, 98, then 1 day.
@@ -510,8 +565,8 @@ export function GuestTimeline() {
         }
         await k.at(WALK[WALK.length - 1] + 400);
       },
-      // 3. And then it is the day: the wedding day's card holds; the counter rolls to Today, and up in the
-      //    price row "nothing" lifts while the venue's price and the 80 step back, as one thought.
+      // 3. And then it is the day: the wedding day's card holds; the counter rolls to Today, and a beat later,
+      //    up in the price row, "nothing" lifts while the 80 steps back.
       async (k) => {
         const { s, A } = k;
         const T = 560;
@@ -520,25 +575,27 @@ export function GuestTimeline() {
         roll(k, 0, T);
         A(s.el.calA, [{ opacity: 1 }, { opacity: 0 }], { d: 160, delay: T, e: CURVE.in, fill: "forwards" });
         A(s.el.calB, [{ opacity: 0 }, { opacity: 1 }], { d: 220, delay: T + 120, fill: "both" });
-        for (const c of [s.el.pay, s.el.year]) {
-          A(c, [{ opacity: 1 }, { opacity: 0.6 }], { d: 360, delay: T, fill: "forwards" });
-          A(c, [{ opacity: 0.6 }, { opacity: 1 }], { d: 360, delay: 2560, fill: "forwards" });
-        }
+        // The price answers 420ms after Today lands (the roll ends 340ms after T): the 80 steps back to 70%,
+        // €125 stays at full strength, and "nothing" rises 8px with a small overshoot and brightens.
+        const P = T + 340 + 420;
+        A(s.el.year, [{ opacity: 1 }, { opacity: 0.7 }], { d: 360, delay: P, e: STANDARD, fill: "forwards" });
+        A(s.el.year, [{ opacity: 0.7 }, { opacity: 1 }], { d: 360, delay: 2600, e: STANDARD, fill: "forwards" });
         const accent = s.tok("--dk-acc", s.el.free);
         const lifted = s.tok("--tg-acc-lift", s.el.free);
-        A(s.el.free, [{ transform: "none" }, { transform: "translateY(-6px)" }], { d: 360, delay: T, fill: "forwards" });
-        A(s.el.free, [{ transform: "translateY(-6px)" }, { transform: "none" }], { d: 360, delay: 2560, fill: "forwards" });
-        A(s.el.freeFig, [{ color: accent }, { color: lifted }], { d: 360, delay: T, fill: "forwards" });
-        A(s.el.freeFig, [{ color: lifted }, { color: accent }], { d: 360, delay: 2560, fill: "forwards" });
-        await k.at(2960);
+        A(s.el.free, [{ transform: "none" }, { transform: "translateY(-8px)" }], { d: 360, delay: P, e: CURVE.spring, fill: "forwards" });
+        A(s.el.free, [{ transform: "translateY(-8px)" }, { transform: "none" }], { d: 360, delay: 2600, e: STANDARD, fill: "forwards" });
+        A(s.el.freeFig, [{ color: accent }, { color: lifted }], { d: 360, delay: P, e: STANDARD, fill: "forwards" });
+        A(s.el.freeFig, [{ color: lifted }, { color: accent }], { d: 360, delay: 2600, e: STANDARD, fill: "forwards" });
+        await k.at(2970);
       },
       // 4. The photos, as big as the screen: "Play all 7 moments" is pressed, and the wedding photo grows from
-      //    its card to fill the window on a dark ground (560ms, --m-grow). The card's photo goes as it leaves.
+      //    its card to the window's inner height less 32px, on a dark ground (640ms, --m-grow), then drifts in
+      //    from 1.00 to 1.04 across the hold. The card's photo goes as it leaves.
       async (k) => {
         const { s, A } = k;
-        k.ptr.moveTo(s.ptrAt("play"), { ms: 480 });
-        await press(k, 500);
-        const T = 620;
+        k.ptr.moveTo(s.ptrAt("play"), { ms: 420 });
+        await press(k, 440);
+        const T = 540;
         await k.at(T);
         k.ptr.hide();
         const card = s.el.cards[6];
@@ -553,17 +610,20 @@ export function GuestTimeline() {
         A(s.el.dots[6], [{ transform: "scale(1.08)" }, { transform: "scale(1)" }], { d: 160, fill: "forwards" });
         const fly = s.el.fly;
         const rect = (r: { x: number; y: number; w: number; h: number }, rad: number) => ({ left: `${r.x}px`, top: `${r.y}px`, width: `${r.w}px`, height: `${r.h}px`, borderRadius: `${rad}px`, opacity: 1 });
-        A(fly, [rect(from, rFrom), rect(to, rTo)], { d: 560, e: CURVE.grow, fill: "forwards" });
+        A(fly, [rect(from, rFrom), rect(to, rTo)], { d: 640, e: CURVE.grow, fill: "forwards" });
         // The ground goes dark fast, and the header turns light with it (a 200ms transition from 60ms in),
         // so the venue's name never sits light on light or dark on dark.
         A(s.el.dark, [{ opacity: 0 }, { opacity: 1 }], { d: 300, e: CURVE.ease, fill: "both" });
         k.ctx.at(T + 60, () => s.mark("data-dark", true));
-        await k.at(T + 560);
+        await k.at(T + 640);
         if (k.ctx.cancelled) return;
         s.el.full.style.opacity = "1";
         A(fly, [{ opacity: 1 }, { opacity: 0 }], { d: 1, fill: "forwards" });
+        // Then a slow push-in across the hold, which beat 5 picks up from.
+        const hold = 2600 - (T + 640);
+        A(s.el.fullImg, [{ transform: "scale(1)" }, { transform: `scale(${DRIFT})` }], { d: hold, e: "linear", fill: "forwards" });
         s.cur = { ...s.cur, card: -1, dark: true, ptr: null };
-        await k.at(T + 560 + 40);
+        await k.at(2600);
       },
       // 5. Married at The Orchard: the photo shrinks to its place at the right of the married page (560ms); the
       //    names rise in; the venue's name in the header rings once in indigo, and the label outside brightens.
@@ -584,6 +644,8 @@ export function GuestTimeline() {
         const fly = s.el.fly;
         const rect = (r: { x: number; y: number; w: number; h: number }, rad: number) => ({ left: `${r.x}px`, top: `${r.y}px`, width: `${r.w}px`, height: `${r.h}px`, borderRadius: `${rad}px`, opacity: 1 });
         A(fly, [rect(from, rFrom), rect(to, rTo)], { d: 560, e: CURVE.grow, fill: "forwards" });
+        // The photo leaves the viewer pushed in, and settles to its own framing as it lands.
+        A(s.el.flyImg, [{ transform: `scale(${DRIFT})` }, { transform: "scale(1)" }], { d: 560, e: CURVE.grow, fill: "forwards" });
         s.el.full.style.opacity = "0";
         A(s.el.dark, [{ opacity: 1 }, { opacity: 0 }], { d: 320, e: CURVE.ease, fill: "both" });
         k.ctx.at(T + 80, () => s.mark("data-dark", false));
@@ -600,8 +662,9 @@ export function GuestTimeline() {
         const ink = s.tok("--tg-ink");
         const ind = s.tok("--tg-ind");
         A(s.el.venue, [{ color: ink }, { color: ind, offset: 0.3 }, { color: ind, offset: 0.7 }, { color: ink }], { d: 900, delay: R - 560, e: "linear", fill: "both" });
-        A(s.el.note, [{ color: s.tok("--dk-fg3", s.el.note) }, { color: s.tok("--dk-fg", s.el.note) }], { d: 360, delay: R - 560, fill: "both" });
-        A(s.el.noteLine, [{ opacity: 0.5 }, { opacity: 1 }], { d: 360, delay: R - 560, fill: "both" });
+        // Just before it rings, the label above the window brightens and draws its hairline down to the name.
+        A(s.el.note, [{ color: s.tok("--tg-note", s.el.note) }, { color: s.tok("--tg-note-on", s.el.note) }], { d: 360, delay: R - 560 - 420, fill: "both" });
+        A(s.el.noteLine, [{ transform: "scaleY(0)" }, { transform: "none" }], { d: 420, delay: R - 560 - 420, e: STANDARD, fill: "both" });
         // The pointer comes back and parks, out of the way.
         await k.at(1500);
         const park = s.ptrAt("park");
@@ -650,8 +713,8 @@ export function GuestTimeline() {
 
   // The thin progress line under the title strip: real time through the whole film.
   useEffect(() => {
-    const bar = sceneRef.current?.el.prog;
-    if (!bar) return;
+    const bars = sceneRef.current?.el.progs;
+    if (!bars?.length) return;
     const f = film.film;
     const holds = SCRIPT.map((b) => holdOf(b));
     const total = holds.reduce((a, b) => a + b, 0);
@@ -661,7 +724,7 @@ export function GuestTimeline() {
       let p = 0;
       if (snap.state === "ended") p = 1;
       else if (snap.index >= 0) p = (holds.slice(0, snap.index).reduce((a, b) => a + b, 0) + Math.min(f.elapsed(), holds[snap.index])) / total;
-      bar.style.transform = `scaleX(${p.toFixed(4)})`;
+      for (const bar of bars) bar.style.transform = `scaleX(${p.toFixed(4)})`;
       if (snap.state === "playing") raf = requestAnimationFrame(draw);
     };
     draw();
@@ -697,7 +760,7 @@ export function GuestTimeline() {
               </ul>
               <p className="tg-extra">More than 80 in a year? Add couples at €5 each.</p>
               <div className="tg-above">
-                <p className="tg-cap">This is the page their guests are given.</p>
+                <p className="tg-cap">{CAPTION}</p>
                 <p className="tg-note">
                   <span>Your name, on every guest’s phone.</span>
                   <i className="tg-note-line" aria-hidden="true" />
@@ -711,6 +774,10 @@ export function GuestTimeline() {
               <div className="tg" ref={rootRef} style={{ "--tg-x": 0 } as CSSProperties}>
                 <TimelinePage pick={pick} pickInstant={pickInstant} onPick={onPick} />
                 <FilmPointer ref={ptrRef} />
+                <span className="tg-touch" aria-hidden="true" />
+                <span className="tg-mprog" aria-hidden="true">
+                  <i data-prog="" />
+                </span>
               </div>
             </FilmStage>
             <p className="tg-open-row">

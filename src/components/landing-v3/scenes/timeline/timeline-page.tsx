@@ -20,7 +20,7 @@
  * is a picture, hidden from assistive tech; the film bar's caption list is its text alternative.
  */
 import type { CSSProperties } from "react";
-import { ADDRESS, CEREMONY, MOMENTS, NAMES, NEXT_INDEX, PHOTO_LARGE, PLACE, VENUE, WEDDING_LONG, WEDDING_WEEKDAY, longDate, photoSmall, shortDate } from "./timeline-data";
+import { ADDRESS, CAPTION, CEREMONY, MOMENTS, NAMES, NEXT_INDEX, PHOTO_LARGE, PLACE, VENUE, WEDDING_LONG, WEDDING_WEEKDAY, longDate, photoSmall, shortDate } from "./timeline-data";
 
 function Mark() {
   return (
@@ -76,21 +76,24 @@ export type TimelinePageProps = {
 export function TimelinePage({ pick, pickInstant, onPick }: TimelinePageProps) {
   return (
     <div className="tg-win" data-pick={pick === null ? undefined : String(pick)}>
-      {/* The browser window's title strip (from 1081px): its three controls, the address, the film's progress. */}
-      <div className="tg-bar" aria-hidden="true">
-        <span className="tg-lights">
-          <i />
-          <i />
-          <i />
+      {/* The browser window's title strip (from 1081px): its three controls and the caption, the address, the film's progress. */}
+      <div className="tg-bar">
+        <span className="tg-bar-l">
+          <span className="tg-lights" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </span>
+          <span className="tg-bar-cap">{CAPTION}</span>
         </span>
-        <span className="tg-url">
+        <span className="tg-url" aria-hidden="true">
           <svg viewBox="0 0 12 12">
             <rect x="2.5" y="5.25" width="7" height="5" rx="1.25" />
             <path d="M4 5.25V4a2 2 0 0 1 4 0v1.25" />
           </svg>
           {ADDRESS}
         </span>
-        <span className="tg-prog">
+        <span className="tg-prog" aria-hidden="true">
           <i data-prog="" />
         </span>
       </div>
@@ -151,7 +154,8 @@ export function TimelinePage({ pick, pickInstant, onPick }: TimelinePageProps) {
                     Share
                   </span>
                 </div>
-                <div className="tg-counter">
+              </div>
+              <div className="tg-counter">
                   <span className="tg-fig" data-fig="">
                     <span data-roll="a">429</span>
                     <span data-roll="b" />
@@ -159,7 +163,6 @@ export function TimelinePage({ pick, pickInstant, onPick }: TimelinePageProps) {
                   <span className="tg-fig-l" data-figl="">
                     <span>days until</span> <span>the wedding day</span>
                   </span>
-                </div>
               </div>
               <div className="tg-right">
                 <p className="tg-k">

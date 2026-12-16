@@ -327,7 +327,9 @@ export function HeroWordmark({ children }: { children?: ReactNode }) {
     const io =
       typeof IntersectionObserver === "undefined"
         ? null
-        : new IntersectionObserver(([entry]) => el.toggleAttribute("data-wm", entry.isIntersecting), { rootMargin: "-80px 0px 0px 0px", threshold: 0 });
+        : // The latest entry wins: after a fast scroll one callback can carry both the wordmark's entering and
+          // its leaving, and reading the first left the header without its name (the Timeline review, ended-1920).
+          new IntersectionObserver((entries) => el.toggleAttribute("data-wm", entries[entries.length - 1].isIntersecting), { rootMargin: "-80px 0px 0px 0px", threshold: 0 });
     const stage = el.querySelector(".hw-stage");
     if (stage) io?.observe(stage);
     return () => {

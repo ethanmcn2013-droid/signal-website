@@ -17,6 +17,8 @@ export const PLACE = "Ballinvale";
 export const GIVEN_BY = `Given by ${VENUE}`;
 /** The page's own address in the window's title strip. */
 export const ADDRESS = "signalstudio.ie/t/mara-finn";
+/** What the window is, said beside its title strip (and above the phone). */
+export const CAPTION = "This is the page their guests are given.";
 
 /** The day the page is read on, and the wedding day (ISO dates). */
 export const TODAY = "2026-07-16";
