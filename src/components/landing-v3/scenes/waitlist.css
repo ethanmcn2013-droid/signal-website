@@ -44,7 +44,7 @@
 /* The two answers: outlines on ink, filling with paper from where they are pressed. */
 .ss #waitlist.wl-ink .chip { background: transparent; border-color: var(--wl-rule); color: var(--wl-fg); }
 .ss #waitlist.wl-ink .chip::before { background: var(--m-on-ink); }
-.ss #waitlist.wl-ink .chip[aria-checked="true"] { color: var(--m-ink); border-color: var(--m-on-ink); }
+.ss #waitlist.wl-ink .chip[aria-pressed="true"] { color: var(--m-ink); border-color: var(--m-on-ink); }
 @media (hover: hover) and (pointer: fine) {
   .ss #waitlist.wl-ink .chip:hover { background: var(--wl-fill); border-color: var(--wl-rule2); }
 }
