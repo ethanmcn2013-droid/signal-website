@@ -79,31 +79,33 @@ export const HINGE = { desk: 700, phone: 900 } as const;
 
 /**
  * The fold, in ms from its start (3700ms into the film on a computer). The five extra messages give way (280ms)
- * while the seven straighten into one list on a 64px pitch (480ms, the page's in-out curve, each a little after the
- * one above), its top kept 16px under the page's header. The list then holds, straight and readable, before
- * anything flies. Under it the board comes up from 300ms, lifting 32px over 460ms, and is all there before the
- * first message leaves at 1120ms. Seven flights follow, 45ms apart, in the order of their cards' columns from left
- * to right, 520ms each: a bubble's fill and border fade over the first 60% so only its words travel, and the words
- * hand over to the card's own title over the last 200ms. Each card answers with a ring of the page's indigo.
+ * while the seven straighten into one list (480ms, the page's in-out curve, each a little after the one above), its
+ * top kept 16px under the page's header, on one white sheet. The list then holds on its own, straight and readable,
+ * with nothing of the board under it. The board comes up from 1000ms, to 35% with a 32px lift over 420ms; its cards
+ * stay faint until their message lands. Seven flights follow from 1200ms, 90ms apart (never more than three in the
+ * air), in the order of their cards' columns from left to right, 560ms each on (0.65, 0, 0.35, 1): a bubble keeps
+ * 70% of its fill, shrinks toward the card, and its words cross-fade into the card's own title over the last 160ms.
  *
- * On a phone the messages whose cards are in view fly to them; the rest collapse upward (240ms), and nothing fades
- * in place on top of the board. The board's columns come in as the fold ends and its header 200ms after.
+ * On a phone, "Can someone just make a list?" shrinks into the To do header (420ms) while the rest fade (240ms) and
+ * the board rises 24px into place in the same window, so no frame is empty.
  */
 export const FOLD = {
   extras: 280,
   fold: 480,
   lag: 0.02,
   top: 16,
-  show: 300,
-  plate: 460,
+  sheet: { pad: 18, out: 700 },
+  show: 1000,
+  plate: 420,
+  dim: 0.35,
   lift: 32,
-  fly: 1120,
-  stagger: 45,
-  flight: 520,
-  shed: 0.6,
-  words: 200,
+  fly: 1200,
+  stagger: 90,
+  flight: 560,
+  keep: 0.7,
+  words: 160,
   answer: 640,
-  phone: { collapse: 240, rise: 18, plate: 320, head: 200 },
+  phone: { collapse: 240, rise: 24, plate: 420, shrink: 420 },
 } as const;
 
 /** The fold's length with n flights. */

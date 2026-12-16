@@ -19,7 +19,7 @@ import { FilmPointer, createPointer } from "../film/pointer";
 import { CARRY } from "../film/pointer-path";
 import { readMotion } from "../motion/scene";
 import { CARDS, CARRIES, DONE_SHOWN, FINAL, LANES, START, move, openIds, pulse, titleOf, type Card, type LaneKey, type Lanes } from "./board-data";
-import { EASE_APP, EASE_IO, EASE_OUT, LIFE, PHONE_LIFE, boxIn, ghostOf, settled } from "./board-life";
+import { EASE_APP, EASE_OUT, LIFE, PHONE_LIFE, boxIn, ghostOf, settled } from "./board-life";
 import "./board-life.css";
 
 type Shape = "empty" | "half" | "three" | "waiting" | "done";
@@ -460,6 +460,56 @@ export const SampleBoard = forwardRef<BoardHandle, BoardProps>(function SampleBo
     };
   }, []);
 
+  /* ---------- the window's height: its tallest column, at any point of the film, plus 24px ---------- */
+
+  const heights = useRef<Record<string, number>>({});
+  useLayoutEffect(() => {
+    const win = winRef.current;
+    const wrap = win?.closest<HTMLElement>(".win-wrap");
+    if (!win || !wrap) return;
+    const fit = () => {
+      const lanesEl = win.querySelector<HTMLElement>(".bv-lanes");
+      if (!lanesEl || !win.offsetHeight) return;
+      const k = win.getBoundingClientRect().height / win.offsetHeight || 1;
+      const hs = heights.current;
+      for (const w of Array.from(win.querySelectorAll<HTMLElement>('[data-lane]:not([data-lane="done"]) [data-card]'))) {
+        if (w.dataset.card && w.offsetHeight > 20) hs[w.dataset.card] = w.offsetHeight;
+      }
+      const known = Object.values(hs).sort((a, b) => a - b);
+      if (!known.length) return;
+      const mid = known[Math.floor(known.length / 2)];
+      const h = (id: string) => hs[id] ?? mid;
+      const now = lanesRef.current;
+      const todo = win.querySelector<HTMLElement>('[data-lane="todo"]');
+      const done = win.querySelector<HTMLElement>('[data-lane="done"]');
+      if (!todo || !done) return;
+      // a column's own frame (header, padding, Add a task): its height less its cards'
+      const frame = todo.offsetHeight - now.todo.reduce((n, id) => n + h(id), 0);
+      // every arrangement the film passes through, with a card set down at the top of its new column
+      let stage = START;
+      const stages = [START];
+      for (const c of CARRIES) stages.push((stage = move(stage, c.id, c.to)));
+      let tallest = done.offsetHeight;
+      for (const st of stages) for (const key of ["todo", "doing", "check", "wait"] as const) tallest = Math.max(tallest, frame + st[key].reduce((n, id) => n + h(id), 0));
+      const top = (todo.getBoundingClientRect().top - win.getBoundingClientRect().top) / k;
+      // a phone keeps room under its columns for the toast, so it never sits over a card
+      const foot = window.matchMedia("(max-width: 760px)").matches ? 64 : 0;
+      wrap.style.setProperty("--bv-h", `${Math.ceil(top + tallest + 24 + 8 + foot)}px`);
+    };
+    fit();
+    let t = 0;
+    const onResize = () => {
+      window.clearTimeout(t);
+      t = window.setTimeout(fit, 120);
+    };
+    window.addEventListener("resize", onResize);
+    void document.fonts?.ready.then(fit);
+    return () => {
+      window.removeEventListener("resize", onResize);
+      window.clearTimeout(t);
+    };
+  }, []);
+
   /* ---------- the reader's tick ---------- */
 
   const tick = useCallback(
@@ -583,14 +633,14 @@ export const SampleBoard = forwardRef<BoardHandle, BoardProps>(function SampleBo
       const c = CARRIES[i];
       const finale = c.to === "done";
       const win = winRef.current!;
-      const press = S + LIFE.reach;
+      const press = S + LIFE.reach[i];
       const fly = press + LIFE.press;
       const land = fly + LIFE.carry[i] + CARRY.trail;
       ctx.at(S, () => {
         const el = cardEl(c.id);
         if (!el) return;
         const box = boxIn(el, win);
-        pointer.moveTo({ x: box.x + Math.min(box.w * 0.56, 150), y: box.y + 24 }, { ms: LIFE.reach });
+        pointer.moveTo({ x: box.x + Math.min(box.w * 0.56, 150), y: box.y + 24 }, { ms: LIFE.reach[i] });
       });
       // pressed: the card lifts off its column, which closes up behind it
       ctx.at(press, () => {
@@ -688,18 +738,19 @@ export const SampleBoard = forwardRef<BoardHandle, BoardProps>(function SampleBo
         flushSync(() => setFinishing({ id: fid, phase: "row" }));
         if (w) {
           const h1 = w.offsetHeight;
-          ctx.track(w.animate([{ height: `${h0}px`, overflow: "clip" }, { height: `${h1}px`, overflow: "clip" }], { duration: 380, easing: EASE_IO }));
+          // its place closes to a row's height as the row fades in, in the same frames, and Done's rows below follow
+          ctx.track(w.animate([{ height: `${h0}px`, overflow: "clip" }, { height: `${h1}px`, overflow: "clip" }], { duration: LIFE.fold, easing: "cubic-bezier(0.4, 0, 0.2, 1)" }));
         }
       });
-      ctx.at(L + LIFE.compact + 600, () => {
+      ctx.at(L + LIFE.compact + LIFE.fold + 40, () => {
         setFinishing(null);
         setStage(STAGE.all);
         prog.current.paid = true;
       });
-      // the pointer leaves; the board is the reader's 700ms later (the next beat)
+      // the pointer leaves; the board is the reader's 400ms later (the next beat)
       ctx.at(L + LIFE.leave, () => {
         const p = pointer.pos;
-        pointer.moveTo({ x: p.x + 60, y: p.y + 100 }, { ms: 600, easing: EASE_OUT, bow: 0 });
+        pointer.moveTo({ x: p.x + 50, y: p.y + 80 }, { ms: 360, easing: EASE_OUT, bow: 0 });
         pointer.hide();
       });
       ctx.at(L + LIFE.leave + LIFE.cue, () => {});
@@ -895,6 +946,17 @@ export const SampleBoard = forwardRef<BoardHandle, BoardProps>(function SampleBo
   const pCount = shift(held(STAGE.count));
   const pSum = shift(held(STAGE.sum));
   const pBar = shift(held(STAGE.bar));
+  // The progress pill swells as its count moves (never on the first draw).
+  const meterRef = useRef<HTMLSpanElement>(null);
+  const firstDone = useRef(pSum.done);
+  useEffect(() => {
+    const el = meterRef.current;
+    if (!el || pSum.done === firstDone.current) return;
+    firstDone.current = pSum.done;
+    el.classList.remove("is-pulse");
+    void el.offsetWidth;
+    el.classList.add("is-pulse");
+  }, [pSum.done]);
   const vis = openIds(lanes).filter((id) => !ticked.includes(id));
   const roverId = rover && vis.includes(rover) ? rover : vis[0];
 
@@ -1057,7 +1119,7 @@ export const SampleBoard = forwardRef<BoardHandle, BoardProps>(function SampleBo
             </span>
           </span>
           <span className="bv-acts" aria-hidden="true">
-            <span className="bv-meter">
+            <span className="bv-meter" ref={meterRef}>
               <Bump v={pSum.done} className="bv-meter-t">
                 <b>
                   <Roll v={pSum.done} />
@@ -1069,6 +1131,14 @@ export const SampleBoard = forwardRef<BoardHandle, BoardProps>(function SampleBo
               </span>
               <Bump v={pBar.percent} className="bv-pct">
                 <CountUp v={pBar.percent} ms={meterMs} />%
+              </Bump>
+            </span>
+            {/* A phone's header: this week's done count beside the percentage, so a tick visibly goes somewhere. */}
+            <span className="bv-donepill">
+              <Glyph shape="done" size={13} />
+              Done{" "}
+              <Bump v={pSum.week} className="bv-donepill-n">
+                <Roll v={pSum.week} />
               </Bump>
             </span>
             <span className="bv-act bv-share">
@@ -1163,16 +1233,6 @@ export const SampleBoard = forwardRef<BoardHandle, BoardProps>(function SampleBo
               <span className="bv-tool-t">Display</span>
             </span>
           </div>
-        </div>
-        {/* A phone sees one column at a time: this week's done count rides at the scroller's edge, so a tick visibly goes somewhere. */}
-        <div className="bv-pillrow" aria-hidden="true">
-          <span className="bv-donepill">
-            <Glyph shape="done" size={13} />
-            Done{" "}
-            <Bump v={pSum.week} className="bv-donepill-n">
-              <Roll v={pSum.week} />
-            </Bump>
-          </span>
         </div>
         <div className="bv-lanes" onKeyDown={onKey}>
           {LANES.map((lane) => {

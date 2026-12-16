@@ -27,14 +27,14 @@
 export const LIFE = {
   /** The pointer fades in where the last message landed: one hand from the messages into the board. */
   pointer: 300,
-  /** Each move starts: the pointer sets off for the card. */
-  moves: [600, 2300, 4000],
-  /** The pointer's trip to the card it takes. */
-  reach: 520,
+  /** Each move starts: the pointer sets off for the card. The middle move is the quick one (blind review). */
+  moves: [600, 2300, 3700],
+  /** The pointer's trip to the card it takes, per move. */
+  reach: [520, 380, 520],
   /** Pressed and lifted, before it travels. */
   press: 220,
   /** How long each card is in the air: the last crosses two columns, so it takes longer. */
-  carry: [820, 820, 1150],
+  carry: [820, 620, 1150],
   /** Where in the flight its new column lights and opens its place (the pointer is over that column). */
   slot: 0.45,
   /** Set down: the card settles into its place (1.02, 0.995, 1) and the pointer lets go. */
@@ -51,24 +51,25 @@ export const LIFE = {
   pulse: 300,
   /** How long the progress bar and its percentage take to move on. */
   meter: 760,
-  /** After the last lands: it folds into Done's list. */
-  compact: 1600,
-  /** After the last lands: the pointer leaves, 600ms after the fold. */
-  leave: 2200,
+  /** After the last lands: it folds into Done's list (height and opacity together over `fold`). */
+  compact: 900,
+  fold: 360,
+  /** After the last lands: the pointer leaves. */
+  leave: 900,
   /** After the pointer leaves: the board is the reader's (the caption changes and the first card's circle asks). */
-  cue: 700,
+  cue: 400,
 } as const;
 
 /**
  * A phone: the board scrolls sideways, so the moves would be out of sight. There a card in view is ticked in place:
  * a tap ripple on it first, the tick, the card held, then the toast and Done's pill counting up.
  */
-export const PHONE_LIFE = { tap: 1500, ripple: 300, hold: 700, toast: 2600 } as const;
+export const PHONE_LIFE = { tap: 900, ripple: 300, hold: 700, toast: 2600 } as const;
 
 /** Where a move's beats fall, from its start. */
 export function beats(i: number) {
   const start = LIFE.moves[i];
-  const press = start + LIFE.reach;
+  const press = start + LIFE.reach[i];
   const fly = press + LIFE.press;
   const land = fly + LIFE.carry[i];
   return { start, press, fly, slot: fly + LIFE.carry[i] * LIFE.slot, land, free: land + LIFE.settle };

@@ -21,7 +21,7 @@ import { forwardRef, useImperativeHandle, useRef, type CSSProperties } from "rea
 import type { BeatCtx } from "../film/film";
 import { bezier, clamp, ease, lerp } from "../motion/clock";
 import { LANES } from "./board-data";
-import { ARRIVE, CAPTION_RULE, FOLD, HERO_STYLE_ID, HINGE, MESSAGES, PILE, RULES, foldMs, fromOthers, type Message } from "./hero-data";
+import { ARRIVE, CAPTION_RULE, FOLD, HERO_STYLE_ID, HINGE, MESSAGES, PILE, RULES, fromOthers, type Message } from "./hero-data";
 import "./hero-messages.css";
 
 const PHONE = "(max-width: 760px)";
@@ -79,15 +79,17 @@ function Bubble({ msg }: { msg: Message }) {
 const KEPT = MESSAGES.map((m) => !!m.to);
 /** Whether the page draws it at all (a phone leaves some out). */
 const drawn = (el: HTMLElement) => el.getClientRects().length > 0;
-/** The kit's carry curve (--m-carry): a message leaves gently and arrives decisively. */
-const carry = bezier(0.3, 0, 0.15, 1);
+/** The flight's curve (blind review): an even in-out, so the words are readable at both ends. */
+const flightEase = bezier(0.65, 0, 0.35, 1);
 
 /**
  * Where one message goes: from its place in the pile into the list (fx, fy), then onto its card (x, y, at scale s).
  * `fly` is false for the extras, and on a phone for those whose card is out of view: they give way instead. `order`
  * is its place in the flights (left to right by column), `rank` its place in the list.
  */
-type Path = { fx: number; fy: number; x: number; y: number; s: number; ox: number; oy: number; r: number; fly: boolean; order: number; rank: number; card: string | null };
+type Path = { fx: number; fy: number; x: number; y: number; s: number; ox: number; oy: number; r: number; fly: boolean; order: number; rank: number; card: string | null; head?: boolean };
+/** The white sheet behind the straightened list, in the pile's own pixels. */
+type Sheet = { x: number; y: number; w: number; h: number } | null;
 
 const STYLE_PROPS = ["transform", "transform-origin", "opacity", "visibility", "overflow", "--shed"] as const;
 const bare = (el: HTMLElement | null | undefined) => {
@@ -141,6 +143,7 @@ export type PileHandle = {
 export const HeroMessages = forwardRef<PileHandle>(function HeroMessages(_props, handle) {
   const ref = useRef<HTMLDivElement>(null);
   const last = useRef<string | null>(null);
+  const sheet = useRef<Sheet>(null);
 
   useImperativeHandle(handle, () => {
     const parts = () => {
@@ -174,7 +177,14 @@ export const HeroMessages = forwardRef<PileHandle>(function HeroMessages(_props,
       bare(p.win);
       bare(p.wrap);
       bare(p.cap);
-      if (p.win) for (const el of Array.from(p.win.querySelectorAll<HTMLElement>(".bv-title, .bv-lanes, .bv-top, .bv-head"))) bare(el);
+      if (p.win) {
+        for (const el of Array.from(p.win.querySelectorAll<HTMLElement>(".bv-title, .bv-lanes, .bv-top, .bv-head"))) bare(el);
+        for (const el of Array.from(p.win.querySelectorAll<HTMLElement>("[data-here]"))) el.removeAttribute("data-here");
+        p.win.classList.remove("is-arriving");
+        p.win.style.removeProperty("--hold");
+      }
+      const sh = p.hm?.querySelector<HTMLElement>(".hm-sheet");
+      if (sh) for (const k of ["opacity", "left", "top", "width", "height"]) sh.style.removeProperty(k);
     };
 
     /** Where each message goes. The board is put in place for a moment to read where its cards are. */
@@ -237,6 +247,15 @@ export const HeroMessages = forwardRef<PileHandle>(function HeroMessages(_props,
         // Its own card where the board shows it. Where the board does not (a phone shows one column whole), the
         // message gives way instead: flown to another card, it read as that card's (blind review, December 2026).
         const card = msg.to ? shown(win.querySelector(`[data-card="${msg.to}"] .bv-title`)) : null;
+        // On a phone the question itself shrinks into the To do header: the list it asked for.
+        if (flow && i === MESSAGES.length - 1) {
+          const lane = win.querySelector<HTMLElement>('[data-lane="todo"] .bv-lane-n');
+          if (lane) {
+            const r = lane.getBoundingClientRect();
+            const hs = Number.parseFloat(getComputedStyle(lane).fontSize) / sf;
+            return { ...own, x: r.left - base.left - L, y: r.top - base.top + r.height / 2 - (b.offsetHeight / 2) * hs - top, s: hs, fly: false, card: null, head: true };
+          }
+        }
         if (!card || !msg.to) return { ...own, x: fx, y: fy, s: 1, fly: false, card: null };
         // Where its words sit in it (in an email they are inside the subject's column).
         let sx = 0;
@@ -248,6 +267,13 @@ export const HeroMessages = forwardRef<PileHandle>(function HeroMessages(_props,
         return { ...own, x: card.left - base.left - sx * s - L, y: card.top - base.top + tl / 2 - (sy + sl / 2) * s - top, s, fly: true, card: msg.to };
       });
       win.style.removeProperty("transform");
+      // One white sheet behind the list, so it reads on its own with nothing of the board under it.
+      let maxW = 0;
+      bubbles.forEach((b, i) => {
+        if (KEPT[i]) maxW = Math.max(maxW, b.offsetWidth);
+      });
+      const pad = FOLD.sheet.pad * k;
+      sheet.current = flow ? null : { x: -pad, y: down - pad, w: maxW + 2 * pad, h: acc - gap + 2 * pad };
       const flying = paths.filter((g) => g.fly).sort((a, b) => place(a.card!) - place(b.card!));
       flying.forEach((g, n) => (g.order = n));
       last.current = flying.length ? flying[flying.length - 1].card : null;
@@ -319,28 +345,26 @@ export const HeroMessages = forwardRef<PileHandle>(function HeroMessages(_props,
           hm.classList.add("is-fold");
           const n = paths.filter((g) => g.fly).length;
           const ph = FOLD.phone;
-          // On a phone the board comes in as the extras collapse, and the flights wait for it.
-          const show = stack ? ph.collapse : FOLD.show;
+          const show = stack ? 0 : FOLD.show;
           const plate = stack ? ph.plate : FOLD.plate;
-          const fly = stack ? ph.collapse + ph.plate : FOLD.fly;
-          const total = stack ? Math.max(ph.collapse + ph.head + ph.plate, n ? fly + (n - 1) * FOLD.stagger + FOLD.flight : 0) : foldMs(n);
-          const titleOf = (id: string | null) => (id ? win.querySelector<HTMLElement>(`[data-card="${id}"] .bv-title`) : null);
-          const lanes = win.querySelector<HTMLElement>(".bv-lanes");
-          const heads = Array.from(win.querySelectorAll<HTMLElement>(".bv-top, .bv-head"));
+          const fly = stack ? ph.plate : FOLD.fly;
+          const flights = n ? fly + (n - 1) * FOLD.stagger + FOLD.flight : 0;
+          const total = Math.max(stack ? ph.shrink : FOLD.fly, flights);
+          const sh = hm.querySelector<HTMLElement>(".hm-sheet");
+          const S = sheet.current;
+          if (sh && S) Object.assign(sh.style, { left: `${S.x}px`, top: `${S.y}px`, width: `${S.w}px`, height: `${S.h}px`, opacity: "0" });
+          const wrapOf = (id: string | null) => (id ? win.querySelector<HTMLElement>(`[data-card="${id}"]`) : null);
           let up = false;
 
-          // The board comes back into its place under the list, its flown cards' titles waiting for their words.
+          // The board comes back into its place under the list: faint, its cards waiting for their messages.
           ctx.at(F + show, () => {
             up = true;
-            for (const g of paths) if (g.fly) titleOf(g.card)?.style.setProperty("opacity", "0");
-            if (stack) {
-              lanes?.style.setProperty("opacity", "0");
-              for (const h of heads) h.style.setProperty("opacity", "0");
-              win.style.transform = "none";
-            } else {
-              win.style.opacity = "0";
-              win.style.transform = `translateY(${FOLD.lift}px)`;
+            if (!stack) {
+              win.classList.add("is-arriving");
+              win.style.setProperty("--hold", "1");
             }
+            win.style.opacity = "0";
+            win.style.transform = `translateY(${stack ? ph.rise : FOLD.lift}px)`;
             win.style.visibility = "visible";
             wrap.style.overflow = "visible";
             // The caption's words come back under its fade (hero-data.ts says why only they waited).
@@ -348,32 +372,29 @@ export const HeroMessages = forwardRef<PileHandle>(function HeroMessages(_props,
             dropCaptionRule(boot);
           });
 
-          // Each card answers its message as it lands: its edge takes the page's indigo, with a faint wash inside,
-          // holds a beat and lets it go. The ring sits inside the card, since the card's wrapper clips outside it.
-          if (typeof win.animate === "function") {
-            const ring = getComputedStyle(win).getPropertyValue("--accent").trim();
-            const mix = (pct: number) => `color-mix(in srgb, ${ring} ${pct}%, transparent)`;
-            const tint = (edge: number, wash: number) => `inset 0 0 0 1.5px ${mix(edge)}, inset 0 0 22px 0 ${mix(wash)}`;
-            for (const g of paths) {
-              if (!g.fly || !ring) continue;
-              const tk = win.querySelector<HTMLElement>(`[data-card="${g.card}"] .bv-card`);
-              if (!tk) continue;
-              ctx.at(F + fly + g.order * FOLD.stagger + FOLD.flight - FOLD.words / 2, () => {
-                const own = getComputedStyle(tk).boxShadow;
-                const under = own && own !== "none" ? `, ${own}` : "";
-                // not tracked: the ring is the card's answer, and the hand may set off while it fades
-                void (
-                  tk.animate(
-                    [
-                      { boxShadow: tint(0, 0) + under, easing: "cubic-bezier(0.23, 1, 0.32, 1)" },
-                      { boxShadow: tint(70, 12) + under, offset: 0.3, easing: "cubic-bezier(0.23, 1, 0.32, 1)" },
-                      { boxShadow: tint(0, 0) + under },
-                    ],
-                    { duration: FOLD.answer * ctx.slow, easing: "linear" },
-                  )
-                );
-              });
-            }
+          // Each card answers its message as it lands: full strength, and a ring of the page's indigo.
+          const ring = typeof win.animate === "function" ? getComputedStyle(win).getPropertyValue("--accent").trim() : "";
+          const mix = (pct: number) => `color-mix(in srgb, ${ring} ${pct}%, transparent)`;
+          const tint = (edge: number, wash: number) => `inset 0 0 0 1.5px ${mix(edge)}, inset 0 0 22px 0 ${mix(wash)}`;
+          for (const g of paths) {
+            if (!g.fly) continue;
+            const at = F + fly + g.order * FOLD.stagger + FOLD.flight - FOLD.words;
+            ctx.at(at, () => {
+              wrapOf(g.card)?.setAttribute("data-here", "");
+              const tk = wrapOf(g.card)?.querySelector<HTMLElement>(".bv-card");
+              if (!tk || !ring) return;
+              const own = getComputedStyle(tk).boxShadow;
+              const under = own && own !== "none" ? `, ${own}` : "";
+              // not tracked: the ring is the card's answer, and the hand may set off while it fades
+              void tk.animate(
+                [
+                  { boxShadow: tint(0, 0) + under, easing: "cubic-bezier(0.23, 1, 0.32, 1)" },
+                  { boxShadow: tint(70, 12) + under, offset: 0.3, easing: "cubic-bezier(0.23, 1, 0.32, 1)" },
+                  { boxShadow: tint(0, 0) + under },
+                ],
+                { duration: FOLD.answer * ctx.slow, easing: "linear" },
+              );
+            });
           }
 
           const draw = (t: number) => {
@@ -381,12 +402,16 @@ export const HeroMessages = forwardRef<PileHandle>(function HeroMessages(_props,
               const b = bubbles[i];
               // Straighten: each message a little after the one above it.
               const d = easeIO(clamp((t / FOLD.fold) * (1 + 6 * FOLD.lag) - g.rank * FOLD.lag, 0, 1));
+              if (g.head) {
+                // the question shrinks into the To do header, and is gone as it arrives
+                const q = easeIO(clamp(t / ph.shrink, 0, 1));
+                b.style.transform = `translate(${(g.x * q).toFixed(2)}px,${(g.y * q).toFixed(2)}px) scale(${lerp(1, g.s, q).toFixed(4)})`;
+                b.style.opacity = String(1 - clamp((t - (ph.shrink - FOLD.words)) / FOLD.words, 0, 1));
+                return;
+              }
               if (!g.fly) {
                 if (stack) {
-                  // collapse upward, out of the board's way
-                  const q = ease(clamp(t / ph.collapse, 0, 1));
-                  b.style.transform = `translate(${(g.fx * d).toFixed(2)}px,${(-ph.rise * q).toFixed(2)}px)`;
-                  b.style.opacity = String(1 - q);
+                  b.style.opacity = String(1 - ease(clamp(t / ph.collapse, 0, 1)));
                   return;
                 }
                 const r = g.r * (1 - d);
@@ -396,32 +421,37 @@ export const HeroMessages = forwardRef<PileHandle>(function HeroMessages(_props,
               }
               const a = fly + g.order * FOLD.stagger;
               const raw = clamp((t - a) / FOLD.flight, 0, 1);
-              const q = carry(raw);
+              const q = flightEase(raw);
               const x = lerp(g.fx * d, g.x, q);
               const y = lerp(g.fy * d, g.y, q);
-              const s = lerp(1, g.s, q);
+              // it shrinks toward the card early, so a list enters the cards rather than a collage crossing them
+              const s = lerp(1, g.s, ease(raw));
               const r = g.r * (1 - d);
               b.style.transform = `translate(${x.toFixed(2)}px,${y.toFixed(2)}px) translate(${g.ox}px,${g.oy}px) rotate(${r.toFixed(3)}deg) translate(${-g.ox}px,${-g.oy}px) scale(${s.toFixed(4)})`;
-              // Only the words travel: the bubble sheds its fill and border over the first 60% of the flight.
+              // It keeps 70% of its fill on the way, so nothing of the board reads through it.
               if (raw > 0) b.classList.add("is-shed");
-              b.style.setProperty("--shed", clamp(raw / FOLD.shed, 0, 1).toFixed(3));
-              // and hands over to the card's own title over the last 200ms
-              const w = clamp((t - (a + FOLD.flight - FOLD.words)) / FOLD.words, 0, 1);
-              b.style.opacity = String(1 - w);
-              if (up) titleOf(g.card)?.style.setProperty("opacity", w.toFixed(3));
+              b.style.setProperty("--shed", raw.toFixed(3));
+              // and its words hand over to the card's own title over the last 160ms
+              b.style.opacity = String(1 - clamp((t - (a + FOLD.flight - FOLD.words)) / FOLD.words, 0, 1));
             });
+            // The sheet: in with the list, out as the first message leaves.
+            if (sh && S) sh.style.opacity = (ease(clamp(t / FOLD.fold, 0, 1)) * (1 - clamp((t - fly) / FOLD.sheet.out, 0, 1))).toFixed(3);
             if (!up) return;
             const e = easeApp(clamp((t - show) / plate, 0, 1));
             if (stack) {
-              lanes?.style.setProperty("opacity", e.toFixed(3));
-              const h = easeApp(clamp((t - show - ph.head) / plate, 0, 1));
-              for (const el of heads) el.style.setProperty("opacity", h.toFixed(3));
-              if (cap) cap.style.opacity = h.toFixed(3);
-            } else {
-              win.style.transform = `translateY(${(FOLD.lift * (1 - e)).toFixed(2)}px)`;
+              win.style.transform = `translateY(${(ph.rise * (1 - e)).toFixed(2)}px)`;
               win.style.opacity = e.toFixed(3);
               if (cap) cap.style.opacity = e.toFixed(3);
+              return;
             }
+            // To 35% as it lifts; then, as the messages land, the board's frame comes to full strength while the cards
+            // still waiting for theirs stay at 35% (--hold), and each landed card is whole (data-here).
+            const rise = clamp((t - fly) / (FOLD.flight + 3 * FOLD.stagger), 0, 1);
+            const op = FOLD.dim * e + (1 - FOLD.dim) * ease(rise);
+            win.style.transform = `translateY(${(FOLD.lift * (1 - e)).toFixed(2)}px)`;
+            win.style.opacity = op.toFixed(3);
+            win.style.setProperty("--hold", op > FOLD.dim ? (FOLD.dim / op).toFixed(3) : "1");
+            if (cap) cap.style.opacity = e.toFixed(3);
           };
           ctx.clock(total, (_p, t) => draw(t));
           ctx.at(F + total + 1, settle);
@@ -432,6 +462,7 @@ export const HeroMessages = forwardRef<PileHandle>(function HeroMessages(_props,
 
   return (
     <div ref={ref} className="hm" aria-hidden="true">
+      <i className="hm-sheet" />
       <ul className="hm-pile">
         {MESSAGES.map((msg) => (
           <Bubble key={msg.text} msg={msg} />

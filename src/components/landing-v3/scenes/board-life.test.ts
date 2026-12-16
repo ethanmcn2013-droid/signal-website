@@ -87,25 +87,28 @@ describe("the sample board's working moment", () => {
       if (i > 0) assert.ok(b.start > beats(i - 1).land, `move ${i} starts once the one before is down`);
     }
     assert.ok(LIFE.pointer < LIFE.moves[0]);
-    assert.deepEqual([...LIFE.moves], [600, 2300, 4000]);
+    assert.deepEqual([...LIFE.moves], [600, 2300, 3700]);
+    assert.ok(LIFE.reach[1] < LIFE.reach[0] && LIFE.carry[1] < LIFE.carry[0], "the middle move is the quick one");
     // Each carry is long enough to read; the last, across two columns, the longest.
-    for (const ms of LIFE.carry) assert.ok(ms >= 800);
+    for (const ms of LIFE.carry) assert.ok(ms >= 600);
     assert.ok(LIFE.carry[2] > LIFE.carry[0]);
   });
 
   it("walks the Done moment in order, card to count to summary to bar, then folds the card and lets go", () => {
     assert.ok(LIFE.complete < LIFE.count && LIFE.count < LIFE.sum && LIFE.sum < LIFE.bar);
-    assert.ok(LIFE.bar + LIFE.meter < LIFE.compact, "the bar has grown before the card folds");
-    assert.equal(LIFE.leave, LIFE.compact + 600);
-    assert.equal(LIFE.cue, 700);
+    assert.ok(LIFE.bar < LIFE.compact, "the bar is growing before the card folds");
+    assert.ok(LIFE.compact + LIFE.fold <= LIFE.leave + LIFE.cue, "the card has folded before the board is handed over");
+    assert.equal(LIFE.leave, 900);
+    assert.equal(LIFE.leave + LIFE.cue, 1300);
   });
 
   it("lands the Done moment within twelve seconds of the film starting", () => {
     const pile = ARRIVE.land[ARRIVE.land.length - 1] + HINGE.desk + foldMs(7);
     const done = pile + beats(CARRIES.length - 1).land + 50;
-    assert.ok(pile <= 5700, `the messages land by ${pile}ms`);
+    assert.ok(pile <= 6100, `the messages land by ${pile}ms`);
     assert.ok(done < 12_000, `the Done moment at ${done}ms`);
-    assert.ok(PHONE_LIFE.tap >= 1500);
+    assert.equal(PHONE_LIFE.tap, 900);
+    assert.ok(done + LIFE.leave + LIFE.cue < 13_600, "the board is handed over by about 13.5s");
   });
 });
 
@@ -121,10 +124,11 @@ describe("the hero's messages", () => {
   });
 
   it("hold the straightened list, readable, before anything flies, and show the board first", () => {
-    assert.ok(FOLD.fly - Math.max(FOLD.fold, FOLD.extras) >= 300, "the list holds at least 300ms");
-    assert.ok(FOLD.show + FOLD.plate < FOLD.fly, "the board is all there before the first message leaves");
-    assert.equal(FOLD.stagger, 45);
-    assert.equal(FOLD.flight, 520);
+    assert.ok(FOLD.show - Math.max(FOLD.fold, FOLD.extras) >= 500, "the list holds on its own, nothing of the board under it");
+    assert.ok(FOLD.show < FOLD.fly, "the board is coming up before the first message leaves");
+    assert.ok(FOLD.flight / FOLD.stagger <= 7, "never more than a few messages in the air");
+    assert.equal(FOLD.stagger, 90);
+    assert.equal(FOLD.flight, 560);
   });
 
   it("each share a word with the card they land on, and that card keeps their mark", () => {
