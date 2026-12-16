@@ -33,24 +33,32 @@ export type Card = {
   faces: readonly (readonly [string, Tone])[];
   /** A Waiting card says what it is held by. */
   waitingOn?: string;
+  /**
+   * The message it came from (hero-data.ts MESSAGES, the one that lands on it): a small mark beside its label, a
+   * chat bubble, an envelope or a phone, and the message itself, one line, on hover or focus.
+   */
+  source?: { look: "chat" | "mail" | "call"; line: string };
 };
 
 /**
  * The open cards. c4 to c9 and c12 are where the hero's messages land (hero-data.ts): keep their ids with their
- * titles.
+ * titles, and each one's source with its message (board-life.test.ts checks both). c10 and c11 fill To check and
+ * Waiting, so no column stands more than a quarter empty at rest.
  */
 export const CARDS: Readonly<Record<string, Card>> = {
-  c0: { title: "Confirm marquee sides with the hire company", label: { name: "Venue", tone: "success" }, faces: [["OB", "plum"]] },
-  c1: { title: "Send final guest numbers to the kitchen", due: { label: "Fri", kind: "day" }, label: { name: "Catering", tone: "warning" }, comments: 2, faces: [["AW", "teal"]] },
+  c0: { title: "Confirm marquee sides with the hire company", due: { label: "Wed", kind: "day" }, priority: "normal", label: { name: "Venue", tone: "success" }, comments: 1, faces: [["OB", "plum"]] },
+  c1: { title: "Send final guest numbers to the kitchen", due: { label: "Fri", kind: "day" }, priority: "high", label: { name: "Catering", tone: "warning" }, comments: 2, faces: [["AW", "teal"]] },
   c2: { title: "Reprint the faded welcome sign", due: { label: "3 days late", kind: "late" }, priority: "high", label: { name: "Venue", tone: "success" }, faces: [["NK", "amber"]] },
   c3: { title: "Hire extra glassware for the drinks reception", due: { label: "1 day late", kind: "late" }, label: { name: "Bar", tone: "neutral" }, faces: [["DQ", "green"]] },
-  c4: { title: "Order tonic and the good olives", due: { label: "2 days late", kind: "late" }, label: { name: "Bar", tone: "neutral" }, faces: [["DQ", "green"]] },
-  c5: { title: "Menu tasting at The Orchard", due: { label: "Today", kind: "today" }, priority: "high", label: { name: "Catering", tone: "warning" }, comments: 4, faces: [["AW", "teal"]] },
-  c6: { title: "Build the Saturday run-sheet", due: { label: "Tue", kind: "day" }, priority: "normal", label: { name: "Ceremony", tone: "accent" }, comments: 2, faces: [["AW", "teal"]] },
-  c7: { title: "Approve the seating plan", due: { label: "Tomorrow", kind: "day" }, priority: "high", label: { name: "Ceremony", tone: "accent" }, comments: 3, faces: [["AW", "teal"]] },
-  c8: { title: "Chase the florist deposit", due: { label: "Mon", kind: "day" }, label: { name: "Suppliers", tone: "neutral" }, faces: [["AW", "teal"]], waitingOn: "Fern and Furrow" },
-  c9: { title: "Confirm the band’s arrival time", due: { label: "Tue", kind: "day" }, label: { name: "Suppliers", tone: "neutral" }, comments: 1, faces: [["NK", "amber"]], waitingOn: "The Lindens" },
-  c12: { title: "Lay out the long table for twenty", label: { name: "Venue", tone: "success" }, faces: [["NK", "amber"]] },
+  c4: { title: "Order tonic and the good olives", due: { label: "2 days late", kind: "late" }, label: { name: "Bar", tone: "neutral" }, faces: [["DQ", "green"]], source: { look: "chat", line: "Dara: We are nearly out of tonic" } },
+  c5: { title: "Menu tasting at The Orchard", due: { label: "Today", kind: "today" }, priority: "high", label: { name: "Catering", tone: "warning" }, comments: 4, faces: [["AW", "teal"]], source: { look: "chat", line: "Text: What time is the menu tasting?" } },
+  c6: { title: "Build the Saturday run-sheet", due: { label: "Tue", kind: "day" }, priority: "normal", label: { name: "Ceremony", tone: "accent" }, comments: 2, faces: [["AW", "teal"]], source: { look: "chat", line: "You: Has anyone started Saturday’s run-sheet?" } },
+  c7: { title: "Approve the seating plan", due: { label: "Tomorrow", kind: "day" }, priority: "high", label: { name: "Ceremony", tone: "accent" }, comments: 3, faces: [["AW", "teal"]], source: { look: "mail", line: "Mara: Re: Re: Re: Final final seating plan" } },
+  c8: { title: "Chase the florist deposit", due: { label: "Mon", kind: "day" }, label: { name: "Suppliers", tone: "neutral" }, faces: [["AW", "teal"]], waitingOn: "Fern and Furrow", source: { look: "chat", line: "Aoife: Did anyone pay the florist?" } },
+  c9: { title: "Confirm the band’s arrival time", due: { label: "Tue", kind: "day" }, label: { name: "Suppliers", tone: "neutral" }, comments: 1, faces: [["NK", "amber"]], waitingOn: "The Lindens", source: { look: "chat", line: "You: Who’s ringing the band about Saturday?" } },
+  c10: { title: "Proof the printed order of service", due: { label: "Thu", kind: "day" }, label: { name: "Ceremony", tone: "accent" }, comments: 1, faces: [["NK", "amber"]] },
+  c11: { title: "Collect the cake stand", due: { label: "Fri", kind: "day" }, label: { name: "Catering", tone: "warning" }, faces: [["OB", "plum"]], waitingOn: "Crumb and Co" },
+  c12: { title: "Lay out the long table for twenty", label: { name: "Venue", tone: "success" }, faces: [["NK", "amber"]], source: { look: "chat", line: "Niamh: Is the long table for twenty or twenty-two?" } },
 };
 
 /** Finished work, latest first. `week` marks what was done this week. */
@@ -67,7 +75,7 @@ export const DONE_CARDS: Readonly<Record<string, { title: string; week?: boolean
 };
 
 /** How many done rows the Done column shows before "Show all". */
-export const DONE_SHOWN = 3;
+export const DONE_SHOWN = 9;
 
 export type Lanes = Record<LaneKey, readonly string[]>;
 
@@ -75,8 +83,8 @@ export type Lanes = Record<LaneKey, readonly string[]>;
 export const START: Lanes = {
   todo: ["c2", "c3", "c1", "c0"],
   doing: ["c5", "c6", "c4"],
-  check: ["c7", "c12"],
-  wait: ["c8", "c9"],
+  check: ["c7", "c12", "c10"],
+  wait: ["c8", "c9", "c11"],
   done: ["d0", "d1", "d2", "d3", "d4", "d5", "d6", "d7", "d8"],
 };
 

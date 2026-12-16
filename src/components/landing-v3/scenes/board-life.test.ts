@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { CARDS, CARRIES, DONE_CARDS, DONE_SHOWN, FINAL, LANES, START, move, openIds, pulse, type LaneKey } from "./board-data";
-import { LIFE, beats } from "./board-life";
-import { MESSAGES } from "./hero-data";
+import { LIFE, PHONE_LIFE, beats } from "./board-life";
+import { ARRIVE, BOARD_COPY, FOLD, HINGE, MESSAGES, foldMs } from "./hero-data";
 
 const order = LANES.map((l) => l.key);
 const col = (k: LaneKey) => order.indexOf(k);
@@ -80,21 +80,71 @@ describe("the sample board's working moment", () => {
     assert.equal(pulse(mid).percent, a.percent);
   });
 
-  it("plays its beats one after another, each card down before the next is picked up", () => {
+  it("plays its beats one after another, each card down before the pointer sets off for the next", () => {
     for (let i = 0; i < CARRIES.length; i++) {
       const b = beats(i);
       assert.ok(b.start < b.press && b.press < b.fly && b.fly < b.slot && b.slot < b.land, `move ${i} in order`);
-      if (i > 0) assert.ok(b.start > beats(i - 1).free + 400, `move ${i} starts a beat after the one before is down`);
+      if (i > 0) assert.ok(b.start > beats(i - 1).land, `move ${i} starts once the one before is down`);
     }
     assert.ok(LIFE.pointer < LIFE.moves[0]);
-    const last = beats(CARRIES.length - 1).land;
-    assert.ok(LIFE.complete < LIFE.leave && LIFE.leave < LIFE.compact);
-    // The last card has folded into Done a beat before the board is the reader's.
-    assert.ok(LIFE.cue > last + LIFE.compact + 400);
-    // Short enough to watch, unhurried enough to follow: the whole moment is under twelve seconds.
-    assert.ok(LIFE.cue < 12_000);
+    assert.deepEqual([...LIFE.moves], [600, 2300, 4000]);
     // Each carry is long enough to read; the last, across two columns, the longest.
-    for (const ms of LIFE.carry) assert.ok(ms >= 900);
+    for (const ms of LIFE.carry) assert.ok(ms >= 800);
     assert.ok(LIFE.carry[2] > LIFE.carry[0]);
+  });
+
+  it("walks the Done moment in order, card to count to summary to bar, then folds the card and lets go", () => {
+    assert.ok(LIFE.complete < LIFE.count && LIFE.count < LIFE.sum && LIFE.sum < LIFE.bar);
+    assert.ok(LIFE.bar + LIFE.meter < LIFE.compact, "the bar has grown before the card folds");
+    assert.equal(LIFE.leave, LIFE.compact + 600);
+    assert.equal(LIFE.cue, 700);
+  });
+
+  it("lands the Done moment within twelve seconds of the film starting", () => {
+    const pile = ARRIVE.land[ARRIVE.land.length - 1] + HINGE.desk + foldMs(7);
+    const done = pile + beats(CARRIES.length - 1).land + 50;
+    assert.ok(pile <= 5700, `the messages land by ${pile}ms`);
+    assert.ok(done < 12_000, `the Done moment at ${done}ms`);
+    assert.ok(PHONE_LIFE.tap >= 1500);
+  });
+});
+
+describe("the hero's messages", () => {
+  it("are twelve, the last the question the board answers, landing alone after a hush", () => {
+    assert.equal(MESSAGES.length, 12);
+    assert.equal(MESSAGES[11].text, "Can someone just make a list?");
+    const land = ARRIVE.land;
+    assert.equal(land.length, 12);
+    for (let i = 1; i < land.length; i++) assert.ok(land[i] > land[i - 1]);
+    assert.ok(land[11] - land[10] >= 350, "nothing moves for a beat before the last lands");
+    assert.ok(HINGE.desk >= 700);
+  });
+
+  it("hold the straightened list, readable, before anything flies, and show the board first", () => {
+    assert.ok(FOLD.fly - Math.max(FOLD.fold, FOLD.extras) >= 300, "the list holds at least 300ms");
+    assert.ok(FOLD.show + FOLD.plate < FOLD.fly, "the board is all there before the first message leaves");
+    assert.equal(FOLD.stagger, 45);
+    assert.equal(FOLD.flight, 520);
+  });
+
+  it("each share a word with the card they land on, and that card keeps their mark", () => {
+    const words = (t: string) => new Set(t.toLowerCase().replace(/[’']s\b/g, "").split(/[^a-z]+/).filter((w) => w.length >= 4));
+    let flown = 0;
+    for (const m of MESSAGES) {
+      if (!m.to) continue;
+      flown++;
+      const card = CARDS[m.to];
+      const shared = [...words(m.text)].filter((w) => words(card.title).has(w));
+      assert.ok(shared.length > 0, `"${m.text}" and "${card.title}" share a noun`);
+      assert.ok(card.source, `${m.to} keeps the mark of its message`);
+      assert.ok(card.source!.line.endsWith(m.text), `${m.to}'s mark quotes its message`);
+      assert.equal(card.source!.look, m.look === "mail" ? "mail" : m.look === "call" ? "call" : "chat");
+    }
+    assert.equal(flown, 7);
+    for (const [id, c] of Object.entries(CARDS)) if (c.source) assert.ok(MESSAGES.some((m) => m.to === id), `${id} has a message`);
+  });
+
+  it("say nothing the brand rules out", () => {
+    for (const w of [...MESSAGES.map((m) => m.text), ...Object.values(CARDS).map((c) => c.source?.line ?? ""), ...Object.values(BOARD_COPY)]) assert.doesNotMatch(w, BANNED, w);
   });
 });

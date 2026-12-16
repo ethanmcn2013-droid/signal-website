@@ -40,15 +40,15 @@ export type Message = {
 export const MESSAGES: readonly Message[] = [
   { look: "wa", who: "Aoife", meta: "14:02", text: "Did anyone pay the florist?", bx: 0, by: 0, r: -2.2, fy: 0, to: "c8" },
   { look: "im", out: true, text: "Who’s ringing the band about Saturday?", bx: 380, by: 4, r: 2.2, fy: 64, to: "c9" },
-  { look: "wa", who: "Declan", meta: "14:05", text: "Resend the guest list, I can’t find it", bx: 40, by: 94, r: 1.6, fy: 128, to: "c12" },
-  { look: "im", text: "What time is the menu tasting?", bx: 480, by: 104, r: -2.4, fy: 192, to: "c5" },
-  { look: "im", out: true, text: "I thought you booked the bus", bx: 96, by: 186, r: -1.6, fy: 256, to: "c6" },
-  { look: "call", text: "Missed call · Mam (3)", bx: 500, by: 190, r: 3, fy: 320, to: "c4" },
-  { look: "mail", meta: "Declan · 09:14", text: "Re: Re: Re: Final final seating plan", bx: 8, by: 274, r: -1.8, fy: 384, to: "c7" },
-  { look: "wa", who: "Mam", meta: "14:09", text: "Is the deposit due Friday?", bx: 452, by: 274, r: 2, fy: 448 },
-  { look: "im", text: "Who has the rings?", bx: 40, by: 356, r: 2.6, fy: 512 },
-  { look: "mail", meta: "Mam · 13:58", text: "Fwd: Fwd: Florist invoice", bx: 388, by: 384, r: -2.8, fy: 576 },
-  { look: "wa", who: "Aoife", meta: "14:11", text: "Which hotel are we in again?", bx: 0, by: 440, r: -1.4, fy: 640 },
+  { look: "wa", who: "Niamh", meta: "14:05", text: "Is the long table for twenty or twenty-two?", bx: 40, by: 94, r: 1.6, fy: 128, to: "c12" },
+  { look: "im", text: "What time is the menu tasting?", bx: 530, by: 104, r: -2.4, fy: 192, to: "c5" },
+  { look: "im", out: true, text: "Has anyone started Saturday’s run-sheet?", bx: 96, by: 186, r: -1.6, fy: 256, to: "c6" },
+  { look: "wa", who: "Dara", meta: "14:07", text: "We are nearly out of tonic", bx: 500, by: 190, r: 3, fy: 320, to: "c4" },
+  { look: "mail", meta: "Mara · 09:14", text: "Re: Re: Re: Final final seating plan", bx: 8, by: 274, r: -1.8, fy: 384, to: "c7" },
+  { look: "call", text: "Missed call · Florist (2)", bx: 452, by: 274, r: 2, fy: 448 },
+  { look: "im", text: "Can the band load in at 4?", bx: 40, by: 356, r: 2.6, fy: 512 },
+  { look: "mail", meta: "Hire company · 13:58", text: "Fwd: Fwd: Marquee quote", bx: 388, by: 384, r: -2.8, fy: 576 },
+  { look: "wa", who: "Finn", meta: "14:11", text: "Is the deposit due Friday?", bx: 0, by: 440, r: -1.4, fy: 640 },
   { look: "im", out: true, seen: "Delivered", text: "Can someone just make a list?", bx: 470, by: 476, r: 1.8, fy: 704 },
 ];
 
@@ -59,47 +59,68 @@ export const PILE = { w: 808, h: 500 } as const;
 export const fromOthers = (m: Message) => !m.out;
 
 /**
- * The arrival, in ms. The first messages from others are typed (three dots where the message will land, 400ms
- * ahead, a dot every 80ms); after that nobody waits for anybody, and it only gets faster: nine more in 800ms. On
- * phones they come one after another, 100ms apart and untyped, as the deck's stacked slide has them.
+ * The arrival, in ms from the start of the film. The first messages from others are typed (three dots where the
+ * message will land, 400ms ahead, a dot every 80ms); after that nobody waits for anybody, and it only gets faster:
+ * eleven by 2640ms. Then the hinge: nothing moves for 360ms, and the last message, "Can someone just make a list?",
+ * lands alone at 3000ms and holds (HINGE) before the pile answers it. On phones they come one after another, 180ms
+ * apart and untyped, as the deck's stacked slide has them, so each can be read.
  */
 export const ARRIVE = {
-  land: [760, 1120, 1600, 1840, 2000, 2120, 2230, 2330, 2420, 2500, 2570, 2640],
+  land: [760, 1120, 1600, 1860, 2040, 2180, 2300, 2400, 2490, 2570, 2640, 3000],
   typed: 3,
   typeLead: 400,
   dot: 80,
-  stack: { first: 120, step: 100 },
+  stack: { first: 120, step: 180 },
   settle: 360,
 } as const;
 
-/**
- * The fold, 1200ms, as the deck's move from chats to product: the five extra messages give way (280ms) while the
- * pile straightens into one list over the move time (each message a little after the one above), the seven fly
- * onto their cards, 24ms apart, and each gives way to its card as it lands; the board comes up 24px under them.
- * As each lands, its card answers with a ring of the page's indigo (`answer`), so the board comes alive under them.
- */
-export const FOLD = {
-  total: 1200,
-  fold: 560,
-  lag: 0.025,
-  extras: 280,
-  fly: [400, 960],
-  stagger: 24,
-  show: 600,
-  plate: [640, 1040],
-  lift: 24,
-  fade: [200, 40],
-  answer: 640,
-} as const;
+/** How long the last message holds, alone, before the pile folds: a computer, a phone. */
+export const HINGE = { desk: 700, phone: 900 } as const;
 
 /**
- * When it plays. The messages start once their place is well in view: its top within the first 72% of
- * the screen on a computer, where the first of them sit at its top, and within the first 85% on a phone,
- * where they come one under another. They fold on their own 1600ms after the last message lands, never on
- * the scroll (founder, December 2026). A page that loads with the place already 40% of the way up the
- * screen, or past it, shows the board at once.
+ * The fold, in ms from its start (3700ms into the film on a computer). The five extra messages give way (280ms)
+ * while the seven straighten into one list on a 64px pitch (480ms, the page's in-out curve, each a little after the
+ * one above), its top kept 16px under the page's header. The list then holds, straight and readable, before
+ * anything flies. Under it the board comes up from 300ms, lifting 32px over 460ms, and is all there before the
+ * first message leaves at 1120ms. Seven flights follow, 45ms apart, in the order of their cards' columns from left
+ * to right, 520ms each: a bubble's fill and border fade over the first 60% so only its words travel, and the words
+ * hand over to the card's own title over the last 200ms. Each card answers with a ring of the page's indigo.
+ *
+ * On a phone the messages whose cards are in view fly to them; the rest collapse upward (240ms), and nothing fades
+ * in place on top of the board. The board's columns come in as the fold ends and its header 200ms after.
  */
-export const WAIT = { desk: 0.72, phone: 0.85, away: 0.4, dwell: 1600 } as const;
+export const FOLD = {
+  extras: 280,
+  fold: 480,
+  lag: 0.02,
+  top: 16,
+  show: 300,
+  plate: 460,
+  lift: 32,
+  fly: 1120,
+  stagger: 45,
+  flight: 520,
+  shed: 0.6,
+  words: 200,
+  answer: 640,
+  phone: { collapse: 240, rise: 18, plate: 320, head: 200 },
+} as const;
+
+/** The fold's length with n flights. */
+export const foldMs = (n: number) => FOLD.fly + Math.max(0, n - 1) * FOLD.stagger + FOLD.flight;
+
+/** The board film's words, from the plan (board-film.tsx): the line above, the pile's text alternative, the captions. */
+export const BOARD_COPY = {
+  line: "Every message about a wedding, on one board.",
+  pile: "Twelve messages about one wedding, from a group chat, email and missed calls, gathered into the tasks on the board below.",
+  work: "Watch three cards get finished.",
+  /** A phone shows one column, so one card is ticked there, in place: the caption says so. */
+  workPhone: "Watch a card get finished.",
+  yours: "Now it is yours. Tick any card.",
+} as const;
+
+/** The board film's name (film/film.ts): its sessionStorage key is lv3-film-board. */
+export const BOARD_FILM = "board";
 
 /** The style element the boot writes, and the page takes over (or takes away) once it is live. */
 export const HERO_STYLE_ID = "hm-boot";
@@ -111,8 +132,8 @@ export const HERO_STYLE_ID = "hm-boot";
  * while its entrance played, it made Chromium's renderer crash later on (a phone, scrolled back up to
  * the hero, December 2026). The fold takes this one rule away, by its selector, as the board comes up.
  */
-export const CAPTION_RULE = ".ss .hero .win-cap{color:transparent}";
-const RULES =
+export const CAPTION_RULE = ".ss .hero .bf-bar .fb-cap{color:transparent}";
+export const RULES =
   ".ss .hero .win-wrap{overflow:clip;overflow-clip-margin:48px}" +
   ".ss .hero .win{visibility:hidden;transform:translateY(200%)}" +
   CAPTION_RULE +
@@ -121,6 +142,7 @@ const RULES =
 /**
  * The boot. It runs as the page is parsed, before the hero is drawn, and writes one style element into
  * the head, which React leaves alone when it hydrates. Reduced motion and ?rest skip it: the server's
- * board is the picture. If the page's script never takes it over, it takes itself away after 8 seconds.
+ * board is the picture, and so does a return visit in this browser session (the film kit's sessionStorage key,
+ * film/film.ts rule 7), which shows the board at rest with a Play button. If the page's script never takes it over, it takes itself away after 8 seconds.
  */
-export const HERO_BOOT = `(function(){try{var r=new URLSearchParams(location.search).get("rest");if(r!==null&&r!=="0"&&r!=="false")return;if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;var s=document.createElement("style");s.id="${HERO_STYLE_ID}";s.textContent="${RULES}";document.head.appendChild(s);setTimeout(function(){if(!s.hasAttribute("data-own")&&s.parentNode)s.parentNode.removeChild(s)},8000)}catch(e){}})();`;
+export const HERO_BOOT = `(function(){try{var r=new URLSearchParams(location.search).get("rest");if(r!==null&&r!=="0"&&r!=="false")return;if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;try{if(sessionStorage.getItem("lv3-film-${BOARD_FILM}")==="1")return}catch(e){}var s=document.createElement("style");s.id="${HERO_STYLE_ID}";s.textContent="${RULES}";document.head.appendChild(s);setTimeout(function(){if(!s.hasAttribute("data-own")&&s.parentNode)s.parentNode.removeChild(s)},8000)}catch(e){}})();`;

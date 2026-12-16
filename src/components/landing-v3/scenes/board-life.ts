@@ -20,33 +20,50 @@
  * the moves would be out of sight: there, a card in view is ticked done in place, with the same moment.
  */
 
-/** When each beat starts, in ms after the board is at rest and in view; ?slow stretches them. */
+/**
+ * When each beat starts, in ms after the board is at rest (the messages have landed); ?slow stretches them. The
+ * whole moment is one beat of the board's film (board-film.tsx), so the kit's player pauses, yields and resumes it.
+ */
 export const LIFE = {
-  /** The pointer comes onto the board. */
-  pointer: 500,
+  /** The pointer fades in where the last message landed: one hand from the messages into the board. */
+  pointer: 300,
   /** Each move starts: the pointer sets off for the card. */
-  moves: [900, 3700, 6600],
+  moves: [600, 2300, 4000],
   /** The pointer's trip to the card it takes. */
-  reach: 700,
+  reach: 520,
   /** Pressed and lifted, before it travels. */
   press: 220,
   /** How long each card is in the air: the last crosses two columns, so it takes longer. */
-  carry: [1000, 1000, 1400],
+  carry: [820, 820, 1150],
   /** Where in the flight its new column lights and opens its place (the pointer is over that column). */
   slot: 0.45,
-  /** Set down: the card settles into its place and the pointer lets go. */
+  /** Set down: the card settles into its place (1.02, 0.995, 1) and the pointer lets go. */
   settle: 260,
-  /** After the last lands: its circle fills and ticks, and the numbers move. */
-  complete: 160,
-  /** After the last lands: it folds into Done's list. */
-  compact: 1150,
-  /** After the last lands: the pointer leaves. */
-  leave: 600,
-  /** The board is the reader's: the late dates light and the first card asks to be ticked. */
-  cue: 11000,
+  /**
+   * The Done moment, from the instant the last card lands, in order, so the eye can walk from the card to the
+   * numbers: the circle fills and ticks; Done's count steps up; the summary's "of" count; then the progress bar
+   * grows and its percentage moves on. Each number lands with a 1.06 pulse over `pulse`.
+   */
+  complete: 0,
+  count: 140,
+  sum: 380,
+  bar: 600,
+  pulse: 300,
   /** How long the progress bar and its percentage take to move on. */
   meter: 760,
+  /** After the last lands: it folds into Done's list. */
+  compact: 1600,
+  /** After the last lands: the pointer leaves, 600ms after the fold. */
+  leave: 2200,
+  /** After the pointer leaves: the board is the reader's (the caption changes and the first card's circle asks). */
+  cue: 700,
 } as const;
+
+/**
+ * A phone: the board scrolls sideways, so the moves would be out of sight. There a card in view is ticked in place:
+ * a tap ripple on it first, the tick, the card held, then the toast and Done's pill counting up.
+ */
+export const PHONE_LIFE = { tap: 1500, ripple: 300, hold: 700, toast: 2600 } as const;
 
 /** Where a move's beats fall, from its start. */
 export function beats(i: number) {
