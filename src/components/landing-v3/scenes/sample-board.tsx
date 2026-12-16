@@ -489,10 +489,10 @@ export const SampleBoard = forwardRef<BoardHandle, BoardProps>(function SampleBo
       // every arrangement the film passes through, with a card set down at the top of its new column (a phone's
       // film ticks one card in place, so its window is sized to that, not to the computer's carries: round 3, PR 5)
       const phone = window.matchMedia("(max-width: 760px)").matches;
+      // (a phone starts from the finished carries, FINAL, as prime() sets it)
       let stage = START;
-      const stages = [START];
-      if (phone) stages.push(move(START, START.todo[0], "done"));
-      else for (const c of CARRIES) stages.push((stage = move(stage, c.id, c.to)));
+      const stages = phone ? [FINAL, move(FINAL, FINAL.todo[0], "done")] : [START];
+      if (!phone) for (const c of CARRIES) stages.push((stage = move(stage, c.id, c.to)));
       let tallest = done.offsetHeight;
       for (const st of stages) for (const key of ["todo", "doing", "check", "wait"] as const) tallest = Math.max(tallest, frame + st[key].reduce((n, id) => n + h(id), 0));
       const top = (todo.getBoundingClientRect().top - win.getBoundingClientRect().top) / k;
