@@ -1,90 +1,173 @@
 "use client";
 /**
- * Join the waitlist, as the market entry deck's close (slide 10, December 2026): the words and the form
- * on the left, the map on the right. Hand-placed, not from the canvas port. Keep this file, and its
- * element in the #waitlist grid, when re-porting.
+ * Opening 1 March 2027: the waitlist's map, and the section's motion. Hand-placed, not from the canvas
+ * port. Keep this file, and its element in the #waitlist grid, when re-porting.
  *
- * The form is the generated page's own, unchanged: the early-typing boot script, the server action, the
- * offline and slow messages and the privacy line all stay as they are. This is the map, and the section's
- * ink (waitlist.css). As the map comes into view it lights from Limerick outwards:
+ * Plan: landing-review/build/08-waitlist.md. The form is the page's (landing-v3.tsx); this is the map,
+ * the form column's entrance, and the confirmation's wave. The map is the reward, not a rival to the ask:
  *
- *   0 to 700ms   Limerick alone
- *   from 700ms   the Republic of Ireland, 4ms a county
- *   from 1200ms  the UK, 4ms an area
+ *   At rest       Limerick and the Republic of Ireland lit, the UK in outline. The visitor's own area
+ *                 (area.ts), if they found it, is lit in indigo with a ring, wherever it is.
+ *   Arriving      The form column rises in (heading, line, field, question, button: 0, 40, 100, 160,
+ *                 220ms). Once the map is 60% in view and scrolling has stopped for 120ms: Limerick's ring
+ *                 goes out (0), Ireland glows in from it, 14ms a square (300ms), and the Join button's
+ *                 border brightens once (1200ms). The last thing to move is the ask.
+ *   Joining       The confirmation is the UK wave: from 300ms the UK glows in out from Limerick over about
+ *                 700ms; the visitor's own square rings once more as the wave reaches it.
  *
- * Reduced motion and ?rest show it lit. When someone joins, the confirmation's line draws in (CSS).
+ * Reduced motion and ?rest: the rest picture, and on joining the UK simply lit. On a phone the map is a
+ * short strip after the form, already lit, so there is never a tail of outlines after the ask.
  */
-import { useRef } from "react";
-import type { Ctx } from "../motion/clock";
-import { useScene } from "../motion/scene";
-import { FIRST_UK, MapKey, mapHandle, TileMap } from "./tile-map";
+import { useEffect, useRef } from "react";
+import { readMotion } from "../motion/scene";
+import { setSlow } from "../film/slow";
+import { areaOf } from "./area";
+import { useArea } from "./find-your-square";
+import { REACH_TILES, stage } from "./reach-tiles";
+import { FIRST_UK, mapHandle, TileMap } from "./tile-map";
 import "./waitlist.css";
 
-const CLOSE = { ireland: 700, uk: 1200, step: 4, done: 1900 } as const;
+export const WL_BEAT = { ring: 0, ireland: 300, step: 14, cue: 1200, ukFrom: 300, ukSpan: 700 } as const;
+const N_UK = REACH_TILES.filter((t) => stage(t) === 2).length;
+const PHONE = "(max-width: 760px)";
 
-export function WaitlistMap() {
+function labelFor(joined: boolean, area: string | null) {
+  const lit = joined
+    ? "Limerick, the rest of the Republic of Ireland and the UK are all lit."
+    : "Limerick and the rest of the Republic of Ireland are lit; the UK is not lit yet.";
+  return `Map of Ireland and the UK, one square for each county or postcode area. ${lit}${area ? ` Your area, ${area}, is in colour.` : ""}`;
+}
+
+export function WaitlistMap({ joined }: { joined: boolean }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const area = useArea();
   const handle = useRef<ReturnType<typeof mapHandle> | null>(null);
-  const seen = useRef<IntersectionObserver | null>(null);
-  const get = () => {
-    const el = ref.current?.querySelector<HTMLElement>(".rc-tiles");
-    if (!handle.current && el) handle.current = mapHandle(el);
-    return handle.current;
-  };
-  const stop = () => {
-    seen.current?.disconnect();
-    seen.current = null;
-  };
-  const { ref } = useScene<HTMLDivElement>({
-    prime() {
-      stop();
-      get()?.calm();
-      get()?.lit(0);
-    },
-    enter(ctx: Ctx) {
-      const m = get();
-      if (!m) return;
-      m.calm();
-      m.lit(0);
-      // The scene arrives with its top; Limerick sits halfway down. Light it once the map is well in view.
-      const done = ctx.hold();
-      stop();
-      const io = new IntersectionObserver(
-        (es) => {
-          if (!es.some((e) => e.isIntersecting)) return;
-          stop();
-          ctx.at(CLOSE.ireland, () => {
-            m.wave((o, st) => (st === 1 ? (o - 1) * CLOSE.step : 0));
-            m.lit(1);
-          });
-          ctx.at(CLOSE.uk, () => {
-            m.wave((o, st) => (st === 2 ? (o - FIRST_UK) * CLOSE.step : 0));
-            m.lit(2);
-          });
-          ctx.at(CLOSE.done, m.calm);
-          done();
-        },
-        { threshold: 0.5 },
-      );
-      seen.current = io;
-      io.observe(m.el);
-    },
-    settle() {
-      stop();
-      get()?.calm();
-      get()?.lit(2);
-    },
-  });
+  const motion = useRef({ ok: false, slow: 1 });
+  const wasJoined = useRef(joined);
+
+  // ---------- arriving ----------
+  useEffect(() => {
+    const side = ref.current;
+    const sec = side?.closest<HTMLElement>("#waitlist");
+    const mapEl = side?.querySelector<HTMLElement>(".rc-tiles");
+    const form = sec?.querySelector<HTMLElement>(".cl-form");
+    if (!side || !sec || !mapEl || !form) return;
+    const m = readMotion();
+    setSlow(sec, m.slow);
+    const map = mapHandle(mapEl);
+    handle.current = map;
+    motion.current = { ok: !m.rest && !m.reduced, slow: m.slow };
+    map.lit(wasJoined.current ? 2 : 1);
+    const r = sec.getBoundingClientRect();
+    const onScreen = r.top < window.innerHeight && r.bottom > 0;
+    if (!motion.current.ok || onScreen) return;
+
+    const timers: number[] = [];
+    const at = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms * m.slow));
+    const phone = window.matchMedia(PHONE).matches;
+
+    // The form column: primed while out of view, landed as the section arrives (motion.css [data-m]).
+    form.classList.add("m-still", "m-entering");
+    void form.offsetWidth;
+    form.classList.remove("m-still");
+    const formIo = new IntersectionObserver(
+      (es) => {
+        if (!es.some((e) => e.isIntersecting)) return;
+        formIo.disconnect();
+        form.classList.add("m-landing");
+        void form.offsetWidth;
+        form.classList.remove("m-entering");
+        at(900, () => form.classList.remove("m-landing"));
+      },
+      { rootMargin: "0px 0px -20% 0px" },
+    );
+    formIo.observe(form);
+    // The keyboard never waits for an entrance.
+    const onFocus = () => {
+      formIo.disconnect();
+      form.classList.remove("m-entering", "m-landing");
+    };
+    form.addEventListener("focusin", onFocus);
+
+    // The map: on a phone it is already lit; elsewhere Limerick waits alone until the map is well in view.
+    let still = 0;
+    let waiting = !phone && !wasJoined.current;
+    const ready = () => {
+      const b = mapEl.getBoundingClientRect();
+      const vis = Math.max(0, Math.min(b.bottom, window.innerHeight) - Math.max(b.top, 0));
+      return b.height > 0 && vis / b.height >= 0.6;
+    };
+    const go = () => {
+      waiting = false;
+      if (wasJoined.current) return;
+      at(WL_BEAT.ring, map.pulse);
+      at(WL_BEAT.ireland, () => {
+        map.wave((o, st) => (st === 1 ? (o - 1) * WL_BEAT.step : null));
+        map.play(1);
+        map.lit(1);
+      });
+      at(WL_BEAT.cue, () => sec.querySelector(".wl-submit")?.classList.add("wl-cue"));
+      at(WL_BEAT.ireland + 32 * WL_BEAT.step + 600, () => map.calm());
+      at(WL_BEAT.cue + 700, () => sec.querySelector(".wl-submit")?.classList.remove("wl-cue"));
+    };
+    const onScroll = () => {
+      if (!waiting) return;
+      window.clearTimeout(still);
+      still = window.setTimeout(() => waiting && ready() && go(), 120 * m.slow);
+    };
+    if (waiting) {
+      mapEl.classList.add("m-still");
+      map.lit(0);
+      void mapEl.offsetWidth;
+      mapEl.classList.remove("m-still");
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+    }
+    return () => {
+      timers.forEach((t) => window.clearTimeout(t));
+      window.clearTimeout(still);
+      window.removeEventListener("scroll", onScroll);
+      formIo.disconnect();
+      form.removeEventListener("focusin", onFocus);
+      form.classList.remove("m-entering", "m-landing");
+      map.calm();
+      map.lit(wasJoined.current ? 2 : 1);
+    };
+  }, []);
+
+  // ---------- joining: the UK wave ----------
+  useEffect(() => {
+    if (joined === wasJoined.current) return;
+    wasJoined.current = joined;
+    const map = handle.current;
+    if (!map) return;
+    if (!joined) {
+      map.calm();
+      map.lit(1);
+      return;
+    }
+    const b = map.el.getBoundingClientRect();
+    const seen = b.bottom > 0 && b.top < window.innerHeight;
+    if (!motion.current.ok || !seen) {
+      map.calm();
+      map.lit(2);
+      return;
+    }
+    const pick = areaOf(area);
+    const delay = (o: number) => WL_BEAT.ukFrom + WL_BEAT.ukSpan * ((o - FIRST_UK) / Math.max(1, N_UK - 1));
+    map.wave((o, st, name) => (st === 2 ? delay(o) : pick && name === pick.name ? WL_BEAT.ukFrom : null));
+    map.play(2);
+    map.lit(2);
+    const t = window.setTimeout(() => map.calm(), (WL_BEAT.ukFrom + WL_BEAT.ukSpan + 700) * motion.current.slow);
+    return () => window.clearTimeout(t);
+    // the area is read when the wave starts; a later choice needs no new wave
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [joined]);
 
   return (
     <div ref={ref} className="wl-side dk g-ink">
-      <p className="d-label wl-cap" aria-hidden="true">
-        Wedding venues by area
-      </p>
-      <TileMap
-        className="wl-map"
-        label="Map of wedding venues in Ireland and the UK, one square for each county or postcode area, every one lit, lighter where there are more. Limerick in colour."
-      />
-      <MapKey className="wl-key" />
+      <TileMap className="wl-map rc-soft" label={labelFor(joined, area)} lit={joined ? 2 : 1} pick={area} homeTag="Limerick" />
+      <p className="wl-cap">Made in Limerick. Opening across Ireland first, then the UK.</p>
     </div>
   );
 }
