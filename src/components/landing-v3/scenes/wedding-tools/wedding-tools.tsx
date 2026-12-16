@@ -1136,10 +1136,9 @@ type Kit = { ctx: BeatCtx; A: AnimFn; at: (ms: number) => Promise<void>; now: ()
  * - The path: 520ms on cubic-bezier(.3, .7, .2, 1). The chip settles to its final size in the first 35% of the
  *   flight, then only travels. Into or out of a tool's rows it goes by the gutter between the head and the rows
  *   (laneFor), arriving at its target from straight above and leaving it the same way, so it never crosses row text
- *   at headline size. Elsewhere (a headline, the sheet) it flies direct, with a slight arc that never rises above
- *   the stage's top.
+ *   at headline size. Onto a headline or the sheet it comes down from just above its target, the same way.
  * - One 80, never none. Lifting out, the chip appears exactly on the tool's figures, which cross-fade out under it
- *   over 80ms before it moves; they come back over 80ms the moment the chip's figures have cleared them, so a
+ *   over 80ms before it moves; they come back in the frame the chip's figures have cleared them, so a
  *   headline is never left without its number. Landing, the tool's figures stay hidden until the chip is on them and
  *   swap in, in the same frame the chip goes. The pill, its dot and its shadow are gone by the time the size has
  *   settled on the way into a tool; on the way home they grow back only after it has (and "for dinner" after that).
@@ -1175,46 +1174,30 @@ function flight(k: Kit, o: FlightOpts) {
   const { from, to } = o;
   const c = s.chipSize();
   const dx = to.x - from.x;
-  const dy = to.y - from.y;
-  const len = Math.hypot(dx, dy) || 1;
-  // The path, as a function of progress along it (g, 0 to 1).
-  let path: (g: number) => { x: number; y: number };
-  if (o.lane !== null) {
-    // By the gutter: two control points on the lane, one over the target so the chip comes down onto it (or rises
-    // off it) straight. The lane is the chip's middle; at that point the size has settled to `to.s`.
-    const ly = o.lane - (c.h * to.s) / 2;
-    const p1 = lift ? { x: from.x, y: ly } : { x: from.x + dx * 0.5, y: ly };
-    const p2 = lift ? { x: from.x + dx * 0.5, y: ly } : { x: to.x, y: ly };
-    path = (g) => {
-      const u = 1 - g;
-      const a = u * u * u;
-      const b = 3 * u * u * g;
-      const d = 3 * u * g * g;
-      const e = g * g * g;
-      return { x: a * from.x + b * p1.x + d * p2.x + e * to.x, y: a * from.y + b * p1.y + d * p2.y + e * to.y };
-    };
-  } else {
-    // Direct, with a slight arc upwards (the way a hand lifts a thing), kept inside the stage's top edge.
-    let nx = -dy / len;
-    let ny = dx / len;
-    if (ny > 0) {
-      nx = -nx;
-      ny = -ny;
-    }
-    const room = Math.max(0, Math.min(from.y, to.y) - s.frameTop() - 4);
-    const bow = Math.min(60, len * 0.12, ny < -0.2 ? room / -ny : 60);
-    path = (g) => {
-      const arc = 4 * g * (1 - g);
-      return { x: from.x + dx * g + nx * bow * arc, y: from.y + dy * g + ny * bow * arc };
-    };
-  }
+  // Where the chip's figures sit inside it (for the path's height and the moment they clear the tool's own).
+  const inner = o.kind === "num" ? s.numIn() : s.textIn();
+  // The path, as a function of progress along it (g, 0 to 1): a cubic with both control points on one level, one of
+  // them over the tool's end, so the chip comes down onto its target from straight above (or rises off it the same
+  // way) and never slides along a line of words. Into a tool's rows the level is the gutter between the head and the
+  // rows; onto a headline or the sheet it is just above the target's figures, never above the stage's top.
+  const end = lift ? from : to;
+  const top = s.frameTop() + 2 - end.s * inner.y;
+  const ly = o.lane !== null ? o.lane - (c.h * to.s) / 2 : Math.max(top, end.y - 0.9 * inner.h * end.s);
+  const p1 = lift ? { x: from.x, y: ly } : { x: from.x + dx * 0.5, y: ly };
+  const p2 = lift ? { x: from.x + dx * 0.5, y: ly } : { x: to.x, y: ly };
+  const path = (g: number) => {
+    const u = 1 - g;
+    const a = u * u * u;
+    const b = 3 * u * u * g;
+    const d = 3 * u * g * g;
+    const e = g * g * g;
+    return { x: a * from.x + b * p1.x + d * p2.x + e * to.x, y: a * from.y + b * p1.y + d * p2.y + e * to.y };
+  };
   const lean = 2 * Math.sign(dx || 1);
   const N = 40;
   const off = (u: number) => (hold + ms * u) / total;
   const frames: Keyframe[] = [];
   if (hold) frames.push({ offset: 0, transform: s.tf(from, 0, 1) });
-  // Where the chip's figures are at each sample, for the moment they clear the tool's own.
-  const inner = o.kind === "num" ? s.numIn() : s.textIn();
   const src = lift ? s.fbox(o.glyphs) : null;
   let clearAt = 1;
   for (let i = 0; i <= N; i++) {
@@ -1240,7 +1223,7 @@ function flight(k: Kit, o: FlightOpts) {
     A(s.el.chipFace, [{ opacity: 0, offset: 0 }, { opacity: 0, offset: off(SETTLE) }, { opacity: 1, offset: off(0.6) }, { opacity: 1 }], { d: total, delay: o.at, e: "linear" });
     if (num) A(s.el.chipL, [{ opacity: 0, offset: 0 }, { opacity: 0, offset: off(0.42) }, { opacity: 1, offset: off(0.68) }, { opacity: 1 }], { d: total, delay: o.at, e: "linear" });
     A(s.el.chipT, [{ letterSpacing: lsTool, offset: 0 }, { letterSpacing: lsTool, offset: off(0) }, { letterSpacing: lsChip, offset: off(SETTLE) }, { letterSpacing: lsChip }], { d: total, delay: o.at, e: "linear" });
-    // The tool's figures: out under the chip over 80ms, back over 80ms once the chip's figures have cleared them.
+    // The tool's figures: out under the chip over 80ms, back in the frame the chip's figures clear them (a fade there left a headline without its number for a frame or two).
     const back = hold + ms * clearAt;
     A(
       o.glyphs,
@@ -1248,7 +1231,7 @@ function flight(k: Kit, o: FlightOpts) {
         { opacity: 1, offset: 0 },
         { opacity: 0, offset: hold / total },
         { opacity: 0, offset: Math.min(1, back / total) },
-        { opacity: 1, offset: Math.min(1, (back + 80) / total) },
+        { opacity: 1, offset: Math.min(1, (back + 17) / total) },
         { opacity: 1 },
       ],
       { d: total, delay: o.at, e: "linear" },
@@ -1259,9 +1242,9 @@ function flight(k: Kit, o: FlightOpts) {
     // Fully there until touchdown, gone in the frame the tool's figures come back.
     A(s.el.chip, [{ opacity: 1 }, { opacity: 1, offset: 0.9999 }, { opacity: 0 }], { d: total, delay: o.at, e: "linear" });
     A(o.glyphs, [{ opacity: 0 }, { opacity: 0 }], { d: total, delay: o.at, e: "linear", fill: "backwards" });
-    // The pill goes while the size settles; "for dinner" a little sooner, so only the figures travel on.
-    A(s.el.chipFace, [{ opacity: 1 }, { opacity: 0, offset: SETTLE }, { opacity: 0 }], { d: total, delay: o.at, e: "linear" });
-    if (num) A(s.el.chipL, [{ opacity: 1 }, { opacity: 0, offset: 0.28 }, { opacity: 0 }], { d: total, delay: o.at, e: "linear" });
+    // The pill goes in the first eighth and "for dinner" sooner still, before the chip has grown, so only the figures travel on.
+    A(s.el.chipFace, [{ opacity: 1 }, { opacity: 0, offset: 0.12 }, { opacity: 0 }], { d: total, delay: o.at, e: "linear" });
+    if (num) A(s.el.chipL, [{ opacity: 1 }, { opacity: 0, offset: 0.08 }, { opacity: 0 }], { d: total, delay: o.at, e: "linear" });
     A(s.el.chipT, [{ letterSpacing: lsChip }, { letterSpacing: lsTool, offset: SETTLE }, { letterSpacing: lsTool }], { d: total, delay: o.at, e: "linear" });
   }
   return o.at + total + (lift ? 260 : 0);
