@@ -326,7 +326,7 @@
 /* The one accent-coloured action on the screen. */
 .ss .hero-ink .hw .hero-form .btn-solid { background: var(--hw-action); border-color: transparent; color: var(--hw-white); }
 @media (hover: hover) and (pointer: fine) {
-  .ss .hero-ink .hw .hero-form .btn-solid:hover { background: color-mix(in srgb, var(--hw-action) 86%, var(--hw-white)); }
+  .ss .hero-ink .hw .hero-form .btn-solid:hover { background: color-mix(in srgb, var(--hw-action) 86%, var(--lv3-c-000000)); }
 }
 
 /* ── Settled: ?rest, reduced motion, and a return visit (which adds the half-second signature) ── */
