@@ -10,8 +10,8 @@
  * lifted, and the card's paper grown into their welcome screen (gift-welcome.tsx). Last, the venue's
  * register card (gift-register.tsx) slides in beside the phone and shows that they started.
  *
- * The film is the shared kit's (../../film): nine beats in two chapters, about 27 seconds, played twice and
- * then resting on the register's picture. Every beat has a run (its motion, every animation on the film
+ * The film is the shared kit's (../../film): nine beats in two chapters, about 27 seconds, played once and
+ * then ending on the register's picture, which is also the rest picture. Every beat has a run (its motion, every animation on the film
  * clock through ctx.track, so pause holds it and ?slow stretches it) and a settle (its finished picture, at
  * once). A picture is one Pic; apply() draws it. A change of picture outside a beat's own motion (a seek, a
  * replay, a return) cross-fades over 420ms, never a hard cut; a new pass fades the stage out and the desk in.
@@ -29,7 +29,7 @@ import { CARD, EASE, TRAVEL, cardParts, openIt, sampled, sealIt, setCard, turnCa
 import { GiftDesk } from "./gift-desk";
 import { GiftPhone } from "./gift-phone";
 import { GiftRegister } from "./gift-register";
-import { COUNTDOWN, COUPLE_EMAIL, DATE, NAMES, VENUE, WEDDING_LONG, clockText, startedLine, tally, typeTimes, type YearStage } from "./gift-data";
+import { COUNTDOWN, COUPLE_EMAIL, DATE, NAMES, SUBJECT, VENUE, WEDDING_LONG, clockText, startedLine, tally, typeTimes, type YearStage } from "./gift-data";
 import "./gift-handover.css";
 
 /* ── The film's words: exact copy from the plan ─────────────────────── */
@@ -43,26 +43,26 @@ export const SCRIPT = [
   { id: "desk", chapter: "venue", caption: "At the desk, the day they book.", hold: 2200, lead: "none" },
   { id: "names", chapter: "venue", caption: "Their names and their date.", hold: 3000, lead: "type" },
   { id: "seal", chapter: "venue", caption: "Sealed in their names.", hold: 2800, lead: "press" },
-  { id: "send", chapter: "venue", caption: "One tap sends it to them.", hold: 2600, lead: "press" },
-  { id: "arrive", chapter: "couple", caption: "That evening, it arrives.", hold: 2600, lead: 360 },
-  { id: "email", chapter: "couple", caption: "It opens like an invitation.", hold: 3400, lead: "press" },
+  { id: "send", chapter: "venue", caption: "One tap sends it to them.", hold: 2200, lead: "press" },
+  { id: "arrive", chapter: "couple", caption: "That evening, it arrives.", hold: 2400, lead: 120 },
+  { id: "email", chapter: "couple", caption: "It opens like an invitation.", hold: 3000, lead: "press" },
   { id: "open", chapter: "couple", caption: "Sealed, until they open it.", hold: 3000, lead: "press" },
   { id: "welcome", chapter: "couple", caption: "A place of their own.", hold: 3400, lead: 360 },
-  { id: "register", chapter: "couple", caption: "The Orchard sees that they started. Nothing more.", hold: 3600, lead: "press" },
+  { id: "register", chapter: "couple", caption: "The Orchard sees that they started. Nothing more.", hold: 4200, lead: "press" },
 ] as const satisfies ReadonlyArray<Pick<Beat, "id" | "chapter" | "caption" | "hold" | "lead">>;
 
 /** The whole film in words, for the hidden description: both acts and the register. */
 export const DESCRIPTION =
   `A film of the gift, in two acts. At the venue: at ${VENUE}'s desk on the day they book, the coordinator types the couple's names, ${NAMES}, and their wedding date, ${DATE}, and the blank card beside the form takes them as they are typed. ` +
   `She presses Make their plan: the card slides into its envelope and an indigo seal presses it shut, and the year's count goes from 57 plans left of 80 to 56. Then she presses Send invite, to ${COUPLE_EMAIL}, and the sealed envelope flies away. It took about ten seconds. ` +
-  `With the couple: that evening a notification arrives on their phone, A wedding plan from ${VENUE}. It opens an email made like wedding stationery, with the sealed envelope in it. They press Open your plan, lift the seal, and the card comes out. ` +
+  `With the couple: that evening, on their phone's lock screen, an email from ${VENUE} arrives: ${SUBJECT}. It opens like wedding stationery, an envelope addressed to them. They press Open your plan, lift the seal, and the card comes out. ` +
   `Its paper becomes their welcome screen: their names, ${WEDDING_LONG}, ${COUNTDOWN} days to go, and two first steps, Set your budget and Start your timeline. ` +
   `When they start, ${VENUE}'s register changes from Not started to Started, just now: ${startedLine("started")}. The venue sees that they started, never what they plan.`;
 
 const leadOf = (l: Beat["lead"]) => (typeof l === "number" ? l : l === "type" ? 360 : l === "none" ? 0 : 520);
 const startOf = (i: number) => SCRIPT.slice(0, i).reduce((n, b) => n + b.hold, 0);
 /** When the send beat's press lands: the desk clock stops there, at about 0:10. */
-const SEND_PRESS = 520;
+const SEND_PRESS = 400;
 const CLOCK_STOP = startOf(3) + leadOf(SCRIPT[3].lead) + SEND_PRESS;
 
 /* ── The picture ─────────────────────────────────────────────────────── */
@@ -86,7 +86,8 @@ type Pic = {
   notif: boolean;
   pcard: PCard;
   penv: "sealed" | "out";
-  reg: "off" | "not" | "started";
+  /** The register card: off in act one, waiting at 60% through act two, then started at full strength. */
+  reg: "off" | "wait" | "started";
   ptr: Ptr;
 };
 
@@ -115,7 +116,7 @@ export const PICS: Pic[] = (() => {
     { clock: startOf(2), names: NAMES, date: DATE, ptr: "btn" },
     { clock: startOf(3), denv: "sealed", stage: "given", ptr: "btn" },
     { clock: CLOCK_STOP, form: "to", btn: "sent", dcard: false, ptr: null },
-    { act: "phone", notif: true },
+    { act: "phone", notif: true, reg: "wait" },
     { screen: "mail", notif: false },
     { screen: "open", pcard: "centre", penv: "out" },
     { screen: "welcome", pcard: "gone" },
@@ -162,7 +163,6 @@ function createScene(root: HTMLElement, pointer: Pointer) {
     phone: q("[data-phone]"),
     scr: q(".gi-scr"),
     lock: q('[data-layer="lock"]'),
-    lockClock: q("[data-lock-clock]"),
     notif: q("[data-notif]"),
     ground: q('[data-layer="ground"]'),
     mail: q('[data-layer="mail"]'),
@@ -181,6 +181,7 @@ function createScene(root: HTMLElement, pointer: Pointer) {
     status: q("[data-status]"),
     reg: q("[data-reg]"),
     regSq: q("[data-reg-sq]"),
+    line: q("[data-reg-line]"),
     touch: q(".gi-touch"),
   };
   const dcard: CardParts = cardParts(el.dbox);
@@ -248,6 +249,7 @@ function createScene(root: HTMLElement, pointer: Pointer) {
   /** The couple's envelope: in the email's slot, or in the middle of the screen, 300pt wide, with room above for the flap. */
   const phonePlace = (at: PCard): Place => {
     if (at === "mail") {
+      // The middle of the email's envelope, as tall as it: where the couple's own envelope comes up from.
       const b = pt(el.mailSlot);
       const s = b.h / CARD.eh;
       return { x: b.x + (b.w - CARD.ew * s) / 2, y: b.y, s };
@@ -327,7 +329,6 @@ function createScene(root: HTMLElement, pointer: Pointer) {
     setOp(el.phone, desk ? 0 : 1, quiet);
     el.phone.style.transform = "";
     el.scr.dataset.screen = p.screen;
-    el.scr.toggleAttribute("data-notified", p.notif);
     el.scr.removeAttribute("data-show");
     setOp(el.lock, p.screen === "lock" ? 1 : 0, quiet);
     setOp(el.notif, p.notif ? 1 : 0, quiet);
@@ -337,7 +338,7 @@ function createScene(root: HTMLElement, pointer: Pointer) {
     setOp(el.ground, p.screen === "open" || p.screen === "mail" ? 1 : 0, quiet);
     setCard(pcard, { env: p.penv });
     el.pbox.style.transform = tf(phonePlace(p.pcard === "gone" ? "centre" : p.pcard));
-    setOp(el.pcard, (p.screen === "mail" || p.screen === "open") && p.pcard !== "gone" ? 1 : 0, quiet);
+    setOp(el.pcard, p.screen === "open" && p.pcard !== "gone" ? 1 : 0, quiet);
     setOp(el.sheet, p.screen === "welcome" ? 1 : 0, quiet);
     el.sheet.style.clipPath = "";
     setOp(el.wel, p.screen === "welcome" ? 1 : 0, quiet);
@@ -345,11 +346,13 @@ function createScene(root: HTMLElement, pointer: Pointer) {
       x.style.opacity = "";
       x.style.transform = "";
     });
-    el.arc.style.strokeDashoffset = "0";
+    el.arc.style.strokeDasharray = "";
+    el.dot.style.opacity = "";
+    el.line.style.transform = "";
     el.count.textContent = String(COUNTDOWN);
     setOp(el.scrim, 0, true);
     // The register.
-    setOp(el.reg, p.reg === "off" ? 0 : 1, quiet);
+    setOp(el.reg, p.reg === "off" ? 0 : p.reg === "wait" ? 0.6 : 1, quiet);
     el.reg.style.transform = "";
     el.reg.dataset.state = p.reg === "started" ? "started" : "not";
     el.regSq.style.cssText = "";
@@ -652,7 +655,8 @@ export function GiftHandover() {
           },
           "forwards",
         );
-        A(s.el.pool, [{ opacity: 1 }, { opacity: 0 }], { d: 360, delay: t0 + L, e: CURVE.in, fill: "forwards" });
+        // The pool of light under the envelope goes with it, in step with the lift.
+        A(s.el.pool, [{ opacity: 1 }, { opacity: 0 }], { d: 200, delay: t0, e: CURVE.in, fill: "forwards" });
         // The button: Invite sent, a tick drawn in.
         const sent = t0 + 200;
         await k.at(sent);
@@ -664,14 +668,23 @@ export function GiftHandover() {
         k.ptr.hide();
         await k.at(L + F + t0);
       },
-      // 5. That evening, it arrives: the desk slides away and the phone rises to the centre; the notification drops.
+      // 5. That evening, it arrives: the desk leaves to the left as the envelope left to the right, and the phone comes
+      //    in from the right, the two never both above 30%. The register card waits beside it at 60%. At 760ms the
+      //    notification drops in, carrying the same envelope.
       async (k) => {
         const { s, A } = k;
-        A(s.el.desk, [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateX(-80px) scale(0.94)" }], { d: 520, e: CURVE.in, fill: "backwards" });
-        A(s.el.phone, [{ opacity: 0, transform: "translateY(60px) scale(0.96)" }, { opacity: 1, transform: "none" }], { d: 700, delay: 200, e: CURVE.ease, fill: "backwards" });
-        s.apply({ ...s.cur, act: "phone", notif: true }, true);
-        A(s.el.notif, [{ opacity: 0, transform: "translateY(-24px)" }, { opacity: 1, transform: "none" }], { d: 380, delay: 1100, e: CURVE.spring, fill: "backwards" });
-        A(s.el.lockClock, [{ opacity: 1, transform: "none" }, { opacity: 0.55, transform: "translateY(28px)" }], { d: 380, delay: 1100, e: CURVE.ease, fill: "backwards" });
+        const OUT = "cubic-bezier(0.4, 0, 0.7, 0.2)";
+        const outAt = bezier(0.4, 0, 0.7, 0.2);
+        // When the desk is down to 30%, the phone's own fade may start.
+        let cut = 0;
+        while (cut < 420 && 1 - outAt(cut / 420) > 0.3) cut += 10;
+        A(s.el.desk, [{ transform: "none" }, { transform: "translateX(-160px) scale(0.94)" }], { d: 420, e: OUT, fill: "backwards" });
+        A(s.el.desk, [{ opacity: 1 }, { opacity: 0 }], { d: 420, e: OUT, fill: "backwards" });
+        A(s.el.phone, [{ transform: "translateX(200px) scale(0.96)" }, { transform: "none" }], { d: 640, delay: 240, e: "cubic-bezier(0.2, 0.8, 0.2, 1)", fill: "backwards" });
+        A(s.el.phone, [{ opacity: 0 }, { opacity: 1 }], { d: 420, delay: cut, e: CURVE.ease, fill: "backwards" });
+        A(s.el.reg, [{ opacity: 0, transform: "translateX(-24px)" }, { opacity: 0.6, transform: "none" }], { d: 520, delay: cut + 120, e: CURVE.ease, fill: "backwards" });
+        s.apply({ ...s.cur, act: "phone", notif: true, reg: "wait" }, true);
+        A(s.el.notif, [{ opacity: 0, transform: "translateY(-18px) scale(0.96)" }, { opacity: 1, transform: "none" }], { d: 380, delay: 760, e: CURVE.spring, fill: "backwards" });
       },
       // 6. It opens like an invitation: a tap on the notification; the lock screen cross-fades to the email.
       async (k) => {
@@ -682,13 +695,12 @@ export function GiftHandover() {
         await k.at(260);
         s.apply({ ...s.cur, screen: "mail", notif: false }, true);
         A(s.el.mail, [{ opacity: 0 }, { opacity: 1 }], { d: 240, fill: "backwards" });
-        A(s.el.pcard, [{ opacity: 0 }, { opacity: 1 }], { d: 240, fill: "backwards" });
         A(s.el.notif, [{ opacity: 1 }, { opacity: 0 }], { d: 200, e: CURVE.in, fill: "backwards" });
         A(s.el.lock, [{ opacity: 1 }, { opacity: 1 }], { d: 240, fill: "backwards" });
         A(s.el.status, [{ color: s.tok("--gi-on-dark") }, { color: s.tok("--gi-ink") }], { d: 240, fill: "backwards" });
-        s.el.mail.querySelectorAll(".gi-mail-from, .gi-mail-card").forEach((e, i) => rise(k, e, 60 + i * 60, 320, 8));
+        s.el.mail.querySelectorAll(".gi-mail-head, .gi-mail-env, .gi-mail-n, .gi-mail-p, .gi-mail-btn, .gi-mail-f").forEach((e, i) => rise(k, e, 60 + i * 50, 320, 8));
       },
-      // 7. Sealed, until they open it: a tap on Open your plan; the email slides away; the envelope stays and opens.
+      // 7. Sealed, until they open it: a tap on Open your plan; the email slides away; the envelope comes up and opens.
       async (k) => {
         const { s, A, hand } = k;
         hand.show(s.fingerOn(s.el.openBtn, 0.6, 0.55));
@@ -701,7 +713,9 @@ export function GiftHandover() {
         A(s.el.mail, [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(-120px)" }], { d: 320, e: CURVE.in, fill: "backwards" });
         // The dark ground is already whole under the email, so nothing of the lock screen shows as it leaves.
         A(s.el.status, [{ color: s.tok("--gi-ink") }, { color: s.tok("--gi-on-dark") }], { d: 320, fill: "backwards" });
+        // The couple's own envelope comes up out of the email's, from its middle, and grows to the centre.
         A(s.el.pbox, [{ transform: s.tf(from) }, { transform: s.tf(to) }], { d: 520, e: CURVE.ease, fill: "backwards" });
+        A(s.el.pcard, [{ opacity: 0 }, { opacity: 1 }], { d: 220, delay: 40, e: CURVE.ease, fill: "backwards" });
         await k.at(220 + 380);
         openIt(s.pcard, A);
         await k.at(OPEN.END + 80);
@@ -727,7 +741,7 @@ export function GiftHandover() {
         s.el.parts.forEach((e, i) => rise(k, e, cf + i * 60, 360, 12));
         // The ring draws, and the number counts up to the day.
         const ringAt = cf + 3 * 60;
-        A(s.el.arc, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { d: 720, delay: ringAt, e: CURVE.carry, fill: "backwards" });
+        A(s.el.arc, [{ strokeDasharray: "0 100" }, { strokeDasharray: "2 100" }], { d: 720, delay: ringAt, e: CURVE.carry, fill: "backwards" });
         A(s.el.dot, [{ opacity: 0, transform: "scale(0.4)" }, { opacity: 1, transform: "scale(1)" }], { d: 320, delay: ringAt + 620, e: CURVE.spring, fill: "backwards" });
         s.el.count.textContent = "0";
         await k.at(ringAt);
@@ -736,25 +750,25 @@ export function GiftHandover() {
         });
         await k.at(ringAt + 720);
       },
-      // 9. The Orchard sees that they started: a tap on Set your budget; the register card slides in and changes.
+      // 9. The Orchard sees that they started: a tap on Set your budget; the waiting register card comes to full strength,
+      //    and its state changes first: an indigo pill, a hairline drawn under it, the square filled indigo, the count.
       async (k) => {
         const { s, A, hand } = k;
         hand.show(s.fingerOn(s.el.budget, 0.58, 0.5));
         hand.tap(0);
         give(k, s.el.budget, 140);
-        const inAt = 140 + 300;
-        A(s.el.reg, [{ opacity: 0, transform: "translateX(-40px)" }, { opacity: 1, transform: "none" }], { d: 420, delay: inAt, e: CURVE.ease, fill: "backwards" });
-        await k.at(inAt);
-        s.apply({ ...s.cur, reg: "not" }, true);
-        const flip = inAt + 420 + 400;
+        const upAt = 300;
+        A(s.el.reg, [{ opacity: 0.6, transform: "scale(0.985)" }, { opacity: 1, transform: "none" }], { d: 360, delay: upAt, e: CURVE.ease, fill: "backwards" });
+        await k.at(upAt);
+        s.apply({ ...s.cur, reg: "started" }, true);
+        s.el.reg.dataset.state = "not";
+        const flip = upAt + 360 + 160;
         await k.at(flip);
         s.el.reg.dataset.state = "started";
         s.el.reg.querySelectorAll('[data-s="not"]').forEach((e) => A(e, [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(-6px)" }], { d: 160, e: CURVE.in, fill: "backwards" }));
-        s.el.reg.querySelectorAll('[data-s="started"]').forEach((e) => A(e, [{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { d: 240, delay: 80, fill: "backwards" }));
-        const ind = s.tok("--gi-ind");
-        const on = s.tok("--gi-on-dark");
-        A(s.el.regSq, [{ transform: "scale(0.6)", easing: CURVE.spring }, { transform: "scale(1.08)", offset: 0.55, easing: CURVE.ease }, { transform: "scale(1)" }], { d: 520, e: "linear", fill: "backwards" });
-        A(s.el.regSq, [{ backgroundColor: ind, borderColor: ind }, { backgroundColor: ind, borderColor: ind, offset: 520 / 920 }, { backgroundColor: on, borderColor: on }], { d: 920, e: "linear", fill: "backwards" });
+        s.el.reg.querySelectorAll('[data-s="started"]').forEach((e) => A(e, [{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { d: 260, delay: 80, fill: "backwards" }));
+        A(s.el.line, [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { d: 360, delay: 120, e: CURVE.ease, fill: "backwards" });
+        A(s.el.regSq, [{ transform: "scale(0.6)" }, { transform: "scale(1.08)", offset: 0.55 }, { transform: "scale(1)" }], { d: 520, e: "cubic-bezier(0.34, 1.56, 0.64, 1)", fill: "backwards" });
       },
     ];
 
@@ -771,6 +785,11 @@ export function GiftHandover() {
     beats,
     chapters: CHAPTERS,
     prime: () => sceneRef.current?.prime(),
+    // The rest picture is the film's last: the welcome screen with the register card beside it, started.
+    rest: () => sceneRef.current?.apply(PICS[PICS.length - 1], true, PICS.length - 1),
+    restCaption: SCRIPT[SCRIPT.length - 1].caption,
+    // One pass, then the film ends on its last picture and holds it: no loop.
+    passes: 1,
     onYield: () => ptr.pointer.yield(),
   });
 

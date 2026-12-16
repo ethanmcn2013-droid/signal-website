@@ -30,6 +30,8 @@
   --gi-ink-3: color-mix(in srgb, var(--m-ink) 44%, transparent);
   --gi-hair: color-mix(in srgb, var(--m-ink) 12%, transparent);
   --gi-night: var(--lv3-c-0b0b0e);
+  /* The envelope's paper: a step warmer than the cream it rests on. */
+  --gi-env: color-mix(in srgb, var(--lv3-c-ffffff) 34%, var(--lv3-c-f3efe3));
 }
 .ss #venues p { margin: 0; }
 .ss #venues .gv-head { max-width: 1040px; }
@@ -83,57 +85,58 @@
 
 /* ── Act one: the desk ───────────────────────────────────────────────── */
 .ss #venues .gi-desk { position: absolute; inset: 0; z-index: 1; background: var(--gi-ground); color: var(--dk-fg); transform-origin: 50% 50%; }
-.ss #venues .gi-bar { position: absolute; left: 0; right: 0; top: 0; display: flex; align-items: center; gap: 16px; height: 48px; padding: 0 24px; border-bottom: 1px solid var(--dk-rule); }
+.ss #venues .gi-bar { position: absolute; left: 0; right: 0; top: 0; display: flex; align-items: center; gap: 16px; height: 52px; padding: 0 26px; border-bottom: 1px solid var(--dk-rule); }
 .ss #venues .gi-dots { display: flex; gap: 8px; }
 .ss #venues .gi-dots i { width: 12px; height: 12px; border-radius: 50%; background: var(--dk-rule2); opacity: 0.7; }
-.ss #venues .gi-bar-t { flex: 1; font-size: 16px; line-height: 20px; font-weight: 600; letter-spacing: -0.01em; }
-.ss #venues .gi-clock { display: inline-flex; align-items: baseline; gap: 10px; font-family: var(--dk-mono); font-size: 16px; line-height: 20px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dk-fg3); }
+.ss #venues .gi-bar-t { flex: 1; font-size: 19px; line-height: 24px; font-weight: 600; letter-spacing: -0.01em; }
+.ss #venues .gi-clock { display: inline-flex; align-items: baseline; gap: 10px; font-family: var(--dk-mono); font-size: 18px; line-height: 22px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dk-fg3); }
 .ss #venues .gi-clock b { min-width: 3.2ch; font-weight: 400; font-variant-numeric: tabular-nums; color: var(--dk-fg); text-align: right; }
-.ss #venues .gi-k { font-family: var(--dk-mono); font-size: 16px; line-height: 20px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dk-fg3); }
+.ss #venues .gi-k { font-family: var(--dk-mono); font-size: 18px; line-height: 22px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dk-fg2); }
 
-/* The form: 96, 120, 440 x 520. The fields and the send line share one place. */
-.ss #venues .gi-form { position: absolute; left: 96px; top: 120px; width: 440px; height: 520px; display: grid; grid-template-rows: auto auto auto; align-content: center; row-gap: 30px; }
+/* The form and the card, centred as a pair (the form 206, 110, 500 x 560; the card's slot at 802). Type 1.2x the
+   plan's sizes, so nothing the story needs draws under 12px at 1366x768. The fields and the send line share one place. */
+.ss #venues .gi-form { position: absolute; left: 206px; top: 100px; width: 500px; height: 580px; display: grid; grid-template-rows: auto auto auto; align-content: center; row-gap: 30px; }
 .ss #venues .gi-form > .gi-k { grid-row: 1; }
 .ss #venues .gi-fields, .ss #venues .gi-to { grid-row: 2; grid-column: 1; }
 .ss #venues .gi-btn { grid-row: 3; }
-.ss #venues .gi-fields { display: flex; flex-direction: column; gap: 24px; }
-.ss #venues .gi-fl { display: flex; flex-direction: column; gap: 10px; }
-.ss #venues .gi-lab { font-size: 17px; line-height: 22px; font-weight: 600; letter-spacing: -0.01em; }
-.ss #venues .gi-field { position: relative; display: flex; align-items: center; height: 56px; padding: 0 18px; border-radius: 10px; background: var(--dk-fill); box-shadow: inset 0 0 0 1px var(--dk-rule2); font-size: 20px; line-height: 1; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; }
+.ss #venues .gi-fields { display: flex; flex-direction: column; gap: 28px; }
+.ss #venues .gi-fl { display: flex; flex-direction: column; gap: 12px; }
+.ss #venues .gi-lab { font-size: 20px; line-height: 26px; font-weight: 600; letter-spacing: -0.01em; }
+.ss #venues .gi-field { position: relative; display: flex; align-items: center; height: 66px; padding: 0 22px; border-radius: 12px; background: var(--dk-fill); box-shadow: inset 0 0 0 1px var(--dk-rule2); font-size: 24px; line-height: 1; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; }
 .ss #venues .gi-field.is-focus { box-shadow: inset 0 0 0 1.5px var(--gi-acc), 0 0 0 4px color-mix(in srgb, var(--m-indigo) 30%, transparent); }
 .ss #venues .gi-ph { color: var(--dk-fg3); }
 .ss #venues .gi-field.is-filled .gi-ph, .ss #venues .gi-field.is-focus .gi-ph { display: none; }
 .ss #venues .gi-caret { display: none; width: 2px; height: 1.15em; margin-left: 1px; background: var(--dk-fg); }
 .ss #venues .gi-field.is-focus .gi-caret { display: block; }
-.ss #venues .gi-to { align-self: center; display: flex; flex-direction: column; gap: 10px; opacity: 0; }
-.ss #venues .gi-to-line { display: flex; align-items: center; gap: 14px; height: 56px; padding: 0 18px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--dk-rule); font-size: 20px; line-height: 1; letter-spacing: -0.01em; white-space: nowrap; }
-.ss #venues .gi-env-g { flex: none; width: 22px; height: 18px; fill: none; stroke: var(--gi-acc); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+.ss #venues .gi-to { align-self: center; display: flex; flex-direction: column; gap: 12px; opacity: 0; }
+.ss #venues .gi-to-line { display: flex; align-items: center; gap: 16px; height: 66px; padding: 0 22px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--dk-rule); font-size: 24px; line-height: 1; letter-spacing: -0.01em; white-space: nowrap; }
+.ss #venues .gi-env-g { flex: none; width: 26px; height: 21px; fill: none; stroke: var(--gi-acc); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
 /* One button; its label changes. Its width is the widest label's, so it never jumps. */
-.ss #venues .gi-btn { justify-self: start; display: inline-grid; align-items: center; height: 56px; padding: 0 28px; border-radius: 10px; background: var(--gi-ind); color: var(--m-on-ink); font-size: 18px; line-height: 1; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; }
+.ss #venues .gi-btn { justify-self: start; display: inline-grid; align-items: center; height: 64px; padding: 0 32px; border-radius: 12px; background: var(--gi-ind); color: var(--m-on-ink); font-size: 21px; line-height: 1; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; }
 .ss #venues .gi-btn-l { grid-area: 1 / 1; display: inline-flex; align-items: center; justify-content: center; gap: 10px; opacity: 0; }
 .ss #venues .gi-btn[data-label="make"] [data-l="make"], .ss #venues .gi-btn[data-label="send"] [data-l="send"], .ss #venues .gi-btn[data-label="sent"] [data-l="sent"] { opacity: 1; }
 .ss #venues .gi-btn[data-label="sent"] { background: var(--dk-fill); box-shadow: inset 0 0 0 1px var(--dk-rule2); color: var(--dk-fg); }
-.ss #venues .gi-tick { width: 20px; height: 20px; fill: none; stroke: var(--gi-acc); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.ss #venues .gi-tick { width: 24px; height: 24px; fill: none; stroke: var(--gi-acc); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
 
-/* The card: centred at 860, 378, the envelope 432 x 610 (the card 400 x 565, 1.35 of its own size). */
-.ss #venues .gi-slot { position: absolute; left: 644px; top: 73px; width: 432px; height: 610px; }
+/* The card: the envelope 432 x 610 at 802, 73 (the card 400 x 565, 1.35 of its own size). */
+.ss #venues .gi-slot { position: absolute; left: 802px; top: 73px; width: 432px; height: 610px; }
 .ss #venues .gi-pool { position: absolute; left: -22%; right: -22%; top: -12%; bottom: -16%; pointer-events: none; background-image: radial-gradient(closest-side at 50% 48%, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.05) 52%, rgba(255, 255, 255, 0) 80%); }
 .ss #venues .gi-dcard { z-index: 2; }
 /* A sealed envelope at rest holds its card out of sight (the card's motion is untouched: sealIt and openIt
    play with is-clip on, so the card shows while the envelope closes round it). */
 .ss #venues .gc .obj.env-sealed:not(.is-clip) .o-card { visibility: hidden; }
 
-/* The year: 96, 700, 1248 x 72. The figure and its sums over all 80 squares in one row. */
-.ss #venues .gi-year { position: absolute; left: 96px; top: 700px; width: 1248px; height: 72px; display: flex; flex-direction: column; justify-content: flex-end; gap: 12px; }
+/* The year: 96, 694, 1248 x 84. The figure and its sums over all 80 squares in one row. */
+.ss #venues .gi-year { position: absolute; left: 96px; top: 694px; width: 1248px; height: 84px; display: flex; flex-direction: column; justify-content: flex-end; gap: 12px; }
 .ss #venues .gi-year-top { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; }
 .ss #venues .gi-fig { display: inline-flex; align-items: baseline; gap: 14px; }
-.ss #venues .gi-fig-n { display: inline-flex; font-size: 44px; line-height: 44px; font-weight: 600; letter-spacing: -0.035em; font-variant-numeric: tabular-nums; }
-.ss #venues .gi-roll { display: inline-grid; height: 44px; overflow: hidden; }
+.ss #venues .gi-fig-n { display: inline-flex; font-size: 52px; line-height: 52px; font-weight: 600; letter-spacing: -0.035em; font-variant-numeric: tabular-nums; }
+.ss #venues .gi-roll { display: inline-grid; height: 52px; overflow: hidden; }
 .ss #venues .gi-roll > span { grid-area: 1 / 1; }
 .ss #venues .gi-fig-n[data-left="56"] [data-roll="old"] { transform: translateY(-100%); }
 .ss #venues .gi-fig-n:not([data-left="56"]) [data-roll="new"] { transform: translateY(100%); }
-.ss #venues .gi-fig-u { font-family: var(--dk-mono); font-size: 16px; line-height: 20px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dk-fg3); }
-.ss #venues .gi-legend { display: inline-flex; align-items: baseline; gap: 8px; font-size: 16px; line-height: 20px; color: var(--dk-fg3); }
+.ss #venues .gi-fig-u { font-family: var(--dk-mono); font-size: 18px; line-height: 22px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dk-fg2); }
+.ss #venues .gi-legend { display: inline-flex; align-items: baseline; gap: 8px; font-size: 19px; line-height: 24px; color: var(--dk-fg2); }
 .ss #venues .gi-legend b { font-weight: 600; color: var(--dk-fg2); font-variant-numeric: tabular-nums; }
 .ss #venues .gi-legend i { font-style: normal; color: var(--dk-fg3); }
 .ss #venues .gi-squares { display: flex; gap: 3px; }
@@ -143,8 +146,9 @@
 .ss #venues .gi-sq .gi-ring { position: absolute; inset: -5px; border: 1.5px solid var(--gi-acc); border-radius: 5px; opacity: 0; pointer-events: none; }
 
 /* ── Act two: the phone ──────────────────────────────────────────────── */
-/* Centred at 720, 760 tall (25 to 785). Its box is a size container: the device scales to its height. */
-.ss #venues .gi-phone { position: absolute; z-index: 3; top: 25px; left: calc(720px - 380px * 421 / 880); height: 760px; aspect-ratio: 421 / 880; container-type: size; opacity: 0; }
+/* 760 tall (25 to 785), right of the register card: the card and the phone are centred as a pair. Its box is a
+   size container: the device scales to its height. */
+.ss #venues .gi-phone { position: absolute; z-index: 3; top: 25px; left: 792px; height: 760px; aspect-ratio: 421 / 880; container-type: size; opacity: 0; }
 .ss #venues .gi-dev.fc-in { position: absolute; left: 0; top: 0; width: 421px; height: 880px; transform-origin: 0 0; scale: tan(atan2(100cqh, 880px)); container-type: normal; color: var(--gi-on-dark); font-size: 19px; }
 .ss #venues .gi-key { position: absolute; width: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--lv3-c-17171c), var(--lv3-c-3b3b3b) 45%, var(--lv3-c-1c1c1c)); }
 .ss #venues .gi-key.is-a { left: -2px; top: 124px; height: 30px; }
@@ -156,6 +160,7 @@
 .ss #venues .gi-island { position: absolute; z-index: 12; left: 147.5px; top: 25px; width: 126px; height: 37px; border-radius: 19px; background: var(--lv3-c-000000); }
 .ss #venues .gi-home { position: absolute; z-index: 12; left: 143.5px; top: 852px; width: 134px; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, 0.82); }
 .ss #venues .gi-dev:has([data-screen="mail"], [data-screen="welcome"]) .gi-home { background: var(--gi-ink); }
+.ss #venues .gi-dev:has([data-screen="lock"]) .gi-home { background: rgba(255, 255, 255, 0.92); }
 
 /* The screen: 393 x 852 points. Its layers, bottom to top. */
 .ss #venues .gi-scr { position: absolute; left: 14px; top: 14px; width: 393px; height: 852px; overflow: hidden; border-radius: 52px; background: var(--gi-night); isolation: isolate; }
@@ -166,7 +171,7 @@
 .ss #venues .gi-sheet { position: absolute; inset: 0; z-index: 4; background: var(--gi-paper); opacity: 0; }
 .ss #venues .gi-pcard { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
 .ss #venues .gi-wel { z-index: 6; }
-.ss #venues .gi-scrim { position: absolute; inset: 0; z-index: 7; background: color-mix(in srgb, var(--gi-paper) 76%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-radius: 52px; opacity: 0; pointer-events: none; }
+.ss #venues .gi-scrim { position: absolute; inset: 0; z-index: 7; background: var(--gi-paper); border-radius: 52px; opacity: 0; pointer-events: none; }
 .ss #venues .gi-scr[data-show] .gi-pcard { z-index: 8; }
 .ss #venues .gi-status { position: absolute; z-index: 9; left: 0; right: 0; top: 0; height: 54px; color: var(--gi-on-dark); pointer-events: none; }
 .ss #venues :is([data-screen="mail"], [data-screen="welcome"]) .gi-status { color: var(--gi-ink); }
@@ -184,73 +189,101 @@
 .ss #venues .gi-st-batt i { position: absolute; inset: 2px; right: 5px; border-radius: 2px; background: currentColor; }
 .ss #venues .gi-st-batt::after { content: ""; position: absolute; right: -2.5px; top: 4px; width: 1.5px; height: 4px; border-radius: 0 1px 1px 0; background: color-mix(in srgb, currentColor 45%, transparent); }
 
-/* The lock screen: a calm dark ground with a faint indigo glow; the date over the time. */
-.ss #venues .gi-lock-glow { position: absolute; inset: 0; background: radial-gradient(120% 58% at 50% -6%, rgba(111, 104, 238, 0.36), rgba(79, 70, 229, 0.12) 48%, rgba(79, 70, 229, 0) 76%), radial-gradient(90% 40% at 50% 108%, rgba(79, 70, 229, 0.16), rgba(79, 70, 229, 0) 70%); }
-.ss #venues .gi-lock-clock { position: absolute; left: 0; right: 0; top: 168px; display: flex; flex-direction: column; align-items: center; gap: 2px; transform-origin: 50% 0; }
-.ss #venues .gi-lock-d { font-size: 20px; line-height: 26px; font-weight: 600; letter-spacing: -0.005em; color: rgba(255, 255, 255, 0.82); }
-.ss #venues .gi-lock-t { font-size: 88px; line-height: 92px; font-weight: 600; letter-spacing: -0.035em; color: var(--gi-on-dark); font-variant-numeric: tabular-nums; }
-.ss #venues .gi-scr[data-notified] .gi-lock-clock { transform: translateY(28px); opacity: 0.55; }
-.ss #venues .gi-lock-btn { position: absolute; bottom: 44px; display: grid; place-items: center; width: 50px; height: 50px; border-radius: 50%; background: rgba(255, 255, 255, 0.14); }
+/* The lock screen: their own photo, dimmed to about 60%, with a soft dark gradient at the top and the foot so
+   the clock and the banner read. The date and the clock at the top, the notification below, as iOS sets them. */
+.ss #venues .gi-lock-wall { position: absolute; inset: -6px; background: url(/landing/timeline/moments/engaged-480.webp) 44% 50% / cover no-repeat, var(--gi-night); filter: brightness(0.6) saturate(1.05) blur(1.5px); }
+.ss #venues .gi-lock-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10, 8, 12, 0.5) 0%, rgba(10, 8, 12, 0.12) 30%, rgba(10, 8, 12, 0) 48%, rgba(10, 8, 12, 0.08) 70%, rgba(10, 8, 12, 0.6) 100%); }
+.ss #venues .gi-lock-clock { position: absolute; left: 0; right: 0; top: 104px; display: flex; flex-direction: column; align-items: center; gap: 0; }
+.ss #venues .gi-lock-d { font-size: 21px; line-height: 26px; font-weight: 600; letter-spacing: -0.005em; color: rgba(255, 255, 255, 0.92); }
+.ss #venues .gi-lock-t { margin-top: -2px; font-size: 96px; line-height: 100px; font-weight: 500; letter-spacing: -0.03em; color: rgba(255, 255, 255, 0.94); font-variant-numeric: tabular-nums; }
+.ss #venues .gi-lock-btn { position: absolute; bottom: 44px; display: grid; place-items: center; width: 50px; height: 50px; border-radius: 50%; background: rgba(255, 255, 255, 0.16); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
 .ss #venues .gi-lock-btn.is-l { left: 46px; }
 .ss #venues .gi-lock-btn.is-r { right: 46px; }
 .ss #venues .gi-lock-btn svg { width: 22px; height: 22px; fill: none; stroke: var(--gi-on-dark); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
 
-/* The notification: 361 wide (16 margins), radius 24, a light material on the dark screen; at most 128 tall. */
-.ss #venues .gi-notif { position: absolute; z-index: 2; left: 16px; top: 62px; width: 361px; box-sizing: border-box; padding: 14px 16px 15px; border-radius: 24px; background: color-mix(in srgb, var(--lv3-c-f5f5f5) 80%, transparent); -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.32), inset 0 0 0 0.5px rgba(255, 255, 255, 0.5); color: var(--gi-ink); opacity: 0; }
-.ss #venues .gi-nt-row { display: flex; align-items: center; gap: 9px; height: 24px; }
-.ss #venues .gi-nt-ic { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; background: linear-gradient(160deg, color-mix(in srgb, var(--m-indigo) 86%, var(--lv3-c-ffffff)), var(--m-indigo) 55%, var(--gi-ind-d)); color: var(--m-on-ink); }
-.ss #venues .gi-nt-ic svg { width: 14px; height: 14px; }
-.ss #venues .gi-nt-app { flex: 1; font-size: 19px; line-height: 24px; font-weight: 600; letter-spacing: -0.015em; color: color-mix(in srgb, var(--m-ink) 72%, transparent); }
-.ss #venues .gi-nt-now { font-size: 19px; line-height: 24px; letter-spacing: -0.01em; color: var(--gi-ink-3); }
-.ss #venues .gi-nt-t { margin-top: 7px; font-size: 20px; line-height: 25px; font-weight: 600; letter-spacing: -0.022em; white-space: nowrap; }
-.ss #venues .gi-nt-b { margin-top: 1px; font-size: 19px; line-height: 24px; letter-spacing: -0.015em; color: color-mix(in srgb, var(--m-ink) 82%, transparent); white-space: nowrap; }
+/* The notification: a Mail banner from The Orchard at y 440, 8pt insets, radius 22, on the system's light
+   material; a 40pt thumbnail of the sealed envelope at the right. At most 128pt tall (it is about 104). */
+.ss #venues .gi-notif { position: absolute; z-index: 2; left: 8px; top: 440px; width: 377px; box-sizing: border-box; padding: 12px 14px 13px; border-radius: 22px; background: color-mix(in srgb, var(--lv3-c-f5f5f5) 74%, transparent); -webkit-backdrop-filter: blur(30px) saturate(1.8); backdrop-filter: blur(30px) saturate(1.8); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22); color: var(--gi-ink); opacity: 0; transform-origin: 50% 0; }
+.ss #venues .gi-nt-row { display: flex; align-items: center; gap: 8px; height: 24px; }
+.ss #venues .gi-nt-ic { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; background: linear-gradient(160deg, color-mix(in srgb, var(--m-indigo) 86%, var(--lv3-c-ffffff)), var(--m-indigo) 55%, var(--gi-ind-d)); }
+.ss #venues .gi-nt-ic svg { width: 15px; height: 12px; fill: none; stroke: var(--m-on-ink); stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+.ss #venues .gi-nt-app { flex: 1; font-size: 19px; line-height: 24px; font-weight: 600; letter-spacing: -0.015em; }
+.ss #venues .gi-nt-now { font-size: 19px; line-height: 24px; letter-spacing: -0.01em; color: color-mix(in srgb, var(--m-ink) 50%, transparent); }
+.ss #venues .gi-nt-body { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
+.ss #venues .gi-nt-x { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.ss #venues .gi-nt-t { font-size: 19px; line-height: 24px; font-weight: 600; letter-spacing: -0.02em; white-space: nowrap; }
+.ss #venues .gi-nt-b { font-size: 19px; line-height: 23px; letter-spacing: -0.02em; color: color-mix(in srgb, var(--m-ink) 80%, transparent); white-space: nowrap; }
+.ss #venues .gi-nt-thumb { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 8px; background: var(--gi-paper); box-shadow: inset 0 0 0 0.5px color-mix(in srgb, var(--m-ink) 14%, transparent); }
 
-/* ── The email: a wedding invitation's envelope, in a mail app's bare frame ── */
-.ss #venues .gi-mail { position: absolute; inset: 0; padding-top: 54px; background: var(--gi-paper-hi); color: var(--gi-ink); opacity: 0; }
-.ss #venues .gi-mail-bar { display: flex; align-items: center; height: 44px; padding: 0 18px; }
-.ss #venues .gi-mail-back { width: 12px; height: 20px; fill: none; stroke: var(--gi-ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.ss #venues .gi-mail-from { display: flex; align-items: center; gap: 12px; padding: 2px 24px 16px; }
-/* The envelope in the email rests on paper: its contact shadow is a breath, not the dark stage's. */
-.ss #venues .gi-scr[data-screen="mail"] .gi-pcard .obj-contact { opacity: 0.3; }
-.ss #venues .gi-mail-who { display: flex; flex-direction: column; min-width: 0; }
-.ss #venues .gi-mail-who b { font-size: 20px; line-height: 25px; font-weight: 600; letter-spacing: -0.02em; }
-.ss #venues .gi-mail-who span { font-size: 19px; line-height: 24px; letter-spacing: -0.01em; color: var(--gi-ink-2); }
-.ss #venues .gi-mail-card { position: relative; margin: 0 12px; padding: 24px 24px 22px; border-radius: 18px; background: var(--gi-paper); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--m-ink) 7%, transparent); text-align: center; }
-.ss #venues .gi-mail-k { font-size: 19px; line-height: 24px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gi-ink-2); }
-.ss #venues .gi-mail-k::after { content: ""; display: block; width: 48px; height: 1px; margin: 16px auto 0; background: color-mix(in srgb, var(--m-ink) 22%, transparent); }
-.ss #venues .gi-mail-env { position: relative; width: 142px; height: 200px; margin: 18px auto 0; }
-.ss #venues .gi-mail-n { margin-top: 20px; font-size: 40px; line-height: 44px; font-weight: 600; letter-spacing: -0.03em; }
-.ss #venues .gi-mail-p { margin-top: 10px; font-size: 20px; line-height: 28px; letter-spacing: -0.012em; color: color-mix(in srgb, var(--m-ink) 76%, transparent); text-wrap: balance; }
-.ss #venues .gi-mail-btn { display: flex; align-items: center; justify-content: center; height: 56px; margin-top: 22px; border-radius: 14px; background: var(--gi-ink); color: var(--m-on-ink); font-size: 20px; line-height: 1; font-weight: 600; letter-spacing: -0.015em; }
-.ss #venues .gi-mail-f { margin-top: 18px; font-size: 19px; line-height: 24px; letter-spacing: -0.01em; color: var(--gi-ink-3); }
+/* The seal: the card's indigo "&", flat. */
+.ss #venues .gi-seal { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 11px; background: linear-gradient(160deg, color-mix(in srgb, var(--m-indigo) 82%, var(--lv3-c-ffffff)), var(--m-indigo) 52%, var(--gi-ind-d)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 -1px 0 rgba(0, 0, 0, 0.18), 0 2px 6px color-mix(in srgb, var(--m-indigo) 30%, transparent); color: var(--m-on-ink); }
+.ss #venues .gi-seal span { font-size: 22px; line-height: 1; font-weight: 400; transform: translateY(-1px); }
+
+/* A still envelope: warm paper a step warmer than the page's cream, a hairline, a soft lift, the flap with its
+   own shadow, the seal at its point, and their names. */
+.ss #venues .gi-menv { position: relative; display: block; width: 280px; height: 210px; box-sizing: border-box; border-radius: 8px; background: var(--gi-env); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--m-ink) 9%, transparent), 0 8px 24px rgba(17, 17, 17, 0.08), 0 1px 2px rgba(17, 17, 17, 0.05); }
+.ss #venues .gi-menv-flap { position: absolute; left: 0; right: 0; top: 0; height: 54%; filter: drop-shadow(0 1px 0 rgba(17, 17, 17, 0.1)) drop-shadow(0 4px 6px rgba(17, 17, 17, 0.05)); }
+.ss #venues .gi-menv-flap::before { content: ""; position: absolute; inset: 0; border-radius: 8px 8px 0 0; background: linear-gradient(180deg, var(--gi-env), color-mix(in srgb, var(--gi-env) 94%, var(--lv3-c-d7d6d0))); clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.ss #venues .gi-menv-seal { position: absolute; left: 50%; top: 54%; width: 36px; height: 36px; margin: -18px 0 0 -18px; border-radius: 10px; }
+.ss #venues .gi-menv-seal span { font-size: 20px; }
+.ss #venues .gi-menv-n { position: absolute; left: 0; right: 0; bottom: 26px; text-align: center; font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -0.02em; color: var(--gi-ink); }
+.ss #venues .gi-menv-n .gi-amp { font-weight: 400; color: var(--gi-ind); }
+.ss #venues .gi-menv.is-sm { width: 30px; height: 22px; border-radius: 3px; box-shadow: inset 0 0 0 0.5px color-mix(in srgb, var(--m-ink) 18%, transparent), 0 1px 3px rgba(17, 17, 17, 0.12); }
+.ss #venues .gi-menv.is-sm .gi-menv-flap::before { border-radius: 3px 3px 0 0; }
+.ss #venues .gi-menv-dot { position: absolute; left: 50%; top: 54%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 2px; background: var(--gi-ind); }
+
+/* ── The email: a mail app's header, then warm paper to the edges, with one envelope addressed to them ── */
+.ss #venues .gi-mail { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--gi-paper); color: var(--gi-ink); opacity: 0; }
+.ss #venues .gi-mail-head { flex: none; padding: 54px 20px 16px; background: var(--gi-paper-hi); box-shadow: inset 0 -1px 0 var(--gi-hair); }
+.ss #venues .gi-mail-bar { display: flex; align-items: center; height: 44px; margin-left: -2px; }
+.ss #venues .gi-mail-back { width: 12px; height: 20px; fill: none; stroke: var(--gi-ind); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.ss #venues .gi-mail-from { display: flex; align-items: center; gap: 12px; height: 40px; }
+.ss #venues .gi-mail-av { width: 36px; height: 36px; border-radius: 10px; }
+.ss #venues .gi-mail-av span { font-size: 20px; }
+.ss #venues .gi-mail-from b { flex: 1; font-size: 19px; line-height: 24px; font-weight: 600; letter-spacing: -0.015em; }
+.ss #venues .gi-mail-from > span:last-child { font-size: 19px; line-height: 24px; color: var(--gi-ink-2); font-variant-numeric: tabular-nums; }
+.ss #venues .gi-mail-s { margin-top: 12px; font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -0.022em; }
+.ss #venues .gi-mail-body { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 40px 40px 0; text-align: center; }
+.ss #venues .gi-mail-env { position: relative; width: 280px; height: 210px; }
+.ss #venues .gi-mail-n { margin-top: 32px; font-size: 40px; line-height: 44px; font-weight: 600; letter-spacing: -0.03em; }
+.ss #venues .gi-mail-p { max-width: 313px; margin-top: 10px; font-size: 19px; line-height: 26px; letter-spacing: -0.012em; color: color-mix(in srgb, var(--m-ink) 74%, transparent); text-wrap: balance; }
+.ss #venues .gi-mail-btn { display: flex; align-items: center; justify-content: center; width: 260px; height: 52px; margin-top: 30px; border-radius: 26px; background: var(--gi-ind); color: var(--m-on-ink); font-size: 19px; line-height: 1; font-weight: 600; letter-spacing: -0.015em; box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--m-indigo) 60%, transparent); }
+.ss #venues .gi-mail-f { margin-top: 22px; font-size: 19px; line-height: 24px; letter-spacing: -0.01em; color: var(--gi-ink-3); }
+/* The couple's envelope, when it opens: their names only, on the same warm paper as the email's. */
+.ss #venues .gi-pcard .gc { --gc-white: var(--gi-env); --gc-50: color-mix(in srgb, var(--gi-env) 96%, var(--lv3-c-d7d6d0)); --gc-100: color-mix(in srgb, var(--gi-env) 90%, var(--lv3-c-d7d6d0)); }
+.ss #venues .gi-pcard :is(.ob-for, .ob-from, .ob-what, .ob-wm, .of-print) { visibility: hidden; }
+.ss #venues .gi-pcard .ob-names { font-size: 30px; line-height: 38px; }
 
 /* ── The welcome screen: the card's paper, grown into a place of their own ── */
 .ss #venues .gi-wel { position: absolute; inset: 0; background: var(--gi-paper); color: var(--gi-ink); opacity: 0; }
-.ss #venues .gi-wel-in { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; padding: 76px 20px 0; text-align: center; }
-.ss #venues .gi-wel-gift { font-size: 19px; line-height: 24px; letter-spacing: -0.005em; color: var(--gi-ink-2); }
-.ss #venues .gi-wel-gift::after { content: ""; display: block; width: 120px; height: 1px; margin: 14px auto 0; background: color-mix(in srgb, var(--m-ink) 18%, transparent); }
-.ss #venues .gi-wel-n { margin-top: 16px; font-size: 46px; line-height: 50px; font-weight: 600; letter-spacing: -0.035em; }
+.ss #venues .gi-wel-in { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; padding: 66px 20px 0; text-align: center; }
+.ss #venues .gi-wel-seal { display: block; line-height: 0; }
+.ss #venues .gi-wel-gift { margin-top: 8px; font-size: 19px; line-height: 24px; letter-spacing: -0.005em; color: var(--gi-ink-2); }
+.ss #venues .gi-wel-n { margin-top: 30px; font-size: 46px; line-height: 50px; font-weight: 600; letter-spacing: -0.035em; }
 .ss #venues :is(.gi-wel-n, .gi-mail-n) .gi-amp { font-weight: 400; color: var(--gi-ind); }
-.ss #venues .gi-wel-d { margin-top: 6px; font-size: 20px; line-height: 26px; letter-spacing: -0.01em; color: color-mix(in srgb, var(--m-ink) 72%, transparent); }
-.ss #venues .gi-ring { position: relative; flex: none; width: 196px; height: 196px; margin-top: 24px; }
-.ss #venues .gi-ring-svg { position: absolute; inset: 0; width: 196px; height: 196px; overflow: visible; transform: rotate(-90deg); }
-.ss #venues .gi-ring-track { fill: none; stroke: color-mix(in srgb, var(--m-ink) 8%, transparent); stroke-width: 2; }
-.ss #venues .gi-ring-arc { fill: none; stroke: var(--gi-ind); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
-.ss #venues .gi-ring-dot { fill: var(--gi-ind); stroke: var(--gi-paper); stroke-width: 3; transform-box: fill-box; transform-origin: center; }
+.ss #venues .gi-wel-d { margin-top: 8px; font-size: 20px; line-height: 26px; letter-spacing: -0.01em; color: color-mix(in srgb, var(--m-ink) 72%, transparent); }
+.ss #venues .gi-ring { position: relative; flex: none; width: 180px; height: 180px; margin-top: 38px; }
+.ss #venues .gi-ring-svg { position: absolute; inset: 0; width: 180px; height: 180px; overflow: visible; transform: rotate(-90deg); }
+.ss #venues .gi-ring-track { fill: none; stroke: color-mix(in srgb, var(--m-indigo) 10%, transparent); stroke-width: 3; }
+.ss #venues .gi-ring-arc { fill: none; stroke: var(--gi-ind); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 2 100; }
+.ss #venues .gi-ring-dot { fill: var(--gi-ind); transform-box: fill-box; transform-origin: center; }
 .ss #venues .gi-ring-x { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-.ss #venues .gi-ring-x b { margin-top: 6px; font-size: 76px; line-height: 76px; font-weight: 600; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; }
+.ss #venues .gi-ring-x b { margin-top: 6px; font-size: 72px; line-height: 72px; font-weight: 600; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; }
 .ss #venues .gi-ring-x span { margin-top: 4px; font-size: 19px; line-height: 24px; letter-spacing: -0.005em; color: var(--gi-ink-2); }
-.ss #venues .gi-steps { display: flex; flex-direction: column; gap: 10px; align-self: stretch; margin-top: 24px; }
-.ss #venues .gi-step { display: flex; align-items: center; gap: 14px; height: 88px; padding: 0 20px 0 16px; box-sizing: border-box; border-radius: 18px; background: var(--gi-paper-hi); box-shadow: inset 0 0 0 1px var(--gi-hair), 0 1px 2px color-mix(in srgb, var(--m-ink) 4%, transparent); text-align: left; }
-.ss #venues .gi-step-ic { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: color-mix(in srgb, var(--m-indigo) 10%, var(--gi-paper-hi)); }
-.ss #venues .gi-step-ic svg { width: 22px; height: 22px; fill: none; stroke: var(--gi-ind); stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.ss #venues .gi-wel-k { align-self: stretch; margin-top: 34px; padding-left: 4px; text-align: left; font-size: 19px; line-height: 22px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gi-ink-2); }
+.ss #venues .gi-steps { align-self: stretch; margin-top: 10px; border-radius: 18px; background: var(--gi-paper-hi); box-shadow: inset 0 0 0 1px var(--gi-hair), 0 1px 2px color-mix(in srgb, var(--m-ink) 4%, transparent); }
+.ss #venues .gi-step { display: flex; align-items: center; gap: 14px; height: 68px; padding: 0 18px 0 16px; box-sizing: border-box; text-align: left; }
+.ss #venues .gi-step-rule { display: block; height: 1px; margin-left: 62px; background: var(--gi-hair); }
+.ss #venues .gi-step-ic { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; background: color-mix(in srgb, var(--m-indigo) 8%, var(--gi-paper-hi)); }
+.ss #venues .gi-step-ic svg { width: 20px; height: 20px; fill: none; stroke: var(--gi-ind); stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 .ss #venues .gi-step-x { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-.ss #venues .gi-step-x b { font-size: 21px; line-height: 26px; font-weight: 600; letter-spacing: -0.02em; }
-.ss #venues .gi-step-x span { margin-top: 2px; font-size: 19px; line-height: 24px; letter-spacing: -0.01em; color: var(--gi-ink-2); }
+.ss #venues .gi-step-x b { font-size: 19px; line-height: 23px; font-weight: 600; letter-spacing: -0.02em; }
+.ss #venues .gi-step-x span { margin-top: 1px; font-size: 19px; line-height: 22px; letter-spacing: -0.01em; color: var(--gi-ink-2); }
 .ss #venues .gi-step-go { flex: none; width: 8px; height: 14px; fill: none; stroke: var(--gi-ink-3); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.ss #venues .gi-wel-priv { display: flex; align-items: flex-start; justify-content: center; gap: 8px; margin-top: 22px; font-size: 19px; line-height: 24px; letter-spacing: -0.01em; color: var(--gi-ink-2); }
-.ss #venues .gi-lock-g { flex: none; width: 14px; height: 16px; margin-top: 3px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
-.ss #venues .gi-wel-live { position: absolute; z-index: 10; left: 0; right: 0; top: 724px; display: flex; justify-content: center; }
+/* The privacy line, pinned 24pt over the home indicator: a left-aligned 300pt block with the lock outdented. */
+.ss #venues .gi-wel-priv { position: absolute; left: 50%; bottom: 38px; width: 336px; margin-left: -168px; white-space: nowrap; padding-left: 24px; box-sizing: border-box; text-align: left; font-size: 19px; line-height: 23px; letter-spacing: -0.01em; color: var(--gi-ink-2); }
+.ss #venues .gi-lock-g { position: absolute; left: 0; top: 3px; width: 14px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
+.ss #venues .gi-wel-live { position: absolute; z-index: 10; left: 0; right: 0; top: 688px; display: flex; justify-content: center; }
 /* "See their card": a quiet text button, real once the film has ended. */
 .ss #venues .gi-live { display: inline-flex; align-items: center; justify-content: center; height: 44px; margin: 0; padding: 0 18px; border: 0; border-radius: 12px; background: transparent; color: var(--gi-ind); font: inherit; font-size: 19px; line-height: 1; font-weight: 600; letter-spacing: -0.01em; cursor: pointer; transition: background-color var(--m-hover) var(--m-ease), transform var(--m-press) var(--m-ease); }
 .ss #venues .gi-live[hidden] { display: none; }
@@ -260,28 +293,31 @@
 .ss #venues .gi-live:active { transform: scale(0.97); }
 .ss #venues .gi-live:focus-visible { outline: 2px solid var(--gi-ind); outline-offset: 2px; }
 
-/* ── The register card: beside the phone, at 150, 300 (380 x 190) ──── */
-.ss #venues .gi-reg { position: absolute; z-index: 4; left: 150px; top: 300px; width: 380px; height: 190px; box-sizing: border-box; display: flex; flex-direction: column; padding: 22px 24px; border-radius: 16px; background: var(--gi-win); box-shadow: inset 0 0 0 1px var(--dk-rule), 0 24px 48px -28px rgba(0, 0, 0, 0.7); color: var(--dk-fg); opacity: 0; }
-.ss #venues .gi-reg-k { font-family: var(--dk-mono); font-size: 16px; line-height: 20px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dk-fg3); white-space: nowrap; }
-.ss #venues .gi-reg-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-top: 14px; }
+/* ── The register card: left of the phone through act two (284, 302, 460 wide), the pair centred on the stage.
+   It waits at 60% from the arrive beat; at the end it comes to full strength and its state changes first. ── */
+.ss #venues .gi-reg { position: absolute; z-index: 4; left: 284px; top: 302px; width: 460px; box-sizing: border-box; display: flex; flex-direction: column; padding: 26px 28px 24px; border-radius: 18px; background: var(--gi-win); box-shadow: inset 0 0 0 1px var(--dk-rule), 0 24px 48px -28px rgba(0, 0, 0, 0.7); color: var(--dk-fg); opacity: 0; }
+.ss #venues .gi-reg-k { font-family: var(--dk-mono); font-size: 17px; line-height: 22px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dk-fg2); white-space: nowrap; }
+.ss #venues .gi-reg-state { position: relative; display: grid; margin-top: 18px; padding-bottom: 16px; }
+.ss #venues .gi-reg-s { grid-area: 1 / 1; display: inline-flex; align-items: center; gap: 12px; height: 34px; font-size: 24px; line-height: 30px; font-weight: 600; letter-spacing: -0.015em; color: var(--dk-fg2); white-space: nowrap; }
+.ss #venues .gi-reg-s.is-on { color: var(--dk-fg); }
+.ss #venues .gi-reg-pill { display: inline-flex; align-items: center; height: 34px; padding: 0 14px; border-radius: 17px; background: var(--gi-ind); color: var(--m-on-ink); font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+.ss #venues .gi-reg-line { position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--dk-rule); transform-origin: 0 50%; }
+.ss #venues .gi-reg[data-state="started"] .gi-reg-line { background: var(--gi-acc); }
+.ss #venues .gi-reg-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-top: 16px; }
 .ss #venues .gi-reg-who { display: flex; flex-direction: column; min-width: 0; }
 .ss #venues .gi-reg-who b { font-size: 24px; line-height: 30px; font-weight: 600; letter-spacing: -0.02em; }
-.ss #venues .gi-reg-who span { font-size: 17px; line-height: 22px; color: var(--dk-fg3); }
-.ss #venues .gi-reg-sq { flex: none; width: 20px; height: 20px; margin-top: 5px; box-sizing: border-box; border-radius: 4px; border: 1.5px solid rgba(255, 255, 255, 0.78); }
-.ss #venues .gi-reg[data-state="started"] .gi-reg-sq { background: var(--gi-on-dark); border-color: var(--gi-on-dark); }
-.ss #venues .gi-reg-foot { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-top: auto; padding-top: 14px; border-top: 1px solid var(--dk-rule); }
-.ss #venues .gi-reg-s, .ss #venues .gi-reg-n { display: inline-grid; }
-.ss #venues .gi-reg-s > span, .ss #venues .gi-reg-n > span { grid-area: 1 / 1; white-space: nowrap; }
-.ss #venues .gi-reg-n { justify-items: end; }
-.ss #venues .gi-reg-s { font-size: 17px; line-height: 22px; font-weight: 600; color: var(--dk-fg3); }
-.ss #venues .gi-reg-s [data-s="started"] { color: var(--dk-fg); }
-.ss #venues .gi-reg-n { font-size: 17px; line-height: 22px; color: var(--dk-fg3); }
+.ss #venues .gi-reg-who span { font-size: 18px; line-height: 24px; color: var(--dk-fg2); }
+.ss #venues .gi-reg-end { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.ss #venues .gi-reg-sq { flex: none; width: 22px; height: 22px; margin-top: 4px; box-sizing: border-box; border-radius: 5px; border: 1.5px solid rgba(255, 255, 255, 0.78); }
+.ss #venues .gi-reg[data-state="started"] .gi-reg-sq { background: var(--gi-ind); border-color: var(--gi-ind); }
+.ss #venues .gi-reg-n { display: inline-grid; justify-items: end; font-size: 18px; line-height: 24px; color: var(--dk-fg2); }
+.ss #venues .gi-reg-n > span { grid-area: 1 / 1; white-space: nowrap; }
 .ss #venues .gi-reg[data-state="not"] [data-s="started"], .ss #venues .gi-reg[data-state="started"] [data-s="not"] { opacity: 0; }
 
 /* ── Phones and tablets: the canvas steps aside; one act at a time, filling the frame ── */
 @media (max-width: 1080px) {
   .ss #venues .gi-fs { margin-top: 24px; }
-  .ss #venues .gi-sc { width: auto; height: clamp(600px, calc(100svh - var(--hdr-h, 64px) - 12px - var(--fs-bar-h, 88px)), 960px); --fp-h: 18px; }
+  .ss #venues .gi-sc { width: auto; height: clamp(600px, calc(100svh - var(--hdr-h, 64px) - var(--fs-bar-h, 88px)), 960px); --fp-h: 18px; }
   .ss #venues .gi-touch { width: 28px; height: 28px; margin: -14px 0 0 -14px; }
 
   /* The desk, compact: the title strip, the card, the form, the year. */
@@ -312,17 +348,21 @@
   .ss #venues .gi-sq { width: auto; height: auto; aspect-ratio: 1; border-radius: 2px; }
   .ss #venues .gi-sq .gi-ring { inset: -4px; }
 
-  /* The phone fills the frame's height, under the register's strip. */
-  .ss #venues .gi-phone { top: 70px; bottom: 6px; left: 50%; height: auto; translate: -50% 0; }
+  /* The phone fills the frame's height, over the register's row. */
+  .ss #venues .gi-phone { top: 4px; bottom: 64px; left: 50%; height: auto; translate: -50% 0; }
 
-  /* The register: a 56px strip above the phone. */
-  .ss #venues .gi-reg { left: 12px; right: 12px; top: 8px; width: auto; height: 54px; flex-direction: row; align-items: center; gap: 12px; padding: 0 14px; border-radius: 12px; }
-  .ss #venues .gi-reg-k, .ss #venues .gi-reg-who span, .ss #venues .gi-reg-n { display: none; }
-  .ss #venues .gi-reg-row { order: 0; flex: 1; min-width: 0; margin: 0; }
+  /* The register: a full-width row under the phone. */
+  .ss #venues .gi-reg { left: 12px; right: 12px; top: auto; bottom: 6px; width: auto; height: 52px; flex-direction: row; align-items: center; gap: 12px; padding: 0 14px; border-radius: 12px; }
+  .ss #venues .gi-reg-k, .ss #venues .gi-reg-who span, .ss #venues .gi-reg-n, .ss #venues .gi-reg-line { display: none; }
+  .ss #venues .gi-reg-row { display: contents; }
+  .ss #venues .gi-reg-who { order: 0; flex: 1; }
+  .ss #venues .gi-reg-end { order: 2; }
   .ss #venues .gi-reg-who b { font-size: 16px; line-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .ss #venues .gi-reg-sq { order: 2; width: 18px; height: 18px; margin-top: 1px; }
-  .ss #venues .gi-reg-foot { margin: 0; padding: 0; border: 0; }
-  .ss #venues .gi-reg-s { font-size: 14px; line-height: 18px; }
+  .ss #venues .gi-reg-end { flex-direction: row; }
+  .ss #venues .gi-reg-sq { width: 18px; height: 18px; margin-top: 0; }
+  .ss #venues .gi-reg-state { order: 1; margin: 0; padding: 0; justify-items: end; }
+  .ss #venues .gi-reg-s { justify-self: end; height: 26px; gap: 8px; font-size: 15px; line-height: 20px; }
+  .ss #venues .gi-reg-pill { height: 24px; padding: 0 9px; font-size: 14px; border-radius: 12px; }
 
   .ss #venues .gv-ask { flex-wrap: wrap; row-gap: 12px; margin-top: 32px; margin-bottom: 24px; }
   .ss #venues .gv-ask-s { white-space: normal; }

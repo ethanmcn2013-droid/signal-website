@@ -1,11 +1,12 @@
 /**
- * The venue's register, as a small card beside the couple's phone (beat `register`). Hand-placed, not from
- * the canvas port. Keep this file when re-porting. Plan: landing-review/build/round-3/pr3-gift.md, "The
- * register card".
+ * The venue's register, as a card beside the couple's phone through act two. Hand-placed, not from the
+ * canvas port. Keep this file when re-porting. Plan: landing-review/build/round-3/pr3-gift.md, "The register
+ * card", with the page review's fixes (review-page-visual.md, item 4).
  *
- * On the stage canvas at 150, 300 (380 x 190), on the ink ground; from 1080px down a 56px strip above the
- * phone. Styles in gift-handover.css (.gi-reg). The film flips data-state from "not" to "started" and fills
- * this plan's square; the foot's count follows.
+ * On the stage canvas left of the phone, on the ink ground; from 1080px down a full-width row under the
+ * phone. Styles in gift-handover.css (.gi-reg). From the arrive beat it waits at 60%, "Not started"; at the
+ * end it comes to full strength and the film flips data-state to "started": the state goes first and large,
+ * an indigo pill, a drawn hairline, this plan's square filled indigo, and the count.
  */
 import { REGISTER, VENUE, startedLine } from "./gift-data";
 
@@ -14,21 +15,27 @@ export function GiftRegister() {
   return (
     <div className="gi-reg" data-reg="" data-state="not" aria-hidden="true">
       <p className="gi-reg-k">{VENUE} · Your register</p>
+      <div className="gi-reg-state">
+        <span className="gi-reg-s" data-s="not">
+          {row.status}
+        </span>
+        <span className="gi-reg-s is-on" data-s="started">
+          <span className="gi-reg-pill">Started</span>
+          just now
+        </span>
+        <i className="gi-reg-line" data-reg-line="" />
+      </div>
       <div className="gi-reg-row">
         <span className="gi-reg-who">
           <b>{row.names}</b>
           <span>{row.wedding}</span>
         </span>
-        <i className="gi-reg-sq" data-reg-sq="" />
-      </div>
-      <div className="gi-reg-foot">
-        <span className="gi-reg-s">
-          <span data-s="not">{row.status}</span>
-          <span data-s="started">{row.started}</span>
-        </span>
-        <span className="gi-reg-n">
-          <span data-s="not">{startedLine("given")}</span>
-          <span data-s="started">{startedLine("started")}</span>
+        <span className="gi-reg-end">
+          <i className="gi-reg-sq" data-reg-sq="" />
+          <span className="gi-reg-n">
+            <span data-s="not">{startedLine("given")}</span>
+            <span data-s="started">{startedLine("started")}</span>
+          </span>
         </span>
       </div>
     </div>

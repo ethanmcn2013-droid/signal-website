@@ -7,29 +7,20 @@
  * pixels on the stage, the frame's height from 1080px down. So the screen is a second fixed canvas: every
  * size on it is an iPhone point, and nothing on it is set under 19pt.
  *
- * The screens, bottom to top: the lock screen and its notification (here), the email (gift-email.tsx), the
+ * The screens, bottom to top: the lock screen on their own photo, with a Mail notification from The Orchard (here), the email (gift-email.tsx), the
  * paper the card grows into, the card's own layer (the couple's GiftCard: small in the email, then opened in
  * the middle), the welcome screen (gift-welcome.tsx), and the status bar over all of them.
  */
 import type { CSSProperties, ReactNode } from "react";
 import { GiftCard } from "./gift-card";
-import { GiftEmail } from "./gift-email";
+import { GiftEmail, MailEnvelope } from "./gift-email";
+import { EnvelopeGlyph } from "./gift-desk";
 import { GiftWelcome } from "./gift-welcome";
-import { COUPLE, LOCK_DATE, LOCK_TIME, VENUE } from "./gift-data";
+import { LOCK_DATE, LOCK_TIME, PREVIEW, SUBJECT, VENUE } from "./gift-data";
 
 /** The device's own canvas, in points. It carries the kit's .fc-in so canvasK (and the legibility check)
  *  measure text on the screen at the size it is drawn. */
 const DEV = { "--fc-w": "421px", "--fc-h": "880px" } as CSSProperties;
-
-/** The ring-and-dot mark, as the page's header draws it. */
-export function RingDot({ className }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-      <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" strokeWidth="2" />
-      <circle cx="8" cy="8" r="2.87" fill="currentColor" />
-    </svg>
-  );
-}
 
 function Status() {
   return (
@@ -51,19 +42,26 @@ function Status() {
   );
 }
 
-/** The banner: a real iOS notification at the screen's own scale, at most 128pt tall. */
+/** The banner: a Mail notification from The Orchard, at the screen's own scale, at most 128pt tall. */
 export function GiftNotification() {
   return (
     <div className="gi-notif" data-notif="">
       <div className="gi-nt-row">
         <span className="gi-nt-ic">
-          <RingDot />
+          <EnvelopeGlyph />
         </span>
-        <span className="gi-nt-app">Signal Studio</span>
+        <span className="gi-nt-app">{VENUE}</span>
         <span className="gi-nt-now">now</span>
       </div>
-      <p className="gi-nt-t">A wedding plan from {VENUE}</p>
-      <p className="gi-nt-b">{COUPLE}, it&rsquo;s ready to open.</p>
+      <div className="gi-nt-body">
+        <span className="gi-nt-x">
+          <span className="gi-nt-t">{SUBJECT}</span>
+          <span className="gi-nt-b">{PREVIEW}</span>
+        </span>
+        <span className="gi-nt-thumb">
+          <MailEnvelope small />
+        </span>
+      </div>
     </div>
   );
 }
@@ -71,7 +69,8 @@ export function GiftNotification() {
 function LockScreen() {
   return (
     <div className="gi-lock" data-layer="lock">
-      <i className="gi-lock-glow" />
+      <i className="gi-lock-wall" />
+      <i className="gi-lock-shade" />
       <div className="gi-lock-clock" data-lock-clock="">
         <span className="gi-lock-d">{LOCK_DATE}</span>
         <span className="gi-lock-t">{LOCK_TIME}</span>

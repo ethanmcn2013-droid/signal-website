@@ -10,8 +10,10 @@
  */
 import { COUNTDOWN, COUPLE, VENUE, WEDDING_LONG } from "./gift-data";
 
-/** The ring's circumference at r = 97 (196 across, a 2pt stroke inside). */
-export const RING_R = 97;
+/** The ring: 180 across, a 3pt track, r = 88.5. */
+export const RING_R = 88.5;
+/** The sliver of progress drawn from 12 o'clock, in hundredths of the ring: day one of 553. */
+export const RING_ARC = 2;
 
 function BudgetIcon() {
   return (
@@ -66,6 +68,11 @@ export function GiftWelcome() {
   return (
     <div className="gi-wel" data-layer="welcome">
       <div className="gi-wel-in" aria-hidden="true">
+        <span className="gi-wel-seal" data-part="">
+          <span className="gi-seal">
+            <span>&amp;</span>
+          </span>
+        </span>
         <p className="gi-wel-gift" data-part="">
           A gift from {VENUE}
         </p>
@@ -76,10 +83,10 @@ export function GiftWelcome() {
           {WEDDING_LONG}
         </p>
         <div className="gi-ring" data-part="">
-          <svg className="gi-ring-svg" viewBox="0 0 196 196" aria-hidden="true" focusable="false">
-            <circle className="gi-ring-track" cx="98" cy="98" r={RING_R} />
-            <circle className="gi-ring-arc" cx="98" cy="98" r={RING_R} pathLength={1} data-ring="" />
-            <circle className="gi-ring-dot" cx={98 + RING_R} cy="98" r="4.5" data-ring-dot="" />
+          <svg className="gi-ring-svg" viewBox="0 0 180 180" aria-hidden="true" focusable="false">
+            <circle className="gi-ring-track" cx="90" cy="90" r={RING_R} />
+            <circle className="gi-ring-arc" cx="90" cy="90" r={RING_R} pathLength={100} data-ring="" />
+            <circle className="gi-ring-dot" cx={90 + RING_R * Math.cos((RING_ARC / 100) * 2 * Math.PI)} cy={90 + RING_R * Math.sin((RING_ARC / 100) * 2 * Math.PI)} r="3" data-ring-dot="" />
           </svg>
           <span className="gi-ring-x">
             <b data-count="" data-n={COUNTDOWN}>
@@ -88,8 +95,11 @@ export function GiftWelcome() {
             <span>days to go</span>
           </span>
         </div>
-        <div className="gi-steps">
-          <div className="gi-step" data-part="" data-step="budget">
+        <p className="gi-wel-k" data-part="">
+          When you&rsquo;re ready
+        </p>
+        <div className="gi-steps" data-part="">
+          <div className="gi-step" data-step="budget">
             <span className="gi-step-ic">
               <BudgetIcon />
             </span>
@@ -99,7 +109,8 @@ export function GiftWelcome() {
             </span>
             <Chevron />
           </div>
-          <div className="gi-step" data-part="" data-step="timeline">
+          <i className="gi-step-rule" />
+          <div className="gi-step" data-step="timeline">
             <span className="gi-step-ic">
               <TimelineIcon />
             </span>
@@ -113,9 +124,9 @@ export function GiftWelcome() {
         <p className="gi-wel-priv" data-part="">
           <LockGlyph className="gi-lock-g" />
           <span>
-            {VENUE} sees that you started.
+            {VENUE} sees that you started,
             <br />
-            Never what you plan.
+            never what you plan.
           </span>
         </p>
       </div>

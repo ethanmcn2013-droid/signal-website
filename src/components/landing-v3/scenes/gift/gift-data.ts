@@ -19,6 +19,12 @@ export const DATE = WEDDING_SHORT;
 export const TODAY = BOOKED;
 export const LOCK_DATE = BOOKED_LONG.replace(/\s+\d{4}$/, "");
 export const LOCK_TIME = "18:40";
+/** The email's subject, and the notification's second line. */
+export const SUBJECT = "Your wedding plan is ready";
+/** The notification's preview line. */
+export const PREVIEW = `${COUPLE}, it\u2019s ready to open.`;
+/** The lock screen's wallpaper: their own photo, the warmest touch the phone has. */
+export const WALLPAPER = "/landing/timeline/moments/engaged-480.webp";
 
 /** The welcome screen's countdown: the days from the booking to the wedding (553). Never typed. */
 export const COUNTDOWN = DAYS_FROM_BOOKING;
