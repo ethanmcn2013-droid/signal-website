@@ -32,7 +32,8 @@ import { CatererSheet } from "./caterer-sheet";
 import { GuestsView, guestsWords, replyWord } from "./guests-view";
 import { MoneyView, RING, moneyWords } from "./money-view";
 import { SeatingView, seatingWords } from "./seating-view";
-import { COUPLE, DATE_SHORT, LYNCH, ROWAN_AFTER, ROWAN_BEFORE, TABLES, VENUE, dinnerFor, euro, guestCounts, money, seatLabels, seatOrder, seatedAs, type Moment, type TableKey } from "./tools-data";
+import { COUPLE, DATE_SHORT, LYNCH, ROWAN_AFTER, ROWAN_BEFORE, TABLES, VENUE, dinnerFor, euro, guestCounts, household, money, seatLabels, seatOrder, seatedAs, tableOrder, takenBefore, type Moment, type TableKey } from "./tools-data";
+import type { ListFilter } from "./seating-view";
 import "./wedding-tools.css";
 
 /* ── The film's words: exact copy from the plan ─────────────────────── */
@@ -75,8 +76,9 @@ export const DESCRIPTION =
   "The Lynch household replies on their own link, all four of them coming, and the count goes to 80. A chip reading 80 for dinner lifts out of the count. " +
   "Money: the chip lands on the dinner and drinks row, which is priced for the same 80, 73 adults and 7 children, €7,215, about €605 under a €24,500 budget. " +
   "A €900 payment to the photographer is marked as paid and the share paid goes from 23% to 27%. " +
-  "Seating: 76 of 80 are seated. The Lynches are dragged to the Rowan table and sit together, 80 of 80. " +
-  "The Rowan table opens to show the nine people round it by name. Saoirse Lynch, a child with a nut allergy, is moved to the seat beside her mother, Gráinne, and the table closes. " +
+  "Seating: 76 of 80 are seated. Beside the room, a list names every guest, table by table, with their seat; the Lynches are at its top, not seated. " +
+  "They are dragged to the Rowan table and sit together, 80 of 80, and their four names move into Rowan's part of the list. " +
+  "The Rowan table opens to show the nine people round it by name. Saoirse Lynch, a child with a nut allergy, is moved to the seat beside her mother, Gráinne, her row in the list moving with her from seat 5 to seat 2, and the table closes. " +
   "Then the caterer's sheet slides up, and the chip lands on its line: 80 for dinner, 73 adults and 7 children.";
 
 /* ── The picture ─────────────────────────────────────────────────────── */
@@ -104,9 +106,11 @@ type Pic = {
   open: TableKey | null;
   /** Saoirse has been moved beside Gráinne: Rowan seats ROWAN_AFTER (before: ROWAN_BEFORE). */
   moved: boolean;
+  /** Where the guest list is scrolled to: its top, or Rowan's part (from the drag to the caterer's sheet). */
+  list: "top" | "rowan";
 };
 
-const P0: Pic = { view: "guests", replied: false, guestsN: 76, priced: false, paid: false, seated: false, seatN: 76, tray: true, sheet: false, chip: "none", ptr: null, open: null, moved: false };
+const P0: Pic = { view: "guests", replied: false, guestsN: 76, priced: false, paid: false, seated: false, seatN: 76, tray: true, sheet: false, chip: "none", ptr: null, open: null, moved: false, list: "top" };
 
 /** The finished picture of each beat, in order. */
 export const PICS: Pic[] = (() => {
@@ -117,13 +121,13 @@ export const PICS: Pic[] = (() => {
     { view: "money", priced: true },
     { paid: true },
     { view: "seating" },
-    { seated: true },
+    { seated: true, list: "rowan" },
     { seatN: 80, tray: false },
     { open: "rowan" },
     { open: null, moved: true },
     {},
     // The closing line: back on Guests, the headline promise, at 80, with the chip in the bar.
-    { view: "guests" },
+    { view: "guests", list: "top" },
   ];
   const out: Pic[] = [];
   let cur = P0;
@@ -224,7 +228,17 @@ function createScene(root: HTMLElement, film: HTMLElement, pointer: Pointer) {
     hh: q("[data-carry]"),
     hhIn: q(".wt-hh-in"),
     rowan: q('[data-t="rowan"] .wt-t-o'),
-    rowanSeats: [5, 6, 7, 8].map((i) => q(`[data-seat="rowan-${i}"]`)),
+    // Rowan's four empty seats, the Lynches' (seats 1, 2, 3 and 5: tools-data takenBefore).
+    rowanSeats: takenBefore("rowan").flatMap((t, i) => (t ? [] : [q(`[data-seat="rowan-${i}"]`)])),
+    // The guest list (round 3, the seating list)
+    gl: q("[data-gl]"),
+    glSc: q("[data-gl-sc]"),
+    glKc: q("[data-gl] .wt-gl-kc"),
+    glC: { seated: q('[data-gl-c="seated"]'), none: q('[data-gl-c="none"]') },
+    glRowanC: q('[data-gl-tc="rowan"]'),
+    glRowan: q('[data-gl-rows="rowan"]'),
+    glRowanT: q('[data-gl-t="rowan"]'),
+    glF: Array.from(root.querySelectorAll<HTMLElement>("[data-gl-f]")),
     // An open table (round 3, PR 4)
     open: q("[data-open]"),
     openTable: q("[data-open-table]"),
@@ -548,7 +562,9 @@ function createScene(root: HTMLElement, film: HTMLElement, pointer: Pointer) {
   let openOrder: string[] = [];
   let tablesLive = false;
   const reduced = () => readMotion().reduced;
-  const layout = (e: HTMLElement | null, host: HTMLElement) => {
+  /** What dims under an open table: on a desktop the room alone (the list beside it stays at full strength), on a phone the whole card. */
+  const dimEl = () => (phone() ? el.seatWork : el.room);
+  const layout =(e: HTMLElement | null, host: HTMLElement) => {
     let x = 0;
     let y = 0;
     for (let n: HTMLElement | null = e; n; n = n.offsetParent as HTMLElement | null) {
@@ -744,7 +760,7 @@ function createScene(root: HTMLElement, film: HTMLElement, pointer: Pointer) {
     const kids = [el.openName, el.openCount];
     if (reduced()) {
       A(el.open, [{ opacity: 0 }, { opacity: 1 }], { d: 160, e: CURVE.ease });
-      A(el.seatWork, [{ opacity: 1 }, { opacity: ROOM_DIM }], { d: 160, e: CURVE.ease });
+      A(dimEl(), [{ opacity: 1 }, { opacity: ROOM_DIM }], { d: 160, e: CURVE.ease });
       if (phone()) A(el.seatHead, [{ opacity: 1 }, { opacity: ROOM_DIM }], { d: 160, e: CURVE.ease });
       return 160;
     }
@@ -754,7 +770,7 @@ function createScene(root: HTMLElement, film: HTMLElement, pointer: Pointer) {
     const sy = from.h / Math.max(1, to.h);
     A(el.openDisc, [{ transform: `translate(${(from.x - to.x).toFixed(2)}px, ${(from.y - to.y).toFixed(2)}px) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})` }, { transform: "none" }], { d: 520, e: CURVE.grow });
     kids.forEach((e) => A(e, [{ opacity: 0 }, { opacity: 1 }], { d: 200, delay: 220, e: CURVE.ease }));
-    A(el.seatWork, [{ opacity: 1, transform: "scale(1)" }, { opacity: ROOM_DIM, transform: "scale(0.98)" }], { d: 360, e: CURVE.ease });
+    A(dimEl(), [{ opacity: 1, transform: "scale(1)" }, { opacity: ROOM_DIM, transform: "scale(0.98)" }], { d: 360, e: CURVE.ease });
     if (phone()) A(el.seatHead, [{ opacity: 1 }, { opacity: ROOM_DIM }], { d: 360, e: CURVE.ease });
     // The chips rise in from 300ms, 30ms apart, in their seats' order.
     const order = openOrder;
@@ -773,7 +789,7 @@ function createScene(root: HTMLElement, film: HTMLElement, pointer: Pointer) {
     const done = () => drawOpen(null);
     if (reduced()) {
       A(el.open, [{ opacity: 1 }, { opacity: 0 }], { d: 160, e: CURVE.ease });
-      A(el.seatWork, [{ opacity: ROOM_DIM }, { opacity: 1 }], { d: 160, e: CURVE.ease });
+      A(dimEl(), [{ opacity: ROOM_DIM }, { opacity: 1 }], { d: 160, e: CURVE.ease });
       if (phone()) A(el.seatHead, [{ opacity: ROOM_DIM }, { opacity: 1 }], { d: 160, e: CURVE.ease });
       later(ms, done);
       return ms;
@@ -803,7 +819,7 @@ function createScene(root: HTMLElement, film: HTMLElement, pointer: Pointer) {
     landing?.finished.then(() => { if (openKey === key) done(); }, () => {});
     chips().forEach((c) => A(c, [{ opacity: 1 }, { opacity: 0 }], { d: 160, e: CURVE.in }));
     A(el.openLine, [{ opacity: getComputedStyle(el.openLine).opacity }, { opacity: 0 }], { d: 160, e: CURVE.in });
-    A(el.seatWork, [{ opacity: ROOM_DIM, transform: "scale(0.98)" }, { opacity: 1, transform: "scale(1)" }], { d: 360, delay: 60, e: CURVE.ease });
+    A(dimEl(), [{ opacity: ROOM_DIM, transform: "scale(0.98)" }, { opacity: 1, transform: "scale(1)" }], { d: 360, delay: 60, e: CURVE.ease });
     if (phone()) A(el.seatHead, [{ opacity: ROOM_DIM }, { opacity: 1 }], { d: 360, delay: 60, e: CURVE.ease });
     later(ms, done);
     return ms + 180;
@@ -849,6 +865,7 @@ function createScene(root: HTMLElement, film: HTMLElement, pointer: Pointer) {
       vStop();
       drawOpen(cur.open);
     }
+    refreshList();
   }
   function setLive(on: boolean) {
     tablesLive = on;
@@ -865,7 +882,9 @@ function createScene(root: HTMLElement, film: HTMLElement, pointer: Pointer) {
     e.preventDefault();
     visitorClose();
   };
-  function visitorOpen(key: TableKey, viaKey: boolean) {
+  /** Where focus goes back to when the visitor's table closes: the table, or the list's row that opened it. */
+  let backTo: HTMLElement | null = null;
+  function visitorOpen(key: TableKey, viaKey: boolean, from: HTMLElement | null = null) {
     if (openKey || !tablesLive) return;
     vStop();
     const kit = vKit();
@@ -873,25 +892,38 @@ function createScene(root: HTMLElement, film: HTMLElement, pointer: Pointer) {
     const ms = grow(kit, key);
     kit.later(ms + 40, () => vAnims.splice(0).forEach((a) => a.cancel()));
     byKey = viaKey;
+    backTo = from;
     if (viaKey) el.openDisc.focus({ preventScroll: true });
     document.addEventListener("keydown", onDocKey);
   }
-  function visitorClose() {
+  function visitorClose(refocus = true) {
     if (openBy !== "visitor" || !openKey) return;
     const key = openKey;
     vStop();
     const kit = vKit();
     const ms = shrink(kit);
     kit.later(ms + 40, () => vAnims.splice(0).forEach((a) => a.cancel()));
-    if (byKey || root.contains(document.activeElement)) tableOf(key)?.focus({ preventScroll: true });
+    if (refocus && (byKey || root.contains(document.activeElement))) (backTo?.isConnected ? backTo : tableOf(key))?.focus({ preventScroll: true });
     byKey = false;
+    backTo = null;
   }
   root.addEventListener("click", (e) => {
     const t = e.target as Element | null;
     if (!t) return;
+    // The guest list: a filter, or a row (its table opens).
+    const ft = t.closest<HTMLElement>(".wt-gl-ft[data-film-live]");
+    if (ft) {
+      setFilter(ft.dataset.glF as ListFilter);
+      return;
+    }
+    const row = t.closest<HTMLElement>(".wt-gl-r[data-film-live]");
+    if (row) {
+      pickRow(row, false);
+      return;
+    }
     if (openBy === "visitor") {
-      // Outside the table, or its centre: it closes. A chip is not a control; the tabs are their own.
-      if (t.closest(".wt-seat-chip, .wt-tabs")) return;
+      // Outside the table, or its centre: it closes. A chip is not a control; the tabs and the list are their own.
+      if (t.closest(".wt-seat-chip, .wt-tabs, .wt-gl")) return;
       visitorClose();
       return;
     }
@@ -899,8 +931,33 @@ function createScene(root: HTMLElement, film: HTMLElement, pointer: Pointer) {
     if (tb) visitorOpen(tb.dataset.t as TableKey, false);
   });
   root.addEventListener("keydown", (e) => {
-    if (e.key !== "Enter" && e.key !== " ") return;
     const t = e.target as HTMLElement;
+    // The list's rows: the arrows, Home and End move between them; Enter or Space opens the row's table.
+    if (t.matches?.(".wt-gl-r[data-film-live]")) {
+      const rows = liveRows();
+      const i = rows.indexOf(t);
+      const to = e.key === "ArrowDown" ? i + 1 : e.key === "ArrowUp" ? i - 1 : e.key === "Home" ? 0 : e.key === "End" ? rows.length - 1 : null;
+      if (to !== null) {
+        e.preventDefault();
+        const n = rows[Math.max(0, Math.min(rows.length - 1, to))];
+        if (n) {
+          rove(n);
+          n.focus({ preventScroll: true });
+        }
+        return;
+      }
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        pickRow(t, true);
+      }
+      return;
+    }
+    if (e.key !== "Enter" && e.key !== " ") return;
+    if (t.matches?.(".wt-gl-ft[data-film-live]")) {
+      e.preventDefault();
+      setFilter(t.dataset.glF as ListFilter);
+      return;
+    }
     if (openBy === "visitor" && t === el.openDisc) {
       e.preventDefault();
       visitorClose();
@@ -946,6 +1003,176 @@ function createScene(root: HTMLElement, film: HTMLElement, pointer: Pointer) {
     document.addEventListener("keydown", onDocKey);
   }
 
+  /* ── The guest list beside the room (round 3, the seating list) ─────
+   * seating-view.tsx draws it at the first picture. The film's pictures set who is not seated (data-lynch), the
+   * counts, Rowan's order and where the list is scrolled to; the beats play the Lynches' rows moving into Rowan and
+   * Saoirse's row moving with her. For the visitor (once the film has ended, is paused or rests): three filters, and
+   * every seated guest's row is a button: pointing at or focusing it lights their seat in the room (or their chip on
+   * the open table), pressing it opens their table. The rows are one stop for Tab; the arrows move between them.
+   */
+  const glRow = (table: TableKey | "none", name: string) => el.gl.querySelector<HTMLElement>(`[data-gl-li="${table}/${name}"]`);
+  const LYNCHES = household(LYNCH).people.map((x) => x.name);
+  /** Seated, not seated and Rowan's count, at a headline count of n (76 to 80). */
+  const setListCounts = (n: number) => {
+    el.glC.seated.textContent = String(n);
+    el.glC.none.textContent = String(80 - n);
+    el.glKc.textContent = String(80 - n);
+    el.glRowanC.textContent = `${Math.min(9, 5 + Math.max(0, n - 76))} of 9`;
+  };
+  /** Rowan's rows in seat order, before or after the film's move, each with its seat. */
+  const orderRows = (moved: boolean) => {
+    tableOrder("rowan", moved).forEach((name, i) => {
+      const li = glRow("rowan", name);
+      if (!li) return;
+      el.glRowan.appendChild(li);
+      li.style.cssText = "";
+      const r = li.querySelector<HTMLElement>(".wt-gl-r");
+      if (r) r.style.cssText = "";
+      const st = li.querySelector("[data-gl-seat]");
+      if (st) st.textContent = `Seat ${i + 1}`;
+    });
+  };
+  /** A box's top inside the list's scroller (its offsetParent). */
+  const topIn = (e: HTMLElement) => {
+    let y = 0;
+    for (let n: HTMLElement | null = e; n && n !== el.glSc; n = n.offsetParent as HTMLElement | null) y += n.offsetTop;
+    return y;
+  };
+  const listAt = (where: Pic["list"]) => (where === "rowan" ? topIn(el.glRowanT) : 0);
+  const setFilter = (f: ListFilter) => {
+    el.gl.dataset.f = f;
+    for (const b of el.glF) {
+      const on = b.dataset.glF === f;
+      b.classList.toggle("is-on", on);
+      if (b.hasAttribute("role")) b.setAttribute("aria-pressed", on ? "true" : "false");
+    }
+    el.glSc.scrollTop = 0;
+    rove(null);
+  };
+  /** The rows a visitor can use, as drawn (a filter or the picture may hide some). */
+  const liveRows = () => Array.from(el.gl.querySelectorAll<HTMLElement>(".wt-gl-r[data-gl-table]")).filter((r) => r.offsetParent !== null);
+  let roveAt: string | null = null;
+  /** One row is the list's Tab stop (the last one used, or the first). */
+  function rove(r: HTMLElement | null) {
+    roveAt = r?.dataset.glTable ? `${r.dataset.glTable}/${r.dataset.glName}` : roveAt;
+    if (!listLive) return;
+    const rows = liveRows();
+    const pick = rows.find((x) => `${x.dataset.glTable}/${x.dataset.glName}` === roveAt) ?? rows[0];
+    for (const x of rows) x.setAttribute("tabindex", x === pick ? "0" : "-1");
+  }
+  /** Keep a row in view inside the list, under the table's name held at the top. */
+  const reveal = (r: HTMLElement) => {
+    const li = r.closest("li");
+    if (!li || !el.glSc.contains(li)) return;
+    const y = topIn(li);
+    const head = 42;
+    const fade = 28;
+    if (y - head < el.glSc.scrollTop) el.glSc.scrollTop = y - head;
+    else if (y + li.offsetHeight > el.glSc.scrollTop + el.glSc.clientHeight - fade) el.glSc.scrollTop = y + li.offsetHeight - el.glSc.clientHeight + fade;
+  };
+  /** A guest's seat in the room. */
+  const seatOf = (table: TableKey, name: string) => {
+    const i = orderOf(table).indexOf(name);
+    return i < 0 ? null : root.querySelector<HTMLElement>(`[data-seat="${table}-${i}"]`);
+  };
+  let lit: HTMLElement[] = [];
+  /** Light a row, its seat in the room and, if its table is open, its chip; or put them all out. */
+  function light(r: HTMLElement | null) {
+    lit.forEach((e) => e.classList.remove("is-hl"));
+    lit = [];
+    const table = r?.dataset.glTable as TableKey | undefined;
+    const name = r?.dataset.glName;
+    if (!r || !table || !name) return;
+    lit.push(r);
+    const seat = seatOf(table, name);
+    if (seat) lit.push(seat);
+    const tb = tableOf(table);
+    if (tb) lit.push(tb);
+    if (openKey === table) {
+      const c = chipOf(name);
+      if (c) lit.push(c);
+    }
+    lit.forEach((e) => e.classList.add("is-hl"));
+  }
+  /** The chip of the guest whose row opened the table: ringed while the table is open. */
+  const pickChip = (name: string) => chips().forEach((c) => c.classList.toggle("is-pick", c.dataset.seatChip === name));
+  let listLive = false;
+  /** Pressing a row: its table opens (or, if another is open, that one closes first), the guest's chip ringed. */
+  function pickRow(r: HTMLElement, viaKey: boolean) {
+    const table = r.dataset.glTable as TableKey | undefined;
+    const name = r.dataset.glName;
+    if (!table || !name || !tablesLive) return;
+    rove(r);
+    if (openKey === table) {
+      pickChip(name);
+      return;
+    }
+    if (openKey && openBy !== "visitor") return;
+    const go = () => {
+      visitorOpen(table, viaKey, r);
+      pickChip(name);
+      light(r.matches(":hover") || r === document.activeElement ? r : null);
+    };
+    if (openKey) {
+      visitorClose(false);
+      window.setTimeout(go, (reduced() ? 200 : 460) * slowNow());
+    } else go();
+  }
+  function refreshList() {
+    listLive = tablesLive && shown === "seating";
+    const tables = Object.fromEntries(TABLES.map((t) => [t.key, t]));
+    if (listLive) el.gl.removeAttribute("aria-hidden");
+    else el.gl.setAttribute("aria-hidden", "true");
+    for (const b of el.glF) {
+      if (listLive) {
+        b.setAttribute("role", "button");
+        b.setAttribute("tabindex", "0");
+        b.setAttribute("aria-pressed", b.classList.contains("is-on") ? "true" : "false");
+        b.dataset.filmLive = "";
+      } else ["role", "tabindex", "aria-pressed", "data-film-live"].forEach((a) => b.removeAttribute(a));
+    }
+    const tabs = el.gl.querySelector<HTMLElement>("[data-gl-tabs]");
+    if (tabs && listLive) {
+      tabs.setAttribute("role", "group");
+      tabs.setAttribute("aria-label", "Show guests");
+    } else if (tabs) ["role", "aria-label"].forEach((a) => tabs.removeAttribute(a));
+    for (const r of Array.from(el.gl.querySelectorAll<HTMLElement>(".wt-gl-r[data-gl-table]"))) {
+      if (listLive) {
+        const t = tables[r.dataset.glTable!];
+        const seat = orderOf(t.key).indexOf(r.dataset.glName!) + 1;
+        const nut = r.querySelector(".wt-gl-d") ? ", nut allergy" : "";
+        r.setAttribute("role", "button");
+        r.setAttribute("aria-label", `${r.dataset.glName}${nut}, ${t.key === "top" ? "the top table" : t.name}, seat ${seat}. Open the table`);
+        r.dataset.filmLive = "";
+      } else ["role", "tabindex", "aria-label", "data-film-live"].forEach((a) => r.removeAttribute(a));
+    }
+    if (listLive) rove(null);
+    else {
+      light(null);
+      if (el.gl.dataset.f !== "all") setFilter("all");
+    }
+  }
+  el.gl.addEventListener("pointerover", (e) => {
+    if (!listLive) return;
+    light((e.target as Element).closest<HTMLElement>(".wt-gl-r[data-gl-table]"));
+  });
+  el.gl.addEventListener("pointerleave", () => {
+    if (!el.gl.contains(document.activeElement)) light(null);
+    else light((document.activeElement as HTMLElement).closest<HTMLElement>(".wt-gl-r[data-gl-table]"));
+  });
+  el.gl.addEventListener("focusin", (e) => {
+    if (!listLive) return;
+    const r = (e.target as Element).closest<HTMLElement>(".wt-gl-r[data-gl-table]");
+    if (r) {
+      light(r);
+      rove(r);
+      reveal(r);
+    }
+  });
+  el.gl.addEventListener("focusout", (e) => {
+    if (!el.gl.contains(e.relatedTarget as Node | null)) light(null);
+  });
+
   /** Draw a picture. quiet: at the end of a beat's own motion (no cross-fade). */
   function apply(p: Pic, quiet = false) {
     looping = false;
@@ -964,8 +1191,14 @@ function createScene(root: HTMLElement, film: HTMLElement, pointer: Pointer) {
     // Seating
     setSeats(p.seated);
     el.seated.textContent = String(p.seatN);
-    el.tray.style.opacity = p.tray ? "1" : "0";
+    el.tray.style.cssText = "";
     el.done.style.opacity = p.tray ? "0" : "1";
+    // The guest list: who is not seated, the counts, Rowan's order, where it is scrolled to.
+    el.gl.dataset.lynch = p.tray ? "out" : "in";
+    for (const name of LYNCHES) glRow("none", name)?.style.removeProperty("height");
+    setListCounts(p.seatN);
+    orderRows(p.moved);
+    if (!phone()) el.glSc.scrollTop = listAt(p.list);
     el.dim.style.opacity = p.sheet ? "1" : "0";
     el.sheet.style.transform = p.sheet ? "none" : "translateY(112%)";
     el.sheet.style.visibility = p.sheet ? "visible" : "hidden";
@@ -980,6 +1213,8 @@ function createScene(root: HTMLElement, film: HTMLElement, pointer: Pointer) {
     if (p.ptr) pointer.show(ptrAt(p.ptr));
     else pointer.hide();
     drawn = true;
+    // The list's labels carry seats, which the picture may just have changed.
+    refreshList();
   }
 
   /** Lay the picture out again after a resize: the chip, the tabs and the pointer follow their places. */
@@ -1026,8 +1261,12 @@ function createScene(root: HTMLElement, film: HTMLElement, pointer: Pointer) {
     setMoney(false, false);
     setSeats(false);
     el.seated.textContent = "76";
-    el.tray.style.opacity = "1";
+    el.tray.style.cssText = "";
     el.done.style.opacity = "0";
+    el.gl.dataset.lynch = "out";
+    setListCounts(76);
+    orderRows(false);
+    el.glSc.scrollTop = 0;
     drawOpen(null);
   };
 
@@ -1109,6 +1348,10 @@ function createScene(root: HTMLElement, film: HTMLElement, pointer: Pointer) {
     pillOf,
     layout,
     at,
+    // The guest list (round 3, the seating list)
+    glRow,
+    listAt,
+    LYNCHES,
     setCarrying: (c: typeof carrying) => {
       carrying = c;
     },
@@ -1599,15 +1842,55 @@ export function WeddingTools() {
           k.ctx.at(780 + 1100 + 80 + n * 60, () => seat.classList.add("is-on"));
           A(seat, [{ transform: "scale(0)" }, { transform: "scale(1)" }], { d: 340, delay: 80 + n * 60, e: CURVE.spring });
         });
+        // The list follows them to their table: it scrolls to Rowan's part (still five of nine) as the seats fill.
+        if (!s.phone()) {
+          const sc = s.el.glSc;
+          const y0 = sc.scrollTop;
+          const y1 = s.listAt("rowan");
+          k.ctx.at(780 + 1100 + 60, () => k.ctx.clock(620, (p) => (sc.scrollTop = y0 + (y1 - y0) * EASE_AT(p))));
+        }
         await k.at(2200);
         k.ptr.hide();
       },
-      // 8. Everyone has a place: 76 to 80 of 80; the tray empties and fades.
+      // 8. Everyone has a place: 76 to 80 of 80. On a desktop the Lynches' four rows leave the top of the list one by
+      // one, in step with the count, and arrive in Rowan's part (seats 1, 2, 3 and 5) with an indigo wash; their card
+      // folds away. On a phone the one-line strip gives way to the summary.
       async (k) => {
         const { s, A } = k;
         steps(k, s.el.seated, 76, 80, 120);
-        A(s.el.tray, [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateX(-8px)" }], { d: 360, delay: 300, e: CURVE.in });
-        A(s.el.done, [{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { d: 360, delay: 700 });
+        if (s.phone()) {
+          A(s.el.tray, [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateX(-8px)" }], { d: 360, delay: 300, e: CURVE.in });
+          A(s.el.done, [{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { d: 360, delay: 700 });
+          return;
+        }
+        steps(k, s.el.glC.seated, 76, 80, 120);
+        steps(k, s.el.glRowanC, 5, 9, 120, 90, (n) => `${n} of 9`);
+        for (let n = 1; n <= 4; n++) {
+          const v = 4 - n;
+          k.ctx.at(120 + n * 90, () => {
+            s.el.glC.none.textContent = String(v);
+            s.el.glKc.textContent = String(v);
+          });
+        }
+        s.el.gl.dataset.lynch = "moving";
+        const wash = `color-mix(in srgb, ${s.tok("--accent")} 12%, ${s.tok("--surface")})`;
+        const clear = s.tok("--surface");
+        s.LYNCHES.forEach((name, n) => {
+          const out = s.glRow("none", name);
+          const into = s.glRow("rowan", name);
+          if (!out || !into) return;
+          const h = into.offsetHeight || 38;
+          const t = 120 + (n + 1) * 90 - 40;
+          A(out, [{ height: `${h}px`, opacity: 1 }, { height: "0px", opacity: 0 }], { d: 240, delay: t, e: CURVE.in });
+          A(into, [{ height: "0px", opacity: 0 }, { height: `${h}px`, opacity: 1 }], { d: 300, delay: t, e: CURVE.ease });
+          A(into.querySelector(".wt-gl-n"), [{ transform: "translateX(-8px)" }, { transform: "none" }], { d: 300, delay: t, e: CURVE.ease });
+          A(into.querySelector(".wt-gl-r"), [{ backgroundColor: wash }, { backgroundColor: wash, offset: 0.45 }, { backgroundColor: clear }], { d: 1500, delay: t, e: CURVE.ease });
+        });
+        // The card folds away once its last name has gone.
+        const ns = s.el.tray;
+        const nh = ns.offsetHeight;
+        ns.style.overflow = "hidden";
+        A(ns, [{ height: `${nh}px`, marginTop: "18px", opacity: 1 }, { height: "0px", marginTop: "0px", opacity: 0 }], { d: 380, delay: 560, e: CURVE.ease });
       },
       // Round 3, PR 4. Open any table to see who sits where: the pointer presses Rowan, which grows from its place
       // in the room into the open table while the room dims behind it; the nine rise in round it.
@@ -1656,6 +1939,56 @@ export function WeddingTools() {
           land.push({ c, to: s.seatSpot("rowan", b, n) });
         });
         land.push({ c: sa, to: s.seatSpot("rowan", to, n) });
+        // The list beside the table moves with it (round 3, the seating list): Rowan's rows take the new order, each
+        // gliding from its old place on the ring's own clock (Ailish, Rían and Tadhg one row down as they slide one seat
+        // on; Saoirse up three rows, lifted, as she is carried), and each seat number turns as its chip lands.
+        if (!s.phone()) {
+          const rows = s.el.glRowan;
+          const was = new Map(ROWAN_BEFORE.map((nm) => [nm, s.glRow("rowan", nm)?.offsetTop ?? 0]));
+          ROWAN_AFTER.forEach((nm) => {
+            const li = s.glRow("rowan", nm);
+            if (li) rows.appendChild(li);
+          });
+          const glide = (nm: string, d: number, delay: number, e: string) => {
+            const li = s.glRow("rowan", nm);
+            if (!li) return;
+            const dy = (was.get(nm) ?? 0) - li.offsetTop;
+            if (dy) A(li, [{ transform: `translateY(${dy}px)` }, { transform: "none" }], { d, delay, e });
+          };
+          const seatAt = (nm: string, ms: number) => {
+            const st = s.glRow("rowan", nm)?.querySelector("[data-gl-seat]");
+            k.ctx.at(ms, () => {
+              if (st) st.textContent = `Seat ${ROWAN_AFTER.indexOf(nm) + 1}`;
+            });
+          };
+          ["Ailish", "Rían", "Tadhg"].forEach((nm, j) => {
+            glide(nm, 260, 380 + j * 120, CURVE.ease);
+            seatAt(nm, 600 + 380 + j * 120 + 260);
+          });
+          glide("Saoirse", 700, 230, CURVE.carry);
+          seatAt("Saoirse", 780 + 750);
+          const li = s.glRow("rowan", "Saoirse");
+          const row = li?.querySelector<HTMLElement>(".wt-gl-r");
+          if (li && row) {
+            li.style.position = "relative";
+            li.style.zIndex = "1";
+            const wash = `color-mix(in srgb, ${s.tok("--accent")} 12%, ${s.tok("--surface")})`;
+            const lift = s.tok("--wt-chip-lift");
+            const flat = "0 0 0 0 transparent, 0 0 0 0 transparent";
+            A(
+              row,
+              [
+                { offset: 0, backgroundColor: s.tok("--surface"), boxShadow: flat },
+                { offset: 0.06, backgroundColor: wash, boxShadow: lift },
+                { offset: 0.42, backgroundColor: wash, boxShadow: lift },
+                { offset: 0.55, backgroundColor: wash, boxShadow: flat },
+                { offset: 0.85, backgroundColor: wash, boxShadow: flat },
+                { offset: 1, backgroundColor: s.tok("--surface"), boxShadow: flat },
+              ],
+              { d: 2300, delay: 0, e: "linear" },
+            );
+          }
+        }
         // Carried round the ring, bowed out past the others (50px, a chip and a little more), the chip trailing the pointer by 50ms.
         await k.at(780);
         // On a phone the card is narrow: lifted 12px, so the chip stays inside it.

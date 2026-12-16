@@ -19,11 +19,14 @@ import {
   euro,
   guestCounts,
   household,
+  listOf,
   money,
   seatLabels,
   seatOrder,
   seatedAs,
   seating,
+  tableOrder,
+  takenBefore,
 } from "./tools-data";
 
 test("the list is 34 households and 91 people", () => {
@@ -142,6 +145,31 @@ test("first names at one table are unique (two Gráinnes, at different tables)",
     assert.deepEqual(seatLabels(t.key, o), o, t.name);
   }
   assert.ok(seatOrder("rowan").includes("Gráinne") && seatOrder("elm").includes("Gráinne"));
+});
+
+// Round 3, the seating list: every guest beside the room, with their table and seat.
+test("the list beside the room names all 80, each once, with the seats the room draws", () => {
+  for (const moved of [false, true]) {
+    const all = TABLES.flatMap((t) => listOf(t.key, moved));
+    assert.equal(all.length, 80);
+    assert.equal(new Set(all.map((g) => `${g.table}/${g.name}`)).size, 80);
+    for (const t of TABLES) assert.deepEqual(listOf(t.key, moved).map((g) => g.seat), Array.from({ length: t.seats }, (_, i) => i + 1), t.name);
+  }
+  // Before the drag, Rowan has five seats taken and four empty for the Lynches: 76 in all.
+  assert.equal(TABLES.reduce((n, t) => n + takenBefore(t.key).filter(Boolean).length, 0), 76);
+  assert.deepEqual(takenBefore("rowan"), [false, false, false, true, false, true, true, true, true]);
+});
+
+test("the move in the list: Saoirse from seat 5 to seat 2, Tadhg, Rían and Ailish one seat on", () => {
+  const seat = (moved: boolean, name: string) => listOf("rowan", moved).find((g) => g.name === name)!.seat;
+  assert.equal(seat(false, "Saoirse"), 5);
+  assert.equal(seat(true, "Saoirse"), 2);
+  for (const [n, a, b] of [["Tadhg", 2, 3], ["Rían", 3, 4], ["Ailish", 4, 5]] as const) {
+    assert.equal(seat(false, n), a, n);
+    assert.equal(seat(true, n), b, n);
+  }
+  assert.ok(listOf("rowan", true).find((g) => g.name === "Saoirse")!.nut);
+  assert.deepEqual(tableOrder("hazel", true), seatOrder("hazel"));
 });
 
 test("the Guests view lists eight households, the Lynches fifth", () => {

@@ -308,20 +308,11 @@
 .ss #tools .wt-paid svg { width: max(12px, 1.1cqi); height: max(12px, 1.1cqi); stroke-dasharray: 1; }
 .ss #tools .wt-part { color: var(--wt-mute); white-space: nowrap; }
 
-/* Seating: the tray, and the room. */
-.ss #tools .wt-sv .wt-work { grid-template-columns: 17% minmax(0, 1fr); column-gap: 3cqi; }
-.ss #tools .wt-tray {
-  align-self: start;
-  display: grid;
-  row-gap: 1.2cqi;
-  padding: 1.6cqi;
-  border: 1.5px dashed var(--line-2);
-  border-radius: max(10px, 1.1cqi);
-}
-.ss #tools .wt-sv .wt-tray, .ss #tools .wt-done { grid-column: 1; grid-row: 1; }
+/* Seating: the guest list, and the room. */
+.ss #tools .wt-sv .wt-work { grid-template-columns: 23.5% minmax(0, 1fr); column-gap: 3cqi; }
+.ss #tools .wt-sv .wt-gl, .ss #tools .wt-done { grid-column: 1; grid-row: 1; }
 .ss #tools .wt-done { opacity: 0; }
 .ss #tools .wt-done-n { font-size: max(15px, calc(1.6cqi * var(--wt-k))); line-height: 1.2; font-weight: 600; letter-spacing: -0.015em; }
-.ss #tools .wt-tray-s { font-size: max(var(--wt-min), calc(1.2cqi * var(--wt-k))); line-height: 1.35; color: var(--wt-mute); }
 .ss #tools .wt-hh { position: relative; z-index: 4; justify-self: start; }
 .ss #tools .wt-hh-in {
   display: inline-flex;
@@ -391,11 +382,113 @@
   .ss #tools .wt-sv .wt-tables { justify-items: center; }
 }
 
+/* The guest list (round 3, the seating list; Ethan's request): every guest under the headline, by table, in the
+   style of the app's own sidebar lists. Three quiet filters; the household still to seat at the top, in a dashed card
+   (the drag's source); then the tables, each one's name held at the top of the list while its guests scroll under
+   it. All sizes on the 1440 canvas: names 20px and seats 18px, so at the smallest desktop stage (0.625) a name is
+   12.5px on screen and nothing is under 11px. */
+.ss #tools .wt-gl { position: relative; z-index: 4; display: flex; flex-direction: column; min-height: 0; }
+.ss #tools .wt-gl-f { display: flex; flex: none; padding: 3px; border-radius: 999px; background: var(--chip); }
+.ss #tools .wt-gl-ft {
+  display: inline-flex;
+  flex: auto;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 999px;
+  color: var(--wt-mute);
+  font-size: 18px;
+  line-height: 1;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: color var(--m-hover) var(--m-ease), background-color var(--m-hover) var(--m-ease);
+}
+.ss #tools .wt-gl-ft.is-on { background: var(--surface); box-shadow: 0 1px 2px rgba(17, 17, 20, 0.08), 0 0 0 1px var(--line); color: var(--ink); }
+.ss #tools .wt-gl-fc { color: var(--wt-mute); font-variant-numeric: tabular-nums; }
+.ss #tools .wt-gl-ft[role="button"] { cursor: pointer; }
+.ss #tools .wt-gl-ft:focus { outline: none; }
+.ss #tools .wt-gl-ft:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+@media (hover: hover) {
+  .ss #tools .wt-gl-ft[role="button"]:hover { color: var(--ink); }
+}
+/* The household still to seat. */
+.ss #tools .wt-gl-ns { flex: none; margin-top: 18px; }
+.ss #tools .wt-gl-k, .ss #tools .wt-gl-th { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 0 10px; font-size: 18px; line-height: 1.3; }
+.ss #tools .wt-gl-k { font-weight: 600; color: var(--ink); }
+.ss #tools .wt-gl-kc, .ss #tools .wt-gl-tc { font-weight: 500; color: var(--wt-mute); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ss #tools .wt-gl-card { display: grid; margin-top: 8px; padding: 8px 6px 6px; border: 1.5px dashed var(--line-2); border-radius: 14px; }
+.ss #tools .wt-gl-card > .wt-hh { margin: 0 4px 4px; }
+.ss #tools .wt-gl-l { display: grid; margin: 0; padding: 0; list-style: none; }
+.ss #tools .wt-gl-li { overflow: hidden; }
+.ss #tools .wt-gl-r {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 38px;
+  padding: 0 10px;
+  border-radius: 8px;
+  transition: background-color var(--m-hover) var(--m-ease);
+}
+.ss #tools .wt-gl-n { display: inline-flex; align-items: center; gap: 9px; min-width: 0; font-size: 20px; line-height: 1.2; font-weight: 500; color: var(--ink); white-space: nowrap; }
+.ss #tools .wt-gl-s { flex: none; font-size: 18px; line-height: 1.2; color: var(--wt-mute); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ss #tools .wt-gl-li.is-ns .wt-gl-s { color: var(--wt-mute); }
+/* Not seated: the reply list's amber; a nut allergy: the open table's amber dot. */
+.ss #tools .wt-gl-a { width: 9px; height: 9px; box-sizing: border-box; border: 1.5px solid var(--amber); border-radius: 50%; background: var(--amber-soft); flex: none; }
+.ss #tools .wt-gl-d { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); flex: none; }
+/* The tables. */
+.ss #tools .wt-gl-sc {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  margin-top: 18px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--ink) 18%, transparent) transparent;
+  /* The list goes on below: its last 28px fade into the paper. */
+  mask-image: linear-gradient(to bottom, rgb(0 0 0) calc(100% - 28px), rgb(0 0 0 / 0));
+}
+.ss #tools .wt-gl-t + .wt-gl-t { margin-top: 12px; }
+/* The held table name covers what scrolls above it (a paper band over its top edge, so no line peeks out at any
+   scale) and the guests passing under it fade into it. */
+.ss #tools .wt-gl-th { position: sticky; top: 0; z-index: 1; height: 38px; align-items: center; background: var(--surface); box-shadow: 0 -8px 0 var(--surface), 0 1px 0 var(--line); margin-bottom: 4px; }
+.ss #tools .wt-gl-th::after { content: ""; position: absolute; top: calc(100% + 1px); right: 0; left: 0; height: 12px; background: linear-gradient(var(--surface), transparent); pointer-events: none; }
+.ss #tools .wt-gl-tn { font-weight: 600; color: var(--ink); }
+.ss #tools .wt-gl-empty { display: none; padding: 16px 14px; border: 1.5px dashed var(--line-2); border-radius: 14px; font-size: 18px; line-height: 1.4; color: var(--wt-mute); text-align: center; }
+.ss #tools .wt-gl-sc > :last-child { margin-bottom: 28px; }
+/* Before the Lynches are seated: Rowan's four rows for them are not there yet. After: their card is gone. */
+.ss #tools .wt-gl[data-lynch="out"] [data-gl-lynch] { display: none; }
+.ss #tools .wt-gl[data-lynch="in"] .wt-gl-ns { display: none; }
+/* The visitor's filters. */
+.ss #tools .wt-gl[data-f="seated"] .wt-gl-ns, .ss #tools .wt-gl[data-f="none"] .wt-gl-t { display: none; }
+.ss #tools .wt-gl[data-f="none"][data-lynch="in"] .wt-gl-empty { display: block; }
+.ss #tools .wt-gl[data-f="none"] .wt-gl-sc { mask-image: none; }
+/* A row the visitor points at or focuses (or the film's move): a quiet indigo wash; its seat in the room lights. */
+.ss #tools .wt-gl-r[role="button"] { cursor: pointer; }
+.ss #tools .wt-gl-r:focus { outline: none; }
+.ss #tools .wt-gl-r:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.ss #tools .wt-gl-r.is-hl { background-color: color-mix(in srgb, var(--accent) 10%, transparent); }
+.ss #tools .wt-seat { transition: scale var(--m-hover) var(--m-ease), box-shadow var(--m-hover) var(--m-ease); }
+.ss #tools .wt-sv [data-t].is-hl .wt-t-n { color: var(--accent-ink); }
+.ss #tools .wt-seat.is-hl { border-color: var(--accent); background: var(--accent); scale: 1.3; box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent); }
+.ss #tools .wt-seat-chip.is-hl .wt-seat-chip-p, .ss #tools .wt-seat-chip.is-pick .wt-seat-chip-p { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent), var(--wt-chip-lift); }
+
 /* A table, opened (round 3, PR 4). Over the working area, in the same grid cell; the room under it dims to 18% (round 3, PR 5b; 25% before) and
-   scales to 0.98 (the film plays that; data-open on the view is the still picture). Every size is on the 1440 canvas. */
+   scales to 0.98 (the film plays that; data-open on the view is the still picture). Every size is on the 1440 canvas.
+   On a desktop only the room dims and the table is centred over it, so the list beside it stays at full strength and
+   follows the move (round 3, the seating list); on a phone the whole card dims. */
 .ss #tools .wt-sv > .wt-head { grid-row: 1; grid-column: 1; }
 .ss #tools .wt-sv > .wt-work { grid-row: 2; grid-column: 1; transform-origin: 50% 50%; }
-.ss #tools .wt-sv[data-open] > .wt-work { opacity: 0.18; transform: scale(0.98); }
+.ss #tools .wt-sv .wt-room { transform-origin: 50% 50%; }
+@media (min-width: 1081px) {
+  .ss #tools .wt-sv[data-open] .wt-room { opacity: 0.18; transform: scale(0.98); }
+  .ss #tools .wt-sv > .wt-open { padding-left: calc(23.5% + 3cqi); }
+  .ss #tools .wt-sv .wt-done { display: none; }
+}
 .ss #tools .wt-open {
   grid-row: 2;
   grid-column: 1;
@@ -613,10 +706,15 @@
   .ss #tools .wt-part { display: none; }
   .ss #tools .wt-paid svg { width: 12px; height: 12px; }
 
-  /* Seating: the tray as a strip above the room; names under the tables. */
+  /* Seating: the list folds to one line above the room, the household still to seat and its chip (the drag's
+     source); once everyone is seated, the line says so. Names under the tables. */
   .ss #tools .wt-sv .wt-work { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); row-gap: 3.4cqi; }
-  .ss #tools .wt-tray { grid-template-columns: auto auto; justify-content: start; align-items: center; column-gap: 3cqi; padding: 2.4cqi 3cqi; border-radius: 12px; }
-  .ss #tools .wt-tray-s, .ss #tools .wt-done .wt-side-s { display: none; }
+  .ss #tools .wt-gl-f, .ss #tools .wt-gl-sc, .ss #tools .wt-gl-card > .wt-gl-l, .ss #tools .wt-gl-kc { display: none; }
+  .ss #tools .wt-gl-ns { display: flex; align-items: center; column-gap: 3cqi; margin: 0; padding: 2.4cqi 3cqi; border: 1.5px dashed var(--line-2); border-radius: 12px; }
+  .ss #tools .wt-gl-k { padding: 0; font-family: var(--font-geist-mono), "Geist Mono", ui-monospace, monospace; font-size: 13px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--wt-mute); }
+  .ss #tools .wt-gl-card { display: block; margin: 0; padding: 0; border: 0; }
+  .ss #tools .wt-gl-card > .wt-hh { margin: 0; }
+  .ss #tools .wt-done .wt-side-s { display: none; }
   .ss #tools .wt-done { grid-template-columns: auto auto; justify-content: start; align-items: center; column-gap: 3cqi; padding: 2.4cqi 3cqi; border-radius: 12px; background: none; }
   .ss #tools .wt-done-n { font-size: 14px; }
   .ss #tools .wt-hh-in { gap: 2cqi; padding: 4px 4px 4px 3.2cqi; font-size: 14px; }
@@ -632,7 +730,8 @@
   /* An open table on a phone: the card's full width, over the headline too (which dims with the room); the ring an
      ellipse that fits the card; the top table stands upright, four names either side. */
   .ss #tools .wt-sv > .wt-open { grid-row: 1 / 3; --wt-orx: 31cqi; --wt-ory: 39cqi; --wt-oc: clamp(32px, 6cqi, 40px); --wt-od: 30cqi; --wt-olw: max(90px, 16cqi); --wt-olh: max(178px, 36cqi); --wt-ogap: 8px; }
-  .ss #tools .wt-sv[data-open] > .wt-head { opacity: 0.18; }
+  .ss #tools .wt-sv[data-open] > .wt-head, .ss #tools .wt-sv[data-open] > .wt-work { opacity: 0.18; }
+  .ss #tools .wt-sv[data-open] > .wt-work { transform: scale(0.98); }
   .ss #tools .wt-open-table[data-shape="long"] { margin: 0; }
   .ss #tools .wt-open-name { font-size: clamp(20px, 4.4cqi, 28px); }
   .ss #tools .wt-open-table[data-shape="long"] .wt-open-name { font-size: clamp(15px, 2.8cqi, 20px); }
@@ -661,7 +760,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ss #tools .wt-row, .ss #tools .wt-t-o, .ss #tools .wt-tab, .ss #tools .wt-tab-i, .ss #tools .fb-cap, .ss #tools .wt-top-bar { transition: none; }
+  .ss #tools .wt-row, .ss #tools .wt-t-o, .ss #tools .wt-tab, .ss #tools .wt-tab-i, .ss #tools .fb-cap, .ss #tools .wt-top-bar, .ss #tools .wt-gl-ft, .ss #tools .wt-gl-r, .ss #tools .wt-seat { transition: none; }
   .ss #tools .fb .fb-ring, .ss #tools .fb .fb-track { animation: none; }
 }
 
