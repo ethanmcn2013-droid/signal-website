@@ -1503,9 +1503,9 @@ export function WeddingTools() {
           land.push({ c, to: s.seatSpot("rowan", b, n) });
         });
         land.push({ c: sa, to: s.seatSpot("rowan", to, n) });
-        // Carried round the ring (bowed out a little, over the others), the chip trailing the pointer by 50ms.
+        // Carried round the ring, bowed out past the others (50px, a chip and a little more), the chip trailing the pointer by 50ms.
         await k.at(800);
-        const path = s.ringPath(from, to, n, 30);
+        const path = s.ringPath(from, to, n, 50);
         const p0 = s.seatSpot("rowan", from, n);
         const p1 = s.seatSpot("rowan", to, n);
         const lean = 2 * Math.sign(p1.x - p0.x || 1);
