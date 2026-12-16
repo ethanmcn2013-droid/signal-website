@@ -69,7 +69,7 @@ export function VenueMap({ onJoin }: { onJoin?: () => void }) {
   const [hover, setHover] = useState<string | null>(null);
   const [rowReach, setRowReach] = useState<Lit | null>(null);
   const [pickReach, setPickReach] = useState<Lit | null>(null);
-  const live = useRef<{ replay: (st: Lit) => void } | null>(null);
+  const live = useRef<{ replay: (st: Lit) => void; again: () => void } | null>(null);
 
   // ---------- the sequence ----------
   useEffect(() => {
@@ -172,7 +172,13 @@ export function VenueMap({ onJoin }: { onJoin?: () => void }) {
       map.play(st);
       at(st === 2 ? BEAT.ukSpan + 700 : 1000, () => map.calm());
     };
-    live.current = { replay };
+    /** The whole sequence again, from Limerick alone: the Play button. Plays under reduced motion too: the visitor asked. */
+    const again = () => {
+      if (state === "playing") return;
+      prime();
+      raf = requestAnimationFrame(() => (raf = requestAnimationFrame(play)));
+    };
+    live.current = { replay, again };
 
     const r = el.getBoundingClientRect();
     if (m.rest || m.reduced || (r.top < window.innerHeight && r.bottom > 0)) {
@@ -307,9 +313,17 @@ export function VenueMap({ onJoin }: { onJoin?: () => void }) {
           </div>
 
           <figure className="rc-fig">
-            <p className="rc-cap" aria-hidden="true">
-              {cap}
-            </p>
+            <div className="rc-caprow">
+              <p className="rc-cap" aria-hidden="true">
+                {cap}
+              </p>
+              <button type="button" className="rc-play" onClick={() => live.current?.again()} aria-label="Play the venue map from Limerick">
+                <svg viewBox="0 0 12 12" aria-hidden="true" focusable="false">
+                  <path d="M3.5 2.2v7.6L9.6 6z" />
+                </svg>
+                Play
+              </button>
+            </div>
             <div className="rc-mapbox">
               <TileMap className="rc-map" label={MAP_LABEL} pick={area} reach={reach} homeTag="Limerick · 24" onPick={choose} onHover={setHover} idBase="rc-sq" />
               <MapKey className="rc-mapkey" />

@@ -22,7 +22,7 @@
 .ss .fs-box { position: relative; }
 .ss .fs-ic { position: absolute; left: 16px; top: 50%; width: 16px; height: 16px; transform: translateY(-50%); fill: none; stroke: var(--fs-fg3); stroke-width: 1.4; pointer-events: none; }
 .ss .fs-ic .fs-ic-on { fill: var(--fs-acc); stroke: var(--fs-acc); }
-.ss .fs-in {
+.ss .fs .fs-in {
   box-sizing: border-box;
   width: 100%;
   height: 48px;
@@ -35,11 +35,11 @@
   font-size: 16px;
   transition: border-color var(--m-hover) var(--m-ease), box-shadow var(--m-hover) var(--m-ease);
 }
-.ss .fs-in::placeholder { color: var(--fs-fg3); opacity: 1; }
+.ss .fs .fs-in::placeholder { color: var(--fs-fg3); opacity: 1; }
 @media (hover: hover) and (pointer: fine) {
-  .ss .fs-in:hover { border-color: var(--fs-line2); }
+  .ss .fs .fs-in:hover { border-color: var(--fs-line2); }
 }
-.ss .fs-in:focus { outline: none; border-color: var(--fs-acc); box-shadow: 0 0 0 3px color-mix(in srgb, var(--fs-acc) 26%, transparent); }
+.ss .fs .fs-in:focus { outline: none; border-color: var(--fs-acc); box-shadow: 0 0 0 3px color-mix(in srgb, var(--fs-acc) 26%, transparent); }
 
 .ss .fs .fs-list {
   position: absolute;

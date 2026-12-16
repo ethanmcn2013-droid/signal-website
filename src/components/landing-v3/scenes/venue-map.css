@@ -77,6 +77,7 @@
 /* The close: all three bars to the same 4px grey, before Limerick's goes back to indigo. */
 .ss #reach.rc-closing .rc-st:first-child .rc-row::before { left: 0; width: 4px; background: var(--dk-rule2); }
 .ss #reach.rc-closing .rc-st:first-child .rc-lab { color: var(--dk-fg3); }
+.ss #reach.rc-playing.rc-closing .rc-st .rc-line { color: var(--dk-fg); }
 /* Primed, out of view: Limerick waits small, the rest of the map as outlines (tile-map.css). */
 .ss #reach.rc-prime .d-mt.is-home > b { opacity: 0; transform: scale(0.6); }
 .ss #reach.rc-prime .d-mt.is-home { outline-color: transparent; }
@@ -103,6 +104,33 @@
   white-space: nowrap;
   color: var(--dk-fg2);
 }
+.ss #reach .rc-caprow { display: flex; align-items: center; justify-content: space-between; gap: 16px; align-self: stretch; min-height: 32px; }
+.ss #reach .rc-play {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 12px 0 10px;
+  border: 1px solid var(--dk-rule);
+  border-radius: 999px;
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--dk-fg2);
+  cursor: pointer;
+  transition: color var(--m-hover) var(--m-ease), border-color var(--m-hover) var(--m-ease), transform var(--m-press) var(--m-ease), opacity var(--m-hover) var(--m-ease);
+}
+.ss #reach .rc-play::after { content: ""; position: absolute; inset: -6px; }
+.ss #reach .rc-play { position: relative; }
+.ss #reach .rc-play svg { width: 10px; height: 10px; fill: currentColor; }
+@media (hover: hover) and (pointer: fine) {
+  .ss #reach .rc-play:hover { color: var(--dk-fg); border-color: var(--dk-rule2); }
+}
+.ss #reach .rc-play:active { transform: scale(0.96); }
+.ss #reach .rc-play:focus-visible { outline: 2px solid var(--dk-acc); outline-offset: 2px; }
+/* While it plays there is nothing to press. */
+.ss #reach:is(.rc-prime, .rc-playing) .rc-play { opacity: 0; pointer-events: none; }
 .ss #reach .rc-mapbox { display: flex; flex-direction: column; align-items: flex-end; margin-top: 18px; }
 /* The map fits the screen with its caption and key: the pitch follows the height, 30px at 1080 tall. */
 .ss #reach .rc-map { --p: clamp(18px, calc((100svh - 300px) / 26), 30px); --r: 4px; }
@@ -125,9 +153,36 @@
   }
   .ss #reach .rc-head { font-size: 40px; }
   .ss #reach .rc-fig { margin-top: 48px; padding-left: 0; align-items: center; }
-  .ss #reach .rc-mapbox { padding-left: 112px; margin-right: 0; }
+  .ss #reach .rc-caprow { display: flex; align-items: center; justify-content: space-between; gap: 16px; align-self: stretch; min-height: 32px; }
+.ss #reach .rc-play {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 12px 0 10px;
+  border: 1px solid var(--dk-rule);
+  border-radius: 999px;
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--dk-fg2);
+  cursor: pointer;
+  transition: color var(--m-hover) var(--m-ease), border-color var(--m-hover) var(--m-ease), transform var(--m-press) var(--m-ease), opacity var(--m-hover) var(--m-ease);
+}
+.ss #reach .rc-play::after { content: ""; position: absolute; inset: -6px; }
+.ss #reach .rc-play { position: relative; }
+.ss #reach .rc-play svg { width: 10px; height: 10px; fill: currentColor; }
+@media (hover: hover) and (pointer: fine) {
+  .ss #reach .rc-play:hover { color: var(--dk-fg); border-color: var(--dk-rule2); }
+}
+.ss #reach .rc-play:active { transform: scale(0.96); }
+.ss #reach .rc-play:focus-visible { outline: 2px solid var(--dk-acc); outline-offset: 2px; }
+/* While it plays there is nothing to press. */
+.ss #reach:is(.rc-prime, .rc-playing) .rc-play { opacity: 0; pointer-events: none; }
+.ss #reach .rc-mapbox { padding-left: 112px; margin-right: 0; }
   .ss #reach .rc-map { --p: 20px; --r: 4px; }
-  .ss #reach .rc-cap { align-self: center; }
+  .ss #reach .rc-caprow { align-self: center; justify-content: center; }
   .ss #reach .rc-note { margin-top: 32px; }
 }
 @media (max-width: 760px) {
@@ -144,7 +199,34 @@
   .ss #reach .rc-ans-t { font-size: 16px; }
   .ss #reach .rc-join { width: 100%; }
   .ss #reach .rc-fig { margin-top: 40px; }
-  .ss #reach .rc-mapbox { padding-left: 104px; }
+  .ss #reach .rc-caprow { display: flex; align-items: center; justify-content: space-between; gap: 16px; align-self: stretch; min-height: 32px; }
+.ss #reach .rc-play {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 12px 0 10px;
+  border: 1px solid var(--dk-rule);
+  border-radius: 999px;
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--dk-fg2);
+  cursor: pointer;
+  transition: color var(--m-hover) var(--m-ease), border-color var(--m-hover) var(--m-ease), transform var(--m-press) var(--m-ease), opacity var(--m-hover) var(--m-ease);
+}
+.ss #reach .rc-play::after { content: ""; position: absolute; inset: -6px; }
+.ss #reach .rc-play { position: relative; }
+.ss #reach .rc-play svg { width: 10px; height: 10px; fill: currentColor; }
+@media (hover: hover) and (pointer: fine) {
+  .ss #reach .rc-play:hover { color: var(--dk-fg); border-color: var(--dk-rule2); }
+}
+.ss #reach .rc-play:active { transform: scale(0.96); }
+.ss #reach .rc-play:focus-visible { outline: 2px solid var(--dk-acc); outline-offset: 2px; }
+/* While it plays there is nothing to press. */
+.ss #reach:is(.rc-prime, .rc-playing) .rc-play { opacity: 0; pointer-events: none; }
+.ss #reach .rc-mapbox { padding-left: 104px; }
   .ss #reach .rc-map { --p: 14px; --r: 3px; --rc-ring: 1px; }
   .ss #reach .rc-map .rc-tag { font-size: 13px; }
   .ss #reach .rc-mapkey { margin-top: 16px; }

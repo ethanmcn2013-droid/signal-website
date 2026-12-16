@@ -110,6 +110,9 @@
 @keyframes rc-fade {
   from { opacity: 0; }
 }
+/* Mid-wave, a square keeps its outline until it has landed, so a part of the map being lit is never blank. */
+.ss .rc-tiles.w1 .d-mt[data-s="1"],
+.ss .rc-tiles.w2 .d-mt[data-s="2"] { box-shadow: inset 0 0 0 1px var(--dk-rule); }
 /* A softer wave, for the waitlist: each square only glows in, so it glows, not blinks. */
 .ss .rc-tiles.rc-soft.w1 .d-mt[data-s="1"]:not(.is-pick) > b,
 .ss .rc-tiles.rc-soft.w2 .d-mt[data-s="2"]:not(.is-pick) > b { animation: rc-fade var(--m-glow) cubic-bezier(0.33, 0, 0.2, 1) calc(var(--w, 0ms) * var(--m-slow)) backwards; }
