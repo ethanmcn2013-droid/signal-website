@@ -1,5 +1,5 @@
 /**
- * The sample board under the hero: Mara & Finn's wedding at The Orchard, drawn as the app's board (the board
+ * The sample board under the hero: Mara & Finn's wedding at The Orchard (sample-wedding.ts), drawn as the app's board (the board
  * header tidy, round two, December 2026: the top bar's crumbs and progress, the summary line, the view tabs and
  * five equal columns with Done as a full column of its latest work). Hand-placed, not from the canvas port. Keep
  * this file, sample-board.tsx, board-life.ts and their CSS when re-porting.
@@ -7,6 +7,10 @@
  * Invented couples, people and venues only: the repo is public. No React and no styles here, so the unit
  * tests can read it.
  */
+
+import { COUPLE_FIRST, VENUE } from "../sample-wedding";
+
+const [BRIDE, GROOM] = COUPLE_FIRST;
 
 export type LaneKey = "todo" | "doing" | "check" | "wait" | "done";
 export type OpenLane = Exclude<LaneKey, "done">;
@@ -51,9 +55,9 @@ export const CARDS: Readonly<Record<string, Card>> = {
   c2: { title: "Reprint the faded welcome sign", due: { label: "3 days late", kind: "late" }, priority: "high", label: { name: "Venue", tone: "success" }, faces: [["NK", "amber"]] },
   c3: { title: "Hire extra glassware for the drinks reception", due: { label: "1 day late", kind: "late" }, label: { name: "Bar", tone: "neutral" }, faces: [["DQ", "green"]] },
   c4: { title: "Order tonic and the good olives", due: { label: "2 days late", kind: "late" }, label: { name: "Bar", tone: "neutral" }, faces: [["DQ", "green"]], source: { look: "chat", line: "Dara: We are nearly out of tonic" } },
-  c5: { title: "Menu tasting at The Orchard", due: { label: "Today", kind: "today" }, priority: "high", label: { name: "Catering", tone: "warning" }, comments: 4, faces: [["AW", "teal"]], source: { look: "chat", line: "Text: What time is the menu tasting?" } },
+  c5: { title: `Menu tasting at ${VENUE}`, due: { label: "Today", kind: "today" }, priority: "high", label: { name: "Catering", tone: "warning" }, comments: 4, faces: [["AW", "teal"]], source: { look: "chat", line: "Text: What time is the menu tasting?" } },
   c6: { title: "Build the Saturday run-sheet", due: { label: "Tue", kind: "day" }, priority: "normal", label: { name: "Ceremony", tone: "accent" }, comments: 2, faces: [["AW", "teal"]], source: { look: "chat", line: "You: Has anyone started Saturday’s run-sheet?" } },
-  c7: { title: "Approve the seating plan", due: { label: "Tomorrow", kind: "day" }, priority: "high", label: { name: "Ceremony", tone: "accent" }, comments: 3, faces: [["AW", "teal"]], source: { look: "mail", line: "Mara: Re: Re: Re: Final final seating plan" } },
+  c7: { title: "Approve the seating plan", due: { label: "Tomorrow", kind: "day" }, priority: "high", label: { name: "Ceremony", tone: "accent" }, comments: 3, faces: [["AW", "teal"]], source: { look: "mail", line: `${BRIDE}: Re: Re: Re: Final final seating plan` } },
   c8: { title: "Chase the florist deposit", due: { label: "Mon", kind: "day" }, label: { name: "Suppliers", tone: "neutral" }, faces: [["AW", "teal"]], waitingOn: "Fern and Furrow", source: { look: "chat", line: "Aoife: Did anyone pay the florist?" } },
   c9: { title: "Confirm the band’s arrival time", due: { label: "Tue", kind: "day" }, label: { name: "Suppliers", tone: "neutral" }, comments: 1, faces: [["NK", "amber"]], waitingOn: "The Lindens", source: { look: "chat", line: "You: Who’s ringing the band about Saturday?" } },
   c10: { title: "Proof the printed order of service", due: { label: "Thu", kind: "day" }, label: { name: "Ceremony", tone: "accent" }, comments: 1, faces: [["NK", "amber"]] },
@@ -63,7 +67,7 @@ export const CARDS: Readonly<Record<string, Card>> = {
 
 /** Finished work, latest first. `week` marks what was done this week. */
 export const DONE_CARDS: Readonly<Record<string, { title: string; week?: boolean }>> = {
-  d0: { title: "Walk the gardens with Mara and Finn", week: true },
+  d0: { title: `Walk the gardens with ${BRIDE} and ${GROOM}`, week: true },
   d1: { title: "Pay the band deposit", week: true },
   d2: { title: "Send the drinks menu to the couple" },
   d3: { title: "Book the ceremony room" },

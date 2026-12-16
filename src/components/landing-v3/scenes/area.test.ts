@@ -11,7 +11,7 @@ describe("find your square", () => {
     assert.equal(names("KER")[0], "Kerry");
   });
 
-  it("finds a UK postcode area by its letters, or a whole postcode", () => {
+  it("finds a postcode area by its letters, or a whole postcode", () => {
     assert.deepEqual(new Set(names("bt")), new Set(["Antrim", "Armagh", "Down", "Fermanagh", "Londonderry", "Tyrone"]));
     assert.equal(names("CT1 2AB")[0], "Canterbury");
     assert.equal(names("eh")[0], "Edinburgh");
@@ -38,8 +38,8 @@ describe("the answer", () => {
   it("says where the visitor is, from the data", () => {
     assert.equal(answerOf(areaOf("Limerick")!), "Limerick: 24 wedding venues. You are in the first 24.");
     assert.equal(answerOf(areaOf("Kerry")!), "Kerry: 56 wedding venues. Ireland comes next.");
-    assert.equal(answerOf(areaOf("Canterbury")!), `Canterbury: ${areaOf("Canterbury")!.v} wedding venues. You are in the 11,533 after that.`);
-    assert.match(answerOf(areaOf("Antrim")!), /You are in the 11,533 after that\.$/);
+    assert.equal(answerOf(areaOf("Canterbury")!), `Canterbury: ${areaOf("Canterbury")!.v} wedding venues. You are in the 11,150 after that.`);
+    assert.equal(answerOf(areaOf("Antrim")!), "Antrim: 84 wedding venues. Ireland comes next.");
   });
 
   it("reads one venue as one", () => {

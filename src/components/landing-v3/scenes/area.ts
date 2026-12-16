@@ -5,9 +5,9 @@
  * Plans: landing-review/build/06-venue-map.md (section 4) and 08-waitlist.md. No React here, so it is
  * tested like board-life.test.ts (area.test.ts). Three parts:
  *
- *   - lookup: the areas in reach-tiles.ts, searchable by name, by UK postcode area (BT, CT, EH...) and by
+ *   - lookup: the areas in reach-tiles.ts, searchable by name, by postcode area (BT, CT, EH...) and by
  *     the county people say ("Kent" finds Canterbury, Medway, Tunbridge Wells and Dartford);
- *   - words: the answer line, from the data ("Kerry: 56 wedding venues. You are in the next 919.");
+ *   - words: the answer line, from the data ("Kerry: 56 wedding venues. Ireland comes next.");
  *   - the store: one chosen area for the page, kept in sessionStorage (lv3-area) so a reload keeps it.
  *
  * The area stays on the page. The waitlist endpoint takes no area, and this rebuild does not change it.
@@ -17,7 +17,7 @@ import { HOME, REACH, REACH_TILES, stage, type Tile } from "./reach-tiles";
 /** sessionStorage key for the chosen area. */
 export const AREA_KEY = "lv3-area";
 
-/** The UK postcode area(s) each tile stands for. Northern Ireland is all BT. London takes the London districts. */
+/** The postcode area(s) each tile stands for: Britain's areas, and BT for all of Northern Ireland. London takes the London districts. */
 const CODES: Record<string, string[]> = {
   Shetland: ["ZE"], "Orkney and Caithness": ["KW"], "Outer Hebrides": ["HS"], Inverness: ["IV"], Aberdeen: ["AB"],
   Perth: ["PH"], Dundee: ["DD"], Falkirk: ["FK"], Fife: ["KY"], Paisley: ["PA"], Glasgow: ["G"], Lanarkshire: ["ML"],
@@ -39,7 +39,7 @@ const CODES: Record<string, string[]> = {
   Brighton: ["BN"], Plymouth: ["PL"], Torquay: ["TQ"], Bournemouth: ["BH"], Cornwall: ["TR"],
 };
 
-/** The county (or region) people would type, for the UK areas named after a town. */
+/** The county (or region) people would type, for the British areas named after a town. */
 const COUNTIES: Record<string, string[]> = {
   Kent: ["Canterbury", "Medway", "Tunbridge Wells", "Dartford"],
   Surrey: ["Guildford", "Kingston", "Redhill"],
@@ -112,7 +112,7 @@ export function hintOf(a: Area, via: Match["via"] = "name", county?: string): st
   if (a.group !== 2) return a.tile.nation === "NI" ? "BT" : "Ireland";
   if (via === "county" && county) return `${county} · ${a.codes[0]}`;
   if (a.name === "London") return "London";
-  return a.codes[0] ?? "UK";
+  return a.codes[0] ?? "Britain";
 }
 
 /**
@@ -155,10 +155,11 @@ export function venuesOf(v: number) {
 
 /**
  * The answer under the field, from the data, in its three parts: the area, its count, and where it is in
- * the order. Limerick is in the first 24; a Republic county hears that Ireland comes next; the UK after that.
+ * the order. Limerick is in the first 24; any other county on the island of Ireland, Northern Ireland's
+ * included, hears that Ireland comes next; Britain is the 11,150 after that.
  */
 export function answerParts(a: Area): { name: string; count: string; where: string } {
-  const where = a.group === 0 ? `You are in the first ${fmt(REACH.limerick)}.` : a.group === 1 ? "Ireland comes next." : `You are in the ${fmt(REACH.uk)} after that.`;
+  const where = a.group === 0 ? `You are in the first ${fmt(REACH.limerick)}.` : a.group === 1 ? "Ireland comes next." : `You are in the ${fmt(REACH.britain)} after that.`;
   return { name: a.name, count: venuesOf(a.v), where };
 }
 

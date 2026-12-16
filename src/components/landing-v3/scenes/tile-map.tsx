@@ -1,7 +1,7 @@
 "use client";
 /**
  * The market entry deck's tile map (December 2026), for the weddings page: one square per Irish county
- * or UK postcode area, from reach-tiles.ts. Hand-placed, not from the canvas port. Keep this file when
+ * or British postcode area, from reach-tiles.ts. Hand-placed, not from the canvas port. Keep this file when
  * re-porting.
  *
  * Shared by the venue map (section 6, a chart the visitor can use) and the waitlist (section 8, the
@@ -9,12 +9,12 @@
  *
  * A square is <i class="d-mt"><b /></i>: the <i> is the outline, the <b> the ink, its opacity the
  * shade. Limerick is the home square, in indigo, with a ring that stays and a mono tag attached to it.
- * data-lit on the map says how far it is lit: 0 Limerick alone, 1 the Republic of Ireland, 2 the UK as
+ * data-lit on the map says how far it is lit: 0 Limerick alone, 1 the island of Ireland, 2 Britain as
  * well. The rest stay outlines. Scenes light it with mapHandle: a delay per square (--w), then a wave
  * class (w1, w2) that lands each square in turn (tile-map.css), then the new data-lit.
  *
  * `pick` is the visitor's own square (area.ts): indigo, with a ring, wherever it is. `reach` dims every
- * square outside one reach (0 Limerick, 1 the Republic, 2 the UK). An interactive map is one tab stop:
+ * square outside one reach (0 Limerick, 1 the island of Ireland, 2 Britain). An interactive map is one tab stop:
  * a listbox whose options are the squares, arrow keys moving between them, Enter choosing.
  */
 import { memo, useCallback, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type PointerEvent } from "react";
@@ -25,8 +25,8 @@ import "./tile-map.css";
 const slug = (name: string) => name.toLowerCase().replace(/[^a-z]+/g, "-");
 const TILES = REACH_TILES.map((t) => ({ t, s: shade(t.v), st: stage(t), o: order(t), id: slug(t.name) }));
 
-/** The ripple order of the first UK square: everything before it is Ireland. */
-export const FIRST_UK = REACH_TILES.filter((t) => stage(t) < 2).length;
+/** The ripple order of the first British square: everything before it is the island of Ireland. */
+export const FIRST_BRITAIN = REACH_TILES.filter((t) => stage(t) < 2).length;
 
 export type Lit = 0 | 1 | 2;
 

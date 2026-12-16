@@ -1,5 +1,5 @@
 /*
- * Opening 1 March 2027: the waitlist, on ink, form left and map right. Hand-placed, not from the canvas
+ * Opening March 1, 2027: the waitlist, on ink, form left and map right. Hand-placed, not from the canvas
  * port. Plan: landing-review/build/08-waitlist.md. Colours come from the page's ink, its paper and its
  * indigo, mixed: nothing new. The form column is the brightest thing in the section.
  */
@@ -128,7 +128,7 @@
 .ss #waitlist .wl-privacy { margin: 16px 0 0; padding-top: 16px; border-top: 1px solid var(--wl-rule); font-size: 13px; line-height: 1.5; color: color-mix(in srgb, var(--m-on-ink) 70%, transparent); }
 
 /* Joined: the heading becomes the answer, the date sits under it; a line draws, the ring strokes round, the
-   tick draws, the words rise; the map answers with the UK (waitlist-map.tsx). Never a filled blank disc. */
+   tick draws, the words rise; the map answers with Britain (waitlist-map.tsx). Never a filled blank disc. */
 .ss #waitlist .wl-done-h { display: inline-block; animation: wl-rise var(--m-land) var(--m-ease) both; }
 .ss #waitlist .wl-done-h:focus { outline: none; }
 .ss #waitlist .wl-date { margin: 14px 0 0; font-size: 28px; line-height: 1.2; font-weight: 500; letter-spacing: -0.02em; color: var(--wl-fg2); animation: wl-rise var(--m-land) var(--m-ease) calc(80ms * var(--m-slow)) both; }
@@ -159,7 +159,7 @@
    scoped here; the venue map's own shade (tile-map.css) is untouched. */
 .ss #waitlist .wl-side { justify-self: end; display: flex; flex-direction: column; align-items: flex-end; background: transparent; }
 .ss #waitlist .wl-map { --p: 20px; --r: 4px; --rc-cap: 0.55; --rc-line: color-mix(in srgb, var(--m-on-ink) 30%, transparent); margin-left: 96px; }
-/* At rest the UK waits: its outline reads as waiting, and one line says when it lights. */
+/* At rest Britain waits: its outline reads as waiting, and one line says when it lights. */
 .ss #waitlist .wl-wait { align-self: stretch; margin: 16px 0 0; text-align: right; font-size: 13px; line-height: 18px; color: var(--wl-fg2); transition: opacity var(--m-land) var(--m-ease); }
 .ss #waitlist .wl-wait:not([data-on]) { opacity: 0; }
 .ss #waitlist .wl-cap { align-self: stretch; margin: 12px 0 0; max-width: 30ch; margin-left: auto; text-align: right; font-size: 14px; line-height: 1.5; color: var(--wl-fg2); text-wrap: balance; }

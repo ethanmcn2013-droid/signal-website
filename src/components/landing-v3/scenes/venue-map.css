@@ -75,7 +75,7 @@
 .ss #reach.rc-playing .rc-st.is-lit .rc-line { color: var(--dk-fg); }
 .ss #reach.rc-playing .rc-st.is-lit .rc-lab { color: var(--dk-fg); }
 .ss #reach.rc-playing .rc-st.is-lit .rc-row::before { left: -1px; width: 6px; background: var(--dk-fg); }
-/* The close: the 919 and 11,533 bars ease back to 4px grey while Limerick holds its 6px indigo. */
+/* The close: the 1,302 and 11,150 bars ease back to 4px grey while Limerick holds its 6px indigo. */
 .ss #reach.rc-closing .rc-row::before { transition-duration: calc(280ms * var(--m-slow)); transition-timing-function: var(--m-ease); }
 .ss #reach.rc-playing.rc-closing .rc-st .rc-line { color: var(--dk-fg); }
 /* Primed, out of view: Limerick waits small, the rest of the map as outlines (tile-map.css). */
@@ -160,14 +160,14 @@
   transition: opacity var(--m-hover) var(--m-ease);
 }
 .ss #reach .rc-brk > i { display: block; flex: none; border: 1px solid var(--dk-fg3); }
-/* The Republic: under Ireland, from Mayo to Dublin. */
+/* Ireland: under the island, from Mayo to Dublin. */
 .ss #reach .rc-brk-ie { left: 0; top: calc(16 * var(--rc-p) - var(--rc-g) + 6px); width: calc(6 * var(--rc-p) - var(--rc-g)); flex-direction: column; gap: 6px; }
 .ss #reach .rc-brk-ie > i { height: 5px; border-top: 0; }
-/* The UK: down the right of the map, Shetland to Cornwall. */
-.ss #reach .rc-brk-uk { left: calc(var(--cols) * var(--rc-p) - var(--rc-g) + 8px); top: 0; height: calc(var(--rows) * var(--rc-p) - var(--rc-g)); align-items: center; gap: 6px; }
-.ss #reach .rc-brk-uk > i { width: 5px; align-self: stretch; border-left: 0; }
+/* Britain: down the right of the map, Shetland to Cornwall. */
+.ss #reach .rc-brk-britain { left: calc(var(--cols) * var(--rc-p) - var(--rc-g) + 8px); top: 0; height: calc(var(--rows) * var(--rc-p) - var(--rc-g)); align-items: center; gap: 6px; }
+.ss #reach .rc-brk-britain > i { width: 5px; align-self: stretch; border-left: 0; }
 .ss #reach .rc-mapwrap[data-row="1"] .rc-brk-ie,
-.ss #reach .rc-mapwrap[data-row="2"] .rc-brk-uk { opacity: 1; }
+.ss #reach .rc-mapwrap[data-row="2"] .rc-brk-britain { opacity: 1; }
 
 /* The key, its ends the real counts, and Replay beside it once the film has played. */
 .ss #reach .rc-keyrow { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 20px; }
@@ -243,8 +243,8 @@
 @media (max-width: 599px) {
   .ss #reach.rc-playing .rc-cap { display: none; }
   .ss #reach.rc-playing .rc-live { display: block; }
-  /* No room right of the map for a name: the bracket alone marks the UK; the row beside it names it. */
-  .ss #reach .rc-brk-uk { font-size: 0; gap: 0; left: calc(var(--cols) * var(--rc-p) - var(--rc-g) + 6px); }
+  /* No room right of the map for a name: the bracket alone marks Britain; the row beside it names it. */
+  .ss #reach .rc-brk-britain { font-size: 0; gap: 0; left: calc(var(--cols) * var(--rc-p) - var(--rc-g) + 6px); }
 }
 
 /* ---------- The phone's sticky waitlist bar keeps off this section ----------

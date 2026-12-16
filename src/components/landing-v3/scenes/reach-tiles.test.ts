@@ -5,8 +5,9 @@ import { HOME, REACH, REACH_TILES, order, stage } from "./reach-tiles";
 // The figures the page shows and the tiles under them: neither drifts silently (reach-tiles.ts says why).
 describe("the venues we are for", () => {
   it("shows the full counts, which add up", () => {
-    assert.deepEqual(REACH, { limerick: 24, ireland: 919, uk: 11533, all: 12452 });
-    assert.equal(REACH.ireland + REACH.uk, REACH.all);
+    assert.deepEqual(REACH, { limerick: 24, ireland: 1302, britain: 11150, all: 12452 });
+    assert.ok(REACH.limerick <= REACH.ireland);
+    assert.equal(REACH.ireland + REACH.britain, REACH.all);
   });
 
   it("places 10,738 of the 12,452 venues on 137 squares", () => {
@@ -23,9 +24,11 @@ describe("the venues we are for", () => {
     assert.equal(stage(HOME), 0);
   });
 
-  it("ripples through Ireland before the UK, Northern Ireland with the UK", () => {
-    const firstUk = Math.min(...REACH_TILES.filter((t) => stage(t) === 2).map(order));
-    for (const t of REACH_TILES) if (stage(t) === 1) assert.ok(order(t) < firstUk, t.name);
-    for (const t of REACH_TILES) if (t.nation === "NI") assert.equal(stage(t), 2, t.name);
+  it("ripples through the island of Ireland before Britain", () => {
+    const firstBritain = Math.min(...REACH_TILES.filter((t) => stage(t) === 2).map(order));
+    for (const t of REACH_TILES) if (stage(t) === 1) assert.ok(order(t) < firstBritain, t.name);
+    for (const t of REACH_TILES) if (t.nation === "NI") assert.equal(stage(t), 1, t.name);
+    for (const t of REACH_TILES) if (t.nation === "GB") assert.equal(stage(t), 2, t.name);
+    assert.equal(REACH_TILES.filter((t) => stage(t) === 1).length, 31, "25 counties and the six Northern Ireland tiles");
   });
 });

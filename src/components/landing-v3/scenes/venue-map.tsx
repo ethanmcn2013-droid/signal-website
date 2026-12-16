@@ -12,16 +12,16 @@
  *
  *      0   Limerick's square lands (0.6 to 1, 360ms). Its row's bar is already indigo and wide.
  *    120   Its ring goes out once.
- *    480   The 919 row's bar thickens, leading its wave.
- *    600   Ireland lands out from Limerick, 14ms a square; 919 counts up from 24 with it.
- *   1480   The 11,533 row's bar thickens.
- *   1600   The UK lands, over 1100ms on eased delays (1100 * (i / n) ^ 1.3); 11,533 counts up with it.
- *   2900   The 919 and 11,533 bars ease back to 4px grey (280ms) while Limerick holds its 6px indigo;
+ *    480   The 1,302 row's bar thickens, leading its wave.
+ *    600   The island of Ireland lands out from Limerick, 14ms a square; 1,302 counts up from 24 with it.
+ *   1480   The 11,150 row's bar thickens.
+ *   1600   Britain lands, over 1100ms on eased delays (1100 * (i / n) ^ 1.3); 11,150 counts up with it.
+ *   2900   The 1,302 and 11,150 bars ease back to 4px grey (280ms) while Limerick holds its 6px indigo;
  *   3000   Limerick's ring goes out once more; 3400 the Replay control fades in; 3600 rest. The film
  *          ends on the 24, where the headline began.
  *
  * Below 600px the counts sit far above the map, so one live figure in the caption slot ticks with the
- * wave ("Ireland 919", then "The UK 11,533"), and the UK runs 1400ms; the close moves with it.
+ * wave ("Ireland 1,302", then "Britain 11,150"), and Britain runs 1400ms; the close moves with it.
  *
  * That last picture is the rest picture: what the server sends, what reduced motion and ?rest show,
  * and what a sequence cut short (the visitor scrolls away, or the keyboard arrives) jumps to.
@@ -37,8 +37,8 @@ import { answerParts, areaOf, captionOf, setArea, tagOf } from "./area";
 import { FindSquare, useArea } from "./find-your-square";
 import { GRID, REACH, REACH_TILES } from "./reach-tiles";
 import { glideTo } from "./glide";
-import { FIRST_UK, MapKey, mapHandle, TileMap, type Lit } from "./tile-map";
-import { countAt, ieDelay, phoneShift, ukDelay, VM_BEAT as BEAT } from "./venue-map-beat";
+import { FIRST_BRITAIN, MapKey, mapHandle, TileMap, type Lit } from "./tile-map";
+import { countAt, ieDelay, phoneShift, britainDelay, VM_BEAT as BEAT } from "./venue-map-beat";
 import "./venue-map.css";
 
 /** How long a choice dims everything outside its reach (it returns over 480ms, venue-map.css). */
@@ -53,22 +53,22 @@ const fmt = (n: number) => n.toLocaleString("en-IE");
 /** Each stage's land times (ms from the sequence's start) and the venues each square adds. */
 function schedule(map: ReturnType<typeof mapHandle>, span: number) {
   const ie: Array<[number, number]> = [];
-  const uk: Array<[number, number]> = [];
+  const britain: Array<[number, number]> = [];
   const v = new Map(REACH_TILES.map((t) => [t.name, t.v]));
   for (const { o, st, name } of map.tiles) {
     if (st === 1) ie.push([BEAT.ireland + ieDelay(o) + BEAT.count, v.get(name) ?? 0]);
-    if (st === 2) uk.push([BEAT.uk + ukDelay(o - FIRST_UK, span) + BEAT.count, v.get(name) ?? 0]);
+    if (st === 2) britain.push([BEAT.britain + britainDelay(o - FIRST_BRITAIN, span) + BEAT.count, v.get(name) ?? 0]);
   }
-  return { ie, uk };
+  return { ie, britain };
 }
 
 const MAP_LABEL =
-  "Map of wedding venues in Ireland and the UK, one square for each Irish county or UK postcode area, shaded by how many each holds. Limerick is in colour. Use the arrow keys to move between areas and Enter to choose one.";
+  "Map of wedding venues in Ireland and Britain, one square for each Irish county or British postcode area, shaded by how many each holds. Limerick is in colour. Use the arrow keys to move between areas and Enter to choose one.";
 
 const ROWS = [
   { label: "First", n: REACH.limerick, place: "Limerick" },
-  { label: "Next · Limerick included", n: REACH.ireland, place: "Republic of Ireland" },
-  { label: "After that", n: REACH.uk, place: "The UK" },
+  { label: "Next", n: REACH.ireland, place: "Ireland" },
+  { label: "After that", n: REACH.britain, place: "Britain" },
 ] as const;
 
 export function VenueMap({ onJoin }: { onJoin?: () => void }) {
@@ -90,10 +90,10 @@ export function VenueMap({ onJoin }: { onJoin?: () => void }) {
     setSlow(el, m.slow);
     const map = mapHandle(mapEl);
     const narrow = () => window.matchMedia(NARROW).matches;
-    let sched = schedule(map, BEAT.ukSpan);
+    let sched = schedule(map, BEAT.britainSpan);
     const rows = Array.from(el.querySelectorAll<HTMLElement>(".rc-st"));
     const nIe = rows[1]?.querySelector<HTMLElement>(".rc-n");
-    const nUk = rows[2]?.querySelector<HTMLElement>(".rc-n");
+    const nBritain = rows[2]?.querySelector<HTMLElement>(".rc-n");
     const liveFig = el.querySelector<HTMLElement>(".rc-live");
     const mark = (s: string) => el.setAttribute("data-scene", s);
     const timers: number[] = [];
@@ -116,7 +116,7 @@ export function VenueMap({ onJoin }: { onJoin?: () => void }) {
       map.calm();
       map.lit(2);
       if (nIe) nIe.textContent = fmt(REACH.ireland);
-      if (nUk) nUk.textContent = fmt(REACH.uk);
+      if (nBritain) nBritain.textContent = fmt(REACH.britain);
       void el.offsetWidth;
       el.classList.remove("m-still");
       state = "rest";
@@ -127,7 +127,7 @@ export function VenueMap({ onJoin }: { onJoin?: () => void }) {
       map.calm();
       map.lit(0);
       if (nIe) nIe.textContent = fmt(REACH.limerick);
-      if (nUk) nUk.textContent = "0";
+      if (nBritain) nBritain.textContent = "0";
       void el.offsetWidth;
       el.classList.remove("m-still");
       state = "waiting";
@@ -135,7 +135,7 @@ export function VenueMap({ onJoin }: { onJoin?: () => void }) {
     };
     const play = () => {
       clear();
-      const span = narrow() ? BEAT.ukSpanPhone : BEAT.ukSpan;
+      const span = narrow() ? BEAT.britainSpanPhone : BEAT.britainSpan;
       const shift = narrow() ? phoneShift() : 0;
       sched = schedule(map, span);
       state = "playing";
@@ -152,8 +152,8 @@ export function VenueMap({ onJoin }: { onJoin?: () => void }) {
         map.lit(1);
       });
       at(BEAT.bar2, () => rows[2]?.classList.add("is-lit"));
-      at(BEAT.uk, () => {
-        map.wave((o, st) => (st === 2 ? ukDelay(o - FIRST_UK, span) : st === 1 ? ieDelay(o) - (BEAT.uk - BEAT.ireland) : null));
+      at(BEAT.britain, () => {
+        map.wave((o, st) => (st === 2 ? britainDelay(o - FIRST_BRITAIN, span) : st === 1 ? ieDelay(o) - (BEAT.britain - BEAT.ireland) : null));
         map.play(2);
         map.lit(2);
       });
@@ -168,10 +168,10 @@ export function VenueMap({ onJoin }: { onJoin?: () => void }) {
       const tick = () => {
         const ms = (performance.now() - t0) / m.slow;
         const ie = countAt(sched.ie, ms, REACH.limerick, REACH.ireland);
-        const uk = countAt(sched.uk, ms, 0, REACH.uk);
+        const britain = countAt(sched.britain, ms, 0, REACH.britain);
         if (nIe) nIe.textContent = fmt(ie);
-        if (nUk) nUk.textContent = fmt(uk);
-        if (liveFig) liveFig.textContent = ms < BEAT.ireland ? `Limerick ${fmt(REACH.limerick)}` : ms < BEAT.uk ? `Ireland ${fmt(ie)}` : `The UK ${fmt(uk)}`;
+        if (nBritain) nBritain.textContent = fmt(britain);
+        if (liveFig) liveFig.textContent = ms < BEAT.ireland ? `Limerick ${fmt(REACH.limerick)}` : ms < BEAT.britain ? `Ireland ${fmt(ie)}` : `Britain ${fmt(britain)}`;
         raf = ms < BEAT.close + shift ? requestAnimationFrame(tick) : 0;
       };
       raf = requestAnimationFrame(tick);
@@ -183,9 +183,9 @@ export function VenueMap({ onJoin }: { onJoin?: () => void }) {
       if (st === 0) {
         map.wave((o, s) => (s === 0 ? 0 : null));
         map.pulse();
-      } else map.wave((o, s) => (s === st ? (st === 1 ? ieDelay(o) : ukDelay(o - FIRST_UK, narrow() ? BEAT.ukSpanPhone : BEAT.ukSpan)) : null));
+      } else map.wave((o, s) => (s === st ? (st === 1 ? ieDelay(o) : britainDelay(o - FIRST_BRITAIN, narrow() ? BEAT.britainSpanPhone : BEAT.britainSpan)) : null));
       map.play(st);
-      at(st === 2 ? BEAT.ukSpanPhone + 700 : 1000, () => map.calm());
+      at(st === 2 ? BEAT.britainSpanPhone + 700 : 1000, () => map.calm());
     };
     /** The whole sequence again, from Limerick alone: the Play button. Plays under reduced motion too: the visitor asked. */
     const again = () => {
@@ -352,11 +352,11 @@ export function VenueMap({ onJoin }: { onJoin?: () => void }) {
                 <TileMap className="rc-map" label={MAP_LABEL} pick={area} reach={reach} homeTag="Limerick · 24" onPick={choose} onHover={setHover} idBase="rc-sq" />
                 <span className="rc-brk rc-brk-ie" aria-hidden="true">
                   <i />
-                  Republic of Ireland
+                  Ireland
                 </span>
-                <span className="rc-brk rc-brk-uk" aria-hidden="true">
+                <span className="rc-brk rc-brk-britain" aria-hidden="true">
                   <i />
-                  UK
+                  Britain
                 </span>
                 <div className="rc-keyrow">
                   <button type="button" className="rc-replay" onClick={() => live.current?.again()} aria-label="Replay the venue map from Limerick">
@@ -371,7 +371,7 @@ export function VenueMap({ onJoin }: { onJoin?: () => void }) {
             </div>
           </figure>
 
-          <p className="rc-note">One square for each Irish county or UK postcode area, shaded by how many wedding venues it holds. Northern Ireland counts with the UK.</p>
+          <p className="rc-note">One square for each Irish county or British postcode area, shaded by how many wedding venues it holds.</p>
         </div>
       </div>
     </section>
