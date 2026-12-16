@@ -10,8 +10,9 @@
  * its working moment once (board-life.ts). It is a working sample: a press on any card, or its circle, ticks it
  * done; it goes to the top of Done and the numbers move; Undo puts it back. Nothing is saved or sent.
  */
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
+import { FilmPointer, createPointer } from "../film/pointer";
 import { readMotion } from "../motion/scene";
 import { CARDS, CARRIES, DONE_SHOWN, FINAL, LANES, START, move, openIds, pulse, titleOf, type Card, type LaneKey, type Lanes } from "./board-data";
 import { EASE_APP, EASE_IO, EASE_OUT, LIFE, beats, boxIn, ghostOf, settled } from "./board-life";
@@ -323,8 +324,20 @@ export function SampleBoard() {
   const timers = useRef<number[]>([]);
   const anims = useRef<Animation[]>([]);
   const ghost = useRef<{ el: HTMLElement; id: string; to: LaneKey; finale: boolean } | null>(null);
-  const ptrPos = useRef({ x: 0, y: 0 });
   const state = useRef({ armed: false, played: false, touched: false, playing: false, dead: false, rest: false, seen: false, whole: true, slow: 1 });
+  // The pointer of whoever is using the board: the film kit's drawn pointer (film/pointer.tsx), with the board's own timings.
+  const ptrEl = useRef<HTMLSpanElement>(null);
+  const pointer = useMemo(
+    () =>
+      createPointer(() => ptrEl.current, {
+        slow: () => state.current.slow,
+        track: (a) => {
+          anims.current.push(a);
+          return a;
+        },
+      }),
+    [],
+  );
   const undoFrom = useRef<Record<string, { lane: LaneKey; index: number }>>({});
   const tickT = useRef<Record<string, number>>({});
   const toastT = useRef(0);
@@ -403,21 +416,8 @@ export function SampleBoard() {
 
   /* ---------- the working moment (board-life.ts) ---------- */
 
-  const ptr = () => $(".bv-ptr");
-  const ptrTo = (x: number, y: number, ms: number, easing = EASE_IO) => {
-    const el = ptr();
-    if (!el) return;
-    const a = ptrPos.current;
-    anims.current.push(
-      el.animate([{ transform: `translate(${a.x}px,${a.y}px)` }, { transform: `translate(${x}px,${y}px)` }], { duration: ms, easing, fill: "forwards" }),
-    );
-    ptrPos.current = { x, y };
-  };
-  const ptrPress = (down: boolean) => {
-    const svg = ptr()?.firstElementChild as HTMLElement | null;
-    if (!svg) return;
-    anims.current.push(svg.animate([{ transform: down ? "scale(1)" : "scale(.88)" }, { transform: down ? "scale(.88)" : "scale(1)" }], { duration: 160, easing: EASE_OUT, fill: "forwards" }));
-  };
+  // The board's press: a little deeper and slower than the kit's, with no ring.
+  const PRESS = { ms: 160, scale: 0.88, easing: EASE_OUT, ring: false } as const;
 
   /** Ends the moment where it stands: whatever is in the air lands, and the board is coherent and still. */
   const stop = useCallback(() => {
@@ -426,7 +426,7 @@ export function SampleBoard() {
     timers.current = [];
     anims.current.forEach((a) => a.cancel());
     anims.current = [];
-    ptr()?.classList.remove("is-on");
+    pointer.hide();
     const g = ghost.current;
     if (g) {
       g.el.remove();
@@ -479,12 +479,9 @@ export function SampleBoard() {
 
     at(LIFE.pointer, () => {
       const lane = $('[data-lane="todo"]');
-      const el = ptr();
-      if (!lane || !el) return;
+      if (!lane || !ptrEl.current) return;
       const b = boxIn(lane, win);
-      ptrPos.current = { x: b.x + b.w * 0.78, y: b.y + b.h * 0.7 };
-      el.style.transform = `translate(${ptrPos.current.x}px,${ptrPos.current.y}px)`;
-      el.classList.add("is-on");
+      pointer.show({ x: b.x + b.w * 0.78, y: b.y + b.h * 0.7 });
     });
 
     CARRIES.forEach((c, i) => {
@@ -496,13 +493,13 @@ export function SampleBoard() {
         const el = cardEl(c.id);
         if (!el) return;
         const box = boxIn(el, win);
-        ptrTo(box.x + Math.min(box.w * 0.56, 150), box.y + 24, LIFE.reach * slow);
+        pointer.moveTo({ x: box.x + Math.min(box.w * 0.56, 150), y: box.y + 24 }, { ms: LIFE.reach, easing: EASE_IO, bow: 0 });
       });
       // pressed: the card lifts off its column, which closes up behind it
       at(b.press, () => {
         const el = cardEl(c.id);
         if (!el) return;
-        ptrPress(true);
+        pointer.press(PRESS);
         const { ghost: g } = ghostOf(el, win);
         ghost.current = { el: g, id: c.id, to: c.to, finale };
         anims.current.push(
@@ -540,21 +537,9 @@ export function SampleBoard() {
             { duration: ms, easing: EASE_IO, fill: "forwards" },
           ),
         );
-        const p = ptrPos.current;
-        const el = ptr();
-        if (el) {
-          anims.current.push(
-            el.animate(
-              [
-                { transform: `translate(${p.x}px,${p.y}px)` },
-                { transform: `translate(${p.x + dx * 0.5}px,${p.y + dy * 0.5 - 10}px)`, offset: 0.5 },
-                { transform: `translate(${p.x + dx}px,${p.y + dy - 2}px)` },
-              ],
-              { duration: ms, easing: EASE_IO, fill: "forwards" },
-            ),
-          );
-          ptrPos.current = { x: p.x + dx, y: p.y + dy - 2 };
-        }
+        // the pointer goes with it, on the card's own arc (its middle 10px above the straight line)
+        const p = pointer.pos;
+        pointer.moveTo({ x: p.x + dx, y: p.y + dy - 2 }, { ms: LIFE.carry[i], easing: EASE_IO, bow: { x: 0, y: -9 } });
       });
       // over its new column: the column lights and opens a place, and the cards below make room
       at(b.slot, () => {
@@ -580,7 +565,7 @@ export function SampleBoard() {
           if (finale) setFinishing({ id: c.id, phase: "card" });
           else setPlaced(c.id);
         });
-        ptrPress(false);
+        pointer.release(PRESS);
         const settle = g.el.animate(
           [
             { transform: `translate(${lift.dx}px,${lift.dy - 2}px) scale(1.02)`, boxShadow: "var(--b-lift)" },
@@ -604,9 +589,9 @@ export function SampleBoard() {
     const fid = CARRIES[CARRIES.length - 1].id;
     at(last + LIFE.complete, () => setFinishing({ id: fid, phase: "tick" }));
     at(last + LIFE.leave, () => {
-      const p = ptrPos.current;
-      ptrTo(p.x + 70, p.y + 120, 900 * slow, EASE_OUT);
-      ptr()?.classList.remove("is-on");
+      const p = pointer.pos;
+      pointer.moveTo({ x: p.x + 70, y: p.y + 120 }, { ms: 900, easing: EASE_OUT, bow: 0 });
+      pointer.hide();
     });
     // and it folds into Done's list
     at(last + LIFE.compact, () => {
@@ -1003,11 +988,7 @@ export function SampleBoard() {
           })}
         </div>
       </div>
-      <span className="bv-ptr" aria-hidden="true">
-        <svg width="22" height="24" viewBox="0 0 22 24" aria-hidden="true" focusable="false">
-          <path d="M4 2.6v16.6l4.3-4.1 2.8 6.4 3.1-1.4-2.8-6.3 6-.4z" />
-        </svg>
-      </span>
+      <FilmPointer ref={ptrEl} className="bv-ptr" />
       <div
         className={`bv-toast${toast.length ? " on" : ""}`}
         onMouseEnter={() => window.clearTimeout(toastT.current)}
