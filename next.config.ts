@@ -367,7 +367,6 @@ const nextConfig: NextConfig = {
         headers: securityHeaders,
       },
       { source: "/landing/:path*", headers: dayThenRevalidate },
-      { source: "/landing/wedding-tour/live/:file(index\\.html|tour\\.js|tour\\.css)", headers: alwaysRevalidate },
       { source: "/favicon.ico", headers: dayThenRevalidate },
       { source: "/icon.svg", headers: dayThenRevalidate },
       { source: "/icon", headers: dayThenRevalidate },
@@ -390,17 +389,6 @@ const nextConfig: NextConfig = {
         source: "/brand/loader.html",
         headers: securityHeaders.map((h) =>
           h.key === "X-Frame-Options" ? { ...h, value: "SAMEORIGIN" } : h,
-        ),
-      },
-      {
-        // The home page frames the live wedding tools tour, same-origin (scenes/wedding-tour.tsx).
-        source: "/landing/wedding-tour/live/index.html",
-        headers: securityHeaders.map((h) =>
-          h.key === "X-Frame-Options"
-            ? { ...h, value: "SAMEORIGIN" }
-            : h.key.startsWith("Content-Security-Policy")
-              ? { ...h, value: h.value.replace("frame-ancestors 'none'", "frame-ancestors 'self'") }
-              : h,
         ),
       },
       {

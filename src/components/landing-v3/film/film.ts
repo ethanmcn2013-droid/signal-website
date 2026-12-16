@@ -119,6 +119,8 @@ export type Beat = {
   chapter?: string;
   /** Exact copy from the section's plan. */
   caption: string;
+  /** A link that follows the caption in the bar (the closing line's "See what it does for the venue."). */
+  link?: CaptionLink;
   /** How long the beat lasts at pace 1, caption included. Clamped up to FILM.minCaption. */
   hold: number;
   /** How long the caption leads the motion. Default "press" (520ms). */
@@ -130,6 +132,9 @@ export type Beat = {
 };
 
 export type Chapter = { key: string; label: string };
+
+/** A link the bar shows after a caption: real, focusable, and read with it. */
+export type CaptionLink = { text: string; href: string };
 
 export type FilmDef = {
   /** Short and unique on the page: the sessionStorage key is `lv3-film-<name>`. */
@@ -163,6 +168,8 @@ export type FilmSnapshot = {
   index: number;
   beat: string | null;
   caption: string;
+  /** The link after the caption, if its beat has one. */
+  link: CaptionLink | null;
   chapter: string | null;
   /** 1 or 2 while playing. */
   pass: number;
@@ -297,14 +304,21 @@ export function createFilm(initial: FilmDef, env: FilmEnv = {}) {
   function makeSnap(): FilmSnapshot {
     const b = index >= 0 ? def.beats[index] : null;
     let caption = "";
-    if (b) caption = b.caption;
-    else if (!autoplay || state === "ended") caption = def.restCaption ?? def.beats[def.beats.length - 1]?.caption ?? "";
-    else caption = def.beats[0]?.caption ?? "";
+    let link: CaptionLink | null = null;
+    if (b) {
+      caption = b.caption;
+      link = b.link ?? null;
+    } else if (!autoplay || state === "ended") {
+      const last = def.beats[def.beats.length - 1];
+      caption = def.restCaption ?? last?.caption ?? "";
+      link = def.restCaption === undefined ? (last?.link ?? null) : null;
+    } else caption = def.beats[0]?.caption ?? "";
     return {
       state,
       index,
       beat: b?.id ?? null,
       caption,
+      link,
       chapter: b?.chapter ?? null,
       pass,
       autoplay,

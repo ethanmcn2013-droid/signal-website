@@ -148,7 +148,7 @@
   .ss #timeline .tl-poster, .ss #timeline .tl-open { transition: none; }
 }
 
-/* A large screen: the window grows past the 1440 column (see wedding-tour.css). */
+/* A large screen: the window grows past the 1440 column. */
 @media (min-width: 1600px) {
   .ss #timeline .dk-canvas { max-width: 1824px; }
 }

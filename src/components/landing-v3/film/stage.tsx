@@ -20,8 +20,9 @@
  * - The scene is aria-hidden and inert (the bar's hidden caption list is its text alternative). Pass
  *   `interactive` where the plan makes a part of it something the visitor uses, and mark that part with
  *   data-film-live so a click on it is its own and not a pause.
- * - A click or tap anywhere else on the frame toggles pause; a 44px badge at the centre shows it for 140ms.
- *   Where the visitor has to press Play (reduced motion, ?rest, a return visit), the badge stays up.
+ * - A click or tap anywhere else on the frame toggles pause; a 44px badge at the centre shows it for 140ms,
+ *   while the film plays or is paused. A stopped picture (reduced motion, ?rest, a return visit, the end)
+ *   has no badge over it: the bar's Play button is the control.
  * - The frame registers as a quiet zone (registry.ts), so the phone's sticky waitlist bar keeps clear of it.
  * - data-film and data-beat are on the frame (use-film.ts) and data-film on the stage, for the harness.
  */
@@ -88,7 +89,10 @@ export function FilmStage({ film: f, children, head, aspect, interactive, classN
   const onClick = (e: MouseEvent<HTMLDivElement>) => {
     const t = e.target as Element | null;
     if (t?.closest?.(LIVE)) return;
+    const was = film.snapshot().state;
     film.toggle();
+    // The badge answers a tap on a film that is playing or paused, never a stopped picture.
+    if (was !== "playing" && was !== "paused") return;
     const b = badgeRef.current;
     if (!b) return;
     b.classList.add("is-flash");

@@ -371,7 +371,7 @@
 }
 
 /* The Play button at rest: in the stage's bottom-right corner, 48px, clear of the grid and the phone. */
-.ss #venues .fs[data-autoplay="false"][data-film="waiting"] .fs-badge { top: auto; left: auto; right: 16px; bottom: 16px; width: 48px; height: 48px; margin: 0; }
+.ss #venues .fs[data-autoplay="false"][data-film="waiting"] .fs-badge { top: auto; left: auto; right: 16px; bottom: 16px; width: 48px; height: 48px; margin: 0; opacity: 1; }
 .ss #venues .fs[data-autoplay="false"][data-film="waiting"] .fs-badge svg { width: 14px; height: 14px; }
 
 /* The register's row, pinned above the couple's phone on a phone (beats 8 to 11): cause and effect on one screen. */
