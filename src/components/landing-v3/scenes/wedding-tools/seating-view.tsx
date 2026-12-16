@@ -25,7 +25,7 @@ export function SeatingView() {
   const top = TABLES[0];
   const households = HOUSEHOLDS.filter((h) => h.table).length;
   return (
-    <div className="wt-v wt-sv" data-view="seating">
+    <div className="wt-v wt-sv" data-view="seating" data-on="0">
       <div className="wt-head">
         <p className="wt-h">
           <span className="wt-n" data-n="seated">

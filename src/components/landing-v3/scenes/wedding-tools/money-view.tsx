@@ -14,7 +14,7 @@ export function MoneyView() {
   const m = money("before", false);
   const d = dinnerFor("before");
   return (
-    <div className="wt-v wt-mv" data-view="money">
+    <div className="wt-v wt-mv" data-view="money" data-on="0">
       <div className="wt-head">
         <p className="wt-h">
           <span className="wt-hw">About</span>{" "}

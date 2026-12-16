@@ -46,7 +46,7 @@ export const CHAPTERS: Array<{ key: ViewKey; label: string }> = [
 export const SCRIPT = [
   { id: "people", chapter: "guests", caption: "Start with the people.", hold: 2400, lead: "none" },
   { id: "reply", chapter: "guests", caption: "Each household replies together, on their own link.", hold: 3200, lead: "type" },
-  { id: "number", chapter: "guests", caption: "One number for the venue.", hold: 3300, lead: 200 },
+  { id: "number", chapter: "guests", caption: "One number for the venue.", hold: 3500, lead: 200 },
   { id: "price", chapter: "money", caption: "The same 80, now with a price.", hold: 3000, lead: 120 },
   { id: "paid", chapter: "money", caption: "Paid, and the budget is already up to date.", hold: 3000, lead: "none" },
   { id: "seat", chapter: "seating", caption: "Now give everyone a seat.", hold: 2800, lead: 120 },
@@ -58,7 +58,7 @@ export const SCRIPT = [
     chapter: "seating",
     caption: "Every couple you book gets this.",
     link: { text: "See what it does for the venue.", href: "#venues" },
-    hold: 2400,
+    hold: 4000,
     lead: "none",
   },
 ] as const satisfies ReadonlyArray<Pick<Beat, "id" | "chapter" | "caption" | "hold" | "lead" | "link">>;
@@ -110,7 +110,8 @@ export const PICS: Pic[] = (() => {
     { seated: true },
     { seatN: 80, tray: false },
     {},
-    {},
+    // The closing line: back on Guests, the headline promise, at 80, with the chip in the bar.
+    { view: "guests" },
   ];
   const out: Pic[] = [];
   let cur = P0;
@@ -178,6 +179,9 @@ function createScene(root: HTMLElement, film: HTMLElement, pointer: Pointer) {
     send: q('[data-btn="send"]'),
     segs: { coming: q('[data-seg="coming"]'), cannot: q('[data-seg="cannot"]'), none: q('[data-seg="none"]') },
     tally: { coming: q('[data-n="coming"]'), cannot: q('[data-n="cannot"]'), none: q('[data-n="none"]') },
+    adults: q('[data-n="adults"]'),
+    waitLynch: q('[data-wait="lynch"]'),
+    waitN: q('[data-n="waiting"]'),
     // Money
     under: q('[data-n="under"]'),
     planned: q('[data-n="planned"]'),
@@ -217,6 +221,8 @@ function createScene(root: HTMLElement, film: HTMLElement, pointer: Pointer) {
     chipFace: q(".wt-chip-face", fly),
     chipDot: q(".wt-chip-dot", fly),
     chipL: q(".wt-chip-l", fly),
+    chipT: q(".wt-chip-t", fly),
+    cap: () => film.querySelector<HTMLElement>(".fb-cap"),
     chipSh: q(".wt-chip-sh", fly),
     ring: q(".wt-ringo", fly),
     ringSvg: q<SVGSVGElement>(".wt-ringo svg", fly),
@@ -224,6 +230,8 @@ function createScene(root: HTMLElement, film: HTMLElement, pointer: Pointer) {
   };
   let cur: Pic = P0;
   let drawn = false;
+  /** Set by prime() when a new pass starts from the finished picture: beat 1 then plays the way back. */
+  let looping = false;
   const phone = () => {
     try {
       return window.matchMedia(PHONE).matches;
@@ -239,6 +247,7 @@ function createScene(root: HTMLElement, film: HTMLElement, pointer: Pointer) {
   };
   const box = (e: Element) => relTo(root, e.getBoundingClientRect());
   const fbox = (e: Element) => relTo(fly, e.getBoundingClientRect());
+  const frel = (r: DOMRect) => relTo(fly, r);
   const fpH = () => parseFloat(getComputedStyle(root).getPropertyValue("--fp-h")) || 20;
   /** The pointer's tip on a control: towards its lower right, so the pointer hangs off it and never covers its words. */
   const tipOn = (e: Element): Pt => {
@@ -313,6 +322,9 @@ function createScene(root: HTMLElement, film: HTMLElement, pointer: Pointer) {
     el.tally.coming.textContent = String(n);
     el.tally.cannot.textContent = String(g.cannot);
     el.tally.none.textContent = String(none);
+    el.adults.textContent = `${g.adults} adults and ${g.children} children`;
+    el.waitLynch.style.display = n >= 80 ? "none" : "";
+    el.waitN.textContent = `${n >= 80 ? 3 : 4} households`;
   };
   const setStatus = (st: Element, r: "coming" | "none") => {
     (st as HTMLElement).dataset.st = r;
@@ -420,6 +432,7 @@ function createScene(root: HTMLElement, film: HTMLElement, pointer: Pointer) {
 
   /** Draw a picture. quiet: at the end of a beat's own motion (no cross-fade). */
   function apply(p: Pic, quiet = false) {
+    looping = false;
     setView(p.view, quiet);
     cur = p;
     // Guests
@@ -439,6 +452,7 @@ function createScene(root: HTMLElement, film: HTMLElement, pointer: Pointer) {
     el.dim.style.opacity = p.sheet ? "1" : "0";
     el.sheet.style.transform = p.sheet ? "none" : "translateY(112%)";
     el.sheet.style.visibility = p.sheet ? "visible" : "hidden";
+    for (const v of Object.values(el.views)) (v.querySelector(".wt-h") as HTMLElement).style.opacity = "";
     // What flies
     el.ring.style.opacity = "0";
     placeChip(p);
@@ -458,11 +472,37 @@ function createScene(root: HTMLElement, film: HTMLElement, pointer: Pointer) {
   /** A colour token, resolved, for an animation's keyframes. */
   const tok = (name: string) => getComputedStyle(root).getPropertyValue(name).trim() || "transparent";
 
+  /** The start of a pass. From the finished picture it is not drawn at once: beat 1 flies the chip home first. */
+  function prime() {
+    if (drawn && cur === PICS[PICS.length - 1]) {
+      looping = true;
+      return;
+    }
+    apply(P0);
+  }
+  const takeLoop = () => {
+    const l = looping;
+    looping = false;
+    return l;
+  };
+  /** The hidden tools go back to their first picture, while Guests is on screen. */
+  const resetHidden = () => {
+    setMoney(false, false);
+    setSeats(false);
+    el.seated.textContent = "76";
+    el.tray.style.opacity = "1";
+    el.done.style.opacity = "0";
+  };
+
   return {
     el,
     fly,
     film,
     apply,
+    prime,
+    takeLoop,
+    resetHidden,
+    phone,
     relayout,
     setView,
     setTally,
@@ -472,6 +512,7 @@ function createScene(root: HTMLElement, film: HTMLElement, pointer: Pointer) {
     ringOff,
     box,
     fbox,
+    frel,
     ptrAt,
     dockPlace,
     onto,
@@ -495,11 +536,34 @@ type AnimFn = (e: Element | null | undefined, kf: Keyframe[], o: AnimOpts) => An
 /** at(ms) waits until ms after the beat's motion began; now() is the last time waited for. Animation delays count from now(). */
 type Kit = { ctx: BeatCtx; A: AnimFn; at: (ms: number) => Promise<void>; now: () => number; s: Scene; ptr: Pointer };
 
-/** The chip's flight: one tracked animation of its transform, sampled, plus its face and its shadow. */
+/**
+ * The chip's flight: one tracked animation of its transform, sampled, plus its face and its shadow.
+ *
+ * One 80 at every instant. Lifting out, the chip starts exactly on the tool's figures (held there for a frame),
+ * fully opaque, and the tool's own figures go at once; they come back only once the chip has cleared them.
+ * Landing, the tool's figures are hidden from the start of the flight and swap in, in the same frame the
+ * chip goes. The pill, its edge, its dot and its shadow are gone by 60% of a flight into a tool, so only the
+ * figures arrive; flying home, they grow back only once the figures are clear of the tool (0.15 to 0.45).
+ */
 const FLY_MS = 560;
-function flight(k: Kit, from: Place, to: Place, o: { at: number; ms?: number; mode: "lift" | "drop" | "hop"; kind?: Kind; settle?: boolean }) {
+type FlightOpts = {
+  from: Place;
+  to: Place;
+  at: number;
+  mode: "lift" | "drop";
+  kind: Kind;
+  /** The tool's own figures: hidden while the chip is on or over them. */
+  glyphs: Element;
+  /** The birth: the headline's figures stay away 300ms and come back over 200ms. */
+  birth?: boolean;
+  /** On a phone, the tool's headline holds at 25% through the flight, so the chip is the only 80. */
+  headline?: Element | null;
+  ms?: number;
+};
+function flight(k: Kit, o: FlightOpts) {
   const { A, s } = k;
   const ms = o.ms ?? FLY_MS;
+  const { from, to } = o;
   const dx = to.x - from.x;
   const dy = to.y - from.y;
   const len = Math.hypot(dx, dy) || 1;
@@ -513,41 +577,63 @@ function flight(k: Kit, from: Place, to: Place, o: { at: number; ms?: number; mo
     ny = -ny;
   }
   const lean = 2 * Math.sign(dx || 1);
+  // Lifting, it rests one frame on the figures before it moves.
+  const hold = o.mode === "lift" ? 17 / ms : 0;
   const N = 36;
   const frames: Keyframe[] = [];
+  if (hold) frames.push({ offset: 0, transform: s.tf(from, 0, 1) });
   for (let i = 0; i <= N; i++) {
-    const t = i / N;
-    const g = GROW(t);
+    const u = i / N;
+    const t = hold + (1 - hold) * u;
+    const g = GROW(u);
     const arc = 4 * g * (1 - g);
     const p: Place = { x: from.x + dx * g + nx * bow * arc, y: from.y + dy * g + ny * bow * arc, s: from.s + (to.s - from.s) * g };
-    const r = t < 0.3 ? lean * (t / 0.3) : t < 0.85 ? lean * (1 - (t - 0.3) / 0.55) : 0;
-    const lift = 1 + 0.07 * Math.sin(Math.PI * t);
-    frames.push({ offset: t, transform: s.tf(p, r, lift) });
+    const r = u < 0.3 ? lean * (u / 0.3) : u < 0.85 ? lean * (1 - (u - 0.3) / 0.55) : 0;
+    const lift = i === 0 || i === N ? 1 : 1 + 0.07 * Math.sin(Math.PI * u);
+    frames.push({ offset: t, transform: s.tf(p, i === 0 || i === N ? 0 : r, lift) });
   }
   A(s.el.chip, frames, { d: ms, delay: o.at, e: "linear" });
-  // The lift's shadow: deepest mid-flight.
+  // The lift's shadow: deepest mid-flight (it sits in the face, so it goes and comes with the pill).
   A(s.el.chipSh, [{ opacity: 0.25 }, { opacity: 1, offset: 0.45 }, { opacity: 0.25 }], { d: ms, delay: o.at, e: "linear" });
-  // Its face: the pill and the dot belong to the chip; on a tool's "80" only the figures (and on a line, the words) remain.
-  const lbl = o.kind === "num";
+  // On a line ("80 for dinner") the words travel too, spaced as the line spaces them by the time they land.
+  const lsTool = (() => {
+    const cs = getComputedStyle(o.glyphs);
+    const fs = parseFloat(cs.fontSize) || 16;
+    const ls = parseFloat(cs.letterSpacing);
+    return `${(Number.isFinite(ls) ? ls / fs : 0).toFixed(4)}em`;
+  })();
+  const lsChip = "-0.02em";
+  const num = o.kind === "num";
+  const cap = s.phone() ? null : s.el.cap();
+  const capW = `${s.chipSize().w + 16}px`;
   if (o.mode === "lift") {
-    A(s.el.chip, [{ opacity: 0 }, { opacity: 1 }], { d: 90, delay: o.at, e: "linear" });
-    A(s.el.chipFace, [{ opacity: 0 }, { opacity: 0, offset: 0.12 }, { opacity: 1, offset: 0.55 }, { opacity: 1 }], { d: ms, delay: o.at, e: "linear" });
-    if (lbl) A(s.el.chipL, [{ opacity: 0 }, { opacity: 0, offset: 0.25 }, { opacity: 1, offset: 0.7 }, { opacity: 1 }], { d: ms, delay: o.at, e: "linear" });
-  } else if (o.mode === "drop") {
-    A(s.el.chipFace, [{ opacity: 1 }, { opacity: 1, offset: 0.18 }, { opacity: 0, offset: 0.62 }, { opacity: 0 }], { d: ms, delay: o.at, e: "linear" });
-    if (lbl) A(s.el.chipL, [{ opacity: 1 }, { opacity: 1, offset: 0.08 }, { opacity: 0, offset: 0.42 }, { opacity: 0 }], { d: ms, delay: o.at, e: "linear" });
-    // It becomes the tool's own figures: the copy goes once it lies exactly on them.
-    A(s.el.chip, [{ opacity: 1 }, { opacity: 0 }], { d: 140, delay: o.at + ms, e: "linear" });
+    A(s.el.chip, [{ opacity: 1 }, { opacity: 1 }], { d: ms, delay: o.at, e: "linear" });
+    A(s.el.chipFace, [{ opacity: 0 }, { opacity: 0, offset: 0.15 }, { opacity: 1, offset: 0.45 }, { opacity: 1 }], { d: ms, delay: o.at, e: "linear" });
+    if (num) A(s.el.chipL, [{ opacity: 0 }, { opacity: 0, offset: 0.15 }, { opacity: 1, offset: 0.45 }, { opacity: 1 }], { d: ms, delay: o.at, e: "linear" });
+    else A(s.el.chipT, [{ letterSpacing: lsTool }, { letterSpacing: lsChip }], { d: ms, delay: o.at, e: CURVE.grow });
+    // The tool's figures: gone at once, back once the chip is clear of them.
+    if (o.birth)
+      A(o.glyphs, [{ opacity: 0 }, { opacity: 0, offset: 300 / 500, easing: CURVE.ease }, { opacity: 1 }], { d: 500, delay: o.at, e: "linear" });
+    else A(o.glyphs, [{ opacity: 0 }, { opacity: 0, offset: 120 / 280, easing: CURVE.ease }, { opacity: 1 }], { d: 280, delay: o.at, e: "linear" });
+    // The caption makes room again, from 300ms before the chip is home, so the chip never lands on its words.
+    if (cap) A(cap, [{ paddingLeft: "0px" }, { paddingLeft: capW }], { d: 280, delay: o.at + ms - 300, e: CURVE.ease });
+    // Set down in the bar: a 260ms settle through 1.02 and 0.995.
+    A(s.el.chip, [1, 1.02, 0.995, 1].map((sc, i) => ({ offset: i / 3, transform: s.tf(to, 0, sc) })), { d: 260, delay: o.at + ms, e: CURVE.ease, fill: "forwards" });
+  } else {
+    // Fully there until touchdown, gone in the frame the tool's figures come back.
+    A(s.el.chip, [{ opacity: 1 }, { opacity: 1, offset: 0.9999 }, { opacity: 0 }], { d: ms, delay: o.at, e: "linear" });
+    A(o.glyphs, [{ opacity: 0 }, { opacity: 0 }], { d: ms, delay: o.at, e: "linear", fill: "backwards" });
+    A(s.el.chipFace, [{ opacity: 1 }, { opacity: 0, offset: 0.6 }, { opacity: 0 }], { d: ms, delay: o.at, e: "linear" });
+    if (num) A(s.el.chipL, [{ opacity: 1 }, { opacity: 0, offset: 0.45 }, { opacity: 0 }], { d: ms, delay: o.at, e: "linear" });
+    else A(s.el.chipT, [{ letterSpacing: lsChip }, { letterSpacing: lsTool }], { d: ms, delay: o.at, e: CURVE.grow });
+    // The caption takes back the chip's place as it leaves.
+    if (cap) A(cap, [{ paddingLeft: capW }, { paddingLeft: "0px" }], { d: 240, delay: o.at, e: CURVE.ease });
   }
-  // Set down: a 260ms settle through 1.02 and 0.995.
-  if (o.settle !== false && o.mode !== "drop") {
-    A(
-      s.el.chip,
-      [1, 1.02, 0.995, 1].map((sc, i) => ({ offset: i / 3, transform: s.tf(to, 0, sc) })),
-      { d: 260, delay: o.at + ms, e: CURVE.ease, fill: "forwards" },
-    );
+  if (o.headline && s.phone()) {
+    const total = ms + 160;
+    A(o.headline, [{ opacity: 1 }, { opacity: 0.25, offset: 120 / total }, { opacity: 0.25, offset: ms / total }, { opacity: 1 }], { d: total, delay: o.at, e: "linear" });
   }
-  return o.at + ms + (o.mode === "drop" ? 140 : o.settle === false ? 0 : 260);
+  return o.at + ms + (o.mode === "drop" ? 0 : 260);
 }
 
 /** The ring: 2px, a pill round the 80, drawn over 220ms, held 1200ms, gone over 200ms. Always the same. */
@@ -555,7 +641,10 @@ const RING_HOLD = 1200;
 function ringRound(k: Kit, target: Element, at: number) {
   const { s, A } = k;
   // Round the figures themselves, not the line box: a pill a little taller than the digits' cap height.
-  const r = s.fbox(target);
+  // The words' own extent (a block line is wider than its words).
+  const range = document.createRange();
+  range.selectNodeContents(target);
+  const r = s.frel(range.getBoundingClientRect());
   const fs = parseFloat(getComputedStyle(target).fontSize) || r.h;
   const padX = Math.max(7, fs * 0.2);
   const h = Math.max(fs * 0.7 + 12, fs * 1.02);
@@ -685,25 +774,48 @@ export function WeddingTools() {
         // setView writes the end opacities; the animations above hold the motion until they finish.
       });
     };
-    const lift = (k: Kit, target: Element, kind: Kind, at: number) => flight(k, k.s.onto(target), k.s.dockPlace(), { at, mode: "lift", kind });
-    const drop = (k: Kit, target: Element, kind: Kind, at: number, shown = 1) => {
-      // On a line, the tool's own words give way as the chip comes in, and are there again the moment it lands:
-      // the chip brings them, never a double image.
-      if (kind === "line")
-        k.A(target, [{ opacity: shown }, { opacity: shown, offset: 0.45 }, { opacity: 0, offset: 0.68 }, { opacity: 0, offset: 0.999 }, { opacity: 1 }], { d: FLY_MS, delay: at, e: "linear" });
-      return flight(k, k.s.dockPlace(), k.s.onto(target), { at, mode: "drop", kind });
-    };
+    /** The tool's own figures for a landing place: the "80" of a headline, or the words "80 for dinner". */
+    const glyphsOf = (target: Element, kind: Kind) => (kind === "num" ? target : target);
+    const headOf = (target: Element) => target.closest(".wt-v")?.querySelector(".wt-h") ?? k0().el.views.seating.querySelector(".wt-h");
+    const k0 = () => S();
+    const lift = (k: Kit, target: Element, kind: Kind, at: number, birth = false) =>
+      flight(k, { from: k.s.onto(target), to: k.s.dockPlace(), at, mode: "lift", kind, glyphs: glyphsOf(target, kind), birth, headline: headOf(target) });
+    const drop = (k: Kit, target: Element, kind: Kind, at: number) =>
+      flight(k, { from: k.s.dockPlace(), to: k.s.onto(target), at, mode: "drop", kind, glyphs: glyphsOf(target, kind), headline: headOf(target) });
 
     const scripts: Array<(k: Kit) => Promise<void>> = [
       // 1. Start with the people: the pointer comes to rest on the Lynches' row, No reply yet.
       async (k) => {
-        const { s } = k;
-        await k.at(520);
+        const { s, A } = k;
+        let o = 0;
+        if (s.takeLoop()) {
+          // A new pass from the finished picture (Guests at 80, the chip in the bar): no hard reset. The chip
+          // flies home into the headline's 80, then the count goes back to 76 at 90ms a step while the
+          // Lynches' row and the tally cross-fade back to the first picture.
+          s.resetHidden();
+          drop(k, s.el.eighty.guests, "num", 0);
+          await k.at(FLY_MS);
+          s.film.dataset.chip = "none";
+          for (let n = 1; n <= 4; n++) {
+            const v = 80 - n;
+            k.ctx.at(FLY_MS + 60 + n * 90, () => {
+              s.el.gN.textContent = String(v);
+              s.setTally(v);
+            });
+          }
+          const st = s.el.lynchSt;
+          A(st, [{ opacity: 1 }, { opacity: 0 }], { d: 140, delay: 60, e: CURVE.in, fill: "none" });
+          k.ctx.at(FLY_MS + 200, () => s.setStatus(st, "none"));
+          A(st, [{ opacity: 0 }, { opacity: 1 }], { d: 140, delay: 200, fill: "none" });
+          A(s.el.views.guests.querySelector(".wt-tally"), [{ opacity: 1 }, { opacity: 0.55, offset: 0.5 }, { opacity: 1 }], { d: 280, delay: 60, e: CURVE.ease, fill: "none" });
+          o = FLY_MS + 60 + 4 * 90 + 240;
+        }
+        await k.at(o + 520);
         const t = s.ptrAt("lynch");
         k.ptr.show({ x: t.x + 70, y: t.y + 150 });
-        await k.at(560);
+        await k.at(o + 560);
         k.ptr.moveTo(t, { ms: 620 });
-        await k.at(1120);
+        await k.at(o + 1120);
         s.el.lynch.classList.add("is-hover");
       },
       // 2. Each household replies together, on their own link: their card rises, all four Coming, Send.
@@ -755,9 +867,9 @@ export function WeddingTools() {
         const target = s.el.eighty.guests;
         await k.at(460);
         ringRound(k, target, 0);
-        await k.at(1500);
-        s.film.dataset.chip = "dock";
-        lift(k, target, "num", 0);
+        // The chip lifts out as the ring goes.
+        await k.at(1880);
+        lift(k, target, "num", 0, true);
       },
       // 4. The same 80, now with a price: into Money; the chip lands on the dinner row, which is priced for it.
       async (k) => {
@@ -767,7 +879,8 @@ export function WeddingTools() {
         const land = 400 + FLY_MS;
         await k.at(400);
         drop(k, s.el.eighty.dinner, "line", 0);
-        await k.at(land);
+        // The row's own words are hidden while the chip comes in: they read 80 by the time it lands.
+        await k.at(460);
         s.el.dinnerN.textContent = "80";
         await k.at(land + 20);
         ringRound(k, s.el.dinnerP, 0);
@@ -876,21 +989,25 @@ export function WeddingTools() {
         s.el.sheet.style.visibility = "visible";
         A(s.el.dim, [{ opacity: 0 }, { opacity: 1 }], { d: 420 });
         A(s.el.sheet, [{ transform: "translateY(112%)" }, { transform: "none" }], { d: 420, e: CURVE.ease });
-        // Its line waits for the chip.
-        A(s.el.sheetLine, [{ opacity: 0 }, { opacity: 0 }], { d: 560, e: "linear" });
+        // Its words arrive 120ms after it; its big line waits for the chip.
+        s.el.sheet.querySelectorAll(":scope > :not([data-eighty])").forEach((e) => A(e, [{ opacity: 0 }, { opacity: 1 }], { d: 240, delay: 120 }));
+        A(s.el.sheetLine, [{ opacity: 0 }, { opacity: 0 }], { d: 560, e: "linear", fill: "none" });
         // The sheet is in place before the chip measures where to land on it.
         await k.at(560);
-        drop(k, s.el.sheetLine, "line", 0, 0);
+        drop(k, s.el.sheetLine, "line", 0);
         await k.at(560 + FLY_MS + 20);
         ringRound(k, s.el.sheetLine, 0);
         // Hold, then home: the chip lifts out of the sheet, the sheet goes down, the room comes back to full brightness.
         await k.at(3120);
         lift(k, s.el.sheetLine, "line", 0);
         A(s.el.sheet, [{ transform: "none" }, { transform: "translateY(112%)" }], { d: 420, delay: 80, e: CURVE.in });
-        A(s.el.dim, [{ opacity: 1 }, { opacity: 0 }], { d: 420, delay: 80, e: CURVE.ease });
+        // The room comes back once the sheet is on its way: 200ms into its slide.
+        A(s.el.dim, [{ opacity: 1 }, { opacity: 0 }], { d: 320, delay: 280, e: CURVE.grow });
       },
-      // 10. The closing line, over the full room: no motion.
-      async () => {},
+      // 10. The closing line: back on Guests at 80, the chip in the bar. It holds 4 seconds.
+      async (k) => {
+        xfade(k, "seating", "guests", 0);
+      },
     ];
 
     return SCRIPT.map((b, i) => ({
@@ -905,7 +1022,7 @@ export function WeddingTools() {
     label: "the wedding tools film",
     beats,
     chapters: CHAPTERS,
-    prime: () => sceneRef.current?.apply(P0),
+    prime: () => sceneRef.current?.prime(),
     onYield: () => ptr.pointer.yield(),
   });
 
@@ -950,7 +1067,7 @@ export function WeddingTools() {
           </p>
         </header>
         <p className="wt-sr">{DESCRIPTION}</p>
-        <div className="wt-film" ref={filmRef} data-chip="none" data-m="window" style={{ "--d": "160ms" } as CSSProperties}>
+        <div className="wt-film" ref={filmRef} data-chip="none">
           <FilmStage film={film} head={head} aspect={1.6} interactive className="wt-fs" frameClassName="wt-frame">
             <div className="wt-sc" ref={rootRef}>
               <div className="wt-strip">
@@ -985,8 +1102,8 @@ export function WeddingTools() {
               </svg>
             </span>
             <span className="wt-chip">
-              <span className="wt-chip-sh" />
               <span className="wt-chip-face">
+                <span className="wt-chip-sh" />
                 <span className="wt-chip-bg" />
                 <i className="wt-chip-dot" />
               </span>

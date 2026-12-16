@@ -5,7 +5,10 @@
  * Markup only, drawn at the film's first picture ("before": the Lynches have not replied). The film
  * (wedding-tools.tsx) changes it through the data-* hooks: [data-n], [data-st], [data-reply], [data-seg].
  */
-import { FINAL, LYNCH, SHOWN, VENUE, VENUE_SEATS, guestCounts, household, names, replyOf, type Reply } from "./tools-data";
+import { FINAL, HOUSEHOLDS, LYNCH, SHOWN, VENUE, VENUE_SEATS, guestCounts, household, names, replyOf, type Reply } from "./tools-data";
+
+/** Households not yet replied before the film's reply, the Lynches first. */
+const WAITING = HOUSEHOLDS.filter((h) => h.reply === "none").sort((a, b) => (a.id === LYNCH ? -1 : b.id === LYNCH ? 1 : 0)).map((h) => h.id);
 
 const WORD: Record<Reply, string> = { coming: "Coming", cannot: "Cannot come", none: "No reply yet" };
 export const replyWord = (r: Reply) => WORD[r];
@@ -28,7 +31,7 @@ export function GuestsView() {
   const lynch = household(LYNCH);
   const pct = (n: number) => `${((n / g.invited) * 100).toFixed(3)}%`;
   return (
-    <div className="wt-v wt-gv" data-view="guests">
+    <div className="wt-v wt-gv" data-view="guests" data-on="1">
       <div className="wt-head">
         <p className="wt-h">
           <span className="wt-n" data-n="guests" data-eighty="guests">
@@ -85,6 +88,21 @@ export function GuestsView() {
             <i className="wt-cap-k" />
             {VENUE} seats {VENUE_SEATS}
           </p>
+          <div className="wt-side-rule" />
+          <p className="wt-side-k">At dinner</p>
+          <p className="wt-side-v" data-n="adults">
+            {g.adults} adults and {g.children} children
+          </p>
+          <p className="wt-side-k">
+            Still to reply <span data-n="waiting">{WAITING.length} households</span>
+          </p>
+          <ul className="wt-wait">
+            {WAITING.map((id) => (
+              <li key={id} data-wait={id}>
+                {household(id).name}
+              </li>
+            ))}
+          </ul>
         </aside>
         {/* The Lynches' own reply, on their link: it rises from their row and folds back into it. */}
         <div className="wt-reply" data-reply="">
