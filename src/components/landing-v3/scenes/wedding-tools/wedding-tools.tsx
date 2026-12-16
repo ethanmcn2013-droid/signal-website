@@ -574,7 +574,8 @@ function createScene(root: HTMLElement, film: HTMLElement, pointer: Pointer) {
     if (d < -Math.PI) d += Math.PI * 2;
     return Array.from({ length: steps + 1 }, (_, i) => {
       const u = i / steps;
-      return onRing(a0 + d * u, out * Math.sin(Math.PI * u));
+      // Out quickly and held out (a lift clear of the ring), back in only as it lands.
+      return onRing(a0 + d * u, out * Math.min(1, 2 * Math.sin(Math.PI * u)));
     });
   };
   /** The table's centre in the scene's pixels (where the pointer and the carried chip are placed). */
@@ -1486,7 +1487,8 @@ export function WeddingTools() {
         k.ptr.show({ x: start.x + 80, y: start.y + 110 });
         await k.at(40);
         k.ptr.moveTo(start, { ms: 520 });
-        // Pressed and lifted: the kit's carry (1.06, the lift shadow); the three slide on to open seat 2.
+        // Pressed and lifted: the kit's carry (1.06, the lift shadow). Ailish, Rían and Tadhg each slide one seat on
+        // into the place Saoirse has just passed (from 980ms, 120ms apart), so seat 2 is open as she arrives.
         await k.at(600);
         k.ptr.press();
         const lift0 = s.tok("--wt-lift-0");
@@ -1494,18 +1496,19 @@ export function WeddingTools() {
         A(pill, [{ transform: "scale(1) rotate(0deg)", boxShadow: lift0 }, { transform: "scale(1.06) rotate(0deg)", boxShadow: lift1 }], { d: 180 });
         const slides: Animation[] = [];
         const land: Array<{ c: HTMLElement; to: ReturnType<typeof s.seatSpot> }> = [];
-        ["Tadhg", "Rían", "Ailish"].forEach((nm, j) => {
+        ["Ailish", "Rían", "Tadhg"].forEach((nm, j) => {
           const c = s.chipOf(nm)!;
           const a = ROWAN_BEFORE.indexOf(nm);
           const b = ROWAN_AFTER.indexOf(nm);
-          const a1 = A(c, s.ringPath(a, b, n, 0, 8).map((p) => ({ transform: s.at(p) })), { d: 260, delay: j * 40, e: CURVE.ease });
+          const a1 = A(c, s.ringPath(a, b, n, 0, 8).map((p) => ({ transform: s.at(p) })), { d: 260, delay: 380 + j * 120, e: CURVE.ease });
           if (a1) slides.push(a1);
           land.push({ c, to: s.seatSpot("rowan", b, n) });
         });
         land.push({ c: sa, to: s.seatSpot("rowan", to, n) });
         // Carried round the ring, bowed out past the others (50px, a chip and a little more), the chip trailing the pointer by 50ms.
-        await k.at(800);
-        const path = s.ringPath(from, to, n, 50);
+        await k.at(780);
+        // On a phone the card is narrow: lifted 12px, so the chip stays inside it.
+        const path = s.ringPath(from, to, n, s.phone() ? 12 : 50);
         const p0 = s.seatSpot("rowan", from, n);
         const p1 = s.seatSpot("rowan", to, n);
         const lean = 2 * Math.sign(p1.x - p0.x || 1);
@@ -1526,7 +1529,7 @@ export function WeddingTools() {
         k.ptr.place(tips[tips.length - 1]);
         s.setCarrying({ anims: [...slides, carry, leanA].filter((a): a is Animation => !!a), land });
         // Set down: the kit's settle through 1.02 and 0.995.
-        await k.at(800 + 750);
+        await k.at(780 + 750);
         s.setCarrying(null);
         k.ptr.release();
         A(
