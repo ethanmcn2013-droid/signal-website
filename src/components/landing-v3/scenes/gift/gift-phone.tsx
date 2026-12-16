@@ -1,26 +1,45 @@
 /**
- * The couple's phone in the gift hand-over: the lock screen and its notification, the page the plan
- * arrives on, and their first plan screen. Hand-placed, not from the canvas port. Keep this file when
- * re-porting.
+ * Act two of the gift: the couple's phone. Hand-placed, not from the canvas port. Keep this file when
+ * re-porting. Plan: landing-review/build/round-3/pr3-gift.md, "Act two: the phone".
  *
- * Markup only. The film (gift-handover.tsx) writes every state on the data-* hooks; styles are in
- * gift-handover.css (.gh-phone), drawn in the same CSS style as the Timeline section's phone. The screen
- * is laid out at phone size, in --pu (one point of a 418-wide phone), with type never under 13px.
+ * The device is drawn in its own points (421 x 880: a 393 x 852 screen in a 14pt band), in the style of the
+ * Timeline's phone, and scaled whole to the height its box gives it (gift-handover.css, .gi-dev): 760 canvas
+ * pixels on the stage, the frame's height from 1080px down. So the screen is a second fixed canvas: every
+ * size on it is an iPhone point, and nothing on it is set under 19pt.
+ *
+ * The screens, bottom to top: the lock screen and its notification (here), the email (gift-email.tsx), the
+ * paper the card grows into, the card's own layer (the couple's GiftCard: small in the email, then opened in
+ * the middle), the welcome screen (gift-welcome.tsx), and the status bar over all of them.
  */
-import { DATE, NAMES, NOTIFICATION, PAGE_HEAD, TODOS, VENUE, daysToGo } from "./gift-data";
+import type { ReactNode } from "react";
+import { GiftCard } from "./gift-card";
+import { GiftEmail } from "./gift-email";
+import { GiftWelcome } from "./gift-welcome";
+import { COUPLE, LOCK_DATE, LOCK_TIME, VENUE } from "./gift-data";
+
+/** The ring-and-dot mark, as the page's header draws it. */
+export function RingDot({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+      <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" strokeWidth="2" />
+      <circle cx="8" cy="8" r="2.87" fill="currentColor" />
+    </svg>
+  );
+}
 
 function Status() {
   return (
-    <div className="gh-status" aria-hidden="true">
-      <span className="gh-st-time">18:40</span>
-      <span className="gh-st-sys">
-        <span className="gh-st-sig">
+    <div className="gi-status" data-status="">
+      <span className="gi-st-time">{LOCK_TIME}</span>
+      <span className="gi-st-sys">
+        <span className="gi-st-sig">
           <i />
           <i />
           <i />
           <i />
         </span>
-        <span className="gh-st-batt">
+        <span className="gi-st-wifi" />
+        <span className="gi-st-batt">
           <i />
         </span>
       </span>
@@ -28,106 +47,77 @@ function Status() {
   );
 }
 
-function Tick() {
+/** The banner: a real iOS notification at the screen's own scale, at most 128pt tall. */
+export function GiftNotification() {
   return (
-    <svg viewBox="0 0 12 12" aria-hidden="true" focusable="false">
-      <path d="M2.4 6.3 4.9 8.7 9.6 3.6" />
-    </svg>
+    <div className="gi-notif" data-notif="">
+      <div className="gi-nt-row">
+        <span className="gi-nt-ic">
+          <RingDot />
+        </span>
+        <span className="gi-nt-app">Signal Studio</span>
+        <span className="gi-nt-now">now</span>
+      </div>
+      <p className="gi-nt-t">A wedding plan from {VENUE}</p>
+      <p className="gi-nt-b">{COUPLE}, it&rsquo;s ready to open.</p>
+    </div>
   );
 }
 
-export function GiftPhone() {
+function LockScreen() {
   return (
-    <div className="gh-phone" data-phone="">
-      <i className="gh-ph-band" />
-      <i className="gh-ph-bezel" />
-      <div className="gh-screen" data-screen="">
-        {/* asleep, then woken by the notification */}
-        <div className="gh-lock" data-layer="lock">
-          <i className="gh-lock-glow" />
-          <div className="gh-lock-clock">
-            <span className="gh-lock-d">Thursday 15 April</span>
-            <span className="gh-lock-t">18:40</span>
-          </div>
-        </div>
-        <div className="gh-notif" data-notif="">
-          <i className="gh-notif-ic" />
-          <span className="gh-notif-x">
-            <span className="gh-notif-k">
-              Signal Studio <span>now</span>
-            </span>
-            <span className="gh-notif-t">{NOTIFICATION}</span>
-          </span>
-        </div>
-        {/* the couple's page: the plan arrives sealed */}
-        <div className="gh-page" data-layer="page">
-          <div className="gh-page-head">
-            <span className="gh-page-k">For {NAMES}</span>
-            <p className="gh-page-h">{PAGE_HEAD}</p>
-          </div>
-          <div className="gh-pslot" data-slot="phone">
-            <i className="gh-pool" data-pool="phone" />
-          </div>
-          <div className="gh-page-foot">
-            <span className="gh-hint" data-hint="">
-              <i />
-              Open it
-            </span>
-            <span className="gh-acts" data-acts="">
-              <span className="gh-pbtn" data-btn="turn">
-                Turn it over
-              </span>
-              <span className="gh-pbtn is-solid" data-btn="start">
-                Start your plan
-              </span>
-            </span>
-          </div>
-        </div>
-        {/* the card's paper, grown to the screen */}
-        <i className="gh-sheet" data-sheet="" />
-        {/* their first plan screen */}
-        <div className="gh-plan" data-layer="plan">
-          <div className="gh-plan-in" data-plan-in="">
-            <span className="gh-plan-k">Your wedding plan</span>
-            <p className="gh-plan-n">{NAMES}</p>
-            <span className="gh-plan-d">{DATE}</span>
-            <p className="gh-plan-c">
-              <b>{daysToGo()}</b> days to go
-            </p>
-            <span className="gh-plan-k">First things</span>
-            <ul className="gh-todo">
-              {TODOS.map((t) => (
-                <li key={t.label} className={t.done ? "is-done" : undefined}>
-                  <i className="gh-todo-b">{t.done ? <Tick /> : null}</i>
-                  <span>{t.label}</span>
-                </li>
-              ))}
-            </ul>
-            <div className="gh-keep">
-              <div className="gh-mslot" data-slot="mini" />
-              <div className="gh-keep-x">
-                <span className="gh-keep-t">Your card</span>
-                <span className="gh-keep-s">From {VENUE}</span>
-                <span className="gh-pbtn is-sm" data-btn="mini-turn">
-                  Turn it over
-                </span>
-              </div>
+    <div className="gi-lock" data-layer="lock">
+      <i className="gi-lock-glow" />
+      <div className="gi-lock-clock" data-lock-clock="">
+        <span className="gi-lock-d">{LOCK_DATE}</span>
+        <span className="gi-lock-t">{LOCK_TIME}</span>
+      </div>
+      <span className="gi-lock-btn is-l">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M9 3h6l-1 5h-4zM10 8h4v12a2 2 0 0 1-4 0z" />
+        </svg>
+      </span>
+      <span className="gi-lock-btn is-r">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M4 8.5A1.5 1.5 0 0 1 5.5 7H8l1.5-2h5L16 7h2.5A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z" />
+          <circle cx="12" cy="13" r="3.4" />
+        </svg>
+      </span>
+      <GiftNotification />
+    </div>
+  );
+}
+
+/** The device and its screens. `live` is the welcome screen's real button, passed through. */
+export function GiftPhone({ live }: { live?: ReactNode }) {
+  return (
+    <div className="gi-phone" data-phone="">
+      <div className="gi-dev">
+        <i className="gi-key is-a" aria-hidden="true" />
+        <i className="gi-key is-b" aria-hidden="true" />
+        <i className="gi-key is-c" aria-hidden="true" />
+        <i className="gi-key is-d" aria-hidden="true" />
+        <i className="gi-band" aria-hidden="true" />
+        <i className="gi-bezel" aria-hidden="true" />
+        <div className="gi-scr" data-screen="lock">
+          <div className="gi-scr-art" aria-hidden="true">
+            <LockScreen />
+            <i className="gi-ground" data-layer="ground" />
+            <GiftEmail />
+            <i className="gi-sheet" data-layer="sheet" />
+            <div className="gi-pcard" data-layer="pcard">
+              <GiftCard />
             </div>
           </div>
-          <span className="gh-frame-line" data-frame="">
-            <svg className="gh-frame-svg" aria-hidden="true" focusable="false">
-              <rect x="0.5" y="0.5" width="100%" height="100%" rx="10" pathLength={1} data-frame-rect="" />
-            </svg>
-            <svg className="gh-lock-g" viewBox="0 0 12 14" aria-hidden="true" focusable="false">
-              <rect x="1.5" y="6" width="9" height="7" rx="1.6" />
-              <path d="M3.6 6V4.2a2.4 2.4 0 0 1 4.8 0V6" />
-            </svg>
-          </span>
+          <GiftWelcome live={live} />
+          <div className="gi-scrim" data-layer="scrim" aria-hidden="true" />
+          <div aria-hidden="true">
+            <Status />
+          </div>
         </div>
-        <Status />
+        <i className="gi-island" aria-hidden="true" />
+        <i className="gi-home" aria-hidden="true" />
       </div>
-      <i className="gh-ph-island" />
-      <i className="gh-ph-home" />
     </div>
   );
 }

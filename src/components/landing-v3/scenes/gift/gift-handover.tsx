@@ -1,30 +1,35 @@
 "use client";
 /**
- * For venues: the gift hand-over. One stage, two sides, one object. Hand-placed, not from the canvas port.
- * Keep this file when re-porting.
+ * For venues: the gift. One stage, two acts, one envelope at a time. Hand-placed, not from the canvas port.
+ * Keep this file when re-porting. Plan: landing-review/build/round-3/pr3-gift.md.
  *
- * Plan: landing-review/build/03-04-gift-handover.md (sections 3 and 4 of the page, merged). The venue's
- * desk is on the left, in a window (gift-desk.tsx); the couple's phone is on the right (gift-phone.tsx).
- * The sealed plan card (gift-card.tsx, ported from the gift prototype) is made on the left, crosses the
- * hand-over line, and is opened on the right. In the last beats the couple start their plan and the
- * venue's register changes on the left, both at full brightness in one frame.
+ * Act one fills the stage: The Orchard's desk (gift-desk.tsx). The coordinator types Mara & Finn's names
+ * and date, the card takes them, the plan is sealed and "Send invite" sends it: the envelope flies off the
+ * canvas. The hand-over: the desk slides away and the couple's phone rises to the centre (gift-phone.tsx).
+ * Act two, on the phone: a notification, an email made like wedding stationery (gift-email.tsx), the seal
+ * lifted, and the card's paper grown into their welcome screen (gift-welcome.tsx). Last, the venue's
+ * register card (gift-register.tsx) slides in beside the phone and shows that they started.
  *
- * The film is the shared kit's (../../film): eleven beats in two chapters, about 28 seconds, played twice
- * and then resting on beat 11's picture. Every beat has a run (its motion, every animation on the film
- * clock through ctx.track, so pause holds it and ?slow stretches it) and a settle (its finished picture,
- * at once). A picture is one Pic; apply() draws it, and a change of picture outside a beat's own motion
- * (a seek, a replay, a return) cross-fades through the panel's ground over 360ms, never a hard cut.
+ * The film is the shared kit's (../../film): nine beats in two chapters, about 27 seconds, played twice and
+ * then resting on the register's picture. Every beat has a run (its motion, every animation on the film
+ * clock through ctx.track, so pause holds it and ?slow stretches it) and a settle (its finished picture, at
+ * once). A picture is one Pic; apply() draws it. A change of picture outside a beat's own motion (a seek, a
+ * replay, a return) cross-fades over 420ms, never a hard cut; a new pass fades the stage out and the desk in.
+ *
+ * Everything is placed in the scene's own pixels: the stage canvas's (1440 x 810) on a desktop, the frame's
+ * from 1080px down. Inside the phone, the card is placed in screen points (393 x 852).
  *
  * For the visitor: a click on the stage pauses (kit), the two chapter buttons seek, and once the film has
- * ended the card on the couple's plan screen turns over with a real button.
+ * ended "See their card" brings the couple's card up over their welcome screen and turns it.
  */
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { CURVE, FilmPointer, FilmStage, useFilm, usePointer, type Beat, type BeatCtx, type Pointer, type Pt } from "../../film";
 import { readMotion } from "../../motion/scene";
-import { GiftCard, cardParts, openIt, sealIt, setCard, turnCard, turnCardReduced, writeCard, sampled, bezier, OPEN, CARD, EASE, TRAVEL, type AnimFn, type CardParts, type Env, type Face } from "./gift-card";
+import { CARD, EASE, TRAVEL, cardParts, openIt, sampled, sealIt, setCard, turnCard, turnCardReduced, writeCard, bezier, OPEN, type AnimFn, type CardParts, type Face } from "./gift-card";
 import { GiftDesk } from "./gift-desk";
 import { GiftPhone } from "./gift-phone";
-import { DATE, NAMES, VENUE, clockText, tally, type YearStage } from "./gift-data";
+import { GiftRegister } from "./gift-register";
+import { COUNTDOWN, COUPLE_EMAIL, DATE, NAMES, VENUE, WEDDING_LONG, clockText, startedLine, tally, typeTimes, type YearStage } from "./gift-data";
 import "./gift-handover.css";
 
 /* ── The film's words: exact copy from the plan ─────────────────────── */
@@ -35,77 +40,71 @@ export const CHAPTERS = [
 ];
 
 export const SCRIPT = [
-  { id: "desk", chapter: "venue", caption: "At the desk, a plan for a new couple.", hold: 2200, lead: "none" },
-  { id: "names", chapter: "venue", caption: "Their names and their date.", hold: 2700, lead: "type" },
-  { id: "seal", chapter: "venue", caption: "Sealed in their names.", hold: 2900, lead: "press" },
-  { id: "hand", chapter: "venue", caption: "Text the link, read out the code, or let them scan it.", hold: 2200, lead: "press" },
-  { id: "cross", chapter: "couple", caption: "Ten seconds at the desk. Then it is theirs.", hold: 2200, lead: 360 },
-  { id: "arrive", chapter: "couple", caption: "It arrives sealed, and waits for them.", hold: 2200, lead: "press" },
-  { id: "open", chapter: "couple", caption: "They open it.", hold: 3000, lead: "press" },
-  { id: "turn", chapter: "couple", caption: "Their card, with a cover of their own.", hold: 3300, lead: "press" },
-  { id: "plan", chapter: "couple", caption: "Inside, their plan is already theirs.", hold: 2300, lead: "press" },
-  { id: "register", chapter: "couple", caption: "And at the venue, the register shows they have started.", hold: 3000, lead: 360 },
-  { id: "private", chapter: "couple", caption: "The venue sees that they started, never what they plan.", hold: 2200, lead: 360 },
+  { id: "desk", chapter: "venue", caption: "At the desk, the day they book.", hold: 2200, lead: "none" },
+  { id: "names", chapter: "venue", caption: "Their names and their date.", hold: 3000, lead: "type" },
+  { id: "seal", chapter: "venue", caption: "Sealed in their names.", hold: 2800, lead: "press" },
+  { id: "send", chapter: "venue", caption: "One tap sends it to them.", hold: 2600, lead: "press" },
+  { id: "arrive", chapter: "couple", caption: "That evening, it arrives.", hold: 2600, lead: 360 },
+  { id: "email", chapter: "couple", caption: "It opens like an invitation.", hold: 3400, lead: "press" },
+  { id: "open", chapter: "couple", caption: "Sealed, until they open it.", hold: 3000, lead: "press" },
+  { id: "welcome", chapter: "couple", caption: "A place of their own.", hold: 3400, lead: 360 },
+  { id: "register", chapter: "couple", caption: "The Orchard sees that they started. Nothing more.", hold: 3600, lead: "press" },
 ] as const satisfies ReadonlyArray<Pick<Beat, "id" | "chapter" | "caption" | "hold" | "lead">>;
 
-/** The whole film in words, for the hidden description: both sides, the register beat included. */
+/** The whole film in words, for the hidden description: both acts and the register. */
 export const DESCRIPTION =
-  `A film of the gift, in two parts. At the venue: at ${VENUE}'s desk, the coordinator types the couple's names, ${NAMES}, and their date, ${DATE}. ` +
-  "A blank card beside the form takes their names as they are typed. They press Make their plan: the card slides into its envelope and an indigo seal presses it shut. " +
-  "Then the year's count goes from 57 left of 80 to 56, and one square on the shelf takes an outline. The form gives way to a message, the code and a code to scan, and the message is copied. A clock in the window shows it took under ten seconds. " +
-  "With the couple: the sealed card crosses to the couple's phone and a notification arrives. They open their page, lift the seal and the card comes out of the envelope. They turn it over to its indigo cover with their names and code, and back. " +
-  "They press Start your plan and the card's paper grows into their first plan screen: their names, their date, a countdown and their first three things to do. " +
-  `At the same moment, back at ${VENUE}, the register row for ${NAMES} changes from Not started to Started today and their square on the shelf fills. ` +
-  "The venue sees that they started, never what they plan.";
+  `A film of the gift, in two acts. At the venue: at ${VENUE}'s desk on the day they book, the coordinator types the couple's names, ${NAMES}, and their wedding date, ${DATE}, and the blank card beside the form takes them as they are typed. ` +
+  `She presses Make their plan: the card slides into its envelope and an indigo seal presses it shut, and the year's count goes from 57 plans left of 80 to 56. Then she presses Send invite, to ${COUPLE_EMAIL}, and the sealed envelope flies away. It took about ten seconds. ` +
+  `With the couple: that evening a notification arrives on their phone, A wedding plan from ${VENUE}. It opens an email made like wedding stationery, with the sealed envelope in it. They press Open your plan, lift the seal, and the card comes out. ` +
+  `Its paper becomes their welcome screen: their names, ${WEDDING_LONG}, ${COUNTDOWN} days to go, and two first steps, Set your budget and Start your timeline. ` +
+  `When they start, ${VENUE}'s register changes from Not started to Started, just now: ${startedLine("started")}. The venue sees that they started, never what they plan.`;
 
-const DESK_CLOCK_STOP = SCRIPT.slice(0, 4).reduce((n, b) => n + b.hold, 0) - 150;
 const leadOf = (l: Beat["lead"]) => (typeof l === "number" ? l : l === "type" ? 360 : l === "none" ? 0 : 520);
 const startOf = (i: number) => SCRIPT.slice(0, i).reduce((n, b) => n + b.hold, 0);
+/** When the send beat's press lands: the desk clock stops there, at about 0:10. */
+const SEND_PRESS = 520;
+const CLOCK_STOP = startOf(3) + leadOf(SCRIPT[3].lead) + SEND_PRESS;
 
 /* ── The picture ─────────────────────────────────────────────────────── */
 
-type Left = "form" | "hand" | "reg";
-type Screen = "asleep" | "woke" | "page" | "plan";
-type CardAt = "desk" | "phone" | "mini";
-type Ptr = null | "names" | "date" | "make" | "copy" | "notif" | "seal" | "turn" | "start";
+type Act = "desk" | "phone";
+type Screen = "lock" | "mail" | "open" | "welcome";
+type PCard = "mail" | "centre" | "gone";
+type Ptr = null | "names" | "date" | "btn";
 type Pic = {
+  act: Act;
   clock: number;
   names: string;
   date: string;
-  left: Left;
+  form: "fields" | "to";
+  btn: "make" | "send" | "sent";
+  /** The desk's envelope: still in its slot, or flown. */
+  dcard: boolean;
+  denv: "off" | "sealed";
   stage: YearStage;
-  reg: "not" | "started";
-  dim: number;
-  cardAt: CardAt;
-  env: Env;
-  face: Face;
   screen: Screen;
   notif: boolean;
-  acts: boolean;
-  frame: boolean;
-  dot: 0 | 1;
-  /** On a phone, the register's row pinned above the couple's phone (beats 8 to 11). */
-  pin: boolean;
+  pcard: PCard;
+  penv: "sealed" | "out";
+  reg: "off" | "not" | "started";
   ptr: Ptr;
 };
 
 const P0: Pic = {
+  act: "desk",
   clock: 0,
   names: "",
   date: "",
-  left: "form",
+  form: "fields",
+  btn: "make",
+  dcard: true,
+  denv: "off",
   stage: "before",
-  reg: "not",
-  dim: 1,
-  cardAt: "desk",
-  env: "off",
-  face: "front",
-  screen: "asleep",
+  screen: "lock",
   notif: false,
-  acts: false,
-  frame: false,
-  dot: 0,
-  pin: false,
+  pcard: "mail",
+  penv: "sealed",
+  reg: "off",
   ptr: null,
 };
 
@@ -113,16 +112,14 @@ const P0: Pic = {
 export const PICS: Pic[] = (() => {
   const steps: Array<Partial<Pic>> = [
     { clock: startOf(1), ptr: "names" },
-    { clock: startOf(2), names: NAMES, date: DATE, ptr: "make" },
-    { clock: startOf(3), env: "sealed", stage: "given" },
-    { clock: DESK_CLOCK_STOP, left: "hand", ptr: "copy" },
-    { dim: 0.55, cardAt: "phone", screen: "woke", notif: true, dot: 1, ptr: null },
-    { screen: "page", notif: false, ptr: "seal" },
-    { env: "out", acts: true, ptr: "turn" },
-    { face: "front", ptr: "start", pin: true },
-    { screen: "plan", cardAt: "mini", ptr: null },
-    { dim: 1, left: "reg", reg: "started", stage: "started", dot: 0 },
-    { frame: true },
+    { clock: startOf(2), names: NAMES, date: DATE, ptr: "btn" },
+    { clock: startOf(3), denv: "sealed", stage: "given", ptr: "btn" },
+    { clock: CLOCK_STOP, form: "to", btn: "sent", dcard: false, ptr: null },
+    { act: "phone", notif: true },
+    { screen: "mail", notif: false },
+    { screen: "open", pcard: "centre", penv: "out" },
+    { screen: "welcome", pcard: "gone" },
+    { reg: "started" },
   ];
   const out: Pic[] = [];
   let cur = P0;
@@ -136,57 +133,58 @@ export const PICS: Pic[] = (() => {
 /* ── The scene: draws pictures and plays beats on the DOM ───────────── */
 
 const GROW_AT = bezier(0.2, 0, 0, 1);
+const EASE_AT = bezier(0.23, 1, 0.32, 1);
+/** The phone's screen, in points. */
+const SCR = { w: 393, h: 852, top: 54, foot: 34 } as const;
+
+type Place = { x: number; y: number; s: number };
 
 function createScene(root: HTMLElement, pointer: Pointer) {
   const q = <T extends Element = HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
   const el = {
-    desk: q(".gh-desk"),
+    desk: q(".gi-desk"),
     clock: q("[data-clock]"),
+    form: q("[data-form]"),
+    fields: q("[data-fields]"),
+    to: q("[data-to]"),
     names: q('[data-field="names"]'),
     date: q('[data-field="date"]'),
-    make: q('[data-btn="make"]'),
-    copy: q('[data-btn="copy"]'),
-    form: q('[data-layer="form"]'),
-    hand: q('[data-layer="hand"]'),
-    reg: q('[data-layer="reg"]'),
-    row: q('[data-row="new"]'),
+    btn: q("[data-btn]"),
+    tick: q(".gi-tick path"),
+    slot: q('[data-slot="desk"]'),
+    pool: q(".gi-pool"),
+    dbox: q(".gi-dcard"),
     fig: q("[data-fig]"),
     sq: q('[data-sq="plan"]'),
-    ring: q('[data-sq="plan"] .gh-ring'),
+    ring: q('[data-sq="plan"] .gi-ring'),
     nStarted: q('[data-n="started"]'),
     nOutlined: q('[data-n="outlined"]'),
-    deskSlot: q('[data-slot="desk"]'),
-    deskPool: q('[data-pool="desk"]'),
-    phoneSlot: q('[data-slot="phone"]'),
-    phonePool: q('[data-pool="phone"]'),
-    miniSlot: q('[data-slot="mini"]'),
-    screen: q("[data-screen]"),
+    phone: q("[data-phone]"),
+    scr: q(".gi-scr"),
     lock: q('[data-layer="lock"]'),
+    lockClock: q("[data-lock-clock]"),
     notif: q("[data-notif]"),
-    page: q('[data-layer="page"]'),
-    hint: q("[data-hint]"),
-    acts: q("[data-acts]"),
-    turnBtn: q('[data-btn="turn"]'),
-    startBtn: q('[data-btn="start"]'),
-    sheet: q("[data-sheet]"),
-    plan: q('[data-layer="plan"]'),
-    planIn: q("[data-plan-in]"),
-    frame: q("[data-frame]"),
-    frameRect: q<SVGRectElement>("[data-frame-rect]"),
-    lockG: q(".gh-lock-g"),
-    status: q(".gh-status"),
-    dot: q(".gh-dot"),
-    bridge: q(".gh-bridge"),
-    cardBox: q(".gc"),
-    miniTurn: q('[data-btn="mini-turn"]'),
-    art: q(".gh-art"),
-    lockClock: q(".gh-lock-clock"),
-    lockGlow: q(".gh-lock-glow"),
-    figN: q(".gh-fig-n"),
-    pin: q(".gh-pin"),
-    pinLabel: q(".gh-n-b"),
+    ground: q('[data-layer="ground"]'),
+    mail: q('[data-layer="mail"]'),
+    mailSlot: q('[data-slot="mail"]'),
+    openBtn: q('[data-btn="open"]'),
+    pcard: q('[data-layer="pcard"]'),
+    pbox: q('[data-layer="pcard"] .gc'),
+    sheet: q('[data-layer="sheet"]'),
+    wel: q('[data-layer="welcome"]'),
+    parts: Array.from(root.querySelectorAll<HTMLElement>('[data-layer="welcome"] [data-part]')),
+    arc: q("[data-ring]"),
+    dot: q("[data-ring-dot]"),
+    count: q("[data-count]"),
+    budget: q('[data-step="budget"]'),
+    scrim: q('[data-layer="scrim"]'),
+    status: q("[data-status]"),
+    reg: q("[data-reg]"),
+    regSq: q("[data-reg-sq]"),
+    touch: q(".gi-touch"),
   };
-  const card: CardParts = cardParts(el.cardBox);
+  const dcard: CardParts = cardParts(el.dbox);
+  const pcard: CardParts = cardParts(el.pbox);
   let cur: Pic = P0;
   let drawn = false;
   /** A new pass from a finished picture: beat 1 fades the old picture out and the desk in, instead of a cut. */
@@ -215,81 +213,75 @@ function createScene(root: HTMLElement, pointer: Pointer) {
     b.forEach((from, e) => {
       const to = ops.get(e) ?? 1;
       if (from === to) return;
-      // Out over 180ms, in over 240ms after it: through the panel's own ground.
+      // Out over 180ms, in over 240ms after it.
       const out = to < from;
       e.animate([{ opacity: from }, { opacity: to }], { duration: (out ? 180 : 240) * slow, delay: out ? 0 : 180 * slow, easing: out ? CURVE.in : CURVE.ease, fill: "backwards" });
     });
   };
 
-  /* Where things are, in the scene's own pixels. */
-  const rel = (r: DOMRect) => {
+  /* Where things are, in the scene's own pixels (the canvas's on a desktop). */
+  const k = () => {
+    const w = root.offsetWidth;
+    return w ? root.getBoundingClientRect().width / w : 1;
+  };
+  const box = (e: Element) => {
+    const s = k();
     const o = root.getBoundingClientRect();
-    return { x: r.left - o.left, y: r.top - o.top, w: r.width, h: r.height };
+    const r = e.getBoundingClientRect();
+    return { x: (r.left - o.left) / s, y: (r.top - o.top) / s, w: r.width / s, h: r.height / s };
   };
-  const box = (e: Element) => rel(e.getBoundingClientRect());
-  type Place = { x: number; y: number; s: number };
-  const placeFor = (at: CardAt): Place => {
-    const slot = at === "desk" ? el.deskSlot : at === "phone" ? el.phoneSlot : el.miniSlot;
-    const b = box(slot);
-    const fill = at === "desk" ? 0.94 : 1;
-    // On their page the envelope opens there: room above it for the flap's lined inside, as it lies back.
-    const top = at === "phone" ? CARD.fd - Math.ceil(CARD.ch * 0.22) : 0;
-    const s = Math.max(0.05, Math.min(b.w / CARD.ew, b.h / (CARD.eh + top)) * fill);
-    return { x: b.x + (b.w - CARD.ew * s) / 2, y: b.y + top * s + (b.h - (CARD.eh + top) * s) / 2, s };
+  /** In the phone's screen points. */
+  const kScr = () => el.scr.getBoundingClientRect().width / SCR.w || 1;
+  const pt = (e: Element) => {
+    const s = kScr();
+    const o = el.scr.getBoundingClientRect();
+    const r = e.getBoundingClientRect();
+    return { x: (r.left - o.left) / s, y: (r.top - o.top) / s, w: r.width / s, h: r.height / s };
   };
-  const tf = (p: Place, r = 0) => {
-    if (!r) return `translate(${p.x.toFixed(2)}px, ${p.y.toFixed(2)}px) scale(${p.s.toFixed(4)})`;
+  const tf = (p: Place, r = 0, lift = 1) => {
+    const s = p.s * lift;
+    const dx = (CARD.ew * (p.s - s)) / 2;
+    const dy = (CARD.eh * (p.s - s)) / 2;
+    if (!r) return `translate(${(p.x + dx).toFixed(2)}px, ${(p.y + dy).toFixed(2)}px) scale(${s.toFixed(4)})`;
     const hw = (CARD.ew * p.s) / 2;
     const hh = (CARD.eh * p.s) / 2;
-    return `translate(${(p.x + hw).toFixed(2)}px, ${(p.y + hh).toFixed(2)}px) rotate(${r.toFixed(3)}deg) translate(${(-hw).toFixed(2)}px, ${(-hh).toFixed(2)}px) scale(${p.s.toFixed(4)})`;
+    return `translate(${(p.x + hw).toFixed(2)}px, ${(p.y + hh).toFixed(2)}px) rotate(${r.toFixed(3)}deg) translate(${(-hw).toFixed(2)}px, ${(-hh).toFixed(2)}px) translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px) scale(${s.toFixed(4)})`;
   };
-  /** A point for the pointer's tip on a control: towards its lower right, so the pointer hangs off it and never covers its words. */
+  /** The desk's envelope in its slot (in the slot's own pixels): 1.35 of its size on the stage. */
+  const deskPlace = (): Place => {
+    const w = el.slot.offsetWidth;
+    const h = el.slot.offsetHeight;
+    const s = Math.max(0.05, Math.min(w / CARD.ew, h / CARD.eh));
+    return { x: (w - CARD.ew * s) / 2, y: (h - CARD.eh * s) / 2, s };
+  };
+  /** The couple's envelope: in the email's slot, or in the middle of the screen, 300pt wide, with room above for the flap. */
+  const phonePlace = (at: PCard): Place => {
+    if (at === "mail") {
+      const b = pt(el.mailSlot);
+      const s = b.h / CARD.eh;
+      return { x: b.x + (b.w - CARD.ew * s) / 2, y: b.y, s };
+    }
+    const s = 300 / CARD.ew;
+    const room = (CARD.fd - Math.ceil(CARD.ch * 0.22)) * s;
+    const hgt = CARD.eh * s + room;
+    return { x: (SCR.w - CARD.ew * s) / 2, y: SCR.top + (SCR.h - SCR.top - SCR.foot - hgt) / 2 + room, s };
+  };
+  /** The card's own rectangle inside its envelope, at a place, in screen points. */
+  const cardRect = (p: Place) => ({ x: p.x + ((CARD.ew - CARD.cw) / 2) * p.s, y: p.y + ((CARD.eh - CARD.ch) / 2) * p.s, w: CARD.cw * p.s, h: CARD.ch * p.s });
+
+  /** A point for the arrow's tip on a control: towards its lower right, so it never covers the words. */
   const tipOn = (e: Element): Pt => {
     const b = box(e);
-    const h = parseFloat(getComputedStyle(root).getPropertyValue("--fp-h")) || 20;
+    const h = parseFloat(getComputedStyle(root).getPropertyValue("--fp-h")) || 22;
     const tip = { x: (h * 4) / 24, y: (h * 3) / 24 };
-    return { x: b.x + b.w - Math.min(9, b.w * 0.1) - tip.x, y: b.y + b.h - Math.min(9, b.h * 0.22) - tip.y };
+    return { x: b.x + b.w - Math.min(14, b.w * 0.12) - tip.x, y: b.y + b.h - Math.min(12, b.h * 0.24) - tip.y };
   };
-  const sealPt = (): Pt => {
-    const p = placeFor(cur.cardAt);
-    const h = parseFloat(getComputedStyle(root).getPropertyValue("--fp-h")) || 20;
-    return { x: p.x + (CARD.ew / 2 + 8) * p.s - (h * 4) / 24, y: p.y + (CARD.fd + 10) * p.s - (h * 3) / 24 };
+  const ptrAt = (key: Exclude<Ptr, null>): Pt => (key === "names" ? tipOn(el.names) : key === "date" ? tipOn(el.date) : tipOn(el.btn));
+  /** Where a finger lands on a control: a little right of its middle. */
+  const fingerOn = (e: Element, fx = 0.62, fy = 0.55): Pt => {
+    const b = box(e);
+    return { x: b.x + b.w * fx, y: b.y + b.h * fy };
   };
-  const ptrAt = (k: Exclude<Ptr, null>): Pt => {
-    switch (k) {
-      case "names":
-        return tipOn(el.names);
-      case "date":
-        return tipOn(el.date);
-      case "make":
-        return tipOn(el.make);
-      case "copy":
-        return tipOn(el.copy);
-      case "notif":
-        return tipOn(el.notif);
-      case "seal":
-        return sealPt();
-      case "turn":
-        return tipOn(el.turnBtn);
-      case "start":
-        return tipOn(el.startBtn);
-    }
-  };
-  const bridgeLen = () => {
-    const b = el.bridge.getBoundingClientRect();
-    const across = b.width >= b.height;
-    return { across, len: (across ? b.width : b.height) - 7 };
-  };
-  const dotTf = (at: 0 | 1) => {
-    const { across, len } = bridgeLen();
-    const d = at ? len : 0;
-    return across ? `translateX(${d}px)` : `translateY(${d}px)`;
-  };
-
-  /** The stacked layout (phones and tablets). */
-  const narrow = () => typeof window !== "undefined" && window.matchMedia("(max-width: 1080px)").matches;
-  /** How far the lock clock steps down for the notification: 58 points of the phone, about 40px. */
-  const clockDrop = () => `translateY(${((el.screen.parentElement?.getBoundingClientRect().width ?? 290) * 58) / 418}px)`;
 
   /* Words and marks. */
   const setField = (f: HTMLElement, v: string, focus = false) => {
@@ -303,70 +295,87 @@ function createScene(root: HTMLElement, pointer: Pointer) {
   const setYear = (stage: YearStage) => {
     const t = tally(stage);
     setFig(stage);
-    el.sq.className = `gh-sq is-${stage === "before" ? "empty" : stage === "given" ? "given" : "started"}`;
+    el.sq.className = `gi-sq is-${stage === "before" ? "empty" : stage === "given" ? "given" : "started"}`;
     el.nStarted.textContent = String(t.started);
     el.nOutlined.textContent = String(t.outlined);
   };
   const setClock = (ms: number) => {
-    el.clock.textContent = clockText(Math.min(ms, DESK_CLOCK_STOP));
+    el.clock.textContent = clockText(Math.min(ms, CLOCK_STOP));
   };
+  /** What the current beat acts on, for the fit check: one element at a time. */
+  const focusOn = (e: Element | null) => {
+    root.querySelectorAll("[data-film-focus]").forEach((x) => x !== e && x.removeAttribute("data-film-focus"));
+    e?.setAttribute("data-film-focus", "");
+  };
+  const FOCUS: Array<() => Element> = [() => el.form, () => el.form, () => el.slot, () => el.btn, () => el.notif, () => el.openBtn, () => el.pcard, () => el.wel, () => el.reg];
 
   /** Draw a picture. quiet: inside a beat's motion (the beat animates the change itself). */
-  function apply(p: Pic, quiet = false) {
+  function apply(p: Pic, quiet = false, focusIndex = -1) {
     cur = p;
     pendingLoop = false;
+    const desk = p.act === "desk";
+    // Act one.
     setClock(p.clock);
     setField(el.names, p.names);
     setField(el.date, p.date);
-    el.copy.classList.remove("is-done");
-    writeCard(card, p.names, p.date);
+    writeCard(dcard, p.names, p.date);
+    writeCard(pcard, NAMES, DATE);
     setYear(p.stage);
-    el.row.dataset.state = p.reg;
-    el.pin.dataset.state = p.reg;
-    el.figN.classList.toggle("is-quiet", p.left === "reg");
-    const pinned = p.pin && narrow();
-    setOp(el.pin, pinned ? 1 : 0, quiet);
-    setOp(el.pinLabel, pinned ? 0 : 1, quiet);
-    setOp(el.desk, p.dim, quiet);
-    setOp(el.form, p.left === "form" ? 1 : 0, quiet);
-    setOp(el.hand, p.left === "hand" ? 1 : 0, quiet);
-    setOp(el.reg, p.left === "reg" ? 1 : 0, quiet);
-    // The card: its envelope, its face, and where it rests.
-    setCard(card, { env: p.env, face: p.face });
-    el.cardBox.style.transform = tf(placeFor(p.cardAt));
-    el.cardBox.dataset.at = p.cardAt;
-    setOp(el.cardBox, 1, quiet);
-    setOp(el.deskPool, p.cardAt === "desk" ? 1 : 0, quiet);
-    setOp(el.phonePool, p.cardAt === "phone" ? 1 : 0, quiet);
-    // The phone.
-    el.screen.dataset.screen = p.screen;
-    setOp(el.lock, p.screen === "asleep" || p.screen === "woke" ? 1 : 0, quiet);
-    el.lock.dataset.awake = p.screen === "asleep" ? "0" : "1";
+    setOp(el.desk, desk ? 1 : 0, quiet);
+    el.desk.style.transform = "";
+    el.form.style.opacity = "";
+    setOp(el.fields, p.form === "fields" ? 1 : 0, quiet);
+    setOp(el.to, p.form === "to" ? 1 : 0, quiet);
+    el.btn.dataset.label = p.btn;
+    el.tick.style.strokeDashoffset = "0";
+    setCard(dcard, { env: p.denv });
+    el.dbox.style.transform = tf(deskPlace());
+    setOp(el.dbox, p.dcard ? 1 : 0, quiet);
+    setOp(el.pool, p.dcard ? 1 : 0, quiet);
+    // Act two.
+    setOp(el.phone, desk ? 0 : 1, quiet);
+    el.phone.style.transform = "";
+    el.scr.dataset.screen = p.screen;
+    el.scr.toggleAttribute("data-notified", p.notif);
+    el.scr.removeAttribute("data-show");
     setOp(el.notif, p.notif ? 1 : 0, quiet);
-    el.notif.style.transform = p.notif ? "none" : "translateY(-24px)";
-    el.screen.dataset.notified = p.notif ? "1" : "0";
-    setOp(el.page, p.screen === "page" ? 1 : 0, quiet);
-    setOp(el.hint, p.acts ? 0 : 1, quiet);
-    setOp(el.acts, p.acts ? 1 : 0, quiet);
-    setOp(el.sheet, p.screen === "plan" ? 1 : 0, quiet);
+    el.notif.style.transform = "";
+    setOp(el.mail, p.screen === "mail" ? 1 : 0, quiet);
+    el.mail.style.transform = "";
+    setOp(el.ground, p.screen === "open" || p.screen === "mail" ? 1 : 0, quiet);
+    setCard(pcard, { env: p.penv });
+    el.pbox.style.transform = tf(phonePlace(p.pcard === "gone" ? "centre" : p.pcard));
+    setOp(el.pcard, (p.screen === "mail" || p.screen === "open") && p.pcard !== "gone" ? 1 : 0, quiet);
+    setOp(el.sheet, p.screen === "welcome" ? 1 : 0, quiet);
     el.sheet.style.clipPath = "";
-    setOp(el.plan, p.screen === "plan" ? 1 : 0, quiet);
-    setOp(el.frame, p.frame ? 1 : 0, quiet);
-    el.frameRect.style.strokeDashoffset = p.frame ? "0" : "1";
-    el.dot.style.transform = dotTf(p.dot);
-    // The pointer.
-    if (p.ptr) pointer.show(ptrAt(p.ptr));
+    setOp(el.wel, p.screen === "welcome" ? 1 : 0, quiet);
+    el.parts.forEach((x) => {
+      x.style.opacity = "";
+      x.style.transform = "";
+    });
+    el.arc.style.strokeDashoffset = "0";
+    el.count.textContent = String(COUNTDOWN);
+    setOp(el.scrim, 0, true);
+    // The register.
+    setOp(el.reg, p.reg === "off" ? 0 : 1, quiet);
+    el.reg.style.transform = "";
+    el.reg.dataset.state = p.reg === "started" ? "started" : "not";
+    el.regSq.style.cssText = "";
+    // The pointer and the finger.
+    el.touch.style.opacity = "0";
+    if (p.ptr && desk) pointer.show(ptrAt(p.ptr));
     else pointer.hide();
+    if (focusIndex >= 0) focusOn(FOCUS[focusIndex]());
     drawn = true;
   }
 
-  /** Lay the picture out again after a resize: the card and the pointer follow their places. */
+  /** Lay the picture out again after a resize: the cards and the pointer follow their places. */
   function relayout() {
     if (!drawn) return;
-    el.cardBox.style.transform = tf(placeFor(cur.cardAt));
-    el.dot.style.transform = dotTf(cur.dot);
-    writeCard(card, cur.names, cur.date);
-    if (cur.ptr) pointer.place(ptrAt(cur.ptr));
+    el.dbox.style.transform = tf(deskPlace());
+    if (cur.pcard !== "gone" || root.querySelector(".gi-scr[data-show]")) el.pbox.style.transform = tf(phonePlace(cur.pcard === "gone" ? "centre" : cur.pcard));
+    writeCard(dcard, cur.names, cur.date);
+    if (cur.ptr && cur.act === "desk") pointer.place(ptrAt(cur.ptr));
   }
 
   /** A colour token, resolved, for an animation's keyframes. */
@@ -378,45 +387,82 @@ function createScene(root: HTMLElement, pointer: Pointer) {
       pendingLoop = true;
       return;
     }
-    apply(P0);
+    apply(P0, false, 0);
   }
 
-  return { el, card, tok, narrow, clockDrop, apply, prime, takeLoop: () => { const v = pendingLoop; pendingLoop = false; return v; }, relayout, placeFor, tf, ptrAt, dotTf, setField, setClock, setYear, setFig, box, bridgeLen, get cur() { return cur; }, set cur(p: Pic) { cur = p; } };
+  return {
+    el,
+    dcard,
+    pcard,
+    tok,
+    apply,
+    prime,
+    takeLoop: () => {
+      const v = pendingLoop;
+      pendingLoop = false;
+      return v;
+    },
+    relayout,
+    deskPlace,
+    phonePlace,
+    cardRect,
+    tf,
+    ptrAt,
+    fingerOn,
+    setField,
+    setClock,
+    setYear,
+    setFig,
+    focusOn,
+    FOCUS,
+    box,
+    pt,
+    get cur() {
+      return cur;
+    },
+    set cur(p: Pic) {
+      cur = p;
+    },
+  };
 }
 type Scene = ReturnType<typeof createScene>;
 
 /* ── One beat's motion: animations on the film clock, cleared when they land ── */
 
-type Kit = { ctx: BeatCtx; A: AnimFn; at: (ms: number) => Promise<void>; s: Scene; ptr: Pointer; loop?: boolean };
+type Hand = { show: (p: Pt) => void; tap: (at: number) => void; hide: (at?: number) => void };
+type Kit = { ctx: BeatCtx; A: AnimFn; at: (ms: number) => Promise<void>; s: Scene; ptr: Pointer; hand: Hand; loop?: boolean };
 
 function curveOf(e?: string) {
   return e === "travel" ? TRAVEL : !e || e === "ease" ? EASE : e;
+}
+
+/* ── TEMPORARY (PR 3, phase 1): stands in for FilmCanvas (film/canvas.tsx, PR 2) until it merges. Remove. ── */
+function TempCanvas({ children }: { children: ReactNode }) {
+  return (
+    <div className="gi-tmp">
+      <div className="gi-tmp-in">{children}</div>
+    </div>
+  );
 }
 
 /* ── The section ────────────────────────────────────────────────────── */
 
 export function GiftHandover() {
   const rootRef = useRef<HTMLDivElement>(null);
-  const headRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<Scene | null>(null);
   const trackRef = useRef<(a: Animation) => Animation>((a) => a);
   const { ref: ptrRef, pointer: ptrCtl } = usePointer({ track: (a) => trackRef.current(a) });
   const ptr = useMemo(() => ({ pointer: ptrCtl }), [ptrCtl]);
-  const [head, setHead] = useState("200px");
-  const [face, setFace] = useState<Face>("front");
-  const liveRef = useRef<HTMLButtonElement>(null);
-  const placeLiveRef = useRef<() => void>(() => {});
+  const [shown, setShown] = useState(false);
+  const showAnims = useRef<Animation[]>([]);
 
   // The scene is made before the film mounts (layout effects run before the film's effect).
   useLayoutEffect(() => {
     const root = rootRef.current;
     if (!root) return;
     sceneRef.current = createScene(root, ptr.pointer);
-    if (readMotion().reduced) root.querySelector(".gc")?.classList.add("is-still");
-    const ro = new ResizeObserver(() => {
-      sceneRef.current?.relayout();
-      placeLiveRef.current();
-    });
+    if (readMotion().reduced) root.querySelectorAll(".gc").forEach((g) => g.classList.add("is-still"));
+    const ro = new ResizeObserver(() => sceneRef.current?.relayout());
     ro.observe(root);
     document.fonts?.ready.then(() => sceneRef.current?.relayout()).catch(() => {});
     return () => {
@@ -433,28 +479,13 @@ export function GiftHandover() {
     const page = frame?.closest<HTMLElement>(".ss");
     if (!frame || !page || typeof IntersectionObserver === "undefined") return;
     const io = new IntersectionObserver((entries) => {
-      for (const e of entries) page.toggleAttribute("data-gh-quiet", e.isIntersecting);
+      for (const e of entries) page.toggleAttribute("data-gi-quiet", e.isIntersecting);
     });
     io.observe(frame);
     return () => {
       io.disconnect();
-      page.removeAttribute("data-gh-quiet");
+      page.removeAttribute("data-gi-quiet");
     };
-  }, []);
-
-  // The head block's height goes into the stage's height budget.
-  useEffect(() => {
-    const h = headRef.current;
-    if (!h) return;
-    // From the head's top to the stage's top: the head block and the gap under it.
-    const ro = new ResizeObserver(() => {
-      const fs = h.parentElement?.querySelector(".gh-fs");
-      const top = h.getBoundingClientRect().top;
-      const gap = fs ? fs.getBoundingClientRect().top - top : h.getBoundingClientRect().height;
-      setHead(`${Math.ceil(gap)}px`);
-    });
-    ro.observe(h);
-    return () => ro.disconnect();
   }, []);
 
   const beats = useMemo<Beat[]>(() => {
@@ -466,6 +497,7 @@ export function GiftHandover() {
         // A beat plays from the previous beat's finished picture, and lands exactly on its own.
         const loop = i === 0 && S().takeLoop();
         S().cur = i === 0 ? P0 : PICS[i - 1];
+        S().focusOn(S().FOCUS[i]());
         const list: Animation[] = [];
         const track = (a: Animation) => {
           list.push(a);
@@ -477,14 +509,31 @@ export function GiftHandover() {
           return track(e.animate(kf, { duration: o.d, delay: o.delay ?? 0, easing: curveOf(o.e), fill: o.fill ?? "both" }));
         };
         const at = (ms: number) => new Promise<void>((r) => ctx.at(ms, r));
-        await body({ ctx, A, at, s: S(), ptr: ptr.pointer, loop });
+        // The finger on the phone: no arrow and no travel. A disc where it lands, pressed, then gone.
+        const t = S().el.touch;
+        let here: Pt = { x: 0, y: 0 };
+        const hand: Hand = {
+          show: (p) => {
+            here = p;
+            t.style.transform = `translate(${p.x}px, ${p.y}px)`;
+          },
+          tap: (ms) => {
+            A(t, [{ opacity: 0, transform: `translate(${here.x}px, ${here.y}px) scale(1.15)` }, { opacity: 1, transform: `translate(${here.x}px, ${here.y}px) scale(1)` }], { d: 140, delay: ms, fill: "none" });
+            A(t, [{ opacity: 1, transform: `translate(${here.x}px, ${here.y}px) scale(1)` }, { opacity: 1, transform: `translate(${here.x}px, ${here.y}px) scale(0.85)` }], { d: 120, delay: ms + 140, fill: "none" });
+            A(t, [{ opacity: 1, transform: `translate(${here.x}px, ${here.y}px) scale(0.85)` }, { opacity: 0, transform: `translate(${here.x}px, ${here.y}px) scale(0.85)` }], { d: 240, delay: ms + 260, e: CURVE.in, fill: "none" });
+          },
+          hide: () => {
+            t.style.opacity = "0";
+          },
+        };
+        await body({ ctx, A, at, s: S(), ptr: ptr.pointer, hand, loop });
         await Promise.allSettled(list.map((a) => a.finished));
         if (ctx.cancelled) return;
         for (const a of list) a.cancel();
         ptr.pointer.place(ptr.pointer.pos);
-        S().apply(PICS[i], true);
+        S().apply(PICS[i], true, i);
       };
-    const settle = (i: number) => () => S().apply(PICS[i]);
+    const settle = (i: number) => () => S().apply(PICS[i], false, i);
     const press = async (k: Kit, from = 0) => {
       await k.at(from);
       k.ptr.press();
@@ -492,308 +541,236 @@ export function GiftHandover() {
       k.ptr.release();
     };
     /** A control gives under a press. */
-    const give = (k: Kit, e: Element, at: number) => {
-      k.A(e, [{ transform: "scale(1)" }, { transform: "scale(0.97)" }], { d: 80, delay: at, fill: "none" });
-      k.A(e, [{ transform: "scale(0.97)" }, { transform: "scale(1)" }], { d: 140, delay: at + 80, fill: "none" });
+    const give = (k: Kit, e: Element, at: number, to = 0.97) => {
+      k.A(e, [{ transform: "scale(1)" }, { transform: `scale(${to})` }], { d: 80, delay: at, fill: "none" });
+      k.A(e, [{ transform: `scale(${to})` }, { transform: "scale(1)" }], { d: 160, delay: at + 80, fill: "none" });
     };
     const clockRun = (k: Kit, i: number, ms: number) => {
       const base = startOf(i) + leadOf(SCRIPT[i].lead);
       k.ctx.clock(ms, (_p, t) => k.s.setClock(base + t));
     };
-    const show = (k: Kit, e: Element, at: number, d = 240, y = 0) =>
-      k.A(e, [{ opacity: 0, transform: y ? `translateY(${y}px)` : "none" }, { opacity: 1, transform: "none" }], { d, delay: at, fill: "backwards" });
-    const hide = (k: Kit, e: Element, at: number, d = 180) => k.A(e, [{ opacity: 1 }, { opacity: 0 }], { d, delay: at, e: CURVE.in, fill: "backwards" });
-    const dim = (k: Kit, from: number, to: number, at: number, d: number) => k.A(k.s.el.desk, [{ opacity: from }, { opacity: to }], { d, delay: at, fill: "backwards" });
+    const rise = (k: Kit, e: Element, at: number, d = 320, y = 10) => k.A(e, [{ opacity: 0, transform: `translateY(${y}px)` }, { opacity: 1, transform: "none" }], { d, delay: at, fill: "backwards" });
 
     const scripts: Array<(k: Kit) => Promise<void>> = [
-      // 1. At the desk: the clock starts; the pointer comes to the first field. After a finished pass the old
-      //    picture holds 300ms, the whole stage fades out (480), 200ms of ground, and the desk comes in (420)
-      //    with the card rising 12px.
+      // 1. At the desk, the day they book: the clock starts; the pointer comes in and rests by the first field.
+      //    After a finished pass the old picture fades out (480), 200ms of ground, and the desk fades in (420).
       async (k) => {
         const { s, A } = k;
         let t = 0;
         if (k.loop) {
           k.ptr.hide();
-          A(s.el.art, [{ opacity: 1 }, { opacity: 0 }], { d: 480, delay: 300, e: "cubic-bezier(0.4, 0, 1, 1)", fill: "forwards" });
-          A(s.el.cardBox, [{ opacity: 1 }, { opacity: 0 }], { d: 480, delay: 300, e: "cubic-bezier(0.4, 0, 1, 1)", fill: "forwards" });
-          await k.at(780);
-          s.apply(P0, true);
-          A(s.el.art, [{ opacity: 0 }, { opacity: 0, offset: 200 / 620 }, { opacity: 1 }], { d: 620, e: "linear", fill: "backwards" });
-          A(s.el.cardBox, [{ opacity: 0 }, { opacity: 0, offset: 200 / 620 }, { opacity: 1 }], { d: 620, e: "linear", fill: "backwards" });
-          A(s.card.inner, [{ transform: "translateY(12px)" }, { transform: "translateY(12px)", offset: 200 / 620 }, { transform: "none" }], { d: 620, e: "cubic-bezier(0, 0, 0.2, 1)", fill: "backwards" });
-          t = 780 + 620;
+          for (const e of [s.el.desk, s.el.phone, s.el.reg]) A(e, [{ opacity: getComputedStyle(e).opacity }, { opacity: 0 }], { d: 480, e: CURVE.in, fill: "forwards" });
+          await k.at(480);
+          s.apply(P0, true, 0);
+          for (const e of [s.el.phone, s.el.reg]) e.style.opacity = "0";
+          A(s.el.desk, [{ opacity: 0 }, { opacity: 0, offset: 200 / 620 }, { opacity: 1 }], { d: 620, e: "linear", fill: "backwards" });
+          t = 480 + 620;
         }
         clockRun(k, 0, 2200);
-        await k.at(Math.max(700, t));
-        const f = k.s.box(k.s.el.form);
-        k.ptr.show({ x: f.x + f.w * 0.62, y: f.y + f.h + 40 });
-        await k.at(Math.max(940, t + 120));
-        k.ptr.moveTo(k.s.ptrAt("names"), { ms: t ? 520 : undefined });
-        k.s.cur = { ...k.s.cur, ptr: "names" };
+        await k.at(Math.max(500, t));
+        const f = s.box(s.el.form);
+        k.ptr.show({ x: f.x + f.w * 0.7, y: f.y + f.h * 0.82 });
+        await k.at(Math.max(620, t + 120));
+        k.ptr.moveTo(s.ptrAt("names"), { ms: 560 });
+        s.cur = { ...s.cur, ptr: "names" };
       },
-      // 2. Their names and their date: typed at 55ms a character; the card takes them.
+      // 2. Their names and their date: typed at 55ms a character, 60ms more after a space or "&"; the card takes them.
       async (k) => {
         const { s } = k;
-        clockRun(k, 1, 2340);
+        clockRun(k, 1, 3000);
         const p = { ...s.cur };
         void press(k, 0);
         await k.at(80);
         s.setField(s.el.names, "", true);
         const type = async (field: HTMLElement, text: string, t0: number, key: "names" | "date") => {
+          const { at } = typeTimes(text);
           for (let c = 1; c <= text.length; c++) {
-            await k.at(t0 + (c - 1) * 55);
+            await k.at(t0 + at[c - 1]);
             const v = text.slice(0, c);
             s.setField(field, v, true);
             p[key] = v;
-            writeCard(s.card, p.names, p.date);
+            writeCard(s.dcard, p.names, p.date);
           }
+          return t0 + typeTimes(text).end;
         };
-        await type(s.el.names, NAMES, 220, "names");
-        const tDate = 220 + NAMES.length * 55 + 40;
-        await k.at(tDate);
-        k.ptr.moveTo(s.ptrAt("date"), { ms: 450 });
-        await press(k, tDate + 460);
+        const nEnd = await type(s.el.names, NAMES, 160, "names");
+        k.ptr.moveTo(s.ptrAt("date"), { ms: 420 });
+        await press(k, nEnd + 420);
         s.setField(s.el.names, NAMES, false);
         s.setField(s.el.date, "", true);
-        const t0 = tDate + 600;
+        const t0 = nEnd + 540;
         // The pointer starts for the button while the date is still being typed.
         void (async () => {
-          await k.at(t0 + 330);
-          k.ptr.moveTo(s.ptrAt("make"), { ms: 520 });
+          await k.at(t0 + 520);
+          k.ptr.moveTo(s.ptrAt("btn"), { ms: 520 });
         })();
-        await type(s.el.date, DATE, t0, "date");
-        await k.at(t0 + DATE.length * 55 + 60);
+        const dEnd = await type(s.el.date, DATE, t0, "date");
+        await k.at(dEnd + 40);
         s.setField(s.el.date, DATE, false);
-        await k.at(t0 + 330 + 520);
+        await k.at(Math.max(dEnd + 40, t0 + 520 + 520));
       },
-      // 3. Sealed in their names: the seal first, the count and the square after.
+      // 3. Sealed in their names: the seal first; the card grows to 1.04 and the form dims; then the count and the square.
       async (k) => {
         const { s, A } = k;
-        clockRun(k, 2, 2200);
+        clockRun(k, 2, 2800);
         void press(k, 0);
-        give(k, s.el.make, 0);
+        give(k, s.el.btn, 0);
         await k.at(80);
-        const hit = 80 + sealIt(s.card, (e, kf, o) => A(e, kf, { ...o, delay: (o.delay ?? 0) }));
-        // During the seal the card grows a little and everything else on the left dims to 40%.
-        A(s.card.inner, [{ transform: "scale(1)" }, { transform: "scale(1.06)" }], { d: 360, delay: 0 });
-        A(s.card.inner, [{ transform: "scale(1.06)" }, { transform: "scale(1)" }], { d: 360, delay: hit - 80 + 140, fill: "forwards" });
-        A(s.el.desk, [{ opacity: 1 }, { opacity: 0.4 }], { d: 220, fill: "forwards" });
-        A(s.el.desk, [{ opacity: 0.4 }, { opacity: 1 }], { d: 360, delay: hit - 80 + 140, fill: "forwards" });
-        const roll = hit + 140 + 300;
-        // Then the count rolls, 57 to 56: only the changed digit, a full line under its mask.
+        const hit = 80 + sealIt(s.dcard, A);
+        A(s.dcard.inner, [{ transform: "scale(1)" }, { transform: "scale(1.04)" }], { d: 360 });
+        A(s.dcard.inner, [{ transform: "scale(1.04)" }, { transform: "scale(1)" }], { d: 420, delay: hit - 80 + 140, fill: "forwards" });
+        A(s.el.form, [{ opacity: 1 }, { opacity: 0.4 }], { d: 220, fill: "forwards" });
+        A(s.el.form, [{ opacity: 0.4 }, { opacity: 1 }], { d: 360, delay: hit - 80 + 300, fill: "forwards" });
+        // 150ms after the seal lands, and not before: 57 rolls to 56, and this plan's square takes its outline.
+        const roll = hit - 80 + 150;
         await k.at(roll);
         s.setFig("given");
         A(s.el.fig.querySelector('[data-roll="old"]'), [{ transform: "translateY(0)" }, { transform: "translateY(-100%)" }], { d: 220, e: "travel", fill: "backwards" });
         A(s.el.fig.querySelector('[data-roll="new"]'), [{ transform: "translateY(100%)" }, { transform: "translateY(0)" }], { d: 220, e: "travel", fill: "backwards" });
-        // Then one square takes its outline, with a 600ms indigo ring.
-        await k.at(roll + 220);
         s.setYear("given");
         A(s.el.sq, [{ opacity: 0, transform: "scale(0.7)" }, { opacity: 1, transform: "scale(1)" }], { d: 220, fill: "backwards" });
-        const ind = s.tok("--gh-ind");
-        const r = { borderColor: ind, borderWidth: "1.5px" };
-        A(s.el.ring, [{ ...r, opacity: 0, transform: "scale(1.5)" }, { ...r, opacity: 1, transform: "scale(1)", offset: 0.35 }, { ...r, opacity: 1, transform: "scale(1)", offset: 0.7 }, { ...r, opacity: 0, transform: "scale(1)" }], { d: 600, fill: "none" });
+        A(s.el.ring, [{ opacity: 0, transform: "scale(1.4)" }, { opacity: 1, transform: "scale(1)", offset: 0.3 }, { opacity: 1, transform: "scale(1)", offset: 0.55 }, { opacity: 0, transform: "scale(1)" }], { d: 600, delay: 0, fill: "none" });
       },
-      // 4. Text the link, read out the code, or let them scan it: the form gives way to three tiles; Copied.
+      // 4. One tap sends it to them: the fields give way to their address; Send invite; the envelope lifts and flies off.
       async (k) => {
         const { s, A } = k;
-        const lead = leadOf(SCRIPT[3].lead);
-        const stopAt = DESK_CLOCK_STOP - startOf(3) - lead;
-        clockRun(k, 3, stopAt);
-        hide(k, s.el.form, 0);
-        s.apply({ ...s.cur, left: "hand", ptr: s.cur.ptr }, true);
-        A(s.el.hand, [{ opacity: 0 }, { opacity: 1 }], { d: 240, delay: 180, fill: "backwards" });
-        s.el.hand.querySelectorAll("[data-tile], .gh-k").forEach((t, i) => show(k, t, 180 + i * 40, 240, 6));
-        await k.at(140);
-        k.ptr.moveTo(s.ptrAt("copy"), { ms: 500 });
-        await press(k, 660);
-        give(k, s.el.copy, 660);
-        await k.at(740);
-        s.el.copy.classList.add("is-done");
-        await k.at(740 + 900);
-        s.el.copy.classList.remove("is-done");
-        await k.at(stopAt);
-      },
-      // 5. Ten seconds at the desk. Then it is theirs: the card crosses the hand-over line to the phone. On a
-      //    phone the crossing is a straight drop down the line, with the desk dimmed to 30% first.
-      async (k) => {
-        const { s, A } = k;
-        const from = s.placeFor("desk");
-        const to = s.placeFor("phone");
-        const narrow = s.box(s.el.art).w < 640;
-        const pre = narrow ? 200 : 0;
-        const D = narrow ? 720 : 640;
-        k.ptr.hide();
-        if (narrow) {
-          A(s.el.desk, [{ opacity: 1 }, { opacity: 0.3 }], { d: 200, fill: "forwards" });
-          A(s.el.desk, [{ opacity: 0.3 }, { opacity: 0.55 }], { d: 360, delay: pre + D, fill: "forwards" });
-        } else dim(k, 1, 0.55, 0, 360);
-        s.apply({ ...s.cur, dim: 0.55, cardAt: "phone", dot: 1, ptr: null }, true);
-        const dx = to.x - from.x;
-        const dy = to.y - from.y;
-        const len = Math.hypot(dx, dy) || 1;
-        const bow = narrow ? 0 : Math.min(56, len * 0.12);
-        const lean = narrow ? 0 : 2 * Math.sign(dx || 1);
-        const ease = narrow ? bezier(0.3, 0, 0.1, 1) : GROW_AT;
-        // Across the stage: a slight arc up and a 2 degree lean into the move, upright by 85%, on --m-grow.
+        clockRun(k, 3, SEND_PRESS);
+        A(s.el.fields, [{ opacity: 1 }, { opacity: 0 }], { d: 180, e: CURVE.in, fill: "forwards" });
+        A(s.el.to, [{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { d: 260, delay: 160, fill: "backwards" });
+        s.el.btn.dataset.label = "send";
+        A(s.el.btn.querySelector('[data-l="make"]'), [{ opacity: 1 }, { opacity: 0 }], { d: 140, fill: "backwards" });
+        A(s.el.btn.querySelector('[data-l="send"]'), [{ opacity: 0 }, { opacity: 1 }], { d: 200, delay: 120, fill: "backwards" });
+        await press(k, SEND_PRESS);
+        give(k, s.el.btn, SEND_PRESS);
+        // The envelope lifts (1.04, leaning 2 degrees), then flies out past the canvas's right edge on a slight arc.
+        const from = s.deskPlace();
+        const sb = s.box(s.el.slot);
+        const rootW = s.el.desk.offsetWidth;
+        const dx = rootW - sb.x - from.x + 24;
+        const L = 160;
+        const F = 560;
+        const t0 = SEND_PRESS + 120;
         sampled(
           A,
-          s.el.cardBox,
-          D,
-          pre,
+          s.dcard.root,
+          L + F,
+          t0,
           (t) => {
-            const g = ease(t);
+            const ms = t * (L + F);
+            if (ms <= L) {
+              const u = EASE_AT(ms / L);
+              return { transform: s.tf(from, 2 * u, 1 + 0.04 * u) };
+            }
+            const g = GROW_AT((ms - L) / F);
             const arc = 4 * g * (1 - g);
-            const p = { x: from.x + dx * g, y: from.y + dy * g - bow * arc, s: from.s + (to.s - from.s) * g };
-            const r = t < 0.3 ? lean * (t / 0.3) : t < 0.85 ? lean * (1 - (t - 0.3) / 0.55) : 0;
-            return { transform: s.tf(p, r) };
+            return { transform: s.tf({ x: from.x + dx * g, y: from.y - 18 * g - 36 * arc, s: from.s }, 2, 1.04 - 0.04 * g) };
           },
-          "backwards",
+          "forwards",
         );
-        A(s.el.deskPool, [{ opacity: 1 }, { opacity: 0 }], { d: 360, delay: pre, e: CURVE.in, fill: "backwards" });
-        A(s.el.phonePool, [{ opacity: 0 }, { opacity: 1 }], { d: 360, delay: pre + D - 200, fill: "backwards" });
-        A(s.el.dot, [{ transform: s.dotTf(0) }, { transform: s.dotTf(1) }], { d: D, delay: pre, e: narrow ? "cubic-bezier(0.3, 0, 0.1, 1)" : CURVE.grow, fill: "backwards" });
-        // It sets down on the phone.
-        A(s.card.inner, [{ transform: "scale(1)" }, { transform: "scale(1.02)", offset: 0.4 }, { transform: "scale(0.995)", offset: 0.75 }, { transform: "scale(1)" }], { d: 260, delay: pre + D, fill: "none" });
-        // The phone wakes 300ms into the crossing (400ms), so the card lands on a lit screen.
-        s.apply({ ...s.cur, screen: "woke", notif: true }, true);
-        A(s.el.lockGlow, [{ opacity: 0.45 }, { opacity: 1 }], { d: 400, delay: pre + 300, e: "cubic-bezier(0, 0, 0.2, 1)", fill: "backwards" });
-        // As it arrives the notification drops (280) and the clock steps down 40px and fades to half, so nothing overlaps.
-        const land = pre + D - 80;
-        A(s.el.notif, [{ opacity: 0, transform: "translateY(-24px)" }, { opacity: 1, transform: "none" }], { d: 280, delay: land, e: "cubic-bezier(0.2, 0.8, 0.2, 1)", fill: "backwards" });
-        A(s.el.lockClock, [{ opacity: 1, transform: "none" }, { opacity: 0.5, transform: s.clockDrop() }], { d: 280, delay: land, e: "cubic-bezier(0.2, 0.8, 0.2, 1)", fill: "backwards" });
+        A(s.el.pool, [{ opacity: 1 }, { opacity: 0 }], { d: 360, delay: t0 + L, e: CURVE.in, fill: "forwards" });
+        // The button: Invite sent, a tick drawn in.
+        const sent = t0 + 200;
+        await k.at(sent);
+        s.el.btn.dataset.label = "sent";
+        A(s.el.btn.querySelector('[data-l="send"]'), [{ opacity: 1 }, { opacity: 0 }], { d: 140, fill: "backwards" });
+        A(s.el.btn.querySelector('[data-l="sent"]'), [{ opacity: 0 }, { opacity: 1 }], { d: 200, delay: 100, fill: "backwards" });
+        A(s.el.btn, [{ backgroundColor: s.tok("--gi-ind") }, { backgroundColor: "rgba(255, 255, 255, 0.08)" }], { d: 240, fill: "backwards" });
+        A(s.el.tick, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { d: 320, delay: 160, e: CURVE.ease, fill: "backwards" });
+        k.ptr.hide();
+        await k.at(L + F + t0);
       },
-      // 6. It arrives sealed, and waits for them: the notification is tapped; their page opens round the card.
+      // 5. That evening, it arrives: the desk slides away and the phone rises to the centre; the notification drops.
       async (k) => {
         const { s, A } = k;
-        const n = s.ptrAt("notif");
-        const b = s.box(s.el.screen);
-        k.ptr.place({ x: b.x + b.w + 24, y: n.y + 80 });
-        k.ptr.show({ x: b.x + b.w + 24, y: n.y + 80 });
-        k.ptr.moveTo(n, { ms: 500 });
-        await press(k, 520);
-        await k.at(600);
-        s.apply({ ...s.cur, screen: "page", notif: false }, true);
-        A(s.el.notif, [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(-16px)" }], { d: 180, e: CURVE.in, fill: "backwards" });
-        hide(k, s.el.lock, 0);
-        A(s.el.page, [{ opacity: 0 }, { opacity: 1 }], { d: 240, delay: 180, fill: "backwards" });
-        show(k, s.el.page.querySelector(".gh-page-head")!, 180, 240, 6);
-        await k.at(1180);
-        k.ptr.moveTo(s.ptrAt("seal"), { ms: 480 });
-        s.cur = { ...s.cur, ptr: "seal" };
-        await k.at(1700);
+        A(s.el.desk, [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateX(-80px) scale(0.94)" }], { d: 520, e: CURVE.in, fill: "backwards" });
+        A(s.el.phone, [{ opacity: 0, transform: "translateY(60px) scale(0.96)" }, { opacity: 1, transform: "none" }], { d: 700, delay: 200, e: CURVE.ease, fill: "backwards" });
+        s.apply({ ...s.cur, act: "phone", notif: true }, true);
+        A(s.el.notif, [{ opacity: 0, transform: "translateY(-24px)" }, { opacity: 1, transform: "none" }], { d: 380, delay: 1100, e: CURVE.spring, fill: "backwards" });
+        A(s.el.lockClock, [{ opacity: 1, transform: "none" }, { opacity: 0.55, transform: "translateY(28px)" }], { d: 380, delay: 1100, e: CURVE.ease, fill: "backwards" });
       },
-      // 7. They open it: the seal lifts and the card comes out of the envelope (the ported motion).
+      // 6. It opens like an invitation: a tap on the notification; the lock screen cross-fades to the email.
       async (k) => {
-        const { s, A } = k;
-        await press(k, 0);
-        hide(k, s.el.hint, 0, 140);
-        s.apply({ ...s.cur, env: "out", acts: true }, true);
-        openIt(s.card, (e, kf, o) => A(e, kf, { ...o, delay: (o.delay ?? 0) }));
-        A(s.el.acts, [{ opacity: 0 }, { opacity: 1 }], { d: 220, delay: OPEN.TURNCTL, fill: "backwards" });
-        await k.at(1700);
-        k.ptr.moveTo(s.ptrAt("turn"), { ms: 450 });
-        s.cur = { ...s.cur, ptr: "turn" };
+        const { s, A, hand } = k;
+        hand.show(s.fingerOn(s.el.notif, 0.66, 0.6));
+        hand.tap(0);
+        give(k, s.el.notif, 140, 0.98);
+        await k.at(260);
+        s.apply({ ...s.cur, screen: "mail", notif: false }, true);
+        A(s.el.mail, [{ opacity: 0 }, { opacity: 1 }], { d: 240, fill: "backwards" });
+        A(s.el.pcard, [{ opacity: 0 }, { opacity: 1 }], { d: 240, fill: "backwards" });
+        A(s.el.notif, [{ opacity: 1 }, { opacity: 0 }], { d: 200, e: CURVE.in, fill: "backwards" });
+        A(s.el.status, [{ color: s.tok("--gi-on-dark") }, { color: s.tok("--gi-ink") }], { d: 240, fill: "backwards" });
+        s.el.mail.querySelectorAll(".gi-mail-from, .gi-mail-card").forEach((e, i) => rise(k, e, 60 + i * 60, 320, 8));
+      },
+      // 7. Sealed, until they open it: a tap on Open your plan; the email slides away; the envelope stays and opens.
+      async (k) => {
+        const { s, A, hand } = k;
+        hand.show(s.fingerOn(s.el.openBtn, 0.6, 0.55));
+        hand.tap(0);
+        give(k, s.el.openBtn, 140);
+        await k.at(300);
+        const from = s.phonePlace("mail");
+        const to = s.phonePlace("centre");
+        s.apply({ ...s.cur, screen: "open", pcard: "centre" }, true);
+        A(s.el.mail, [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(-120px)" }], { d: 320, e: CURVE.in, fill: "backwards" });
+        // The dark ground is already whole under the email, so nothing of the lock screen shows as it leaves.
+        A(s.el.status, [{ color: s.tok("--gi-ink") }, { color: s.tok("--gi-on-dark") }], { d: 320, fill: "backwards" });
+        A(s.el.pbox, [{ transform: s.tf(from) }, { transform: s.tf(to) }], { d: 520, e: CURVE.ease, fill: "backwards" });
+        await k.at(300 + 560);
+        openIt(s.pcard, A);
         await k.at(OPEN.END + 80);
       },
-      // 8. Their card, with a cover of their own: it turns in 3D, holds 1400ms, and turns back over 300ms.
+      // 8. A place of their own: the card's paper grows to the screen; its lettering gives way to the welcome screen.
       async (k) => {
         const { s, A } = k;
-        s.apply({ ...s.cur, pin: true }, true);
-        if (s.narrow()) {
-          show(k, s.el.pin, 0, 240, 6);
-          hide(k, s.el.pinLabel, 0);
-        }
-        await press(k, 0);
-        give(k, s.el.turnBtn, 0);
-        const small = (s.placeFor("phone").s || 1) < 0.7;
-        const a = turnCard(s.card, A, "back", 900, small);
-        await Promise.allSettled(a.map((x) => x.finished));
-        if (k.ctx.cancelled) return;
-        s.card.ob.classList.remove("is-turning");
-        await k.at(80 + 900 + 400);
-        k.ptr.moveTo(s.ptrAt("start"), { ms: 500 });
-        s.cur = { ...s.cur, ptr: "start" };
-        await k.at(80 + 900 + 1200);
-        // Back to the front over 600ms on a plain ease, not a whip.
-        const b = turnCard(s.card, A, "front", 600, small, bezier(0.4, 0, 0.2, 1));
-        await Promise.allSettled(b.map((x) => x.finished));
-        if (!k.ctx.cancelled) s.card.ob.classList.remove("is-turning");
-      },
-      // 9. Inside, their plan is already theirs: the plan screen opens out of the card's rect (560ms) while the
-      //    card itself shrinks down into its place in the plan, "Your card" (60ms later). One object, no jump.
-      async (k) => {
-        const { s, A } = k;
-        await press(k, 0);
-        give(k, s.el.startBtn, 0);
-        await k.at(80);
-        const sc = s.box(s.el.screen);
-        const p = s.placeFor("phone");
-        const m = s.placeFor("mini");
-        const cx = p.x + ((CARD.ew - CARD.cw) / 2) * p.s;
-        const cy = p.y + ((CARD.eh - CARD.ch) / 2) * p.s;
-        const cw = CARD.cw * p.s;
-        const chh = CARD.ch * p.s;
+        const p = s.phonePlace("centre");
+        const c = s.cardRect(p);
         const ins = (g: number) => {
-          const k1 = 1 - g;
-          const top = (cy - sc.y) * k1;
-          const left = (cx - sc.x) * k1;
-          const right = (sc.x + sc.w - (cx + cw)) * k1;
-          const bottom = (sc.y + sc.h - (cy + chh)) * k1;
-          return `inset(${top.toFixed(2)}px ${right.toFixed(2)}px ${bottom.toFixed(2)}px ${left.toFixed(2)}px round ${(8 * p.s * k1).toFixed(2)}px)`;
+          const r = 1 - g;
+          return `inset(${(c.y * r).toFixed(2)}px ${((SCR.w - c.x - c.w) * r).toFixed(2)}px ${((SCR.h - c.y - c.h) * r).toFixed(2)}px ${(c.x * r).toFixed(2)}px round ${(8 * p.s * r + 52 * g).toFixed(2)}px)`;
         };
         const R = 560;
-        s.apply({ ...s.cur, screen: "plan", cardAt: "mini", ptr: null }, true);
-        k.ptr.hide();
-        // The plan screen: from the card's rect to the whole screen, its words fading in over the first 200ms.
-        for (const e of [s.el.sheet, s.el.plan]) sampled(A, e, R, 0, (t) => ({ clipPath: ins(GROW_AT(t)) }), "backwards");
-        A(s.el.planIn, [{ opacity: 0 }, { opacity: 1 }], { d: 200, fill: "backwards" });
-        A(s.el.page, [{ opacity: 1 }, { opacity: 0 }], { d: 200, e: CURVE.in, fill: "backwards" });
-        A(s.el.phonePool, [{ opacity: 1 }, { opacity: 0 }], { d: 200, fill: "backwards" });
-        const onDark = s.tok("--gh-on-dark");
-        A(s.el.status, [{ color: onDark }, { color: onDark, offset: 0.4 }, { color: s.tok("--gh-ink") }], { d: R, fill: "backwards" });
-        // The card: FLIP from where it sits to its slot in the plan, 60ms after the screen starts.
-        A(s.el.cardBox, [{ transform: s.tf(p) }, { transform: s.tf(m) }], { d: R, delay: 60, e: "cubic-bezier(0.3, 0, 0, 1)", fill: "backwards" });
-        await k.at(R + 60);
+        s.apply({ ...s.cur, screen: "welcome", pcard: "gone" }, true);
+        s.el.pcard.style.opacity = "1";
+        sampled(A, s.el.sheet, R, 0, (t) => ({ clipPath: ins(GROW_AT(t)) }), "backwards");
+        A(s.el.sheet, [{ opacity: 1 }, { opacity: 1 }], { d: R, fill: "backwards" });
+        const cf = Math.round(R * 0.4);
+        A(s.el.pcard, [{ opacity: 1 }, { opacity: 0 }], { d: 240, delay: cf, fill: "backwards" });
+        A(s.el.pcard, [{ opacity: 1 }, { opacity: 1 }], { d: cf, fill: "backwards" });
+        A(s.el.wel, [{ opacity: 0 }, { opacity: 1 }], { d: 240, delay: cf, fill: "backwards" });
+        A(s.el.ground, [{ opacity: 1 }, { opacity: 1 }], { d: R, fill: "backwards" });
+        A(s.el.status, [{ color: s.tok("--gi-on-dark") }, { color: s.tok("--gi-on-dark"), offset: 0.4 }, { color: s.tok("--gi-ink") }], { d: R, fill: "backwards" });
+        s.el.parts.forEach((e, i) => rise(k, e, cf + i * 60, 360, 12));
+        // The ring draws, and the number counts up to the day.
+        const ringAt = cf + 3 * 60;
+        A(s.el.arc, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { d: 720, delay: ringAt, e: CURVE.carry, fill: "backwards" });
+        A(s.el.dot, [{ opacity: 0, transform: "scale(0.4)" }, { opacity: 1, transform: "scale(1)" }], { d: 320, delay: ringAt + 620, e: CURVE.spring, fill: "backwards" });
+        s.el.count.textContent = "0";
+        await k.at(ringAt);
+        k.ctx.clock(700, (pr) => {
+          s.el.count.textContent = String(Math.round(COUNTDOWN * EASE_AT(pr)));
+        });
+        await k.at(ringAt + 720);
       },
-      // 10. And at the venue, the register shows they have started: beat 5 mirrored. The dot runs back from the
-      //     phone to the desk (520); the desk brightens as it leaves (360); the row flips as it arrives; the
-      //     square fills 120ms later.
+      // 9. The Orchard sees that they started: a tap on Set your budget; the register card slides in and changes.
       async (k) => {
-        const { s, A } = k;
-        const RUN = 520;
-        A(s.el.dot, [{ transform: s.dotTf(1) }, { transform: s.dotTf(0) }], { d: RUN, e: "cubic-bezier(0.4, 0, 0.2, 1)", fill: "backwards" });
-        dim(k, 0.55, 1, 0, 360);
-        hide(k, s.el.hand, 0);
-        s.apply({ ...s.cur, dim: 1, left: "reg", dot: 0 }, true);
-        A(s.el.reg, [{ opacity: 0 }, { opacity: 1 }], { d: 240, delay: 160, fill: "backwards" });
-        s.el.reg.querySelectorAll(".gh-k, .gh-row").forEach((t, i) => show(k, t, 160 + i * 30, 240, 6));
-        // The count steps back so the register leads.
-        A(s.el.figN, [{ transform: "scale(1)" }, { transform: "scale(0.72)" }], { d: 360, fill: "backwards" });
-        await k.at(RUN);
-        // The row flips: an indigo rule, Started · today, and a 400ms indigo wash.
-        for (const row of [s.el.row, s.el.pin]) row.dataset.state = "started";
-        const flip = (row: Element) => {
-          A(row.querySelector('[data-s="not"]'), [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(-6px)" }], { d: 160, e: CURVE.in, fill: "backwards" });
-          A(row.querySelector('[data-s="started"]'), [{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { d: 220, delay: 80, fill: "backwards" });
-          A(row, [{ backgroundColor: s.tok("--gh-wash") }, { backgroundColor: "transparent" }], { d: 400, fill: "none" });
-        };
-        flip(s.el.row);
-        flip(s.el.pin);
-        // 120ms later their square fills: indigo, a ring at a 4px offset for 1200ms, then white.
-        await k.at(RUN + 120);
-        s.setYear("started");
-        A(s.el.sq, [{ transform: "scale(0.6)", easing: CURVE.ease }, { transform: "scale(1.08)", offset: 0.55, easing: CURVE.ease }, { transform: "scale(1)" }], { d: 520, e: "linear", fill: "backwards" });
-        const ind = s.tok("--gh-ind");
-        const on = s.tok("--gh-sq-on");
-        A(s.el.sq, [{ backgroundColor: ind, borderColor: ind }, { backgroundColor: ind, borderColor: ind, offset: 1200 / 1560 }, { backgroundColor: on, borderColor: on }], { d: 1560, e: "linear", fill: "backwards" });
-        A(s.el.ring, [{ opacity: 0 }, { opacity: 1, offset: 0.1 }, { opacity: 1, offset: 0.77 }, { opacity: 0 }], { d: 1560, e: "linear", fill: "none" });
-      },
-      // 11. The venue sees that they started, never what they plan: a hairline round their screen, and a lock.
-      async (k) => {
-        const { s, A } = k;
-        s.apply({ ...s.cur, frame: true }, true);
-        A(s.el.frameRect, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { d: 560, fill: "backwards" });
-        A(s.el.lockG, [{ opacity: 0, transform: "scale(0.8)" }, { opacity: 1, transform: "none" }], { d: 220, delay: 420, fill: "backwards" });
+        const { s, A, hand } = k;
+        hand.show(s.fingerOn(s.el.budget, 0.58, 0.5));
+        hand.tap(0);
+        give(k, s.el.budget, 140);
+        const inAt = 140 + 300;
+        A(s.el.reg, [{ opacity: 0, transform: "translateX(-40px)" }, { opacity: 1, transform: "none" }], { d: 420, delay: inAt, e: CURVE.ease, fill: "backwards" });
+        await k.at(inAt);
+        s.apply({ ...s.cur, reg: "not" }, true);
+        const flip = inAt + 420 + 400;
+        await k.at(flip);
+        s.el.reg.dataset.state = "started";
+        s.el.reg.querySelectorAll('[data-s="not"]').forEach((e) => A(e, [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(-6px)" }], { d: 160, e: CURVE.in, fill: "backwards" }));
+        s.el.reg.querySelectorAll('[data-s="started"]').forEach((e) => A(e, [{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { d: 240, delay: 80, fill: "backwards" }));
+        const ind = s.tok("--gi-ind");
+        const on = s.tok("--gi-on-dark");
+        A(s.el.regSq, [{ transform: "scale(0.6)", easing: CURVE.spring }, { transform: "scale(1.08)", offset: 0.55, easing: CURVE.ease }, { transform: "scale(1)" }], { d: 520, e: "linear", fill: "backwards" });
+        A(s.el.regSq, [{ backgroundColor: ind, borderColor: ind }, { backgroundColor: ind, borderColor: ind, offset: 520 / 920 }, { backgroundColor: on, borderColor: on }], { d: 920, e: "linear", fill: "backwards" });
       },
     ];
 
@@ -813,105 +790,122 @@ export function GiftHandover() {
     onYield: () => ptr.pointer.yield(),
   });
 
-  // Once the film has ended (or rests with Play), the card on the plan screen is the visitor's to turn.
+  // Once the film has ended (or rests with Play), "See their card" is the visitor's.
   const st = film.snapshot.state;
   const live = st === "ended" || (st === "waiting" && !film.snapshot.autoplay);
-  const placeLive = useCallback(() => {
-    const s = sceneRef.current;
-    const b = liveRef.current;
-    if (!s || !b) return;
-    const r = s.box(s.el.miniTurn);
-    b.style.left = `${r.x}px`;
-    b.style.top = `${r.y}px`;
-    b.style.width = `${r.w}px`;
-    b.style.height = `${r.h}px`;
-  }, []);
-  useEffect(() => {
-    placeLiveRef.current = placeLive;
-    if (live) placeLive();
-  }, [live, placeLive]);
-  // A new pass draws the card's front again: the visitor's turn starts from the front each time it is live.
   const [wasLive, setWasLive] = useState(live);
   if (wasLive !== live) {
     setWasLive(live);
-    if (!live) setFace("front");
+    if (!live) setShown(false);
   }
 
-  const turnLive = () => {
+  const putAway = useCallback((animate = true) => {
     const s = sceneRef.current;
     if (!s) return;
-    const to: Face = face === "front" ? "back" : "front";
+    showAnims.current.forEach((a) => a.cancel());
+    showAnims.current = [];
     const slow = readMotion().slow || 1;
-    const A: AnimFn = (e, kf, o) => (e ? e.animate(kf, { duration: o.d * slow, delay: (o.delay ?? 0) * slow, easing: curveOf(o.e), fill: o.fill ?? "both" }) : null);
-    s.card.ob.getAnimations({ subtree: true }).forEach((a) => a.cancel());
-    const list = readMotion().reduced ? turnCardReduced(s.card, A, to) : turnCard(s.card, A, to, 900, true);
-    Promise.allSettled(list.map((a) => a.finished)).then(() => list.forEach((a) => a.cancel()));
-    s.cur = { ...s.cur, face: to };
-    setFace(to);
+    const done = () => {
+      s.el.scr.removeAttribute("data-show");
+      s.el.pcard.style.opacity = "0";
+      s.el.scrim.style.opacity = "0";
+      setCard(s.pcard, { env: "out", face: "front" });
+    };
+    if (!animate) return done();
+    const a = s.el.pcard.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(16px)" }], { duration: 220 * slow, easing: CURVE.in, fill: "forwards" });
+    s.el.scrim.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260 * slow, easing: CURVE.in, fill: "forwards" });
+    a.finished.then(() => {
+      done();
+      s.el.pcard.getAnimations().forEach((x) => x.cancel());
+      s.el.scrim.getAnimations().forEach((x) => x.cancel());
+    }, () => {});
+  }, []);
+
+  const toggleCard = () => {
+    const s = sceneRef.current;
+    if (!s) return;
+    if (shown) {
+      putAway();
+      setShown(false);
+      return;
+    }
+    const m = readMotion();
+    const slow = m.slow || 1;
+    const A: AnimFn = (e, kf, o) => {
+      if (!e) return null;
+      const a = e.animate(kf, { duration: o.d * slow, delay: (o.delay ?? 0) * slow, easing: curveOf(o.e), fill: o.fill ?? "both" });
+      showAnims.current.push(a);
+      return a;
+    };
+    s.pcard.ob.getAnimations({ subtree: true }).forEach((a) => a.cancel());
+    setCard(s.pcard, { env: "out", face: "front" });
+    s.el.pbox.style.transform = s.tf(s.phonePlace("centre"));
+    s.el.scr.setAttribute("data-show", "");
+    s.el.pcard.style.opacity = "1";
+    s.el.scrim.style.opacity = "1";
+    if (m.reduced) {
+      A(s.el.scrim, [{ opacity: 0 }, { opacity: 1 }], { d: 200 });
+      A(s.el.pcard, [{ opacity: 0 }, { opacity: 1 }], { d: 200 });
+      turnCardReduced(s.pcard, A, "back");
+    } else {
+      A(s.el.scrim, [{ opacity: 0 }, { opacity: 1 }], { d: 280 });
+      A(s.el.pcard, [{ opacity: 0, transform: "translateY(28px)" }, { opacity: 1, transform: "none" }], { d: 420, e: CURVE.ease });
+      window.setTimeout(() => {
+        if (!s.el.scr.hasAttribute("data-show")) return;
+        const list = turnCard(s.pcard, A, "back" as Face, 900);
+        Promise.allSettled(list.map((a) => a.finished)).then(() => list.forEach((a) => a.cancel()));
+      }, 460 * slow);
+    }
+    setShown(true);
   };
 
+  // Escape puts the card away.
+  useEffect(() => {
+    if (!shown) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      putAway();
+      setShown(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [shown, putAway]);
+  // A film that plays again takes the card away at once.
+  useEffect(() => {
+    if (!live) putAway(false);
+  }, [live, putAway]);
+
+  const liveBtn = (
+    <button type="button" className="gi-live" data-film-live="" aria-expanded={shown} tabIndex={live ? 0 : -1} hidden={!live} onClick={toggleCard}>
+      {shown ? "Put their card away" : "See their card"}
+    </button>
+  );
+
   return (
-    <section className="gv gh-sec" id="venues" aria-labelledby="venue-title" style={{ "--gh-stage-head": head } as CSSProperties}>
+    <section className="gv gi-sec" id="venues" aria-labelledby="venue-title">
       <div className="m-stage dk g-ink">
         <div className="dk-fit">
           <div className="dk-canvas">
-            <div className="gh-head" ref={headRef}>
+            <div className="gi-head">
               <p className="d-kicker d-label">For venues</p>
               <h2 className="d-head d-headline gv-head" id="venue-title">
                 Give every couple a private place to plan their wedding.
               </h2>
-              <p className="gh-lede d-lead">It takes ten seconds at the desk. They open it at home. You see that they started, and nothing they plan.</p>
+              <p className="gi-lede d-lead">It takes ten seconds at the desk. They open it at home. You see that they started, and nothing they plan.</p>
             </div>
-            <p className="sr" id="gh-says">
+            <p className="sr" id="gi-says">
               {DESCRIPTION}
             </p>
-            <FilmStage film={film} interactive={live} className="gh-fs" frameClassName="gh-frame">
-              <div className="gh" ref={rootRef} style={{ "--gh-x": 0 } as CSSProperties}>
-                <div className="gh-art" aria-hidden="true">
-                  <p className="gh-n gh-n-a">
-                    <span>01</span> At the venue
-                  </p>
-                  <p className="gh-n gh-n-b">
-                    <span>02</span> With the couple
-                  </p>
-                  <div className="gh-pin" data-state="not">
-                    <b>{NAMES}</b>
-                    <span className="gh-flip">
-                      <span data-s="not">Not started</span>
-                      <span data-s="started">Started · today</span>
-                    </span>
-                  </div>
-                  <div className="gh-l">
-                    <GiftDesk />
-                  </div>
-                  <div className="gh-line">
-                    <i className="gh-rule" />
-                    <i className="gh-bridge">
-                      <i className="gh-dot" />
-                    </i>
-                  </div>
-                  <div className="gh-r">
-                    <GiftPhone />
-                  </div>
-                  <div className="gh-cards">
-                    <GiftCard />
-                  </div>
+            <FilmStage film={film} aspect={16 / 9} interactive={live} className="gi-fs" frameClassName="gi-frame">
+              <TempCanvas>
+                <div className="gi-sc" ref={rootRef}>
+                  <GiftDesk />
+                  <GiftPhone live={liveBtn} />
+                  <GiftRegister />
+                  <i className="gi-touch" aria-hidden="true" />
+                  <FilmPointer ref={ptrRef} />
                 </div>
-                <button
-                  ref={liveRef}
-                  type="button"
-                  className="gh-live"
-                  data-film-live=""
-                  aria-pressed={face === "back"}
-                  aria-label={face === "back" ? "Turn Orla and Conor's card back to the front" : "Turn Orla and Conor's card over to its cover"}
-                  tabIndex={live ? 0 : -1}
-                  hidden={!live}
-                  onClick={turnLive}
-                >
-                  <span>{face === "back" ? "Turn it back" : "Turn it over"}</span>
-                </button>
-                <FilmPointer ref={ptrRef} />
-              </div>
+              </TempCanvas>
             </FilmStage>
             <div className="gv-ask">
               <a href="mailto:hello@signalstudio.ie?subject=Venues" className="gv-ask-btn">
@@ -919,7 +913,9 @@ export function GiftHandover() {
               </a>
               <p className="d-small gv-ask-s">A person at Signal Studio replies.</p>
             </div>
-            <p className="d-foot d-small">Glenmara House and Orla &amp; Conor are the product’s own sample, not customers.</p>
+            <p className="d-foot d-small">
+              {VENUE} and {NAMES} are the product&rsquo;s own sample, not customers.
+            </p>
           </div>
         </div>
       </div>

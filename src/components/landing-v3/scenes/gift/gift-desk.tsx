@@ -1,20 +1,30 @@
 /**
- * The venue's window in the gift hand-over: the form, the hand-over tiles, the register and the year's
- * shelf. Hand-placed, not from the canvas port. Keep this file when re-porting.
+ * Act one of the gift: The Orchard's desk, the whole stage. Hand-placed, not from the canvas port. Keep this
+ * file when re-porting. Plan: landing-review/build/round-3/pr3-gift.md, "Act one: the desk".
  *
- * Markup only. The film (gift-handover.tsx) writes every state on the data-* hooks; styles are in
- * gift-handover.css (.gh-desk). Drawn for the page at real size: a plain window with a title strip, no app
- * sidebar and no second Signal Studio mark.
+ * Markup only, laid out on the stage canvas (1440 x 810) by gift-handover.css (.gi-desk); from 1080px down
+ * the same markup takes the compact layout. The film (gift-handover.tsx) writes every state on the data-*
+ * hooks. One button whose label changes: Make their plan, Send invite, Invite sent. The card is the desk's
+ * own GiftCard, in its slot; the film scales it to the slot (1.35 on the stage) and flies it off the canvas.
  */
-import { CODE, MESSAGE, PLAN_INDEX, PLAN_ROW, REGISTER, VENUE, YEAR, qrModules, squares, tally } from "./gift-data";
+import { GiftCard } from "./gift-card";
+import { COUPLE_EMAIL, PLAN_INDEX, PLAN_NO, VENUE, YEAR, squares, tally } from "./gift-data";
 
-function Qr() {
-  const q = qrModules();
-  const cells = [];
-  for (let r = 0; r < q.length; r++) for (let c = 0; c < q.length; c++) if (q[r][c]) cells.push(<rect key={`${r}-${c}`} x={c} y={r} width="1" height="1" />);
+/** An envelope, drawn in two strokes. */
+export function EnvelopeGlyph({ className }: { className?: string }) {
   return (
-    <svg className="gh-qr-svg" viewBox={`-1 -1 ${q.length + 2} ${q.length + 2}`} shapeRendering="crispEdges" aria-hidden="true" focusable="false">
-      {cells}
+    <svg className={className} viewBox="0 0 20 16" aria-hidden="true" focusable="false">
+      <rect x="1.25" y="1.25" width="17.5" height="13.5" rx="2.25" />
+      <path d="M2 2.4 10 8.6l8-6.2" />
+    </svg>
+  );
+}
+
+/** A tick, drawn by its stroke (pathLength 1, so the film can draw it in). */
+export function TickGlyph({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+      <path d="M3.2 8.4 6.6 11.6 12.8 4.6" pathLength={1} />
     </svg>
   );
 }
@@ -22,132 +32,96 @@ function Qr() {
 export function GiftDesk() {
   const before = squares("before");
   const t = tally("before");
-  const rows = Array.from({ length: YEAR.total / 10 }, (_, r) => before.slice(r * 10, r * 10 + 10));
+  const left = String(t.left);
+  const next = String(t.left - 1);
   return (
-    <div className="gh-desk" data-desk="">
-      <div className="gh-bar">
-        <span className="gh-bar-dots" aria-hidden="true">
+    <div className="gi-desk" data-desk="" aria-hidden="true">
+      <div className="gi-bar">
+        <span className="gi-dots">
           <i />
           <i />
           <i />
         </span>
-        <span className="gh-bar-t">{VENUE}</span>
-        <span className="gh-clock">
-          <span className="gh-clock-k">At the desk</span>
+        <span className="gi-bar-t">{VENUE}</span>
+        <span className="gi-clock">
+          <span className="gi-clock-k">At the desk</span>
           <b data-clock="">0:00</b>
         </span>
       </div>
-      <div className="gh-desk-body" data-dim="">
-        <div className="gh-main">
-          <div className="gh-col">
-            <div className="gh-form" data-layer="form">
-              <p className="gh-k">Give a plan · 24 of 80</p>
-              <div className="gh-fl">
-                <span className="gh-lab">Who is it for</span>
-                <span className="gh-field" data-field="names">
-                  <span className="gh-val" data-val="" />
-                  <i className="gh-caret" />
-                  <span className="gh-ph">Like Orla &amp; Conor</span>
-                </span>
-              </div>
-              <div className="gh-fl">
-                <span className="gh-lab">Their wedding date</span>
-                <span className="gh-field" data-field="date">
-                  <span className="gh-val" data-val="" />
-                  <i className="gh-caret" />
-                  <span className="gh-ph">Like 10 June 2028</span>
-                </span>
-              </div>
-              <span className="gh-give" data-btn="make">
-                Make their plan
+      <div className="gi-desk-in">
+        <div className="gi-form" data-form="">
+          <p className="gi-k">
+            Give a plan · Plan {PLAN_NO} of {YEAR.total}
+          </p>
+          <div className="gi-fields" data-fields="">
+            <div className="gi-fl">
+              <span className="gi-lab">Who is it for</span>
+              <span className="gi-field" data-field="names">
+                <span className="gi-val" data-val="" />
+                <i className="gi-caret" />
+                <span className="gi-ph">Their names</span>
               </span>
             </div>
-            <div className="gh-hand" data-layer="hand">
-              <p className="gh-k">Hand it over</p>
-              <div className="gh-tile gh-tile-msg" data-tile="">
-                <p className="gh-msg">{MESSAGE}</p>
-                <span className="gh-copy" data-btn="copy">
-                  <span className="gh-copy-a">Copy message</span>
-                  <span className="gh-copy-b">
-                    <svg viewBox="0 0 12 12" aria-hidden="true" focusable="false">
-                      <path d="M2 6.4 4.8 9 10 3" />
-                    </svg>
-                    Copied
-                  </span>
-                </span>
-              </div>
-              <div className="gh-tile-row">
-                <div className="gh-tile gh-tile-code" data-tile="">
-                  <span className="gh-tile-k">Their code</span>
-                  <span className="gh-code">{CODE}</span>
-                </div>
-                <div className="gh-tile gh-tile-qr" data-tile="">
-                  <Qr />
-                </div>
-              </div>
+            <div className="gi-fl">
+              <span className="gi-lab">Their wedding date</span>
+              <span className="gi-field" data-field="date">
+                <span className="gi-val" data-val="" />
+                <i className="gi-caret" />
+                <span className="gi-ph">Day, month and year</span>
+              </span>
             </div>
           </div>
-          <div className="gh-slot" data-slot="desk">
-            <i className="gh-pool" data-pool="desk" />
+          <div className="gi-to" data-to="">
+            <span className="gi-lab">Send it to</span>
+            <span className="gi-to-line">
+              <EnvelopeGlyph className="gi-env-g" />
+              <span>{COUPLE_EMAIL}</span>
+            </span>
           </div>
-          <div className="gh-reg" data-layer="reg">
-            <p className="gh-k">Your register</p>
-            <ul className="gh-rows">
-              {REGISTER.map((r) => (
-                <li key={r.names} className={`gh-row${r.isNew ? " is-new" : ""}`} data-row={r.isNew ? "new" : undefined}>
-                  <span className="gh-row-n">
-                    <b>{r.names}</b>
-                    <span>{r.wedding}</span>
-                  </span>
-                  {r.isNew ? (
-                    <span className="gh-row-s gh-flip">
-                      <span data-s="not">{r.status}</span>
-                      <span data-s="started">{r.started}</span>
-                    </span>
-                  ) : (
-                    <span className={`gh-row-s${r.status.startsWith("Started") ? " is-on" : ""}`}>{r.status}</span>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </div>
+          <span className="gi-btn" data-btn="" data-label="make">
+            <span className="gi-btn-l" data-l="make">
+              Make their plan
+            </span>
+            <span className="gi-btn-l" data-l="send">
+              Send invite
+            </span>
+            <span className="gi-btn-l" data-l="sent">
+              <TickGlyph className="gi-tick" />
+              Invite sent
+            </span>
+          </span>
         </div>
-        <div className="gh-shelf">
-          <p className="gh-k">Your plans this year</p>
-          <div className="gh-fig">
-            <span className="gh-fig-n" data-fig="">
-              <span>{String(t.left).slice(0, 1)}</span>
-              <span className="gh-roll">
-                <span data-roll="old">{String(t.left).slice(1)}</span>
-                <span data-roll="new">{String(t.left - 1).slice(1)}</span>
+        <div className="gi-slot" data-slot="desk">
+          <i className="gi-pool" />
+          <GiftCard className="gi-dcard" />
+        </div>
+        <div className="gi-year">
+          <div className="gi-year-top">
+            <span className="gi-fig">
+              <span className="gi-fig-n" data-fig="" data-left={left}>
+                <span>{left.slice(0, 1)}</span>
+                <span className="gi-roll">
+                  <span data-roll="old">{left.slice(1)}</span>
+                  <span data-roll="new">{next.slice(1)}</span>
+                </span>
+              </span>
+              <span className="gi-fig-u">Left of {YEAR.total}</span>
+            </span>
+            <span className="gi-legend">
+              Started <b data-n="started">{t.started}</b>
+              <i>·</i>
+              <span className="gi-lg-b">
+                Not started <b data-n="outlined">{t.outlined}</b>
               </span>
             </span>
-            <span className="gh-fig-u">left of 80</span>
           </div>
-          <div className="gh-grid" data-grid="">
-            {rows.map((row, r) => (
-              <div className={`gh-gr${r === PLAN_ROW ? " is-plan" : ""}`} key={r}>
-                {row.map((s, c) => {
-                  const i = r * 10 + c;
-                  return (
-                    <i key={i} className={`gh-sq is-${s}`} data-sq={i === PLAN_INDEX ? "plan" : undefined}>
-                      {i === PLAN_INDEX ? <i className="gh-ring" /> : null}
-                    </i>
-                  );
-                })}
-              </div>
+          <div className="gi-squares">
+            {before.map((s, i) => (
+              <i key={i} className={`gi-sq is-${s}`} data-sq={i === PLAN_INDEX ? "plan" : undefined} data-row={Math.floor(i / 10)}>
+                {i === PLAN_INDEX ? <i className="gi-ring" /> : null}
+              </i>
             ))}
           </div>
-          <p className="gh-legend">
-            <span>
-              <i className="gh-sw is-started" />
-              Started <b data-n="started">{t.started}</b>
-            </span>
-            <span>
-              <i className="gh-sw is-given" />
-              Not started <b data-n="outlined">{t.outlined}</b>
-            </span>
-          </p>
         </div>
       </div>
     </div>

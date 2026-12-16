@@ -29,10 +29,9 @@ function walk(dir: string): string[] {
   });
 }
 
-test("no landing file outside the gift uses the old sample names", () => {
-  // PR 3 removes the scenes/gift/ exception.
-  const OLD = [/Glenmara/, /Beech Avenue/, /Dara Flynn/, /Orla (&|&amp;) Conor/];
-  const files = walk(HERE).filter((f) => /\.(ts|tsx|css)$/.test(f) && !relative(HERE, f).split(sep).join("/").startsWith("scenes/gift/") && !f.endsWith("sample-wedding.test.ts"));
+test("no landing file uses the old sample names", () => {
+  const OLD = [/Glenmara/, /Beech Avenue/, /Dara Flynn/, /Orla (&|&amp;|and) Conor/, /\bConor\b/];
+  const files = walk(HERE).filter((f) => /\.(ts|tsx|css)$/.test(f) && !f.endsWith("sample-wedding.test.ts"));
   assert.ok(files.length > 20, "found the landing files");
   for (const f of files) {
     const text = readFileSync(f, "utf8");

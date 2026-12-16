@@ -1,41 +1,40 @@
 /*
- * For venues: the gift hand-over (gift-handover.tsx, gift-desk.tsx, gift-phone.tsx). Hand-placed, not from the
- * canvas port. Keep this file when re-porting. Plan: landing-review/build/03-04-gift-handover.md.
+ * For venues: the gift (gift-handover.tsx, gift-desk.tsx, gift-phone.tsx, gift-email.tsx, gift-welcome.tsx,
+ * gift-register.tsx). Hand-placed, not from the canvas port. Keep this file when re-porting.
+ * Plan: landing-review/build/round-3/pr3-gift.md. Every class here starts gi-.
  *
- * One stage on the ink ground. Desktop (1081px and up): the venue's window on the left (58%), the hand-over
- * line, the couple's phone on the right (42%), and the card on its own layer above both, so it can cross.
- * Phones (to 1080px): the two panels stack, the line runs down between them, and the plan travels down it.
+ * One 16:9 stage. Act one, The Orchard's desk, fills it; act two, the couple's phone, rises to its centre.
+ * Desktop (1081px and up): everything is laid out in pixels of the stage canvas (1440 x 810), scaled whole.
+ * Nothing on the canvas is under 16px. The phone is drawn in its own points (421 x 880 with a 393 x 852
+ * screen) and scaled whole to the height of its box, so the screen is a second fixed canvas, where nothing
+ * is under 19pt. From 1080px down the canvas steps aside: the frame is as tall as the screen allows, the desk
+ * takes its compact layout, and in act two the phone fills the frame's height.
  *
- * Everything inside is laid out at real size: the window in --du (a point of a 960-wide window), the phone in
- * --pu (a point of a 418-wide phone), each with a floor under its type (12px in the window on a desk, 13px on
- * a phone). Nothing in here transitions: every change of picture is played by the film, on its clock.
+ * Nothing in here transitions by itself: every change of picture is played by the film, on its clock.
  */
 
 /* ── The section ─────────────────────────────────────────────────────── */
 .ss #venues {
   position: relative;
-  --gh-ink: var(--m-ink);
-  --gh-on-dark: var(--m-on-ink);
-  --gh-ind: var(--m-indigo);
-  --gh-acc: color-mix(in srgb, var(--m-indigo) 82%, var(--m-on-ink));
-  --gh-sq-on: var(--m-on-ink);
-  --gh-row-hi: rgba(255, 255, 255, 0.07);
-  --gh-wash: color-mix(in srgb, var(--m-indigo) 8%, transparent);
-  --gh-paper: color-mix(in srgb, var(--lv3-c-ffffff) 98%, var(--m-ink));
-  --gh-ground: color-mix(in srgb, var(--m-ink) 96%, var(--m-on-ink));
-  --gh-win: color-mix(in srgb, var(--m-ink) 91%, var(--m-on-ink));
-  --gh-min: 12px;
+  --gi-ink: var(--m-ink);
+  --gi-on-dark: var(--m-on-ink);
+  --gi-ind: var(--m-indigo);
+  --gi-ind-d: var(--lv3-c-4338ca);
+  --gi-acc: color-mix(in srgb, var(--m-indigo) 82%, var(--m-on-ink));
+  --gi-ground: color-mix(in srgb, var(--m-ink) 96%, var(--m-on-ink));
+  --gi-win: color-mix(in srgb, var(--m-ink) 91%, var(--m-on-ink));
+  /* The card's paper, a shade warmer: the couple's side is stationery. */
+  --gi-paper: color-mix(in srgb, var(--lv3-c-ffffff) 30%, var(--lv3-c-f7f5ef));
+  --gi-paper-hi: var(--lv3-c-ffffff);
+  --gi-ink-2: color-mix(in srgb, var(--m-ink) 60%, transparent);
+  --gi-ink-3: color-mix(in srgb, var(--m-ink) 44%, transparent);
+  --gi-hair: color-mix(in srgb, var(--m-ink) 12%, transparent);
+  --gi-night: var(--lv3-c-0b0b0e);
 }
 .ss #venues p { margin: 0; }
 .ss #venues .gv-head { max-width: 1040px; }
-.ss #venues .gh-lede { max-width: 760px; margin-top: 16px; color: var(--dk-fg2); }
-@media (min-width: 1081px) {
-  /* The lede as a two-line subhead under the headline, and the stage close under it. */
-  .ss #venues .gh-lede { max-width: 580px; margin-top: 14px; font-size: 20px; line-height: 28px; text-wrap: balance; }
-  /* The gift keeps its own height budget until its rebuild (round 3, PR 3); the kit's stage no longer has one. */
-  .ss #venues .gh-fs { --gh-fs-max: max(440px, calc(100svh - var(--hdr-h, 72px) - 24px - var(--fs-bar-h) - var(--gh-stage-head, 0px))); }
-}
-.ss #venues .gh-fs { margin-top: 28px; }
+.ss #venues .gi-lede { max-width: 760px; margin-top: 16px; color: var(--dk-fg2); }
+.ss #venues .gi-fs { margin-top: 28px; }
 .ss #venues .sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 
 /* The question and the sample line, after the film. */
@@ -52,18 +51,18 @@
   .ss #venues .dk-canvas :is(.d-kicker, .d-head, .d-foot) { position: static; }
   .ss #venues .d-head { margin-top: 12px; }
   .ss #venues .d-foot { margin-top: 32px; }
-  .ss #venues .gh-fs { margin-top: 22px; }
+  .ss #venues .gi-lede { max-width: 580px; margin-top: 14px; font-size: 20px; line-height: 28px; text-wrap: balance; }
+  .ss #venues .gi-fs { margin-top: 22px; }
+}
+@media (min-width: 1081px) and (max-width: 1279px) {
+  .ss #venues .dk-canvas { padding-left: 32px; padding-right: 32px; }
 }
 @media (min-width: 1600px) {
   .ss #venues .dk-canvas { max-width: 1824px; }
 }
 
 /* ── The stage ───────────────────────────────────────────────────────── */
-.ss #venues .gh-frame { background: var(--gh-ground); }
-@media (min-width: 1081px) {
-  .ss #venues .gh-frame { height: min(var(--gh-fs-max), 860px); }
-}
-.ss #venues .gh { position: absolute; inset: 0; }
+.ss #venues .gi-frame { background: var(--gi-ground); }
 /* The film bar on the ink ground: the deck's foregrounds. */
 .ss #venues .fb { color: var(--dk-fg); }
 .ss #venues .fb-ch { color: var(--dk-fg3); }
@@ -73,327 +72,275 @@
   .ss #venues .fb-ch:hover { color: var(--dk-fg); }
 }
 .ss #venues .fb-ch:focus-visible, .ss #venues .fb-btn:focus-visible .fb-ring { outline-color: var(--dk-acc); }
-.ss #venues .gh-art { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 58fr) minmax(0, 42fr); grid-template-rows: auto minmax(0, 1fr); row-gap: 14px; padding: 18px 28px 28px; }
-.ss #venues .gh-n { display: flex; gap: 10px; font-family: var(--dk-mono); font-size: 13px; line-height: 16px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dk-fg2); white-space: nowrap; }
-.ss #venues .gh-n span { color: var(--dk-fg3); }
-.ss #venues .gh-n-a { grid-column: 1; grid-row: 1; }
-.ss #venues .gh-n-b { grid-column: 2; grid-row: 1; padding-left: 36px; }
-.ss #venues .gh-l { grid-column: 1; grid-row: 2; display: flex; align-items: center; min-width: 0; min-height: 0; padding-right: 36px; container: desk / size; }
-.ss #venues .gh-r { grid-column: 2; grid-row: 2; display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 0; padding-left: 36px; container-type: size; }
-/* The hand-over line: a hairline between the two sides, and a short bridge the plan crosses. */
-.ss #venues .gh-line { position: absolute; top: 18px; bottom: 28px; left: calc(28px + (100% - 56px) * 0.58); width: 0; pointer-events: none; }
-.ss #venues .gh-rule { position: absolute; left: 0; top: 0; bottom: 0; width: 1px; background: var(--dk-rule2); }
-.ss #venues .gh-bridge { position: absolute; left: -24px; top: 54%; width: 49px; height: 1px; background: var(--dk-rule2); }
-.ss #venues .gh-dot { position: absolute; left: 0; top: -3px; width: 7px; height: 7px; border-radius: 999px; background: var(--gh-acc); }
-.ss #venues .gh-cards { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
-.ss #venues .gh .fp { z-index: 8; }
+/* No badge on the picture at rest: the film bar's button is the control. A tap still shows its 140ms answer. */
+.ss #venues .fs[data-autoplay="false"][data-film="waiting"] .fs-badge:not(.is-flash) { opacity: 0; }
 
-/* ── The venue's window ──────────────────────────────────────────────── */
-.ss #venues .gh-desk {
-  --du: calc(100cqi / 960);
-  --t12: max(var(--gh-min), calc(var(--du) * 12));
-  --t13: max(var(--gh-min), calc(var(--du) * 13));
-  --t15: max(var(--gh-min), calc(var(--du) * 15));
-  --t17: max(13px, calc(var(--du) * 17));
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  overflow: hidden;
-  border: 1px solid var(--dk-rule);
-  border-radius: 12px;
-  background: var(--gh-win);
-  color: var(--dk-fg);
-}
-.ss #venues .gh-bar { display: flex; align-items: center; gap: 14px; flex: none; height: max(34px, calc(var(--du) * 44)); padding: 0 max(14px, calc(var(--du) * 18)); border-bottom: 1px solid var(--dk-rule); }
-.ss #venues .gh-bar-dots { display: flex; gap: 6px; }
-.ss #venues .gh-bar-dots i { width: 9px; height: 9px; border-radius: 999px; background: var(--dk-rule2); opacity: 0.6; }
-.ss #venues .gh-bar-t { flex: 1; font-size: var(--t13); line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; }
-.ss #venues .gh-clock { display: inline-flex; align-items: baseline; gap: 8px; font-family: var(--dk-mono); font-size: var(--t12); line-height: 1; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dk-fg3); }
-.ss #venues .gh-clock b { min-width: 3.2ch; font-weight: 400; font-variant-numeric: tabular-nums; color: var(--dk-fg); text-align: right; }
-/* The window is as tall as its content, centred in its side of the stage, so no band of it stands empty. */
-.ss #venues .gh-desk-body { flex: none; height: min(calc(var(--du) * 500), calc(100cqh - max(34px, calc(var(--du) * 44)) - 2px)); min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.34fr); column-gap: max(20px, calc(var(--du) * 32)); padding: max(18px, calc(var(--du) * 28)); }
-.ss #venues .gh-main { position: relative; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); column-gap: max(16px, calc(var(--du) * 28)); }
-.ss #venues .gh-col { position: relative; display: grid; min-width: 0; min-height: 0; }
-.ss #venues .gh-col > * { grid-area: 1 / 1; min-width: 0; }
-.ss #venues .gh-slot { position: relative; min-width: 0; min-height: 0; }
-.ss #venues .gh-pool { position: absolute; left: -30%; right: -30%; top: -18%; bottom: -24%; pointer-events: none; background-image: radial-gradient(closest-side at 50% 46%, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.07) 50%, rgba(255, 255, 255, 0.02) 78%, rgba(255, 255, 255, 0)); }
-.ss #venues .gh-k { font-family: var(--dk-mono); font-size: var(--t12); line-height: 1.35; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dk-fg3); }
+/* The scene, on the canvas: 1440 x 810. */
+.ss #venues .gi-sc { position: relative; width: 1440px; height: 810px; overflow: hidden; color: var(--dk-fg); --fp-h: 22px; }
+.ss #venues .gi-sc .fp { z-index: 20; }
+/* The hand on the phone: a disc where the finger lands. */
+.ss #venues .gi-touch { position: absolute; left: 0; top: 0; z-index: 21; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; background: color-mix(in srgb, var(--m-ink) 22%, transparent); box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--m-on-ink) 70%, transparent); opacity: 0; pointer-events: none; }
 
-/* The form: who it is for, the date, one button. */
-.ss #venues .gh-form { display: flex; flex-direction: column; justify-content: center; gap: max(12px, calc(var(--du) * 18)); }
-.ss #venues .gh-fl { display: flex; flex-direction: column; gap: 8px; }
-.ss #venues .gh-lab { font-size: var(--t15); line-height: 1.3; font-weight: 600; }
-.ss #venues .gh-field { position: relative; display: flex; align-items: center; height: max(40px, calc(var(--du) * 50)); padding: 0 max(12px, calc(var(--du) * 16)); border-radius: 8px; background: var(--dk-fill); box-shadow: inset 0 0 0 1px var(--dk-rule2); font-size: var(--t17); line-height: 1; white-space: nowrap; overflow: hidden; }
-.ss #venues .gh-field.is-focus { box-shadow: inset 0 0 0 1px var(--dk-fg), 0 0 0 3px rgba(111, 104, 238, 0.28); }
-.ss #venues .gh-ph { color: var(--dk-fg3); }
-.ss #venues .gh-field.is-filled .gh-ph, .ss #venues .gh-field.is-focus .gh-ph { display: none; }
-.ss #venues .gh-caret { display: none; width: 1.5px; height: 1.15em; margin-left: 1px; background: var(--dk-fg); }
-.ss #venues .gh-field.is-focus .gh-caret { display: block; }
-.ss #venues .gh-give { align-self: flex-start; display: inline-flex; align-items: center; min-height: max(40px, calc(var(--du) * 48)); padding: 0 max(16px, calc(var(--du) * 22)); border-radius: 8px; background: var(--gh-ind); color: var(--m-on-ink); font-size: var(--t15); line-height: 1.2; font-weight: 600; white-space: nowrap; }
+/* ── Act one: the desk ───────────────────────────────────────────────── */
+.ss #venues .gi-desk { position: absolute; inset: 0; z-index: 1; background: var(--gi-ground); color: var(--dk-fg); transform-origin: 50% 50%; }
+.ss #venues .gi-bar { position: absolute; left: 0; right: 0; top: 0; display: flex; align-items: center; gap: 16px; height: 48px; padding: 0 24px; border-bottom: 1px solid var(--dk-rule); }
+.ss #venues .gi-dots { display: flex; gap: 8px; }
+.ss #venues .gi-dots i { width: 12px; height: 12px; border-radius: 50%; background: var(--dk-rule2); opacity: 0.7; }
+.ss #venues .gi-bar-t { flex: 1; font-size: 16px; line-height: 20px; font-weight: 600; letter-spacing: -0.01em; }
+.ss #venues .gi-clock { display: inline-flex; align-items: baseline; gap: 10px; font-family: var(--dk-mono); font-size: 16px; line-height: 20px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dk-fg3); }
+.ss #venues .gi-clock b { min-width: 3.2ch; font-weight: 400; font-variant-numeric: tabular-nums; color: var(--dk-fg); text-align: right; }
+.ss #venues .gi-k { font-family: var(--dk-mono); font-size: 16px; line-height: 20px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dk-fg3); }
 
-/* The hand-over tiles: the message, the code, a code to scan. */
-.ss #venues .gh-hand { display: flex; flex-direction: column; justify-content: center; gap: max(10px, calc(var(--du) * 14)); }
-.ss #venues .gh-tile { border-radius: 10px; background: var(--dk-fill); box-shadow: inset 0 0 0 1px var(--dk-rule); padding: max(12px, calc(var(--du) * 16)); }
-.ss #venues .gh-msg { font-size: var(--t15); line-height: 1.4; color: var(--dk-fg); text-wrap: pretty; }
-.ss #venues .gh-copy { position: relative; display: inline-grid; margin-top: 12px; min-height: 34px; padding: 0 14px; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--dk-rule2); font-size: var(--t13); font-weight: 600; line-height: 1; }
-.ss #venues .gh-copy > span { grid-area: 1 / 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
-.ss #venues .gh-copy-b { opacity: 0; }
-.ss #venues .gh-copy.is-done .gh-copy-a { opacity: 0; }
-.ss #venues .gh-copy.is-done .gh-copy-b { opacity: 1; }
-.ss #venues .gh-copy svg { width: 12px; height: 12px; }
-.ss #venues .gh-copy path { fill: none; stroke: var(--lv3-c-16a34a); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.ss #venues .gh-tile-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: max(10px, calc(var(--du) * 14)); }
-.ss #venues .gh-tile-code { display: flex; flex-direction: column; justify-content: center; gap: 6px; min-width: 0; }
-.ss #venues .gh-tile-k { font-family: var(--dk-mono); font-size: var(--t12); line-height: 1.3; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dk-fg3); }
-.ss #venues .gh-code { font-family: var(--dk-mono); font-size: var(--t15); line-height: 1.3; color: var(--dk-fg); overflow-wrap: anywhere; }
-.ss #venues .gh-tile-qr { display: grid; place-items: center; padding: 8px; background: var(--lv3-c-ffffff); }
-.ss #venues .gh-qr-svg { width: max(56px, calc(var(--du) * 76)); height: max(56px, calc(var(--du) * 76)); fill: var(--m-ink); }
+/* The form: 96, 120, 440 x 520. The fields and the send line share one place. */
+.ss #venues .gi-form { position: absolute; left: 96px; top: 120px; width: 440px; height: 520px; display: grid; grid-template-rows: auto auto auto; align-content: center; row-gap: 30px; }
+.ss #venues .gi-form > .gi-k { grid-row: 1; }
+.ss #venues .gi-fields, .ss #venues .gi-to { grid-row: 2; grid-column: 1; }
+.ss #venues .gi-btn { grid-row: 3; }
+.ss #venues .gi-fields { display: flex; flex-direction: column; gap: 24px; }
+.ss #venues .gi-fl { display: flex; flex-direction: column; gap: 10px; }
+.ss #venues .gi-lab { font-size: 17px; line-height: 22px; font-weight: 600; letter-spacing: -0.01em; }
+.ss #venues .gi-field { position: relative; display: flex; align-items: center; height: 56px; padding: 0 18px; border-radius: 10px; background: var(--dk-fill); box-shadow: inset 0 0 0 1px var(--dk-rule2); font-size: 20px; line-height: 1; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; }
+.ss #venues .gi-field.is-focus { box-shadow: inset 0 0 0 1.5px var(--gi-acc), 0 0 0 4px color-mix(in srgb, var(--m-indigo) 30%, transparent); }
+.ss #venues .gi-ph { color: var(--dk-fg3); }
+.ss #venues .gi-field.is-filled .gi-ph, .ss #venues .gi-field.is-focus .gi-ph { display: none; }
+.ss #venues .gi-caret { display: none; width: 2px; height: 1.15em; margin-left: 1px; background: var(--dk-fg); }
+.ss #venues .gi-field.is-focus .gi-caret { display: block; }
+.ss #venues .gi-to { align-self: center; display: flex; flex-direction: column; gap: 10px; opacity: 0; }
+.ss #venues .gi-to-line { display: flex; align-items: center; gap: 14px; height: 56px; padding: 0 18px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--dk-rule); font-size: 20px; line-height: 1; letter-spacing: -0.01em; white-space: nowrap; }
+.ss #venues .gi-env-g { flex: none; width: 22px; height: 18px; fill: none; stroke: var(--gi-acc); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+/* One button; its label changes. Its width is the widest label's, so it never jumps. */
+.ss #venues .gi-btn { justify-self: start; display: inline-grid; align-items: center; height: 56px; padding: 0 28px; border-radius: 10px; background: var(--gi-ind); color: var(--m-on-ink); font-size: 18px; line-height: 1; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; }
+.ss #venues .gi-btn-l { grid-area: 1 / 1; display: inline-flex; align-items: center; justify-content: center; gap: 10px; opacity: 0; }
+.ss #venues .gi-btn[data-label="make"] [data-l="make"], .ss #venues .gi-btn[data-label="send"] [data-l="send"], .ss #venues .gi-btn[data-label="sent"] [data-l="sent"] { opacity: 1; }
+.ss #venues .gi-btn[data-label="sent"] { background: var(--dk-fill); box-shadow: inset 0 0 0 1px var(--dk-rule2); color: var(--dk-fg); }
+.ss #venues .gi-tick { width: 20px; height: 20px; fill: none; stroke: var(--gi-acc); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
 
-/* The register: the new plan's row, then two of the year's others. */
-.ss #venues .gh-reg { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 12px; }
-.ss #venues .gh-rows { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--dk-rule); }
-.ss #venues .gh-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: max(12px, calc(var(--du) * 16)) max(12px, calc(var(--du) * 16)); border-bottom: 1px solid var(--dk-rule); border-radius: 4px; }
-.ss #venues .gh-row-n { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.ss #venues .gh-row-n b { font-size: var(--t17); line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; color: var(--dk-fg); }
-.ss #venues .gh-row-n span { font-size: var(--t13); line-height: 1.35; color: var(--dk-fg3); }
-.ss #venues .gh-row-s { font-size: var(--t13); line-height: 1.35; color: var(--dk-fg3); white-space: nowrap; text-align: right; }
-.ss #venues .gh-row-s.is-on { color: var(--dk-fg2); }
-.ss #venues .gh-row.is-new { box-shadow: inset 2px 0 0 var(--dk-fg); }
-.ss #venues .gh-flip { display: inline-grid; justify-items: end; }
-.ss #venues .gh-flip > span { grid-area: 1 / 1; }
-.ss #venues .gh-row[data-state="not"] [data-s="started"], .ss #venues .gh-row[data-state="started"] [data-s="not"] { opacity: 0; }
-.ss #venues .gh-row[data-state="started"] { box-shadow: inset 3px 0 0 var(--gh-ind); }
-.ss #venues :is(.gh-row, .gh-pin)[data-state="started"] [data-s="started"] { color: var(--dk-fg); font-size: 15px; font-weight: 600; }
+/* The card: centred at 860, 378, the envelope 432 x 610 (the card 400 x 565, 1.35 of its own size). */
+.ss #venues .gi-slot { position: absolute; left: 644px; top: 73px; width: 432px; height: 610px; }
+.ss #venues .gi-pool { position: absolute; left: -22%; right: -22%; top: -12%; bottom: -16%; pointer-events: none; background-image: radial-gradient(closest-side at 50% 48%, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.05) 52%, rgba(255, 255, 255, 0) 80%); }
+.ss #venues .gi-dcard { z-index: 2; }
 
-/* The year's shelf: the figure, the 80 squares, their legend. */
-.ss #venues .gh-shelf { display: flex; flex-direction: column; justify-content: center; gap: max(12px, calc(var(--du) * 16)); min-width: 0; }
-.ss #venues .gh-fig { display: flex; flex-direction: column; gap: 4px; }
-.ss #venues .gh-fig-n.is-quiet { transform: scale(0.72); }
-.ss #venues .gh-fig-n { transform-origin: 0 100%; display: inline-flex; font-size: max(40px, calc(var(--du) * 72)); line-height: 1; font-weight: 600; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
-.ss #venues .gh-roll { display: inline-grid; height: 1em; overflow: hidden; }
-.ss #venues .gh-roll > span { grid-area: 1 / 1; }
-.ss #venues .gh-fig-n[data-left="56"] [data-roll="old"] { transform: translateY(-100%); }
-.ss #venues .gh-fig-n:not([data-left="56"]) [data-roll="new"] { transform: translateY(100%); }
-.ss #venues .gh-fig-u { font-family: var(--dk-mono); font-size: var(--t12); line-height: 1.3; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dk-fg3); }
-.ss #venues .gh-grid { --sq: max(10px, calc(var(--du) * 17)); --sg: max(3px, calc(var(--du) * 5)); display: flex; flex-direction: column; gap: var(--sg); }
-.ss #venues .gh-gr { display: flex; gap: var(--sg); }
-.ss #venues .gh-sq { position: relative; display: block; flex: none; width: var(--sq); height: var(--sq); box-sizing: border-box; border-radius: 3px; border: 1px solid var(--dk-rule); }
-.ss #venues .gh-sq.is-started { background: var(--gh-sq-on); border-color: var(--gh-sq-on); }
-.ss #venues .gh-sq.is-given { border: 1.5px solid rgba(255, 255, 255, 0.78); }
-.ss #venues .gh-ring { position: absolute; inset: -6px; border: 2px solid var(--gh-acc); border-radius: 6px; opacity: 0; pointer-events: none; }
-.ss #venues .gh-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: var(--t12); line-height: 1.3; color: var(--dk-fg3); }
-.ss #venues .gh-legend > span { display: inline-flex; align-items: center; gap: 6px; }
-.ss #venues .gh-legend b { font-weight: 600; color: var(--dk-fg2); font-variant-numeric: tabular-nums; }
-.ss #venues .gh-sw { width: 9px; height: 9px; border-radius: 2px; box-sizing: border-box; }
-.ss #venues .gh-sw.is-started { background: var(--gh-sq-on); }
-.ss #venues .gh-sw.is-given { border: 1.5px solid rgba(255, 255, 255, 0.78); }
+/* The year: 96, 700, 1248 x 72. The figure and its sums over all 80 squares in one row. */
+.ss #venues .gi-year { position: absolute; left: 96px; top: 700px; width: 1248px; height: 72px; display: flex; flex-direction: column; justify-content: flex-end; gap: 12px; }
+.ss #venues .gi-year-top { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; }
+.ss #venues .gi-fig { display: inline-flex; align-items: baseline; gap: 14px; }
+.ss #venues .gi-fig-n { display: inline-flex; font-size: 44px; line-height: 44px; font-weight: 600; letter-spacing: -0.035em; font-variant-numeric: tabular-nums; }
+.ss #venues .gi-roll { display: inline-grid; height: 44px; overflow: hidden; }
+.ss #venues .gi-roll > span { grid-area: 1 / 1; }
+.ss #venues .gi-fig-n[data-left="56"] [data-roll="old"] { transform: translateY(-100%); }
+.ss #venues .gi-fig-n:not([data-left="56"]) [data-roll="new"] { transform: translateY(100%); }
+.ss #venues .gi-fig-u { font-family: var(--dk-mono); font-size: 16px; line-height: 20px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dk-fg3); }
+.ss #venues .gi-legend { display: inline-flex; align-items: baseline; gap: 8px; font-size: 16px; line-height: 20px; color: var(--dk-fg3); }
+.ss #venues .gi-legend b { font-weight: 600; color: var(--dk-fg2); font-variant-numeric: tabular-nums; }
+.ss #venues .gi-legend i { font-style: normal; color: var(--dk-fg3); }
+.ss #venues .gi-squares { display: flex; gap: 3px; }
+.ss #venues .gi-sq { position: relative; display: block; flex: none; width: 12px; height: 12px; box-sizing: border-box; border-radius: 2.5px; border: 1px solid var(--dk-rule); }
+.ss #venues .gi-sq.is-started { background: var(--gi-on-dark); border-color: var(--gi-on-dark); }
+.ss #venues .gi-sq.is-given { border: 1.5px solid rgba(255, 255, 255, 0.78); }
+.ss #venues .gi-sq .gi-ring { position: absolute; inset: -5px; border: 1.5px solid var(--gi-acc); border-radius: 5px; opacity: 0; pointer-events: none; }
 
-/* A narrow window (1081px to about 1250px wide): the shelf goes under the form and the card. */
-@container desk (max-width: 600px) {
-  .ss #venues .gh-desk-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; row-gap: 16px; }
-  .ss #venues .gh-shelf { flex-direction: row; align-items: center; gap: 20px; }
-  .ss #venues .gh-legend { display: none; }
-}
+/* ── Act two: the phone ──────────────────────────────────────────────── */
+/* Centred at 720, 760 tall (25 to 785). Its box is a size container: the device scales to its height. */
+.ss #venues .gi-phone { position: absolute; z-index: 3; top: 25px; left: calc(720px - 380px * 421 / 880); height: 760px; aspect-ratio: 421 / 880; container-type: size; opacity: 0; }
+.ss #venues .gi-dev { position: absolute; left: 0; top: 0; width: 421px; height: 880px; transform-origin: 0 0; scale: tan(atan2(100cqh, 880px)); color: var(--gi-on-dark); font-size: 19px; }
+.ss #venues .gi-key { position: absolute; width: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--lv3-c-17171c), var(--lv3-c-3b3b3b) 45%, var(--lv3-c-1c1c1c)); }
+.ss #venues .gi-key.is-a { left: -2px; top: 124px; height: 30px; }
+.ss #venues .gi-key.is-b { left: -2px; top: 186px; height: 58px; }
+.ss #venues .gi-key.is-c { left: -2px; top: 256px; height: 58px; }
+.ss #venues .gi-key.is-d { right: -2px; top: 220px; height: 94px; background: linear-gradient(270deg, var(--lv3-c-17171c), var(--lv3-c-3b3b3b) 45%, var(--lv3-c-1c1c1c)); }
+.ss #venues .gi-band { position: absolute; inset: 0; border-radius: 66px; background: linear-gradient(135deg, var(--lv3-c-4a4a52) 0%, var(--lv3-c-24242b) 22%, var(--lv3-c-34343d) 50%, var(--lv3-c-1b1b23) 78%, var(--lv3-c-4a4a52) 100%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14), inset 0 0 2px 1px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(0, 0, 0, 0.55), 0 46px 72px -34px rgba(0, 0, 0, 0.7); }
+.ss #venues .gi-bezel { position: absolute; inset: 3px 4px; border-radius: 63px; background: var(--lv3-c-050507); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05); }
+.ss #venues .gi-island { position: absolute; z-index: 12; left: 147.5px; top: 25px; width: 126px; height: 37px; border-radius: 19px; background: var(--lv3-c-000000); }
+.ss #venues .gi-home { position: absolute; z-index: 12; left: 143.5px; top: 852px; width: 134px; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, 0.82); }
+.ss #venues .gi-dev:has([data-screen="mail"], [data-screen="welcome"]) .gi-home { background: var(--gi-ink); }
 
-/* ── The couple's phone ──────────────────────────────────────────────── */
-.ss #venues .gh-phone {
-  --pu: calc(100cqi / 418);
-  --p13: max(13px, calc(var(--pu) * 15));
-  --p15: max(13px, calc(var(--pu) * 17));
-  position: relative;
-  flex: none;
-  width: min(100cqw, calc(100cqh * 418 / 868), 340px);
-  aspect-ratio: 418 / 868;
-  container: phone / inline-size;
-  color: var(--gh-on-dark);
-}
-.ss #venues .gh-ph-band { position: absolute; inset: 0 calc(var(--pu) * 2); border-radius: calc(var(--pu) * 60); background: linear-gradient(135deg, var(--lv3-c-4a4a52) 0%, var(--lv3-c-24242b) 22%, var(--lv3-c-34343d) 50%, var(--lv3-c-1b1b23) 78%, var(--lv3-c-4a4a52) 100%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14), inset 0 0 2px 1px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(0, 0, 0, 0.55), 0 calc(var(--pu) * 44) calc(var(--pu) * 70) calc(var(--pu) * -34) rgba(8, 8, 14, 0.6); }
-.ss #venues .gh-ph-bezel { position: absolute; inset: calc(var(--pu) * 3) calc(var(--pu) * 5); border-radius: calc(var(--pu) * 57); background: var(--lv3-c-050507); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05); }
-.ss #venues .gh-ph-island { position: absolute; z-index: 6; left: 50%; top: calc(var(--pu) * 26); width: calc(var(--pu) * 120); height: calc(var(--pu) * 35); margin-left: calc(var(--pu) * -60); border-radius: 999px; background: var(--lv3-c-000000); }
-.ss #venues .gh-ph-home { position: absolute; z-index: 6; left: 50%; bottom: calc(var(--pu) * 22); width: calc(var(--pu) * 134); height: calc(var(--pu) * 5); margin-left: calc(var(--pu) * -67); border-radius: 999px; background: rgba(255, 255, 255, 0.72); }
-.ss #venues .gh-phone:has([data-screen="plan"]) .gh-ph-home { background: var(--gh-ink); }
-.ss #venues .gh-screen { position: absolute; inset: calc(var(--pu) * 14) calc(var(--pu) * 16); overflow: hidden; border-radius: calc(var(--pu) * 48); background: var(--lv3-c-0b0b0e); isolation: isolate; }
+/* The screen: 393 x 852 points. Its layers, bottom to top. */
+.ss #venues .gi-scr { position: absolute; left: 14px; top: 14px; width: 393px; height: 852px; overflow: hidden; border-radius: 52px; background: var(--gi-night); isolation: isolate; }
+.ss #venues .gi-scr-art { position: static; }
+.ss #venues .gi-lock { position: absolute; inset: 0; z-index: 1; background: var(--gi-night); }
+.ss #venues .gi-ground { position: absolute; inset: 0; z-index: 2; background: radial-gradient(90% 46% at 50% 54%, rgba(111, 104, 238, 0.2), rgba(79, 70, 229, 0.06) 56%, rgba(79, 70, 229, 0) 80%), var(--gi-night); opacity: 0; }
+.ss #venues .gi-mail { z-index: 3; }
+.ss #venues .gi-sheet { position: absolute; inset: 0; z-index: 4; background: var(--gi-paper); opacity: 0; }
+.ss #venues .gi-pcard { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+.ss #venues .gi-wel { z-index: 6; }
+.ss #venues .gi-scrim { position: absolute; inset: 0; z-index: 7; background: color-mix(in srgb, var(--gi-paper) 76%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); opacity: 0; pointer-events: none; }
+.ss #venues .gi-scr[data-show] .gi-pcard { z-index: 8; }
+.ss #venues .gi-status { position: absolute; z-index: 9; left: 0; right: 0; top: 0; height: 54px; color: var(--gi-on-dark); pointer-events: none; }
+.ss #venues :is([data-screen="mail"], [data-screen="welcome"]) .gi-status { color: var(--gi-ink); }
+.ss #venues .gi-st-time { position: absolute; left: 0; top: 18px; width: 134px; text-align: center; font-size: 17px; line-height: 22px; font-weight: 600; letter-spacing: -0.02em; }
+.ss #venues [data-screen="lock"] .gi-st-time { opacity: 0; }
+.ss #venues .gi-st-sys { position: absolute; right: 0; top: 23px; display: flex; align-items: flex-end; justify-content: center; gap: 6px; width: 134px; height: 12px; }
+.ss #venues .gi-st-sig { display: flex; align-items: flex-end; gap: 2px; height: 12px; }
+.ss #venues .gi-st-sig i { display: block; width: 3px; border-radius: 1px; background: currentColor; }
+.ss #venues .gi-st-sig i:nth-child(1) { height: 4px; }
+.ss #venues .gi-st-sig i:nth-child(2) { height: 6.5px; }
+.ss #venues .gi-st-sig i:nth-child(3) { height: 9px; }
+.ss #venues .gi-st-sig i:nth-child(4) { height: 12px; }
+.ss #venues .gi-st-wifi { display: block; width: 17px; height: 12px; background: radial-gradient(circle at 50% 100%, currentColor 0 2.7px, transparent 3.2px 4.9px, currentColor 5.4px 7.6px, transparent 8.1px 9.6px, currentColor 10.1px 12px, transparent 12.4px); clip-path: polygon(50% 100%, 0 29%, 0 0, 100% 0, 100% 29%); }
+.ss #venues .gi-st-batt { position: relative; display: block; width: 25px; height: 12px; margin-right: 3px; border-radius: 3.8px; box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 42%, transparent); }
+.ss #venues .gi-st-batt i { position: absolute; inset: 2px; right: 5px; border-radius: 2px; background: currentColor; }
+.ss #venues .gi-st-batt::after { content: ""; position: absolute; right: -2.5px; top: 4px; width: 1.5px; height: 4px; border-radius: 0 1px 1px 0; background: color-mix(in srgb, currentColor 45%, transparent); }
 
-/* The status bar. */
-.ss #venues .gh-status { position: absolute; z-index: 5; left: 0; right: 0; top: 0; display: flex; align-items: center; justify-content: space-between; height: calc(var(--pu) * 58); padding: 0 calc(var(--pu) * 34) 0 calc(var(--pu) * 40); color: var(--gh-on-dark); }
-.ss #venues [data-screen="plan"] .gh-status { color: var(--gh-ink); }
-.ss #venues .gh-st-time { font-size: max(12px, calc(var(--pu) * 16)); line-height: 1; font-weight: 600; letter-spacing: -0.01em; }
-.ss #venues .gh-st-sys { display: flex; align-items: center; gap: calc(var(--pu) * 6); }
-.ss #venues .gh-st-sig { display: flex; align-items: flex-end; gap: calc(var(--pu) * 2); height: calc(var(--pu) * 11); }
-.ss #venues .gh-st-sig i { width: calc(var(--pu) * 3); border-radius: 1px; background: currentColor; }
-.ss #venues .gh-st-sig i:nth-child(1) { height: 35%; }
-.ss #venues .gh-st-sig i:nth-child(2) { height: 55%; }
-.ss #venues .gh-st-sig i:nth-child(3) { height: 78%; }
-.ss #venues .gh-st-sig i:nth-child(4) { height: 100%; }
-.ss #venues .gh-st-batt { position: relative; width: calc(var(--pu) * 24); height: calc(var(--pu) * 11); border-radius: calc(var(--pu) * 3.5); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 45%, transparent); }
-.ss #venues .gh-st-batt i { position: absolute; inset: calc(var(--pu) * 2); right: calc(var(--pu) * 6); border-radius: calc(var(--pu) * 1.5); background: currentColor; }
+/* The lock screen: a calm dark ground with a faint indigo glow; the date over the time. */
+.ss #venues .gi-lock-glow { position: absolute; inset: 0; background: radial-gradient(120% 58% at 50% -6%, rgba(111, 104, 238, 0.36), rgba(79, 70, 229, 0.12) 48%, rgba(79, 70, 229, 0) 76%), radial-gradient(90% 40% at 50% 108%, rgba(79, 70, 229, 0.16), rgba(79, 70, 229, 0) 70%); }
+.ss #venues .gi-lock-clock { position: absolute; left: 0; right: 0; top: 168px; display: flex; flex-direction: column; align-items: center; gap: 2px; transform-origin: 50% 0; }
+.ss #venues .gi-lock-d { font-size: 20px; line-height: 26px; font-weight: 600; letter-spacing: -0.005em; color: rgba(255, 255, 255, 0.82); }
+.ss #venues .gi-lock-t { font-size: 88px; line-height: 92px; font-weight: 600; letter-spacing: -0.035em; color: var(--gi-on-dark); font-variant-numeric: tabular-nums; }
+.ss #venues .gi-scr[data-notified] .gi-lock-clock { transform: translateY(28px); opacity: 0.55; }
+.ss #venues .gi-lock-btn { position: absolute; bottom: 44px; display: grid; place-items: center; width: 50px; height: 50px; border-radius: 50%; background: rgba(255, 255, 255, 0.14); }
+.ss #venues .gi-lock-btn.is-l { left: 46px; }
+.ss #venues .gi-lock-btn.is-r { right: 46px; }
+.ss #venues .gi-lock-btn svg { width: 22px; height: 22px; fill: none; stroke: var(--gi-on-dark); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
 
-/* Asleep, then woken: the lock screen. */
-.ss #venues .gh-lock { position: absolute; inset: 0; }
-.ss #venues .gh-lock { background: var(--lv3-c-0b0b0e); }
-/* A faint glow from the top, so the couple's side invites from the first frame; it brightens as the phone wakes. */
-.ss #venues .gh-lock-glow { position: absolute; inset: 0; background: radial-gradient(130% 62% at 50% 0%, rgba(111, 104, 238, 0.34), rgba(79, 70, 229, 0.1) 46%, rgba(79, 70, 229, 0) 74%); opacity: 1; }
-.ss #venues .gh-lock[data-awake="0"] .gh-lock-glow { opacity: 0.45; }
-.ss #venues .gh-lock-clock { position: absolute; left: 0; right: 0; top: calc(var(--pu) * 112); display: flex; flex-direction: column; align-items: center; gap: calc(var(--pu) * 4); }
-.ss #venues [data-notified="1"] .gh-lock-clock { transform: translateY(calc(var(--pu) * 58)); opacity: 0.5; }
-.ss #venues .gh-lock-d { font-size: var(--p13); line-height: 1.3; font-weight: 500; color: rgba(255, 255, 255, 0.7); }
-.ss #venues .gh-lock-t { font-size: calc(var(--pu) * 84); line-height: 1; font-weight: 600; letter-spacing: -0.04em; color: var(--m-on-ink); }
-.ss #venues .gh-notif { position: absolute; z-index: 3; left: calc(var(--pu) * 14); right: calc(var(--pu) * 14); top: calc(var(--pu) * 64); display: flex; align-items: flex-start; gap: calc(var(--pu) * 12); padding: calc(var(--pu) * 14); border-radius: calc(var(--pu) * 24); background: rgba(44, 44, 50, 0.97); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1), 0 10px 28px rgba(0, 0, 0, 0.5); }
-.ss #venues .gh-notif-ic { position: relative; flex: none; width: max(26px, calc(var(--pu) * 40)); height: max(26px, calc(var(--pu) * 40)); border-radius: calc(var(--pu) * 10); background: linear-gradient(135deg, color-mix(in srgb, var(--m-indigo) 84%, var(--lv3-c-ffffff)), var(--m-indigo) 50%, var(--lv3-c-4338ca)); }
-.ss #venues .gh-notif-ic::after { content: "&"; position: absolute; inset: 0; display: grid; place-items: center; font-size: max(14px, calc(var(--pu) * 22)); line-height: 1; color: var(--m-on-ink); }
-.ss #venues .gh-notif-x { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.ss #venues .gh-notif-k { display: flex; justify-content: space-between; gap: 8px; font-size: var(--p13); line-height: 1.3; font-weight: 600; }
-.ss #venues .gh-notif-k span { font-weight: 400; color: rgba(255, 255, 255, 0.6); }
-.ss #venues .gh-notif-t { font-size: var(--p13); line-height: 1.35; color: rgba(255, 255, 255, 0.9); text-wrap: pretty; }
+/* The notification: 361 wide (16 margins), radius 24, a light material on the dark screen; at most 128 tall. */
+.ss #venues .gi-notif { position: absolute; z-index: 2; left: 16px; top: 62px; width: 361px; box-sizing: border-box; padding: 14px 16px 15px; border-radius: 24px; background: color-mix(in srgb, var(--lv3-c-f5f5f5) 80%, transparent); -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.32), inset 0 0 0 0.5px rgba(255, 255, 255, 0.5); color: var(--gi-ink); opacity: 0; }
+.ss #venues .gi-nt-row { display: flex; align-items: center; gap: 9px; height: 24px; }
+.ss #venues .gi-nt-ic { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; background: linear-gradient(160deg, color-mix(in srgb, var(--m-indigo) 86%, var(--lv3-c-ffffff)), var(--m-indigo) 55%, var(--gi-ind-d)); color: var(--m-on-ink); }
+.ss #venues .gi-nt-ic svg { width: 14px; height: 14px; }
+.ss #venues .gi-nt-app { flex: 1; font-size: 19px; line-height: 24px; font-weight: 600; letter-spacing: -0.015em; color: color-mix(in srgb, var(--m-ink) 72%, transparent); }
+.ss #venues .gi-nt-now { font-size: 19px; line-height: 24px; letter-spacing: -0.01em; color: var(--gi-ink-3); }
+.ss #venues .gi-nt-t { margin-top: 7px; font-size: 20px; line-height: 25px; font-weight: 600; letter-spacing: -0.022em; white-space: nowrap; }
+.ss #venues .gi-nt-b { margin-top: 1px; font-size: 19px; line-height: 24px; letter-spacing: -0.015em; color: color-mix(in srgb, var(--m-ink) 82%, transparent); white-space: nowrap; }
 
-/* Their page: the plan arrives sealed. */
-.ss #venues .gh-page { position: absolute; inset: 0; display: flex; flex-direction: column; padding: calc(var(--pu) * 82) calc(var(--pu) * 28) calc(var(--pu) * 46); background: radial-gradient(90% 50% at 50% 52%, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0) 70%), var(--lv3-c-0b0b0e); }
-.ss #venues .gh-page-head { display: flex; flex-direction: column; gap: calc(var(--pu) * 8); }
-.ss #venues .gh-page-k { font-family: var(--dk-mono); font-size: max(12px, calc(var(--pu) * 13)); line-height: 1.3; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255, 255, 255, 0.6); }
-.ss #venues .gh-page-h { font-size: max(15px, calc(var(--pu) * 26)); line-height: 1.18; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; }
-.ss #venues .gh-pslot { position: relative; flex: 1; min-height: 0; margin: calc(var(--pu) * 22) calc(var(--pu) * 10) calc(var(--pu) * 18); }
-.ss #venues .gh-page-foot { display: grid; place-items: center; min-height: calc(var(--pu) * 56); }
-.ss #venues .gh-page-foot > * { grid-area: 1 / 1; }
-.ss #venues .gh-hint { display: inline-flex; align-items: center; gap: 10px; font-size: var(--p15); line-height: 1.3; font-weight: 600; }
-.ss #venues .gh-hint i { width: 10px; height: 10px; border-radius: 2px; background: var(--gh-ind); }
-.ss #venues .gh-acts { display: flex; gap: calc(var(--pu) * 10); }
-.ss #venues .gh-pbtn { display: inline-flex; align-items: center; justify-content: center; min-height: max(34px, calc(var(--pu) * 50)); padding: 0 max(12px, calc(var(--pu) * 18)); border-radius: calc(var(--pu) * 12); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.36); font-size: var(--p13); line-height: 1.2; font-weight: 600; white-space: nowrap; }
-.ss #venues .gh-pbtn.is-solid { background: var(--gh-ind); box-shadow: none; }
+/* ── The email: a wedding invitation's envelope, in a mail app's bare frame ── */
+.ss #venues .gi-mail { position: absolute; inset: 0; padding-top: 54px; background: var(--gi-paper-hi); color: var(--gi-ink); opacity: 0; }
+.ss #venues .gi-mail-bar { display: flex; align-items: center; height: 44px; padding: 0 18px; }
+.ss #venues .gi-mail-back { width: 12px; height: 20px; fill: none; stroke: var(--gi-ink); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.ss #venues .gi-mail-from { display: flex; align-items: center; gap: 12px; padding: 2px 24px 16px; }
+/* The envelope in the email rests on paper: its contact shadow is a breath, not the dark stage's. */
+.ss #venues .gi-scr[data-screen="mail"] .gi-pcard .obj-contact { opacity: 0.3; }
+.ss #venues .gi-mail-who { display: flex; flex-direction: column; min-width: 0; }
+.ss #venues .gi-mail-who b { font-size: 20px; line-height: 25px; font-weight: 600; letter-spacing: -0.02em; }
+.ss #venues .gi-mail-who span { font-size: 19px; line-height: 24px; letter-spacing: -0.01em; color: var(--gi-ink-2); }
+.ss #venues .gi-mail-card { position: relative; margin: 0 12px; padding: 24px 24px 22px; border-radius: 18px; background: var(--gi-paper); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--m-ink) 7%, transparent); text-align: center; }
+.ss #venues .gi-mail-k { font-size: 19px; line-height: 24px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gi-ink-2); }
+.ss #venues .gi-mail-k::after { content: ""; display: block; width: 48px; height: 1px; margin: 16px auto 0; background: color-mix(in srgb, var(--m-ink) 22%, transparent); }
+.ss #venues .gi-mail-env { position: relative; width: 142px; height: 200px; margin: 18px auto 0; }
+.ss #venues .gi-mail-n { margin-top: 20px; font-size: 40px; line-height: 44px; font-weight: 600; letter-spacing: -0.03em; }
+.ss #venues .gi-mail-p { margin-top: 10px; font-size: 20px; line-height: 28px; letter-spacing: -0.012em; color: color-mix(in srgb, var(--m-ink) 76%, transparent); text-wrap: balance; }
+.ss #venues .gi-mail-btn { display: flex; align-items: center; justify-content: center; height: 56px; margin-top: 22px; border-radius: 14px; background: var(--gi-ink); color: var(--m-on-ink); font-size: 20px; line-height: 1; font-weight: 600; letter-spacing: -0.015em; }
+.ss #venues .gi-mail-f { margin-top: 18px; font-size: 19px; line-height: 24px; letter-spacing: -0.01em; color: var(--gi-ink-3); }
 
-/* A small phone (a short desk screen): the page's two buttons stack. */
-@container phone (max-width: 270px) {
-  .ss #venues .gh-acts { flex-direction: column; align-self: stretch; width: 100%; gap: 6px; }
-  .ss #venues .gh-acts .gh-pbtn { min-height: 30px; padding: 0 10px; }
-  .ss #venues .gh-page-foot { min-height: 66px; }
-  .ss #venues .gh-page-h { font-size: 14px; }
-  .ss #venues .gh-plan-in { padding: calc(var(--pu) * 76) calc(var(--pu) * 26) calc(var(--pu) * 60); }
-  .ss #venues .gh-plan-c { margin: calc(var(--pu) * 12) 0 calc(var(--pu) * 14); padding: calc(var(--pu) * 10) 0; }
-  .ss #venues .gh-todo li { padding: calc(var(--pu) * 7) 0; }
-  .ss #venues .gh-keep { padding-top: calc(var(--pu) * 8); }
-}
-
-/* The card's paper, grown to the screen, and their first plan screen on it. */
-.ss #venues .gh-sheet { position: absolute; inset: 0; background: var(--gh-paper); }
-.ss #venues .gh-plan { position: absolute; inset: 0; color: var(--gh-ink); }
-.ss #venues .gh-plan-in { position: absolute; inset: 0; display: flex; flex-direction: column; padding: calc(var(--pu) * 84) calc(var(--pu) * 30) calc(var(--pu) * 48); }
-.ss #venues .gh-plan-k { font-family: var(--dk-mono); font-size: max(12px, calc(var(--pu) * 13)); line-height: 1.3; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(17, 17, 17, 0.62); }
-.ss #venues .gh-plan-n { margin-top: calc(var(--pu) * 8); font-size: max(22px, calc(var(--pu) * 38)); line-height: 1.05; font-weight: 600; letter-spacing: -0.03em; }
-.ss #venues .gh-plan-d { margin-top: calc(var(--pu) * 8); font-family: var(--dk-mono); font-size: max(12px, calc(var(--pu) * 13)); line-height: 1.3; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(17, 17, 17, 0.72); }
-.ss #venues .gh-plan-c { margin: calc(var(--pu) * 22) 0 calc(var(--pu) * 26); padding: calc(var(--pu) * 14) 0; border-top: 1px solid rgba(17, 17, 17, 0.12); border-bottom: 1px solid rgba(17, 17, 17, 0.12); font-size: var(--p15); line-height: 1.3; color: rgba(17, 17, 17, 0.72); }
-.ss #venues .gh-plan-c b { margin-right: 4px; font-size: max(22px, calc(var(--pu) * 34)); line-height: 1; font-weight: 600; letter-spacing: -0.03em; color: var(--gh-ink); font-variant-numeric: tabular-nums; }
-.ss #venues .gh-todo { margin: calc(var(--pu) * 8) 0 0; padding: 0; list-style: none; }
-.ss #venues .gh-todo li { display: flex; align-items: center; gap: calc(var(--pu) * 12); padding: calc(var(--pu) * 11) 0; border-bottom: 1px solid rgba(17, 17, 17, 0.1); font-size: var(--p15); line-height: 1.3; }
-.ss #venues .gh-todo-b { flex: none; display: grid; place-items: center; width: max(16px, calc(var(--pu) * 22)); height: max(16px, calc(var(--pu) * 22)); border-radius: calc(var(--pu) * 6); box-shadow: inset 0 0 0 1.5px rgba(17, 17, 17, 0.34); }
-.ss #venues .gh-todo li.is-done .gh-todo-b { background: var(--gh-ind); box-shadow: none; }
-.ss #venues .gh-todo li.is-done span { color: rgba(17, 17, 17, 0.62); }
-.ss #venues .gh-todo-b svg { width: 70%; height: 70%; }
-.ss #venues .gh-todo-b path { fill: none; stroke: var(--m-on-ink); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.ss #venues .gh-keep { display: flex; align-items: center; gap: calc(var(--pu) * 18); margin-top: auto; padding-top: calc(var(--pu) * 16); }
-.ss #venues .gh-mslot { position: relative; flex: none; width: calc(var(--pu) * 96); aspect-ratio: 320 / 452; }
-.ss #venues .gh-keep-x { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
-.ss #venues .gh-keep-t { font-size: var(--p15); line-height: 1.3; font-weight: 600; }
-.ss #venues .gh-keep-s { font-size: var(--p13); line-height: 1.3; color: rgba(17, 17, 17, 0.62); }
-.ss #venues .gh-pbtn.is-sm { margin-top: calc(var(--pu) * 8); min-height: max(32px, calc(var(--pu) * 40)); padding: 0 max(12px, calc(var(--pu) * 14)); box-shadow: inset 0 0 0 1px rgba(17, 17, 17, 0.3); color: var(--gh-ink); }
-/* The venue sees that they started, never what they plan: a hairline round their screen, and a lock. */
-.ss #venues .gh-frame-line { position: absolute; inset: calc(var(--pu) * 70) calc(var(--pu) * 16) calc(var(--pu) * 34); pointer-events: none; }
-.ss #venues .gh-frame-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.ss #venues .gh-frame-svg rect { width: calc(100% - 1px); height: calc(100% - 1px); fill: none; stroke: var(--gh-ind); stroke-width: 1; stroke-dasharray: 1; vector-effect: non-scaling-stroke; }
-.ss #venues .gh-lock-g { position: absolute; right: -9px; top: -10px; width: 20px; height: 22px; padding: 3px; box-sizing: border-box; border-radius: 6px; background: var(--gh-paper); fill: none; stroke: var(--gh-ind); stroke-width: 1.4; stroke-linejoin: round; overflow: visible; }
-
-/* The visitor's own turn, once the film has ended: a real button over the plan screen's. */
-.ss #venues .gh-live { position: absolute; z-index: 9; display: inline-flex; align-items: center; justify-content: center; margin: 0; padding: 0; border: 0; border-radius: 10px; background: var(--gh-paper); box-shadow: inset 0 0 0 1px rgba(17, 17, 17, 0.3); color: var(--gh-ink); font: inherit; font-size: max(13px, calc(var(--fp-h, 20px) * 0.62)); font-weight: 600; line-height: 1; white-space: nowrap; cursor: pointer; transition: background-color var(--m-hover) var(--m-ease), transform var(--m-press) var(--m-ease); }
-.ss #venues .gh-live[hidden] { display: none; }
+/* ── The welcome screen: the card's paper, grown into a place of their own ── */
+.ss #venues .gi-wel { position: absolute; inset: 0; background: var(--gi-paper); color: var(--gi-ink); opacity: 0; }
+.ss #venues .gi-wel-in { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; padding: 76px 20px 0; text-align: center; }
+.ss #venues .gi-wel-gift { font-size: 19px; line-height: 24px; letter-spacing: -0.005em; color: var(--gi-ink-2); }
+.ss #venues .gi-wel-gift::after { content: ""; display: block; width: 120px; height: 1px; margin: 14px auto 0; background: color-mix(in srgb, var(--m-ink) 18%, transparent); }
+.ss #venues .gi-wel-n { margin-top: 16px; font-size: 46px; line-height: 50px; font-weight: 600; letter-spacing: -0.035em; }
+.ss #venues :is(.gi-wel-n, .gi-mail-n) .gi-amp { font-weight: 400; color: var(--gi-ind); }
+.ss #venues .gi-wel-d { margin-top: 6px; font-size: 20px; line-height: 26px; letter-spacing: -0.01em; color: color-mix(in srgb, var(--m-ink) 72%, transparent); }
+.ss #venues .gi-ring { position: relative; flex: none; width: 196px; height: 196px; margin-top: 24px; }
+.ss #venues .gi-ring-svg { position: absolute; inset: 0; width: 196px; height: 196px; overflow: visible; transform: rotate(-90deg); }
+.ss #venues .gi-ring-track { fill: none; stroke: color-mix(in srgb, var(--m-ink) 8%, transparent); stroke-width: 2; }
+.ss #venues .gi-ring-arc { fill: none; stroke: var(--gi-ind); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.ss #venues .gi-ring-dot { fill: var(--gi-ind); stroke: var(--gi-paper); stroke-width: 3; transform-box: fill-box; transform-origin: center; }
+.ss #venues .gi-ring-x { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.ss #venues .gi-ring-x b { margin-top: 6px; font-size: 76px; line-height: 76px; font-weight: 600; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; }
+.ss #venues .gi-ring-x span { margin-top: 4px; font-size: 19px; line-height: 24px; letter-spacing: -0.005em; color: var(--gi-ink-2); }
+.ss #venues .gi-steps { display: flex; flex-direction: column; gap: 10px; align-self: stretch; margin-top: 24px; }
+.ss #venues .gi-step { display: flex; align-items: center; gap: 14px; height: 88px; padding: 0 20px 0 16px; box-sizing: border-box; border-radius: 18px; background: var(--gi-paper-hi); box-shadow: inset 0 0 0 1px var(--gi-hair), 0 1px 2px color-mix(in srgb, var(--m-ink) 4%, transparent); text-align: left; }
+.ss #venues .gi-step-ic { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: color-mix(in srgb, var(--m-indigo) 10%, var(--gi-paper-hi)); }
+.ss #venues .gi-step-ic svg { width: 22px; height: 22px; fill: none; stroke: var(--gi-ind); stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.ss #venues .gi-step-x { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.ss #venues .gi-step-x b { font-size: 21px; line-height: 26px; font-weight: 600; letter-spacing: -0.02em; }
+.ss #venues .gi-step-x span { margin-top: 2px; font-size: 19px; line-height: 24px; letter-spacing: -0.01em; color: var(--gi-ink-2); }
+.ss #venues .gi-step-go { flex: none; width: 8px; height: 14px; fill: none; stroke: var(--gi-ink-3); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ss #venues .gi-wel-priv { display: flex; align-items: flex-start; justify-content: center; gap: 8px; margin-top: 22px; font-size: 19px; line-height: 24px; letter-spacing: -0.01em; color: var(--gi-ink-2); }
+.ss #venues .gi-lock-g { flex: none; width: 14px; height: 16px; margin-top: 3px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
+.ss #venues .gi-wel-live { position: absolute; left: 0; right: 0; top: 724px; display: flex; justify-content: center; }
+/* "See their card": a quiet text button, real once the film has ended. */
+.ss #venues .gi-live { display: inline-flex; align-items: center; justify-content: center; height: 44px; margin: 0; padding: 0 18px; border: 0; border-radius: 12px; background: transparent; color: var(--gi-ind); font: inherit; font-size: 19px; line-height: 1; font-weight: 600; letter-spacing: -0.01em; cursor: pointer; transition: background-color var(--m-hover) var(--m-ease), transform var(--m-press) var(--m-ease); }
+.ss #venues .gi-live[hidden] { display: none; }
 @media (hover: hover) {
-  .ss #venues .gh-live:hover { background: color-mix(in srgb, var(--gh-paper) 92%, var(--m-ink)); }
+  .ss #venues .gi-live:hover { background: color-mix(in srgb, var(--m-indigo) 8%, transparent); }
 }
-.ss #venues .gh-live:active { transform: scale(0.97); }
-.ss #venues .gh-live:focus-visible { outline: 2px solid var(--gh-acc); outline-offset: 3px; }
+.ss #venues .gi-live:active { transform: scale(0.97); }
+.ss #venues .gi-live:focus-visible { outline: 2px solid var(--gi-ind); outline-offset: 2px; }
 
-/* ── Phones and tablets: the two panels stack, the line runs down between them ── */
+/* ── The register card: beside the phone, at 150, 300 (380 x 190) ──── */
+.ss #venues .gi-reg { position: absolute; z-index: 4; left: 150px; top: 300px; width: 380px; height: 190px; box-sizing: border-box; display: flex; flex-direction: column; padding: 22px 24px; border-radius: 16px; background: var(--gi-win); box-shadow: inset 0 0 0 1px var(--dk-rule), 0 24px 48px -28px rgba(0, 0, 0, 0.7); color: var(--dk-fg); opacity: 0; }
+.ss #venues .gi-reg-k { font-family: var(--dk-mono); font-size: 16px; line-height: 20px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dk-fg3); white-space: nowrap; }
+.ss #venues .gi-reg-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-top: 14px; }
+.ss #venues .gi-reg-who { display: flex; flex-direction: column; min-width: 0; }
+.ss #venues .gi-reg-who b { font-size: 24px; line-height: 30px; font-weight: 600; letter-spacing: -0.02em; }
+.ss #venues .gi-reg-who span { font-size: 17px; line-height: 22px; color: var(--dk-fg3); }
+.ss #venues .gi-reg-sq { flex: none; width: 20px; height: 20px; margin-top: 5px; box-sizing: border-box; border-radius: 4px; border: 1.5px solid rgba(255, 255, 255, 0.78); }
+.ss #venues .gi-reg[data-state="started"] .gi-reg-sq { background: var(--gi-on-dark); border-color: var(--gi-on-dark); }
+.ss #venues .gi-reg-foot { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-top: auto; padding-top: 14px; border-top: 1px solid var(--dk-rule); }
+.ss #venues .gi-reg-s, .ss #venues .gi-reg-n { display: inline-grid; }
+.ss #venues .gi-reg-s > span, .ss #venues .gi-reg-n > span { grid-area: 1 / 1; white-space: nowrap; }
+.ss #venues .gi-reg-n { justify-items: end; }
+.ss #venues .gi-reg-s { font-size: 17px; line-height: 22px; font-weight: 600; color: var(--dk-fg3); }
+.ss #venues .gi-reg-s [data-s="started"] { color: var(--dk-fg); }
+.ss #venues .gi-reg-n { font-size: 17px; line-height: 22px; color: var(--dk-fg3); }
+.ss #venues .gi-reg[data-state="not"] [data-s="started"], .ss #venues .gi-reg[data-state="started"] [data-s="not"] { opacity: 0; }
+
+/* ── Phones and tablets: the canvas steps aside; one act at a time, filling the frame ── */
 @media (max-width: 1080px) {
-  .ss #venues { --gh-min: 13px; }
-  .ss #venues .gh-fs { margin-top: 24px; }
-  .ss #venues .gh-fs .fs-frame { height: auto; max-height: none; }
-  .ss #venues .gh { position: relative; inset: auto; }
-  .ss #venues .gh-art { position: relative; inset: auto; display: flex; flex-direction: column; row-gap: 0; padding: 16px; }
-  .ss #venues .gh-n-b { padding-left: 0; margin-top: 4px; }
-  .ss #venues .gh-n-a { margin-bottom: 12px; }
-  .ss #venues .gh-n-b { order: 4; margin-bottom: 12px; }
-  .ss #venues .gh-l { order: 2; padding-right: 0; }
-  .ss #venues .gh-line { order: 3; position: relative; top: auto; bottom: auto; left: auto; width: 100%; height: 56px; }
-  .ss #venues .gh-rule { display: none; }
-  .ss #venues .gh-bridge { left: 50%; top: 8px; width: 1px; height: 40px; }
-  .ss #venues .gh-dot { left: -3px; top: 0; }
-  .ss #venues .gh-r { order: 5; padding-left: 0; container-type: normal; }
-  .ss #venues .gh-phone { width: min(100%, calc((100svh - 200px) * 418 / 868), 360px); }
-  .ss #venues .gh-desk { height: auto; }
-  .ss #venues .gh-desk { --du: calc(100cqi / 420); }
-  .ss #venues .gh-desk-body { display: flex; flex-direction: column; gap: 16px; padding: 16px; }
-  .ss #venues .gh-main { grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); column-gap: 14px; min-height: 236px; }
-  .ss #venues .gh-form { gap: 10px; }
-  .ss #venues .gh-field { height: 40px; font-size: 15px; }
-  .ss #venues .gh-lab { font-size: 13px; }
-  .ss #venues .gh-give { min-height: 40px; font-size: 14px; padding: 0 14px; }
-  .ss #venues .gh-hand { gap: 8px; }
-  .ss #venues .gh-hand .gh-k { display: none; }
-  .ss #venues .gh-tile { padding: 10px; }
-  .ss #venues .gh-msg { font-size: 13px; }
-  .ss #venues .gh-copy { margin-top: 8px; min-height: 30px; padding: 0 10px; font-size: 13px; }
-  .ss #venues .gh-tile-row { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
-  .ss #venues .gh-code { font-size: 13px; }
-  .ss #venues .gh-qr-svg { width: 44px; height: 44px; }
-  .ss #venues .gh-tile-qr { padding: 5px; }
-  .ss #venues .gh-shelf { flex-direction: row; align-items: center; gap: 18px; padding-top: 14px; border-top: 1px solid var(--dk-rule); }
-  .ss #venues .gh-shelf > .gh-k { display: none; }
-  .ss #venues .gh-fig-n { font-size: 40px; }
-  .ss #venues .gh-grid { --sq: 20px; --sg: 5px; }
-  .ss #venues .gh-gr:not(.is-plan) { display: none; }
-  .ss #venues .gh-legend { display: none; }
-  .ss #venues .gh-row { padding: 10px 8px; }
-  .ss #venues .gh-row-n b { font-size: 15px; }
+  .ss #venues .gi-fs { margin-top: 24px; }
+  .ss #venues .gi-sc { width: auto; height: clamp(600px, calc(100svh - var(--hdr-h, 64px) - 24px - var(--fs-bar-h, 88px)), 960px); --fp-h: 18px; }
+  .ss #venues .gi-touch { width: 28px; height: 28px; margin: -14px 0 0 -14px; }
+
+  /* The desk, compact: the title strip, the card, the form, the year. */
+  .ss #venues .gi-desk { container: gidesk / inline-size; display: flex; flex-direction: column; }
+  .ss #venues .gi-bar { position: relative; flex: none; height: 44px; padding: 0 16px; gap: 12px; }
+  .ss #venues .gi-dots { display: none; }
+  .ss #venues .gi-bar-t { font-size: 15px; }
+  .ss #venues .gi-clock { font-size: 13px; gap: 8px; }
+  .ss #venues .gi-desk-in { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto auto; row-gap: 16px; padding: 16px 16px 18px; }
+  .ss #venues .gi-slot { position: relative; left: auto; top: auto; width: auto; height: auto; min-height: 0; grid-row: 1; }
+  .ss #venues .gi-form { position: relative; left: auto; top: auto; width: auto; height: auto; grid-row: 2; row-gap: 14px; }
+  .ss #venues .gi-form > .gi-k { display: none; }
+  .ss #venues .gi-fields { gap: 12px; }
+  .ss #venues .gi-fl { gap: 6px; }
+  .ss #venues .gi-lab { font-size: 14px; line-height: 18px; }
+  .ss #venues .gi-field, .ss #venues .gi-to-line { height: 46px; padding: 0 14px; font-size: 16px; border-radius: 9px; }
+  .ss #venues .gi-to-line { gap: 10px; font-size: 15px; }
+  .ss #venues .gi-env-g { width: 18px; height: 15px; }
+  .ss #venues .gi-btn { height: 46px; padding: 0 20px; font-size: 15px; border-radius: 9px; }
+  .ss #venues .gi-tick { width: 16px; height: 16px; }
+  .ss #venues .gi-year { position: relative; left: auto; top: auto; width: auto; height: auto; grid-row: 3; gap: 10px; padding-top: 14px; border-top: 1px solid var(--dk-rule); }
+  .ss #venues .gi-fig-n { font-size: 32px; line-height: 32px; }
+  .ss #venues .gi-roll { height: 32px; }
+  .ss #venues .gi-fig { gap: 10px; }
+  .ss #venues .gi-fig-u, .ss #venues .gi-legend { font-size: 13px; line-height: 16px; white-space: nowrap; }
+  .ss #venues .gi-legend { gap: 6px; }
+  .ss #venues .gi-squares { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 4px; }
+  .ss #venues .gi-sq { width: auto; height: auto; aspect-ratio: 1; border-radius: 2px; }
+  .ss #venues .gi-sq .gi-ring { inset: -4px; }
+
+  /* The phone fills the frame's height, under the register's strip. */
+  .ss #venues .gi-phone { top: 80px; bottom: 16px; left: 50%; height: auto; translate: -50% 0; }
+
+  /* The register: a 56px strip above the phone. */
+  .ss #venues .gi-reg { left: 16px; right: 16px; top: 12px; width: auto; height: 56px; flex-direction: row; align-items: center; gap: 12px; padding: 0 14px; border-radius: 12px; }
+  .ss #venues .gi-reg-k, .ss #venues .gi-reg-who span, .ss #venues .gi-reg-n { display: none; }
+  .ss #venues .gi-reg-row { order: 0; flex: 1; min-width: 0; margin: 0; }
+  .ss #venues .gi-reg-who b { font-size: 16px; line-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ss #venues .gi-reg-sq { order: 2; width: 18px; height: 18px; margin-top: 1px; }
+  .ss #venues .gi-reg-foot { margin: 0; padding: 0; border: 0; }
+  .ss #venues .gi-reg-s { font-size: 14px; line-height: 18px; }
+
   .ss #venues .gv-ask { flex-wrap: wrap; row-gap: 12px; margin-top: 32px; margin-bottom: 24px; }
   .ss #venues .gv-ask-s { white-space: normal; }
 }
-@media (max-width: 1080px) {
-  .ss #venues .gh-bar-dots, .ss #venues .gh-form > .gh-k { display: none; }
-  .ss #venues .gh-bar-t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .ss #venues .gh-shelf { flex-direction: column; align-items: stretch; gap: 10px; }
-  .ss #venues .gh-fig { flex-direction: row; align-items: baseline; gap: 10px; }
-  .ss #venues .gh-grid { --sq: auto; }
-  .ss #venues .gh-gr.is-plan { display: grid; grid-template-columns: repeat(10, minmax(20px, 1fr)); gap: 5px; }
-  .ss #venues .gh-gr.is-plan .gh-sq { width: auto; height: auto; aspect-ratio: 1; }
-  .ss #venues .gh-tile-row { grid-template-columns: auto minmax(0, 1fr); }
-  .ss #venues .gh-tile-qr { grid-column: 1; grid-row: 1; }
-  .ss #venues .gh-code { letter-spacing: -0.02em; }
+/* A wider frame (tablets): the form beside the card, the year in two rows of forty. */
+@container gidesk (max-width: 400px) {
+  .ss #venues .gi-legend i, .ss #venues .gi-legend .gi-lg-b { display: none; }
 }
-@media (max-width: 420px) {
-  .ss #venues .gh-main { grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr); column-gap: 12px; }
-}
-
-/* The Play button at rest: in the stage's bottom-right corner, 48px, clear of the grid and the phone. */
-.ss #venues .fs[data-autoplay="false"][data-film="waiting"] .fs-badge { top: auto; left: auto; right: 16px; bottom: 16px; width: 48px; height: 48px; margin: 0; opacity: 1; }
-.ss #venues .fs[data-autoplay="false"][data-film="waiting"] .fs-badge svg { width: 14px; height: 14px; }
-
-/* The register's row, pinned above the couple's phone on a phone (beats 8 to 11): cause and effect on one screen. */
-.ss #venues .gh-pin { display: none; }
-@media (max-width: 1080px) {
-  .ss #venues .gh-n-b { min-height: 44px; align-items: center; margin-bottom: 12px; }
-  .ss #venues .gh-pin { order: 4; display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 44px; margin: -56px 0 12px; padding: 0 14px; border: 1px solid var(--dk-rule); border-radius: 10px; background: var(--gh-win); font-size: 14px; line-height: 1.2; color: var(--dk-fg); }
-  .ss #venues .gh-pin b { font-weight: 600; }
-  .ss #venues .gh-pin [data-s] { font-size: 13px; color: var(--dk-fg3); white-space: nowrap; }
-  .ss #venues .gh-pin[data-state="not"] [data-s="started"], .ss #venues .gh-pin[data-state="started"] [data-s="not"] { opacity: 0; }
-  .ss #venues .gh-pin[data-state="started"] { box-shadow: inset 3px 0 0 var(--gh-ind); }
-  /* At rest the Play button needs its own corner below the phone. */
-  .ss #venues .fs[data-autoplay="false"][data-film="waiting"] .gh-art { padding-bottom: 76px; }
-  .ss #venues .gh-l { display: block; container-type: inline-size; }
-  .ss #venues .gh-desk-body { height: auto; }
+@container gidesk (min-width: 640px) {
+  .ss #venues .gi-desk-in { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; column-gap: 40px; padding: 28px 32px 24px; }
+  .ss #venues .gi-slot { grid-column: 2; grid-row: 1; }
+  .ss #venues .gi-form { grid-column: 1; grid-row: 1; align-content: center; }
+  .ss #venues .gi-form > .gi-k { display: block; font-size: 13px; }
+  .ss #venues .gi-year { grid-column: 1 / -1; grid-row: 2; }
+  .ss #venues .gi-squares { grid-template-columns: repeat(40, minmax(0, 1fr)); }
 }
 
 /* The phone's sticky waitlist bar keeps off the stage while any of it is on screen (gift-handover.tsx sets
-   data-gh-quiet from an IntersectionObserver, so it holds through layout shifts with no scroll). */
+   data-gi-quiet from an IntersectionObserver, so it holds through layout shifts with no scroll). */
 @media (max-width: 760px) {
-  .ss[data-gh-quiet] .sticky-cta.on.on {
+  .ss[data-gi-quiet] .sticky-cta.on.on {
     opacity: 0;
     transform: translateY(8px);
     pointer-events: none;
@@ -402,5 +349,17 @@
   }
 }
 @media (max-width: 760px) and (prefers-reduced-motion: reduce) {
-  .ss[data-gh-quiet] .sticky-cta.on.on { transition: none; }
+  .ss[data-gi-quiet] .sticky-cta.on.on { transition: none; }
+}
+
+/* ── TEMPORARY (PR 3, phase 1): stands in for film/canvas.tsx until PR 2 merges. Remove with TempCanvas. ── */
+.ss #venues .gi-tmp { position: relative; width: 100%; aspect-ratio: 1440 / 810; overflow: hidden; container-type: inline-size; }
+.ss #venues .gi-tmp-in { position: absolute; left: 0; top: 0; width: 1440px; height: 810px; transform-origin: 0 0; scale: tan(atan2(100cqw, 1440px)); }
+@media (max-width: 1080px) {
+  .ss #venues .gi-tmp { aspect-ratio: auto; overflow: visible; container-type: normal; }
+  .ss #venues .gi-tmp-in { position: static; width: auto; height: auto; scale: none; }
+}
+@media (max-width: 1080px) {
+  /* TEMPORARY with the block above: PR 2's stage.css lets the frame's shape go from 1080px down. */
+  .ss #venues .gi-fs.has-ar .fs-frame { aspect-ratio: auto; max-width: none; max-height: none; }
 }
