@@ -1,8 +1,112 @@
 /*
- * The sample board, at the size of the rest of the page (board-life.tsx). Hand-placed, not from the
- * canvas port. The board keeps its own layout (1152 by 640) and is scaled as a whole, so its cards and
- * words grow together rather than stretching: as wide as the page allows less a gutter, as tall as the
- * screen allows under the header, never smaller than it was and never more than --bl-max.
+ * The sample board (sample-board.tsx), drawn as the app's board: the shell's dark chrome and inset panel, the
+ * top bar, the summary line and view tabs, five equal columns, and the app's card. Hand-placed, not from the
+ * canvas port. Its colours are the app's (v3) values, taken from the page's palette and its own state tokens
+ * (--late, --good, --accent), in light and dark. Sizes are the app's own, at its own type sizes; the window keeps
+ * its own layout (1440 by 810) and is scaled as a whole to the page, so its cards and words grow together.
+ * Departures from the app, one line each: initials, not a photo, for the person; no add-column button.
+ */
+
+.ss .bv {
+  --b-chrome: var(--lv3-c-141414);
+  --b-brand: var(--lv3-c-8e86ff);
+  --b-side-ink: rgba(237, 237, 241, 0.9);
+  --b-side-mute: var(--side-mute);
+  --b-side-on: rgba(255, 255, 255, 0.08);
+  --b-side-line: rgba(255, 255, 255, 0.08);
+  --b-canvas: var(--lv3-c-ffffff);
+  --b-surface: var(--lv3-c-ffffff);
+  --b-lane: var(--lv3-c-ffffff);
+  --b-border: var(--lv3-c-e3e3e3);
+  --b-border-strong: var(--lv3-c-cccccc);
+  --b-lane-line: var(--lv3-c-e3e3e3);
+  --b-panel-line: transparent;
+  --b-text: var(--lv3-c-141414);
+  --b-text-2: var(--lv3-c-474747);
+  --b-text-3: var(--lv3-c-636363);
+  --b-control: var(--lv3-c-878787);
+  --b-fill: rgba(20, 20, 20, 0.055);
+  --b-accent: var(--lv3-c-4f46e5);
+  --b-accent-soft: rgba(79, 70, 229, 0.1);
+  --b-accent-text: var(--lv3-c-4f46e5);
+  --b-review: var(--lv3-c-4f46e5);
+  --b-success: var(--good);
+  --b-danger-soft: var(--late-soft);
+  --b-danger-text: var(--late);
+  --b-warning: var(--amber);
+  --b-shadow-1: 0 1px 2px rgba(20, 20, 20, 0.06);
+  --b-shadow-pop: 0 8px 28px rgba(20, 20, 20, 0.14), 0 0 0 1px var(--b-border);
+  --b-rest: 0 0 0 1px var(--b-border), var(--b-shadow-1);
+  --b-lift: 0 0 0 1px var(--b-border-strong), 0 14px 34px -8px rgba(20, 20, 20, 0.22), 0 2px 6px rgba(20, 20, 20, 0.06);
+  --b-slow: 1;
+}
+.ss.dark .bv {
+  --b-canvas: var(--lv3-c-1c1c1c);
+  --b-surface: var(--lv3-c-232323);
+  --b-lane: var(--lv3-c-181818);
+  --b-border: var(--lv3-c-2c2c2c);
+  --b-border-strong: var(--lv3-c-3b3b3b);
+  --b-lane-line: color-mix(in srgb, var(--lv3-c-2c2c2c) 70%, transparent);
+  --b-panel-line: rgba(255, 255, 255, 0.05);
+  --b-text: var(--lv3-c-ececec);
+  --b-text-2: var(--lv3-c-b8b8b8);
+  --b-text-3: var(--lv3-c-8f8f8f);
+  --b-control: var(--lv3-c-707070);
+  --b-fill: rgba(255, 255, 255, 0.07);
+  --b-accent: var(--lv3-c-8b87f8);
+  --b-accent-soft: rgba(139, 135, 248, 0.16);
+  --b-accent-text: var(--lv3-c-aba5ff);
+  --b-review: var(--lv3-c-8b87f8);
+  --b-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.45);
+  --b-shadow-pop: 0 16px 40px rgba(0, 0, 0, 0.55), 0 0 0 1px var(--b-border-strong);
+  --b-lift: 0 0 0 1px var(--b-border-strong), 0 18px 40px -8px rgba(0, 0, 0, 0.6), 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+@media (prefers-color-scheme: dark) {
+  .ss:not(.light) .bv {
+    --b-canvas: var(--lv3-c-1c1c1c);
+    --b-surface: var(--lv3-c-232323);
+    --b-lane: var(--lv3-c-181818);
+    --b-border: var(--lv3-c-2c2c2c);
+    --b-border-strong: var(--lv3-c-3b3b3b);
+    --b-lane-line: color-mix(in srgb, var(--lv3-c-2c2c2c) 70%, transparent);
+    --b-panel-line: rgba(255, 255, 255, 0.05);
+    --b-text: var(--lv3-c-ececec);
+    --b-text-2: var(--lv3-c-b8b8b8);
+    --b-text-3: var(--lv3-c-8f8f8f);
+    --b-control: var(--lv3-c-707070);
+    --b-fill: rgba(255, 255, 255, 0.07);
+    --b-accent: var(--lv3-c-8b87f8);
+    --b-accent-soft: rgba(139, 135, 248, 0.16);
+    --b-accent-text: var(--lv3-c-aba5ff);
+    --b-review: var(--lv3-c-8b87f8);
+    --b-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.45);
+    --b-shadow-pop: 0 16px 40px rgba(0, 0, 0, 0.55), 0 0 0 1px var(--b-border-strong);
+    --b-lift: 0 0 0 1px var(--b-border-strong), 0 18px 40px -8px rgba(0, 0, 0, 0.6), 0 2px 6px rgba(0, 0, 0, 0.3);
+  }
+}
+
+/* ---------- The window and its size ---------- */
+
+.ss .win.bv {
+  position: relative;
+  display: flex;
+  height: 640px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--b-chrome);
+  box-shadow: var(--shadow);
+  color: var(--b-text);
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: left;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+/*
+ * As wide as the page allows less a gutter and as tall as the screen allows under the header, between 0.8 and 1.3
+ * of its own size. --bl-k is the hero messages' scale, as it was (hero-messages.css), so they keep their size.
  */
 @media (min-width: 1248px) {
   .ss .hero-board {
@@ -11,92 +115,791 @@
     container-type: inline-size;
   }
   .ss .hero-board .win-wrap {
-    --bl-max: 1.36;
-    --bl-k: clamp(1, min(tan(atan2(100cqw, 1152px)), tan(atan2(100svh - 168px, 640px))), var(--bl-max));
+    --bl-k: clamp(1, min(tan(atan2(100cqw, 1152px)), tan(atan2(100svh - 168px, 640px))), 1.36);
+    --bv-k: clamp(0.8, min(tan(atan2(100cqw, 1440px)), tan(atan2(100svh - 168px, 810px))), 1.3);
     max-width: none;
-    width: calc(1152px * var(--bl-k));
+    width: calc(1440px * var(--bv-k));
   }
-  .ss .hero-board .win {
-    width: 1152px;
-    height: 640px;
-    scale: var(--bl-k);
+  .ss .hero-board .win.bv {
+    width: 1440px;
+    height: 810px;
+    scale: var(--bv-k);
     transform-origin: 0 0;
-    margin-bottom: calc(640px * (var(--bl-k) - 1));
+    margin-bottom: calc(810px * (var(--bv-k) - 1));
   }
 }
 
-/* The window the moving card is carried in. */
-.ss .win { position: relative; }
+/* ---------- The shell: sidebar, panel, top bar ---------- */
 
-/* ---------- The working moment (board-life.ts) ---------- */
+.ss .bv-side {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 216px;
+  padding: 12px 10px 10px;
+  color: var(--b-side-ink);
+  font-size: 13.5px;
+  font-weight: 500;
+}
+.ss .bv-logo {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 32px;
+  margin-bottom: 12px;
+  padding: 0 8px;
+  color: var(--lv3-c-ffffff);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.ss .bv-logo svg { color: var(--b-brand); }
+.ss .bv-nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 7px;
+}
+.ss .bv-nav svg { color: var(--b-side-mute); }
+.ss .bv-nav.on { background: var(--b-side-on); color: var(--lv3-c-ffffff); }
+.ss .bv-nav.on svg { color: var(--lv3-c-ffffff); }
+.ss .bv-sec {
+  margin: 16px 0 4px;
+  padding: 0 8px;
+  color: var(--b-side-mute);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.ss .bv-side-foot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: auto;
+  padding: 8px 8px 0 0;
+  border-top: 1px solid var(--b-side-line);
+  color: var(--b-side-mute);
+}
+.ss .bv-side-foot .bv-nav { flex: 1; }
 
-/* Carried: a copy of the card, above the board, in its window's pixels. */
+.ss .bv-panel {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  margin: 8px 8px 8px 0;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--b-canvas);
+  box-shadow: 0 0 0 1px var(--b-panel-line);
+}
+
+.ss .bv-top {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 48px;
+  padding: 0 12px 0 16px;
+  border-bottom: 1px solid var(--b-border);
+}
+.ss .bv-crumbs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--b-text-3);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.ss .bv-crumb.is-here { color: var(--b-text); font-weight: 500; }
+.ss .bv-slash { opacity: 0.6; }
+.ss .bv-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 26px;
+  margin-left: 2px;
+  padding: 0 10px 0 9px;
+  border: 1px solid var(--b-border);
+  border-radius: 999px;
+  background: var(--b-surface);
+  color: var(--b-text);
+  font-weight: 500;
+}
+.ss .bv-pill i { width: 8px; height: 8px; border-radius: 50%; background: var(--lv3-c-0f766e); }
+.ss .bv-acts { display: flex; align-items: center; gap: 2px; margin-left: auto; }
+.ss .bv-meter {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 30px;
+  padding: 0 10px 0 4px;
+  color: var(--b-text-3);
+  font-size: 12.5px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.ss .bv-meter-t b { color: var(--b-text-2); font-weight: 600; }
+.ss .bv-track {
+  position: relative;
+  width: 72px;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--b-fill);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--b-border) 60%, transparent);
+}
+.ss .bv-track i {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--b-accent);
+  transform-origin: left center;
+  transition: transform 320ms var(--ease-out);
+}
+.ss .bv-pct { min-width: 3ch; color: var(--b-text); font-weight: 600; text-align: right; }
+.ss .bv-act {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 6px;
+  color: var(--b-text-2);
+  font-size: 13px;
+  font-weight: 500;
+}
+.ss .bv-ico { justify-content: center; width: 28px; padding: 0; }
+.ss .bv-share + .bv-ico + .bv-x { margin-left: 10px; }
+.ss .bv-new {
+  display: inline-flex;
+  height: 28px;
+  margin: 0 10px 0 8px;
+  overflow: hidden;
+  border-radius: 7px;
+  background: var(--lv3-c-4f46e5);
+  color: var(--lv3-c-ffffff);
+  font-size: 13px;
+  font-weight: 600;
+}
+.ss .bv-new-m { display: inline-flex; align-items: center; gap: 6px; padding: 0 10px 0 9px; }
+.ss .bv-new-c { display: grid; place-items: center; width: 22px; border-left: 1px solid rgba(255, 255, 255, 0.28); }
+.ss .bv-me {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--tone-teal-bg);
+  color: var(--tone-teal-fg);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* ---------- The head: summary line and view tabs ---------- */
+
+.ss .bv-head {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 24px 12px;
+  border-bottom: 1px solid var(--b-border);
+}
+.ss .bv-sum {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 6px;
+  margin: 0;
+  color: var(--b-text-2);
+  font-size: 13px;
+  line-height: 22px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.ss .bv-sum b { color: var(--b-text); font-weight: 600; }
+.ss .bv-g { display: inline-flex; align-items: center; gap: 6px; }
+.ss .bv-dot { color: var(--b-text-3); }
+.ss .bv-late { color: var(--b-danger-text); font-weight: 500; }
+.ss .bv-ring {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-right: 2px;
+  border-radius: 50%;
+  background: conic-gradient(var(--b-text-2) var(--p), var(--b-border-strong) 0);
+  -webkit-mask: radial-gradient(circle, transparent 4px, var(--lv3-c-000000) 4.5px);
+  mask: radial-gradient(circle, transparent 4px, var(--lv3-c-000000) 4.5px);
+}
+.ss .bv-tools { display: flex; align-items: center; gap: 4px; }
+.ss .bv-tabs {
+  display: inline-flex;
+  gap: 2px;
+  margin-right: auto;
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--b-fill);
+}
+.ss .bv-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 6px;
+  color: var(--b-text-2);
+  font-size: 13px;
+  font-weight: 500;
+}
+.ss .bv-tab.on { background: var(--b-surface); color: var(--b-text); box-shadow: 0 0 0 1px var(--b-border), var(--b-shadow-1); }
+.ss .bv-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 28px;
+  padding: 0 10px;
+  color: var(--b-text-2);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* ---------- Columns ---------- */
+
+.ss .bv-lanes {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 12px;
+  padding: 14px 20px 16px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--b-border-strong) transparent;
+}
+.ss .bv-lane {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: 12px;
+  background: var(--b-lane);
+  box-shadow: inset 0 0 0 1px var(--b-lane-line);
+  transition: box-shadow 200ms var(--ease-out), background-color 200ms var(--ease-out);
+}
+/* The column a card is carried to lights, as the app's does under a dragged card. */
+.ss .bv-lane.is-drop {
+  background: color-mix(in srgb, var(--b-accent) 4%, var(--b-lane));
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--b-accent) 55%, transparent);
+}
+.ss .bv-lane-h { flex: none; padding: 10px 8px 8px 12px; }
+.ss .bv-lane-top { display: flex; align-items: center; gap: 8px; min-height: 28px; }
+.ss .bv-grip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 20px;
+  height: 28px;
+  margin: 0 -4px 0 -6px;
+  color: var(--b-text-3);
+  opacity: 0.55;
+}
+.ss .bv-lane-n { overflow: hidden; color: var(--b-text); font-size: 13px; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }
+.ss .bv-lane-c { flex: none; color: var(--b-text-3); font-size: 12.5px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.ss .bv-lane-note {
+  display: block;
+  margin-top: 1px;
+  padding-left: 18px;
+  overflow: hidden;
+  color: var(--b-text-3);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ss .bv-body {
+  --thumb: transparent;
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 2px 8px 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: auto;
+  scrollbar-color: auto;
+}
+/* The app's column scrollbar: a slim rounded thumb, no track, shown only under the pointer. */
+.ss .bv-body:hover { --thumb: color-mix(in srgb, var(--b-text) 20%, transparent); }
+.ss .bv-body::-webkit-scrollbar { width: 10px; height: 10px; background: transparent; }
+.ss .bv-body::-webkit-scrollbar-track,
+.ss .bv-body::-webkit-scrollbar-corner { background: transparent; }
+.ss .bv-body::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+.ss .bv-body::-webkit-scrollbar-thumb {
+  min-height: 32px;
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background-color: var(--thumb);
+  background-clip: padding-box;
+}
+@supports not selector(::-webkit-scrollbar) {
+  .ss .bv-body { scrollbar-width: thin; scrollbar-color: var(--thumb) transparent; }
+}
+.ss .bv-add {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  margin: 2px 8px 8px;
+  padding: 0 8px;
+  border-radius: 8px;
+  color: var(--b-text-3);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* A place on a column: open, closing behind a card that leaves, or opening for one that comes. */
+.ss .bv-w {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows calc(280ms * var(--b-slow)) var(--ease-io);
+}
+.ss .bv-w.is-shut { grid-template-rows: 0fr; }
+.ss .bv-w.is-new { animation: bv-open calc(300ms * var(--b-slow)) var(--ease-io) both; }
+@keyframes bv-open {
+  from { grid-template-rows: 0fr; }
+  to { grid-template-rows: 1fr; }
+}
+.ss .bv-wi { min-height: 0; padding-bottom: 8px; overflow: clip; overflow-clip-margin: 10px; }
+.ss .bv-w.is-row .bv-wi { padding-bottom: 0; overflow-clip-margin: 0px; }
+
+/* The place a carried card will land: the app's drop slot. */
+.ss .bv-slot {
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--b-accent) 7%, transparent);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--b-accent) 45%, transparent);
+}
+
+/* ---------- The card ---------- */
+
+.ss .bv-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--b-surface);
+  box-shadow: var(--b-rest);
+  color: var(--b-text);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: box-shadow 140ms var(--ease-out), background-color 140ms var(--ease-out);
+}
+.ss .bv-card.is-gone { opacity: 0; transition: none; }
+.ss .bv-main { display: flex; align-items: flex-start; gap: 8px; }
+.ss .bv-toggle {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.ss .bv-toggle::before { content: ""; position: absolute; inset: -12px; border-radius: 999px; }
+.ss .bv-toggle:focus-visible { outline: 2px solid var(--b-accent); outline-offset: 2px; }
+.ss .bv-body:focus-visible { outline: 2px solid var(--b-accent); outline-offset: -2px; border-radius: 12px; }
+.ss .bv-title {
+  flex: 1;
+  min-width: 0;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  color: var(--b-text);
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 20px;
+  text-wrap: pretty;
+  transition: color 400ms var(--ease-out) 200ms;
+}
+.ss .bv-note {
+  margin: -4px 0 0 28px;
+  overflow: hidden;
+  color: var(--b-text-3);
+  font-size: 12.5px;
+  line-height: 18px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ss .bv-note b { color: var(--b-text-2); font-weight: 500; }
+.ss .bv-meta { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; column-gap: 6px; min-height: 22px; }
+.ss .bv-chips { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; min-width: 0; min-height: 22px; }
+.ss .bv-end { display: inline-flex; align-items: center; gap: 10px; min-height: 22px; }
+.ss .bv-due {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: var(--b-fill);
+  color: var(--b-text-2);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.ss .bv-due svg { opacity: 0.85; }
+.ss .bv-due[data-kind="late"] { background: var(--b-danger-soft); color: var(--b-danger-text); }
+.ss .bv-due[data-kind="today"] { background: var(--b-accent-soft); color: var(--b-accent-text); }
+.ss .bv-pri .on { fill: var(--b-text-2); }
+.ss .bv-pri[data-level="high"] .on { fill: var(--b-text); }
+.ss .bv-pri .off { fill: var(--b-border-strong); }
+.ss .bv-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 20px;
+  padding: 0 7px 0 6px;
+  border: 1px solid var(--b-border);
+  border-radius: 999px;
+  color: var(--b-text-2);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+.ss .bv-label i { width: 6px; height: 6px; border-radius: 999px; background: var(--b-control); }
+.ss .bv-label[data-tone="accent"] i { background: var(--b-accent); }
+.ss .bv-label[data-tone="success"] i { background: var(--b-success); }
+.ss .bv-label[data-tone="warning"] i { background: var(--b-warning); }
+.ss .bv-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--b-text-3);
+  font-size: 11.5px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.ss .bv-face {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px var(--b-surface);
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+/* The status circle, as the app draws it for each column. */
+.ss .bv-glyph { --g: var(--b-control); display: block; flex: none; overflow: visible; }
+.ss .bv-glyph[data-shape="half"] { --g: var(--b-text); }
+.ss .bv-glyph[data-shape="three"] { --g: var(--b-review); }
+.ss .bv-glyph[data-shape="waiting"] { --g: var(--b-text-2); }
+.ss .bv-glyph[data-shape="done"] { --g: var(--b-success); }
+.ss .bv-ring { fill: none; stroke: var(--g); stroke-width: 1.5; transition: stroke 160ms var(--ease-out), fill 160ms var(--ease-out); }
+.ss .bv-fill { fill: var(--g); transition: opacity 120ms var(--ease-out); }
+.ss .bv-hands { fill: none; stroke: var(--g); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; transition: opacity 120ms var(--ease-out); }
+.ss .bv-disc { fill: var(--g); transform-box: view-box; transform-origin: 8px 8px; }
+.ss .bv-tick,
+.ss .bv-hover { fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
+.ss .bv-tick { stroke: var(--b-canvas); stroke-dashoffset: 0; }
+.ss .bv-hover {
+  stroke: var(--b-success);
+  stroke-dashoffset: 1;
+  opacity: 0;
+  transition: opacity 120ms var(--ease-out), stroke-dashoffset 180ms var(--ease-out);
+}
+
+/* A press anywhere on the card ticks it: under a pointer the circle shows the tick it would take. */
+@media (hover: hover) and (pointer: fine) {
+  .ss .bv-card:not(.is-ticked):hover {
+    box-shadow: 0 0 0 1px var(--b-border-strong), 0 2px 8px -2px color-mix(in srgb, var(--b-text) 14%, transparent);
+  }
+  .ss .bv-card:not(.is-ticked):hover .bv-ring {
+    stroke: var(--b-success);
+    fill: color-mix(in srgb, var(--b-success) 12%, transparent);
+  }
+  .ss .bv-card:not(.is-ticked):hover .bv-fill,
+  .ss .bv-card:not(.is-ticked):hover .bv-hands { opacity: 0; }
+  .ss .bv-card:not(.is-ticked):hover .bv-hover { opacity: 1; stroke-dashoffset: 0; }
+}
+
+/* Set down after a carry: the app's soft wash, let go. */
+.ss .bv-card.is-placed { animation: bv-arrive 1200ms var(--ease-out); }
+@keyframes bv-arrive {
+  0%, 35% { background: color-mix(in srgb, var(--b-accent) 9%, var(--b-surface)); }
+  100% { background: var(--b-surface); }
+}
+
+/* Done: the circle fills and ticks, a ring and six small sparks go out from it, and the card glows once. */
+.ss .bv-card.is-ticked { animation: bv-glow 1150ms var(--ease-out) both; }
+.ss .bv-card.is-ticked .bv-title { color: var(--b-text-2); }
+.ss .bv-card.is-ticked .bv-toggle { animation: bv-pop 460ms var(--ease-out); }
+.ss .bv-card.is-ticked .bv-disc { animation: bv-fill 240ms var(--ease-out) both; }
+.ss .bv-card.is-ticked .bv-tick { animation: bv-draw 280ms var(--ease-out) 110ms both; }
+@keyframes bv-glow {
+  0% { box-shadow: var(--b-rest); }
+  24% {
+    background: color-mix(in srgb, var(--b-success) 8%, var(--b-surface));
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--b-success) 55%, transparent), 0 0 0 4px color-mix(in srgb, var(--b-success) 14%, transparent), 0 6px 18px -6px color-mix(in srgb, var(--b-success) 40%, transparent);
+  }
+  100% { background: var(--b-surface); box-shadow: var(--b-rest); }
+}
+@keyframes bv-pop {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.22); }
+  100% { transform: scale(1); }
+}
+@keyframes bv-fill {
+  from { transform: scale(0.55); opacity: 0.4; }
+  to { transform: scale(1); opacity: 1; }
+}
+@keyframes bv-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+.ss .bv-burst { position: absolute; inset: 0; pointer-events: none; }
+.ss .bv-burst::before {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  border: 1.5px solid var(--b-success);
+  border-radius: 50%;
+  animation: bv-ring-out 640ms var(--ease-out) 90ms both;
+}
+.ss .bv-burst i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 3px;
+  height: 3px;
+  margin: -1.5px 0 0 -1.5px;
+  border-radius: 50%;
+  background: var(--b-success);
+  animation: bv-spark 600ms var(--ease-out) 120ms both;
+}
+.ss .bv-burst i:nth-child(2n) { background: var(--b-accent); }
+.ss .bv-burst i:nth-child(1) { --a: 0deg; }
+.ss .bv-burst i:nth-child(2) { --a: 60deg; }
+.ss .bv-burst i:nth-child(3) { --a: 120deg; }
+.ss .bv-burst i:nth-child(4) { --a: 180deg; }
+.ss .bv-burst i:nth-child(5) { --a: 240deg; }
+.ss .bv-burst i:nth-child(6) { --a: 300deg; }
+@keyframes bv-ring-out {
+  from { transform: scale(0.7); opacity: 0.9; }
+  to { transform: scale(2.3); opacity: 0; }
+}
+@keyframes bv-spark {
+  0% { transform: rotate(var(--a)) translateY(-6px) scale(1); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: rotate(var(--a)) translateY(-17px) scale(0.4); opacity: 0; }
+}
+
+/* ---------- Done's list ---------- */
+
+.ss .bv-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 34px;
+  padding: 0 10px 0 11px;
+  border-radius: 8px;
+  color: var(--b-text-3);
+}
+.ss .bv-row-t {
+  flex: 1;
+  min-width: 0;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--b-text-2);
+  font-size: 13px;
+  line-height: 18px;
+  text-decoration: line-through;
+  text-decoration-color: var(--b-border-strong);
+}
+/* The last card of the moment, folded into the list: it comes in with the faint green of done. */
+.ss .bv-row.is-folded { animation: bv-row-in calc(700ms * var(--b-slow)) var(--ease-out) both; }
+@keyframes bv-row-in {
+  0% { opacity: 0; background: color-mix(in srgb, var(--b-success) 10%, transparent); }
+  30% { opacity: 1; }
+  100% { background: transparent; }
+}
+.ss .bv-all {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  margin-top: 2px;
+  padding: 0 11px;
+  border-radius: 8px;
+  color: var(--b-text-2);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+/* ---------- Numbers, pointer, carried card, toast, cue ---------- */
+
+.ss .bv-n { display: inline-block; font-variant-numeric: tabular-nums; }
+.ss .bv-n.is-roll { animation: bv-roll calc(320ms * var(--b-slow)) var(--ease-out); }
+@keyframes bv-roll {
+  from { transform: translateY(-55%); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+/* The pointer of whoever is using the board. */
+.ss .bv-ptr {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 7;
+  opacity: 0;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.28));
+  transition: opacity 320ms var(--ease-out);
+}
+.ss .bv-ptr.is-on { opacity: 1; }
+.ss .bv-ptr svg { transform-origin: 4px 3px; }
+.ss .bv-ptr path { fill: var(--lv3-c-111114); stroke: var(--lv3-c-ffffff); stroke-width: 1.5; stroke-linejoin: round; }
+
+/* Carried: a copy of the card, above the board, in its window's pixels (board-life.ts). */
 .ss .win .bl-ghost {
   position: absolute;
-  z-index: 4;
+  z-index: 6;
   margin: 0;
   pointer-events: none;
-  transform-origin: 50% 40%;
+  transform-origin: 30% 20%;
   will-change: transform;
 }
-/* The card it was, out of sight as it is lifted; its place in To check, empty until it lands. */
-.ss .win .tk.is-lifted,
-.ss .win .tk.is-landing { opacity: 0; transition: none; }
 
-/* A step ticked off: the new square fills from small. */
-.ss .win .prog .dots5 i.bl-new { animation: bl-fill 520ms var(--ease-out) both; }
-@keyframes bl-fill {
-  from { transform: scale(0.2); background: var(--good); }
-  55% { transform: scale(1.5); background: var(--good); }
-  to { transform: scale(1); }
+.ss .bv-toast {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100% - 32px);
+  padding: 6px 6px 6px 10px;
+  border-radius: 10px;
+  background: var(--b-text);
+  color: var(--b-canvas);
+  font-size: 13px;
+  box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 8px);
+  transition: opacity var(--t-change) var(--ease-out), transform var(--t-change) var(--ease-out);
 }
-.ss .win .prog-n { display: inline-block; font-variant-numeric: tabular-nums; }
-.ss .win .col-t .n { display: inline-block; font-variant-numeric: tabular-nums; }
+.ss .bv-toast.on { opacity: 1; pointer-events: auto; transform: translate(-50%, 0); }
+.ss .bv-toast-ck { display: grid; place-items: center; }
+.ss .bv-toast-ck .bv-tick { stroke: var(--b-text); }
+.ss .bv-toast-t { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ss .bv-undo {
+  position: relative;
+  height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--b-canvas) 16%, transparent);
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ss .bv-undo::before { content: ""; position: absolute; inset: -8px -2px; }
 
-/* Mara's reply: the line changes and the card is outlined once, in the colour of good news. */
-.ss .win .wait.bl-replied svg { color: var(--good); }
-.ss .win .tk.bl-heard .wait.bl-replied { animation: bl-swap 420ms var(--ease-out) both; }
-.ss .win .tk.bl-heard { animation: bl-heard 1200ms var(--ease-out) both; }
-@keyframes bl-swap {
-  from { opacity: 0; transform: translateY(4px); }
-  to { opacity: 1; transform: none; }
+/* The board is the reader's: the late dates light, then the first card's circle asks to be ticked. */
+.ss .bv.is-late-cue .bv-due[data-kind="late"] { animation: bv-bump 360ms var(--ease-out); }
+@keyframes bv-bump {
+  0%, 100% { transform: scale(1); }
+  40% { transform: scale(1.08); }
 }
-@keyframes bl-heard {
-  0% { box-shadow: var(--card-shadow), 0 0 0 0 color-mix(in srgb, var(--good) 0%, transparent); border-color: var(--line); }
-  25% { box-shadow: var(--card-shadow), 0 0 0 3px color-mix(in srgb, var(--good) 28%, transparent); border-color: color-mix(in srgb, var(--good) 60%, var(--line)); }
-  100% { box-shadow: var(--card-shadow), 0 0 0 0 color-mix(in srgb, var(--good) 0%, transparent); border-color: var(--line); }
+.ss .bv-card.is-cue .bv-ring { stroke: var(--b-success); }
+.ss .bv-card.is-cue .bv-toggle::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--b-success);
+  border-radius: 50%;
+  animation: bv-cue 900ms var(--ease-out) 2;
+}
+@keyframes bv-cue {
+  from { transform: scale(1); opacity: 0.6; }
+  to { transform: scale(1.9); opacity: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ss .win .prog .dots5 i.bl-new,
-  .ss .win .tk.bl-heard,
-  .ss .win .tk.bl-heard .wait.bl-replied { animation: none; }
+  .ss .bv-w,
+  .ss .bv-lane,
+  .ss .bv-track i { transition: none; }
+  .ss .bv-w.is-new,
+  .ss .bv-n.is-roll,
+  .ss .bv-card.is-placed,
+  .ss .bv-card.is-ticked,
+  .ss .bv-card.is-ticked .bv-toggle,
+  .ss .bv-card.is-ticked .bv-disc,
+  .ss .bv-card.is-ticked .bv-tick,
+  .ss .bv-row.is-folded,
+  .ss .bv.is-late-cue .bv-due,
+  .ss .bv-card.is-cue .bv-toggle::after { animation: none; }
+  .ss .bv-burst { display: none; }
 }
 
-/* Under a pointer, a card lifts a little off its column, as something you could pick up. */
-@media (hover: hover) and (pointer: fine) {
-  .ss .win .tk {
-    transition:
-      opacity var(--t-change) var(--ease-out) 140ms,
-      transform var(--t-change) var(--ease-out) 140ms,
-      translate 240ms var(--ease-out),
-      box-shadow 240ms var(--ease-out),
-      border-color 240ms var(--ease-out);
-  }
-  .ss .win .tk:not(.is-done):hover {
-    translate: 0 -2px;
-    border-color: var(--line-2);
-    box-shadow: var(--card-shadow), 0 10px 22px -12px rgba(17, 17, 20, 0.28);
-  }
-}
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) {
-  .ss .win .tk:not(.is-done):hover { translate: none; }
-}
+/* ---------- Narrower windows: the columns keep their width and the track scrolls ---------- */
 
-/* A card's place closes all the way, its gap with it, so a column with a card gone (or the seating plan's
-   place in To check, before it lands) starts level with the others. */
-.ss .win .tkw-in { transition: padding-bottom var(--t-change) var(--ease-io); }
-.ss .win .tkw.is-gone .tkw-in { padding-bottom: 0; }
-@media (prefers-reduced-motion: reduce) {
-  .ss .win .tkw-in { transition: none; }
+@media (max-width: 1247px) {
+  .ss .bv-lane { flex: 0 0 240px; scroll-snap-align: start; }
+  .ss .bv-lanes { scroll-snap-type: x proximity; scroll-padding-inline: 20px; }
+}
+@media (max-width: 1080px) {
+  .ss .bv-side { display: none; }
+  .ss .bv-panel { margin: 0; border-radius: 0; box-shadow: none; }
+}
+@media (max-width: 760px) {
+  .ss .win.bv { height: 540px; border-right: 0; border-left: 0; border-radius: 0; }
+  .ss .bv-top { gap: 8px; height: 44px; padding: 0 10px 0 16px; }
+  .ss .bv-crumbs > .bv-crumb:first-child,
+  .ss .bv-crumbs > .bv-crumb:first-child + .bv-slash,
+  .ss .bv-meter-t,
+  .ss .bv-share,
+  .ss .bv-ico,
+  .ss .bv-new-t,
+  .ss .bv-new-c,
+  .ss .bv-tool-t { display: none; }
+  .ss .bv-meter { gap: 8px; padding: 0 4px; }
+  .ss .bv-track { width: 48px; }
+  .ss .bv-new { margin: 0 6px 0 4px; }
+  .ss .bv-new-m { padding: 0 7px; }
+  .ss .bv-head { gap: 10px; padding: 12px 16px 10px; }
+  .ss .bv-sum { font-size: 12.5px; }
+  .ss .bv-tool { padding: 0 6px; }
+  .ss .bv-lanes { padding: 12px 16px; scroll-snap-type: x mandatory; scroll-padding-inline: 16px; }
+  .ss .bv-lane { flex-basis: 260px; }
+  .ss .bv-toast { bottom: 14px; }
 }
