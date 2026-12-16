@@ -72,8 +72,9 @@
   transition: opacity var(--m-hover) var(--m-ease);
 }
 .ss .fs-badge svg { width: 12px; height: 12px; fill: currentColor; }
-.ss .fs-badge.is-flash,
-.ss .fs[data-autoplay="false"][data-film="waiting"] .fs-badge { opacity: 1; }
+/* Only as the answer to a tap on a playing film: never over a stopped picture, where the bar's Play button is
+   the control (a section may give its stopped picture a corner button of its own, as the gift does). */
+.ss .fs-badge.is-flash { opacity: 1; }
 
 /* ---------- The film bar ---------- */
 
