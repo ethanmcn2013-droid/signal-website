@@ -26,6 +26,10 @@
 .ss #waitlist.wl-ink .field-msg,
 .ss #waitlist.wl-ink .wl-privacy,
 .ss #waitlist.wl-ink .wl-nojs { color: var(--wl-fg3); }
+/* The facts the hero used to carry, as one quiet line under the form. */
+.ss #waitlist .wl-facts { list-style: none; padding: 0; margin-bottom: 0; }
+.ss #waitlist .wl-facts li { display: inline; white-space: nowrap; }
+.ss #waitlist .wl-facts li:not(:last-child)::after { content: "\a0\b7\20"; white-space: normal; opacity: .7; }
 .ss #waitlist.wl-ink .field-msg.is-error { color: var(--wl-late); }
 .ss #waitlist.wl-ink :is(.wl-privacy, .wl-nojs, .wl-done-s) a { color: var(--wl-fg); text-decoration: underline; text-decoration-color: var(--wl-rule2); text-underline-offset: 3px; }
 
