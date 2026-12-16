@@ -20,11 +20,16 @@ export const VM_BEAT = {
   /** The UK's wave starts, over 1100ms on eased delays. */
   uk: 1600,
   ukSpan: 1100,
+  /** On a phone the UK runs longer, so its count can be read in the caption slot (below 600px). */
+  ukSpanPhone: 1400,
   ukCurve: 1.3,
-  /** All bars to 4px grey; then Limerick's back to indigo with a second ring. */
+  /** The 919 and 11,533 bars ease back to 4px grey (280ms) while Limerick holds its 6px indigo. */
   close: 2900,
-  home2: 3260,
-  end: 3900,
+  /** Limerick's ring goes out a second time. */
+  home2: 3000,
+  /** The Replay control fades in beside the key. */
+  replay: 3400,
+  end: 3600,
   /** A square counts once it shows at full shade, 120ms into its landing. */
   count: 120,
 } as const;
@@ -36,7 +41,10 @@ export const N_UK = REACH_TILES.filter((t) => stage(t) === 2).length;
 export const ieDelay = (o: number) => (o - 1) * VM_BEAT.step;
 
 /** The UK's delay for its i-th square (0-based, ripple order), from the UK wave's start. */
-export const ukDelay = (i: number) => VM_BEAT.ukSpan * Math.pow(i / Math.max(1, N_UK - 1), VM_BEAT.ukCurve);
+export const ukDelay = (i: number, span: number = VM_BEAT.ukSpan) => span * Math.pow(i / Math.max(1, N_UK - 1), VM_BEAT.ukCurve);
+
+/** How much later the close comes on a phone, where the UK runs longer: the beat after the UK moves with it. */
+export const phoneShift = () => VM_BEAT.ukSpanPhone - VM_BEAT.ukSpan;
 
 /**
  * The count a stage shows at `ms` into the sequence: the running sum of venues over the squares that have

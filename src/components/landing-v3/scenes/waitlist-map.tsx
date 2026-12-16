@@ -12,8 +12,9 @@
  *                 220ms). Once the map is 60% in view and scrolling has stopped for 120ms: Limerick's ring
  *                 goes out (0), Ireland glows in from it, 14ms a square (300ms), and the Join button's
  *                 border brightens once (1200ms). The last thing to move is the ask.
- *   Joining       The confirmation is the UK wave: from 300ms the UK glows in out from Limerick over about
- *                 700ms; the visitor's own square rings once more as the wave reaches it.
+ *   Joining       The confirmation is the UK wave: from 300ms the UK glows in over about 700ms, rippling
+ *                 out from the visitor's own square where one is known (from Limerick otherwise); their
+ *                 square rings once more as the wave leaves it.
  *
  * Reduced motion and ?rest: the rest picture, and on joining the UK simply lit. On a phone the map is a
  * short strip after the form, already lit, so there is never a tail of outlines after the ask.
@@ -154,8 +155,16 @@ export function WaitlistMap({ joined }: { joined: boolean }) {
       return;
     }
     const pick = areaOf(area);
-    const delay = (o: number) => WL_BEAT.ukFrom + WL_BEAT.ukSpan * ((o - FIRST_UK) / Math.max(1, N_UK - 1));
-    map.wave((o, st, name) => (st === 2 ? delay(o) : pick && name === pick.name ? WL_BEAT.ukFrom : null));
+    // From the visitor's square, by distance, where it is known; from Limerick, in ripple order, otherwise.
+    const at = new Map(REACH_TILES.map((t) => [t.name, t]));
+    const from = pick?.tile;
+    const far = from ? Math.max(...REACH_TILES.filter((t) => stage(t) === 2).map((t) => Math.hypot(t.x - from.x, t.y - from.y))) || 1 : 1;
+    const delay = (o: number, name: string) => {
+      const t = at.get(name);
+      if (from && t) return WL_BEAT.ukFrom + WL_BEAT.ukSpan * (Math.hypot(t.x - from.x, t.y - from.y) / far);
+      return WL_BEAT.ukFrom + WL_BEAT.ukSpan * ((o - FIRST_UK) / Math.max(1, N_UK - 1));
+    };
+    map.wave((o, st, name) => (st === 2 ? delay(o, name) : pick && name === pick.name ? WL_BEAT.ukFrom : null));
     map.play(2);
     map.lit(2);
     const t = window.setTimeout(() => map.calm(), (WL_BEAT.ukFrom + WL_BEAT.ukSpan + 700) * motion.current.slow);
@@ -167,6 +176,9 @@ export function WaitlistMap({ joined }: { joined: boolean }) {
   return (
     <div ref={ref} className="wl-side dk g-ink">
       <TileMap className="wl-map rc-soft" label={labelFor(joined, area)} lit={joined ? 2 : 1} pick={area} homeTag="Limerick" />
+      <p className="wl-wait" data-on={joined ? undefined : ""} aria-hidden={joined ? "true" : undefined}>
+        The UK lights when you join.
+      </p>
       <p className="wl-cap">Made in Limerick. Opening across Ireland first, then the UK.</p>
     </div>
   );

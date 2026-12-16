@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { AREAS, MAX_OPTIONS, answerOf, areaOf, captionOf, findAreas, labelOf, neighbour, venuesOf } from "./area";
+import { AREAS, MAX_OPTIONS, answerOf, tagOf, areaOf, captionOf, findAreas, labelOf, neighbour, venuesOf } from "./area";
 
 const names = (q: string) => findAreas(q).map((m) => m.area.name);
 const BANNED = /\b(AI|smart|intelligent|recommends?|sprint|kanban|stakeholders?|seamless|delight)\b|[!—]/i;
@@ -37,7 +37,7 @@ describe("find your square", () => {
 describe("the answer", () => {
   it("says where the visitor is, from the data", () => {
     assert.equal(answerOf(areaOf("Limerick")!), "Limerick: 24 wedding venues. You are in the first 24.");
-    assert.equal(answerOf(areaOf("Kerry")!), "Kerry: 56 wedding venues. You are in the next 919.");
+    assert.equal(answerOf(areaOf("Kerry")!), "Kerry: 56 wedding venues. Ireland comes next.");
     assert.equal(answerOf(areaOf("Canterbury")!), `Canterbury: ${areaOf("Canterbury")!.v} wedding venues. You are in the 11,533 after that.`);
     assert.match(answerOf(areaOf("Antrim")!), /You are in the 11,533 after that\.$/);
   });
@@ -47,6 +47,7 @@ describe("the answer", () => {
     assert.equal(venuesOf(0), "0 wedding venues");
     assert.equal(captionOf(areaOf("Galway")!), "Galway · 63 venues");
     assert.equal(labelOf(areaOf("Galway")!), "Galway, 63 wedding venues");
+    assert.equal(tagOf(areaOf("Kerry")!), "Kerry · 56");
   });
 
   it("keeps to the copy rules", () => {

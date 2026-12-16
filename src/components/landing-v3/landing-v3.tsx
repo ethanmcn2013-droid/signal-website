@@ -65,6 +65,7 @@ class LandingV3 extends React.Component<any, any> {
   }
 
   later(fn, ms) { const t = setTimeout(fn, ms); this.timers.push(t); return t; }
+  slowness() { try { const n = Number(new URLSearchParams(window.location.search).get('slow')); return n >= 1 && n <= 20 ? n : 1; } catch (e) { return 1; } }
   reduced() { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
   $(sel) { const r = this.root || document; return r.querySelector(sel); }
   $$(sel) { const r = this.root || document; return Array.prototype.slice.call(r.querySelectorAll(sel)); }
@@ -344,7 +345,29 @@ class LandingV3 extends React.Component<any, any> {
 
   // ---------- waitlist: one state, two forms ----------
   // Every failure lands the same way: the message is the field's description, and focus goes to the field.
+  // Hand-placed (landing-review/build/08-waitlist.md, review fix 8): at submit the close's column holds its
+  // measured height; 600ms after the confirmation has settled it eases to its own height. A failure lets go at once.
+  lockClose() {
+    const col = this.$('.cl-form');
+    if (!col) return;
+    clearTimeout(this.lockT);
+    if (this.lockA) { this.lockA.cancel(); this.lockA = null; }
+    col.style.minHeight = col.getBoundingClientRect().height + 'px';
+  }
+  releaseClose(later) {
+    const col = this.$('.cl-form');
+    if (!col) return;
+    clearTimeout(this.lockT);
+    const go = () => {
+      const from = col.getBoundingClientRect().height;
+      col.style.minHeight = '';
+      const to = col.getBoundingClientRect().height;
+      if (to < from - 1 && !this.reduced() && col.animate) this.lockA = col.animate([{ minHeight: from + 'px' }, { minHeight: to + 'px' }], { duration: 480, easing: 'cubic-bezier(0.33, 0, 0.2, 1)' });
+    };
+    if (later) this.lockT = this.later(go, later); else go();
+  }
   wlFail(from, msg, kind) {
+    if (from === 'close') this.releaseClose(0);
     this.setState({ wl: 'error', wlKind: kind, wlFrom: from, wlMsg: msg });
     this.later(() => {
       const el = this.$(from === 'hero' ? '#hero-email' : '#wl-email');
@@ -360,6 +383,8 @@ class LandingV3 extends React.Component<any, any> {
     const v = (this.state.email || '').trim();
     if (!EMAIL_OK.test(v)) { this.wlFail(from, v ? 'That email looks incomplete. Check it and try again.' : 'Enter your email address to join.', 'invalid'); return; }
     this.setState({ wl: 'busy', wlKind: null, wlMsg: 'Adding you to the list.', wlFrom: from });
+    // Hand-placed: the close's column keeps its height through the join, so nothing beside it lurches (lockClose).
+    if (from === 'close') this.lockClose();
     const run = this.state.run;
     // the trap field: people never see it, so a value means a script filled it. A browser that
     // autofilled it by itself is not a script, so that value is not sent.
@@ -374,6 +399,8 @@ class LandingV3 extends React.Component<any, any> {
     let slow = false;
     const done = () => {
       this.setState({ wl: 'done', wlKind: null, wlMsg: '', email: v });
+      // the confirmation settles by about 700ms; the column lets go 600ms after that
+      if (from === 'close') this.releaseClose(this.reduced() ? 0 : 1300 * this.slowness());
       this.later(() => { const el = this.$(from === 'hero' ? '#hero-done' : '#close-done'); if (el) el.focus(); }, 40);
     };
     // a request that never answers is a failure the visitor can act on, not a spinner
@@ -576,15 +603,18 @@ class LandingV3 extends React.Component<any, any> {
 <div className="cl-form">
 {/* Hand-placed: the close (landing-review/build/08-waitlist.md). A date, the form, three facts; the map beside it is the reward.
     The entrance (data-m) and the map's motion are scenes/waitlist-map.tsx; the rules are scenes/waitlist.css. Keep when re-porting. */}
-<h2 className="h2" id="wl-title" data-m="">Opening <span className="nw">1 March 2027.</span></h2>
-<p className="sub" data-m="" style={{'--d': '40ms'}}>Signal Studio opens to venues in small batches from 1 March. One email, when your place is ready.</p>
+<h2 className="h2" id="wl-title" data-m="">{(v.wl.done) ? (<span className="wl-done-h" id="close-done" tabIndex={-1}>You are on the list.</span>) : (<>Opening <span className="nw">1 March 2027.</span></>)}</h2>
+{(v.wl.done) ? (<p className="wl-date">We open on 1 March 2027.</p>) : (<p className="sub" data-m="" style={{'--d': '40ms'}}>Signal Studio opens to venues in small batches from 1 March. One email, when your place is ready.</p>)}
 {(v.wl.showForm) ? (<>
 <form className="wl-form" method="post" noValidate={true} onSubmit={v.wl.submit} aria-busy={v.wl.busy}>
 <div className="wl-field" data-m="" style={{'--d': '100ms'}}>
 <label htmlFor="wl-email" className="field-l">Email address</label>
+<div className="wl-line">
 <input id="wl-email" name="email" className="wl-input" type="email" placeholder="you@example.ie" autoComplete="email" value={v.wl.email} onChange={v.wl.onEmail} aria-invalid={v.wl.invalid} aria-describedby="wl-msg" />
+<button type="submit" className={`btn btn-solid wl-btn wl-submit ${v.wl.btnCls}`} aria-disabled={v.wl.busy}><span className="wl-spin" aria-hidden="true" /><span>{v.wl.btnLabel}</span></button>
+</div>
 <input className="hp" type="text" name="company" tabIndex={-1} autoComplete="off" aria-hidden="true" data-1p-ignore="true" data-lpignore="true" defaultValue="" />
-<div id="wl-msg" className={`field-msg ${v.wl.msgCls}`} aria-live="polite">{v.wl.msg}</div>
+<div id="wl-msg" className={`field-msg ${v.wl.msgCls}`} aria-live="polite">{(v.wl.msgCls) ? (<svg className="field-ic" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="7" /><path d="M8 4.6v4.2M8 11.1v.2" /></svg>) : null}<span>{v.wl.msg}</span></div>
 </div>
 <noscript><p className="wl-nojs">Joining needs JavaScript. Or write to <a href="mailto:hello@signalstudio.ie">hello@signalstudio.ie</a> and we will add you.</p></noscript>
 <div className="runs" role="group" aria-labelledby="runs-q" aria-describedby="runs-hint" data-m="" style={{'--d': '160ms'}}>
@@ -595,30 +625,33 @@ class LandingV3 extends React.Component<any, any> {
 <button type="button" className={`chip ${r.cls}`} aria-pressed={r.pressed} onClick={r.pick}>{r.label}</button>
 </React.Fragment>))}
 </div>
-{(v.isVenue) ? (<p className="runs-yes">Venues open first.</p>) : null}
-{(v.isVenue && !v.area) ? (<FindSquare id="wl-area" className="wl-area" compact={true} label="Where is your venue?" value={v.area} onChoose={v.areaChoose} />) : null}
+{/* Hand-placed: what a venue sees opens over 200ms, so the form never jumps (scenes/waitlist.css, .runs-more). */}
+<div className="runs-more" data-open={v.isVenue ? '' : undefined} inert={!v.isVenue}>
+<div className="runs-more-in">
+<p className="runs-yes">Venues open first.</p>
+{(!v.area) ? (<FindSquare id="wl-area" className="wl-area" compact={true} label="Where is your venue?" value={v.area} onChoose={v.areaChoose} />) : null}
+</div>
+</div>
 </div>
 {(v.area && v.areaEdit) ? (<FindSquare id="wl-area-change" className="wl-area" compact={true} label="Where is your venue?" value={v.area} onChoose={v.areaChoose} focusOnMount={true} />) : null}
 {(v.area && !v.areaEdit) ? (<p className="wl-from" aria-live="polite">Joining from <b>{v.area}</b>. <button type="button" className="wl-change" onClick={v.areaChange} aria-label={`Change where you are joining from, now ${v.area}`}>Change</button></p>) : null}
-<button type="submit" className={`btn btn-solid wl-btn wl-submit ${v.wl.btnCls}`} aria-disabled={v.wl.busy} data-m="" style={{'--d': '220ms'}}><span className="wl-spin" aria-hidden="true" /><span>{v.wl.btnLabel}</span></button>
-<ul className="wl-facts" aria-label="About Signal Studio" data-m="" style={{'--d': '260ms'}}>
+<ul className="wl-facts" aria-label="About Signal Studio" data-m="" style={{'--d': '220ms'}}>
 <li>Workspace data stored mainly in the EU</li>
 <li>No advertising trackers</li>
 <li>Your work is never used to train a model</li>
 </ul>
-<p className="wl-privacy" data-m="" style={{'--d': '300ms'}}>We use your email only to tell you when your access is ready. <a href="/privacy">Privacy notice</a></p>
+<p className="wl-privacy" data-m="" style={{'--d': '260ms'}}>We use your email only to tell you when your access is ready. <a href="/privacy">Privacy notice</a></p>
 </form>
 </>) : null}
 {(v.wl.done) ? (<>
 <div className="wl-done" role="status">
-<span className="wl-check" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path className="draw" d="m5 12.5 4.5 4.5L19 7.5" /></svg></span>
-<p className="wl-done-t" id="close-done" tabIndex={-1}>You are on the list.</p>
+<span className="wl-check" aria-hidden="true"><svg width="44" height="44" viewBox="0 0 44 44" fill="none" strokeLinecap="round" strokeLinejoin="round"><circle className="ring" cx="22" cy="22" r="20.5" /><path className="draw" d="m14 22.5 5.5 5.5L30 17" /></svg></span>
 {(v.isVenue) ? (
 <p className="wl-done-s">We will email <b>{v.wl.email}</b> once, when your venue’s place is ready. To get in touch sooner, reply to that email or write to <a href="mailto:hello@signalstudio.ie">hello@signalstudio.ie</a>.</p>
 ) : (
 <p className="wl-done-s">We will email <b>{v.wl.email}</b> once, when your access is ready.</p>
 )}
-{(v.area) ? (<p className="wl-done-s wl-done-map">You are on the map: {v.area}.</p>) : null}
+{(v.area) ? (<p className="wl-done-map"><i className="wl-sw" aria-hidden="true" />You are on the map: {v.area}.</p>) : null}
 <button type="button" className="btn btn-line btn-sm" onClick={v.wl.reset}>Use a different email</button>
 </div>
 </>) : null}

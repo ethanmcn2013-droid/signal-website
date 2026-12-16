@@ -54,7 +54,8 @@ const Squares = memo(function Squares({ pick, active, idBase, interactive, homeT
       {TILES.map(({ t, s, st, o, id }) => {
         const home = t === HOME;
         const cls = `d-mt${home ? " is-home" : ""}${s === 0 ? " is-z" : ""}${pick === t.name ? " is-pick" : ""}${active === t.name ? " is-active" : ""}`;
-        const style = { "--x": t.x - GRID.x0, "--y": t.y - GRID.y0, "--o": RAMP[s] } as CSSProperties;
+        // --o2 is two steps up the ramp: the leading edge's peak (tile-map.css), never more than that.
+        const style = { "--x": t.x - GRID.x0, "--y": t.y - GRID.y0, "--o": RAMP[s], "--o2": RAMP[Math.min(s + 2, RAMP.length - 1)] } as CSSProperties;
         const a = interactive ? areaOf(t.name) : null;
         return (
           <i
@@ -159,17 +160,17 @@ export function TileMap({ className = "", label, lit = 2, pick = null, reach = n
   );
 }
 
-/** The shading key: Fewer, the five steps, More. */
-export function MapKey({ className = "" }: { className?: string }) {
+/** The shading key: its two ends (Fewer and More, or the real counts), and the five steps between. */
+export function MapKey({ className = "", from = "Fewer", to = "More" }: { className?: string; from?: string; to?: string }) {
   return (
     <div className={`rc-key ${className}`} aria-hidden="true">
-      <span className="d-label">Fewer</span>
+      <span className="d-label">{from}</span>
       {RAMP.slice(1).map((o) => (
         <i key={o}>
           <b style={{ "--o": o } as CSSProperties} />
         </i>
       ))}
-      <span className="d-label">More</span>
+      <span className="d-label">{to}</span>
     </div>
   );
 }

@@ -153,10 +153,24 @@ export function venuesOf(v: number) {
   return `${fmt(v)} wedding venue${v === 1 ? "" : "s"}`;
 }
 
-/** The answer under the field, from the data. */
+/**
+ * The answer under the field, from the data, in its three parts: the area, its count, and where it is in
+ * the order. Limerick is in the first 24; a Republic county hears that Ireland comes next; the UK after that.
+ */
+export function answerParts(a: Area): { name: string; count: string; where: string } {
+  const where = a.group === 0 ? `You are in the first ${fmt(REACH.limerick)}.` : a.group === 1 ? "Ireland comes next." : `You are in the ${fmt(REACH.uk)} after that.`;
+  return { name: a.name, count: venuesOf(a.v), where };
+}
+
+/** The answer as one line: "Kerry: 56 wedding venues. Ireland comes next." */
 export function answerOf(a: Area): string {
-  const where = a.group === 0 ? `You are in the first ${fmt(REACH.limerick)}.` : a.group === 1 ? `You are in the next ${fmt(REACH.ireland)}.` : `You are in the ${fmt(REACH.uk)} after that.`;
-  return `${a.name}: ${venuesOf(a.v)}. ${where}`;
+  const p = answerParts(a);
+  return `${p.name}: ${p.count}. ${p.where}`;
+}
+
+/** The map's label for a chosen square: "Kerry · 56". */
+export function tagOf(a: Area): string {
+  return `${a.name} · ${fmt(a.v)}`;
 }
 
 /** What the map's caption slot says for a square: "Galway · 63 venues". */

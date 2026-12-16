@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { REACH, REACH_TILES, order, stage } from "./reach-tiles";
-import { N_IE, N_UK, VM_BEAT, countAt, ieDelay, ukDelay } from "./venue-map-beat";
+import { N_IE, N_UK, VM_BEAT, countAt, ieDelay, phoneShift, ukDelay } from "./venue-map-beat";
 
 const FIRST_UK = REACH_TILES.filter((t) => stage(t) < 2).length;
 const lands = (st: 1 | 2) =>
@@ -46,5 +46,11 @@ describe("the venue map's sequence", () => {
     assert.ok(b.bar2 < b.uk && b.uk - b.bar2 === 120);
     assert.ok(b.uk + b.ukSpan < b.close && b.close < b.home2 && b.home2 < b.end);
     assert.ok(b.ireland + ieDelay(N_IE) < b.uk, "Ireland is done, with a hold, before the UK");
+    assert.ok(b.close < b.replay && b.replay < b.end, "Replay fades in before rest");
+  });
+
+  it("on a phone the UK runs 1400ms and the close moves with it", () => {
+    assert.equal(ukDelay(N_UK - 1, VM_BEAT.ukSpanPhone), 1400);
+    assert.ok(VM_BEAT.uk + VM_BEAT.ukSpanPhone < VM_BEAT.close + phoneShift());
   });
 });

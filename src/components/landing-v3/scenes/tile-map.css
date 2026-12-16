@@ -13,13 +13,17 @@
   --rc-mul: 0.88;
   --rc-floor: 0.16;
   --rc-cap: 1;
-  --rc-peak: var(--rc-mul);
+  /* The leading edge's peak: the square's own shade plus two steps, never above this cap. */
+  --rc-peak-cap: 0.7;
+  /* The outline of a square not lit yet. */
+  --rc-line: var(--dk-rule);
   position: relative;
   width: calc(var(--cols) * var(--p) - var(--g));
   height: calc(var(--rows) * var(--p) - var(--g));
 }
 .ss .rc-tiles .d-mt {
   --lit: clamp(var(--rc-floor), calc(var(--o, 0) * var(--rc-mul)), var(--rc-cap));
+  --pk: max(var(--lit), min(calc(var(--o2, 1) * var(--rc-mul)), var(--rc-peak-cap)));
   position: absolute;
   left: calc(var(--x) * var(--p));
   top: calc(var(--y) * var(--p));
@@ -40,7 +44,7 @@
 
 /* Not yet lit: an outline only. */
 .ss .rc-tiles[data-lit="0"] .d-mt:not([data-s="0"]),
-.ss .rc-tiles[data-lit="1"] .d-mt[data-s="2"] { box-shadow: inset 0 0 0 1px var(--dk-rule); }
+.ss .rc-tiles[data-lit="1"] .d-mt[data-s="2"] { box-shadow: inset 0 0 0 1px var(--rc-line); }
 .ss .rc-tiles[data-lit="0"] .d-mt:not([data-s="0"]) > b,
 .ss .rc-tiles[data-lit="1"] .d-mt[data-s="2"] > b { opacity: 0; }
 
@@ -49,7 +53,7 @@
 .ss .rc-tiles .d-mt.is-home > b { background: var(--dk-acc); opacity: 1; }
 .ss .rc-tiles .rc-tag {
   position: absolute;
-  right: calc(100% + var(--rc-ring, 2px) + 10px);
+  right: calc(100% + 8px);
   top: 50%;
   transform: translateY(-50%);
   font-family: var(--dk-mono);
@@ -88,7 +92,7 @@
 .ss .rc-tiles.w2 .d-mt[data-s="2"]:not(.is-pick) > b {
   animation:
     rc-pop calc(280ms * var(--m-slow)) var(--m-spring) calc(var(--w, 0ms) * var(--m-slow)) backwards,
-    rc-glow var(--m-glow) linear calc(var(--w, 0ms) * var(--m-slow)) backwards;
+    rc-glow calc(400ms * var(--m-slow)) linear calc(var(--w, 0ms) * var(--m-slow)) backwards;
 }
 .ss .rc-tiles.w0 .d-mt.is-home > b { animation-name: rc-home, rc-fade; animation-duration: var(--m-land), var(--m-land); animation-timing-function: var(--m-ease), var(--m-ease); }
 .ss .rc-tiles.w1 .d-mt.is-z[data-s="1"] > b,
@@ -101,10 +105,11 @@
   from { transform: scale(0.6); }
   to { transform: none; }
 }
+/* Rise 0 to 80ms, hold to 160ms, settle 160 to 400ms: a front of light, not a flash. */
 @keyframes rc-glow {
-  0% { opacity: 0; }
-  25% { opacity: var(--rc-peak); }
-  50% { opacity: var(--rc-peak); }
+  0% { opacity: 0; animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  20% { opacity: var(--pk); }
+  40% { opacity: var(--pk); animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
   100% { opacity: var(--lit); }
 }
 @keyframes rc-fade {
@@ -112,7 +117,7 @@
 }
 /* Mid-wave, a square keeps its outline until it has landed, so a part of the map being lit is never blank. */
 .ss .rc-tiles.w1 .d-mt[data-s="1"],
-.ss .rc-tiles.w2 .d-mt[data-s="2"] { box-shadow: inset 0 0 0 1px var(--dk-rule); }
+.ss .rc-tiles.w2 .d-mt[data-s="2"] { box-shadow: inset 0 0 0 1px var(--rc-line); }
 /* A softer wave, for the waitlist: each square only glows in, so it glows, not blinks. */
 .ss .rc-tiles.rc-soft.w1 .d-mt[data-s="1"]:not(.is-pick) > b,
 .ss .rc-tiles.rc-soft.w2 .d-mt[data-s="2"]:not(.is-pick) > b { animation: rc-fade var(--m-glow) cubic-bezier(0.33, 0, 0.2, 1) calc(var(--w, 0ms) * var(--m-slow)) backwards; }
