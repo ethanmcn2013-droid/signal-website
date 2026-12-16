@@ -20,6 +20,7 @@
   --gh-acc: color-mix(in srgb, var(--m-indigo) 82%, var(--m-on-ink));
   --gh-sq-on: var(--m-on-ink);
   --gh-row-hi: rgba(255, 255, 255, 0.07);
+  --gh-wash: color-mix(in srgb, var(--m-indigo) 8%, transparent);
   --gh-paper: color-mix(in srgb, var(--lv3-c-ffffff) 98%, var(--m-ink));
   --gh-ground: color-mix(in srgb, var(--m-ink) 96%, var(--m-on-ink));
   --gh-win: color-mix(in srgb, var(--m-ink) 91%, var(--m-on-ink));
@@ -28,6 +29,11 @@
 .ss #venues p { margin: 0; }
 .ss #venues .gv-head { max-width: 1040px; }
 .ss #venues .gh-lede { max-width: 760px; margin-top: 16px; color: var(--dk-fg2); }
+@media (min-width: 1081px) {
+  /* The lede as a two-line subhead under the headline, and the stage close under it. */
+  .ss #venues .gh-lede { max-width: 580px; margin-top: 14px; font-size: 20px; line-height: 28px; text-wrap: balance; }
+  .ss #venues .gh-fs { --fs-max: max(440px, var(--fs-budget)); }
+}
 .ss #venues .gh-fs { margin-top: 28px; }
 .ss #venues .sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 
@@ -45,13 +51,7 @@
   .ss #venues .dk-canvas :is(.d-kicker, .d-head, .d-foot) { position: static; }
   .ss #venues .d-head { margin-top: 12px; }
   .ss #venues .d-foot { margin-top: 32px; }
-  /* The head in one band: the heading on the left, the lede beside it, so the stage and its bar fit one
-     screen under the header at 1440 x 900 as at 1920 x 1080. */
-  .ss #venues .gh-head { display: grid; grid-template-columns: minmax(0, max-content) minmax(280px, 400px); justify-content: start; column-gap: 64px; align-items: end; }
-  .ss #venues .gh-head .d-kicker { grid-column: 1; grid-row: 1; }
-  .ss #venues .gh-head .d-head { grid-column: 1; grid-row: 2; max-width: none; }
-  .ss #venues .gh-lede { grid-column: 2; grid-row: 2; margin: 0 0 6px; }
-  .ss #venues .gh-fs { margin-top: 24px; }
+  .ss #venues .gh-fs { margin-top: 22px; }
 }
 @media (min-width: 1600px) {
   .ss #venues .dk-canvas { max-width: 1824px; }
@@ -77,7 +77,7 @@
 .ss #venues .gh-n span { color: var(--dk-fg3); }
 .ss #venues .gh-n-a { grid-column: 1; grid-row: 1; }
 .ss #venues .gh-n-b { grid-column: 2; grid-row: 1; padding-left: 36px; }
-.ss #venues .gh-l { grid-column: 1; grid-row: 2; min-width: 0; min-height: 0; padding-right: 36px; container: desk / inline-size; }
+.ss #venues .gh-l { grid-column: 1; grid-row: 2; display: flex; align-items: center; min-width: 0; min-height: 0; padding-right: 36px; container: desk / size; }
 .ss #venues .gh-r { grid-column: 2; grid-row: 2; display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 0; padding-left: 36px; container-type: size; }
 /* The hand-over line: a hairline between the two sides, and a short bridge the plan crosses. */
 .ss #venues .gh-line { position: absolute; top: 18px; bottom: 28px; left: calc(28px + (100% - 56px) * 0.58); width: 0; pointer-events: none; }
@@ -97,7 +97,7 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  height: 100%;
+  width: 100%;
   overflow: hidden;
   border: 1px solid var(--dk-rule);
   border-radius: 12px;
@@ -110,7 +110,8 @@
 .ss #venues .gh-bar-t { flex: 1; font-size: var(--t13); line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; }
 .ss #venues .gh-clock { display: inline-flex; align-items: baseline; gap: 8px; font-family: var(--dk-mono); font-size: var(--t12); line-height: 1; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dk-fg3); }
 .ss #venues .gh-clock b { min-width: 3.2ch; font-weight: 400; font-variant-numeric: tabular-nums; color: var(--dk-fg); text-align: right; }
-.ss #venues .gh-desk-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.34fr); column-gap: max(20px, calc(var(--du) * 32)); padding: max(18px, calc(var(--du) * 28)); }
+/* The window is as tall as its content, centred in its side of the stage, so no band of it stands empty. */
+.ss #venues .gh-desk-body { flex: none; height: min(calc(var(--du) * 500), calc(100cqh - max(34px, calc(var(--du) * 44)) - 2px)); min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.34fr); column-gap: max(20px, calc(var(--du) * 32)); padding: max(18px, calc(var(--du) * 28)); }
 .ss #venues .gh-main { position: relative; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); column-gap: max(16px, calc(var(--du) * 28)); }
 .ss #venues .gh-col { position: relative; display: grid; min-width: 0; min-height: 0; }
 .ss #venues .gh-col > * { grid-area: 1 / 1; min-width: 0; }
@@ -161,12 +162,14 @@
 .ss #venues .gh-flip { display: inline-grid; justify-items: end; }
 .ss #venues .gh-flip > span { grid-area: 1 / 1; }
 .ss #venues .gh-row[data-state="not"] [data-s="started"], .ss #venues .gh-row[data-state="started"] [data-s="not"] { opacity: 0; }
-.ss #venues .gh-row[data-state="started"] [data-s="started"] { color: var(--dk-fg); font-weight: 600; }
+.ss #venues .gh-row[data-state="started"] { box-shadow: inset 3px 0 0 var(--gh-ind); }
+.ss #venues :is(.gh-row, .gh-pin)[data-state="started"] [data-s="started"] { color: var(--dk-fg); font-size: 15px; font-weight: 600; }
 
 /* The year's shelf: the figure, the 80 squares, their legend. */
 .ss #venues .gh-shelf { display: flex; flex-direction: column; justify-content: center; gap: max(12px, calc(var(--du) * 16)); min-width: 0; }
 .ss #venues .gh-fig { display: flex; flex-direction: column; gap: 4px; }
-.ss #venues .gh-fig-n { display: inline-flex; font-size: max(40px, calc(var(--du) * 72)); line-height: 1; font-weight: 600; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.ss #venues .gh-fig-n.is-quiet { transform: scale(0.72); }
+.ss #venues .gh-fig-n { transform-origin: 0 100%; display: inline-flex; font-size: max(40px, calc(var(--du) * 72)); line-height: 1; font-weight: 600; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
 .ss #venues .gh-roll { display: inline-grid; height: 1em; overflow: hidden; }
 .ss #venues .gh-roll > span { grid-area: 1 / 1; }
 .ss #venues .gh-fig-n[data-left="56"] [data-roll="old"] { transform: translateY(-100%); }
@@ -226,12 +229,15 @@
 .ss #venues .gh-st-batt i { position: absolute; inset: calc(var(--pu) * 2); right: calc(var(--pu) * 6); border-radius: calc(var(--pu) * 1.5); background: currentColor; }
 
 /* Asleep, then woken: the lock screen. */
-.ss #venues .gh-lock { position: absolute; inset: 0; background: radial-gradient(120% 70% at 30% 0%, rgba(79, 70, 229, 0.22), rgba(79, 70, 229, 0) 60%), var(--lv3-c-0b0b0e); }
+.ss #venues .gh-lock { position: absolute; inset: 0; }
+.ss #venues .gh-lock { background: var(--lv3-c-0b0b0e); }
+/* A faint glow from the top, so the couple's side invites from the first frame; it brightens as the phone wakes. */
+.ss #venues .gh-lock-glow { position: absolute; inset: 0; background: radial-gradient(130% 62% at 50% 0%, rgba(111, 104, 238, 0.34), rgba(79, 70, 229, 0.1) 46%, rgba(79, 70, 229, 0) 74%); opacity: 1; }
+.ss #venues .gh-lock[data-awake="0"] .gh-lock-glow { opacity: 0.45; }
 .ss #venues .gh-lock-clock { position: absolute; left: 0; right: 0; top: calc(var(--pu) * 112); display: flex; flex-direction: column; align-items: center; gap: calc(var(--pu) * 4); }
-.ss #venues .gh-lock[data-awake="0"] .gh-lock-clock { opacity: 0.35; }
-.ss #venues .gh-lock[data-awake="0"] { background: var(--lv3-c-050507); }
-.ss #venues .gh-lock-d { font-size: var(--p13); line-height: 1.3; font-weight: 500; color: rgba(255, 255, 255, 0.8); }
-.ss #venues .gh-lock-t { font-size: calc(var(--pu) * 84); line-height: 1; font-weight: 600; letter-spacing: -0.04em; }
+.ss #venues [data-notified="1"] .gh-lock-clock { transform: translateY(calc(var(--pu) * 58)); opacity: 0.5; }
+.ss #venues .gh-lock-d { font-size: var(--p13); line-height: 1.3; font-weight: 500; color: rgba(255, 255, 255, 0.7); }
+.ss #venues .gh-lock-t { font-size: calc(var(--pu) * 84); line-height: 1; font-weight: 600; letter-spacing: -0.04em; color: var(--m-on-ink); }
 .ss #venues .gh-notif { position: absolute; z-index: 3; left: calc(var(--pu) * 14); right: calc(var(--pu) * 14); top: calc(var(--pu) * 64); display: flex; align-items: flex-start; gap: calc(var(--pu) * 12); padding: calc(var(--pu) * 14); border-radius: calc(var(--pu) * 24); background: rgba(44, 44, 50, 0.97); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1), 0 10px 28px rgba(0, 0, 0, 0.5); }
 .ss #venues .gh-notif-ic { position: relative; flex: none; width: max(26px, calc(var(--pu) * 40)); height: max(26px, calc(var(--pu) * 40)); border-radius: calc(var(--pu) * 10); background: linear-gradient(135deg, color-mix(in srgb, var(--m-indigo) 84%, var(--lv3-c-ffffff)), var(--m-indigo) 50%, var(--lv3-c-4338ca)); }
 .ss #venues .gh-notif-ic::after { content: "&"; position: absolute; inset: 0; display: grid; place-items: center; font-size: max(14px, calc(var(--pu) * 22)); line-height: 1; color: var(--m-on-ink); }
@@ -260,6 +266,10 @@
   .ss #venues .gh-acts .gh-pbtn { min-height: 30px; padding: 0 10px; }
   .ss #venues .gh-page-foot { min-height: 66px; }
   .ss #venues .gh-page-h { font-size: 14px; }
+  .ss #venues .gh-plan-in { padding: calc(var(--pu) * 76) calc(var(--pu) * 26) calc(var(--pu) * 60); }
+  .ss #venues .gh-plan-c { margin: calc(var(--pu) * 12) 0 calc(var(--pu) * 14); padding: calc(var(--pu) * 10) 0; }
+  .ss #venues .gh-todo li { padding: calc(var(--pu) * 7) 0; }
+  .ss #venues .gh-keep { padding-top: calc(var(--pu) * 8); }
 }
 
 /* The card's paper, grown to the screen, and their first plan screen on it. */
@@ -358,4 +368,38 @@
 }
 @media (max-width: 420px) {
   .ss #venues .gh-main { grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr); column-gap: 12px; }
+}
+
+/* The Play button at rest: in the stage's bottom-right corner, 48px, clear of the grid and the phone. */
+.ss #venues .fs[data-autoplay="false"][data-film="waiting"] .fs-badge { top: auto; left: auto; right: 16px; bottom: 16px; width: 48px; height: 48px; margin: 0; }
+.ss #venues .fs[data-autoplay="false"][data-film="waiting"] .fs-badge svg { width: 14px; height: 14px; }
+
+/* The register's row, pinned above the couple's phone on a phone (beats 8 to 11): cause and effect on one screen. */
+.ss #venues .gh-pin { display: none; }
+@media (max-width: 1080px) {
+  .ss #venues .gh-n-b { min-height: 44px; align-items: center; margin-bottom: 12px; }
+  .ss #venues .gh-pin { order: 4; display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 44px; margin: -56px 0 12px; padding: 0 14px; border: 1px solid var(--dk-rule); border-radius: 10px; background: var(--gh-win); font-size: 14px; line-height: 1.2; color: var(--dk-fg); }
+  .ss #venues .gh-pin b { font-weight: 600; }
+  .ss #venues .gh-pin [data-s] { font-size: 13px; color: var(--dk-fg3); white-space: nowrap; }
+  .ss #venues .gh-pin[data-state="not"] [data-s="started"], .ss #venues .gh-pin[data-state="started"] [data-s="not"] { opacity: 0; }
+  .ss #venues .gh-pin[data-state="started"] { box-shadow: inset 3px 0 0 var(--gh-ind); }
+  /* At rest the Play button needs its own corner below the phone. */
+  .ss #venues .fs[data-autoplay="false"][data-film="waiting"] .gh-art { padding-bottom: 76px; }
+  .ss #venues .gh-l { display: block; container-type: inline-size; }
+  .ss #venues .gh-desk-body { height: auto; }
+}
+
+/* The phone's sticky waitlist bar keeps off the stage while any of it is on screen (gift-handover.tsx sets
+   data-gh-quiet from an IntersectionObserver, so it holds through layout shifts with no scroll). */
+@media (max-width: 760px) {
+  .ss[data-gh-quiet] .sticky-cta.on.on {
+    opacity: 0;
+    transform: translateY(8px);
+    pointer-events: none;
+    visibility: hidden;
+    transition: opacity calc(160ms * var(--m-slow)) var(--m-ease), transform calc(160ms * var(--m-slow)) var(--m-ease), visibility 0s linear calc(160ms * var(--m-slow));
+  }
+}
+@media (max-width: 760px) and (prefers-reduced-motion: reduce) {
+  .ss[data-gh-quiet] .sticky-cta.on.on { transition: none; }
 }

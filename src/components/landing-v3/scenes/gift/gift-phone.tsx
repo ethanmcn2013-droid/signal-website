@@ -44,6 +44,7 @@ export function GiftPhone() {
       <div className="gh-screen" data-screen="">
         {/* asleep, then woken by the notification */}
         <div className="gh-lock" data-layer="lock">
+          <i className="gh-lock-glow" />
           <div className="gh-lock-clock">
             <span className="gh-lock-d">Thursday 15 April</span>
             <span className="gh-lock-t">18:40</span>

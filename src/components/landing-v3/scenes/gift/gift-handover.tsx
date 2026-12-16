@@ -37,13 +37,13 @@ export const CHAPTERS = [
 export const SCRIPT = [
   { id: "desk", chapter: "venue", caption: "At the desk, a plan for a new couple.", hold: 2200, lead: "none" },
   { id: "names", chapter: "venue", caption: "Their names and their date.", hold: 2700, lead: "type" },
-  { id: "seal", chapter: "venue", caption: "Sealed in their names.", hold: 2750, lead: "press" },
+  { id: "seal", chapter: "venue", caption: "Sealed in their names.", hold: 2900, lead: "press" },
   { id: "hand", chapter: "venue", caption: "Text the link, read out the code, or let them scan it.", hold: 2200, lead: "press" },
   { id: "cross", chapter: "couple", caption: "Ten seconds at the desk. Then it is theirs.", hold: 2200, lead: 360 },
   { id: "arrive", chapter: "couple", caption: "It arrives sealed, and waits for them.", hold: 2200, lead: "press" },
   { id: "open", chapter: "couple", caption: "They open it.", hold: 3000, lead: "press" },
-  { id: "turn", chapter: "couple", caption: "Their card, with a cover of their own.", hold: 3200, lead: "press" },
-  { id: "plan", chapter: "couple", caption: "Inside, their plan is already theirs.", hold: 2500, lead: "press" },
+  { id: "turn", chapter: "couple", caption: "Their card, with a cover of their own.", hold: 3300, lead: "press" },
+  { id: "plan", chapter: "couple", caption: "Inside, their plan is already theirs.", hold: 2300, lead: "press" },
   { id: "register", chapter: "couple", caption: "And at the venue, the register shows they have started.", hold: 3000, lead: 360 },
   { id: "private", chapter: "couple", caption: "The venue sees that they started, never what they plan.", hold: 2200, lead: 360 },
 ] as const satisfies ReadonlyArray<Pick<Beat, "id" | "chapter" | "caption" | "hold" | "lead">>;
@@ -84,6 +84,8 @@ type Pic = {
   acts: boolean;
   frame: boolean;
   dot: 0 | 1;
+  /** On a phone, the register's row pinned above the couple's phone (beats 8 to 11). */
+  pin: boolean;
   ptr: Ptr;
 };
 
@@ -103,6 +105,7 @@ const P0: Pic = {
   acts: false,
   frame: false,
   dot: 0,
+  pin: false,
   ptr: null,
 };
 
@@ -116,9 +119,9 @@ export const PICS: Pic[] = (() => {
     { dim: 0.55, cardAt: "phone", screen: "woke", notif: true, dot: 1, ptr: null },
     { screen: "page", notif: false, ptr: "seal" },
     { env: "out", acts: true, ptr: "turn" },
-    { face: "front", ptr: "start" },
+    { face: "front", ptr: "start", pin: true },
     { screen: "plan", cardAt: "mini", ptr: null },
-    { dim: 1, left: "reg", reg: "started", stage: "started" },
+    { dim: 1, left: "reg", reg: "started", stage: "started", dot: 0 },
     { frame: true },
   ];
   const out: Pic[] = [];
@@ -176,10 +179,18 @@ function createScene(root: HTMLElement, pointer: Pointer) {
     bridge: q(".gh-bridge"),
     cardBox: q(".gc"),
     miniTurn: q('[data-btn="mini-turn"]'),
+    art: q(".gh-art"),
+    lockClock: q(".gh-lock-clock"),
+    lockGlow: q(".gh-lock-glow"),
+    figN: q(".gh-fig-n"),
+    pin: q(".gh-pin"),
+    pinLabel: q(".gh-n-b"),
   };
   const card: CardParts = cardParts(el.cardBox);
   let cur: Pic = P0;
   let drawn = false;
+  /** A new pass from a finished picture: beat 1 fades the old picture out and the desk in, instead of a cut. */
+  let pendingLoop = false;
 
   /* Opacity, remembered: a picture drawn outside a beat's motion cross-fades from what was there. */
   let batch: Map<Element, number> | null = null;
@@ -275,6 +286,11 @@ function createScene(root: HTMLElement, pointer: Pointer) {
     return across ? `translateX(${d}px)` : `translateY(${d}px)`;
   };
 
+  /** The stacked layout (phones and tablets). */
+  const narrow = () => typeof window !== "undefined" && window.matchMedia("(max-width: 1080px)").matches;
+  /** How far the lock clock steps down for the notification: 58 points of the phone, about 40px. */
+  const clockDrop = () => `translateY(${((el.screen.parentElement?.getBoundingClientRect().width ?? 290) * 58) / 418}px)`;
+
   /* Words and marks. */
   const setField = (f: HTMLElement, v: string, focus = false) => {
     f.querySelector<HTMLElement>("[data-val]")!.textContent = v;
@@ -298,6 +314,7 @@ function createScene(root: HTMLElement, pointer: Pointer) {
   /** Draw a picture. quiet: inside a beat's motion (the beat animates the change itself). */
   function apply(p: Pic, quiet = false) {
     cur = p;
+    pendingLoop = false;
     setClock(p.clock);
     setField(el.names, p.names);
     setField(el.date, p.date);
@@ -305,6 +322,11 @@ function createScene(root: HTMLElement, pointer: Pointer) {
     writeCard(card, p.names, p.date);
     setYear(p.stage);
     el.row.dataset.state = p.reg;
+    el.pin.dataset.state = p.reg;
+    el.figN.classList.toggle("is-quiet", p.left === "reg");
+    const pinned = p.pin && narrow();
+    setOp(el.pin, pinned ? 1 : 0, quiet);
+    setOp(el.pinLabel, pinned ? 0 : 1, quiet);
     setOp(el.desk, p.dim, quiet);
     setOp(el.form, p.left === "form" ? 1 : 0, quiet);
     setOp(el.hand, p.left === "hand" ? 1 : 0, quiet);
@@ -322,6 +344,7 @@ function createScene(root: HTMLElement, pointer: Pointer) {
     el.lock.dataset.awake = p.screen === "asleep" ? "0" : "1";
     setOp(el.notif, p.notif ? 1 : 0, quiet);
     el.notif.style.transform = p.notif ? "none" : "translateY(-24px)";
+    el.screen.dataset.notified = p.notif ? "1" : "0";
     setOp(el.page, p.screen === "page" ? 1 : 0, quiet);
     setOp(el.hint, p.acts ? 0 : 1, quiet);
     setOp(el.acts, p.acts ? 1 : 0, quiet);
@@ -349,13 +372,22 @@ function createScene(root: HTMLElement, pointer: Pointer) {
   /** A colour token, resolved, for an animation's keyframes. */
   const tok = (name: string) => getComputedStyle(root).getPropertyValue(name).trim() || "transparent";
 
-  return { el, card, tok, apply, relayout, placeFor, tf, ptrAt, dotTf, setField, setClock, setYear, setFig, box, bridgeLen, get cur() { return cur; }, set cur(p: Pic) { cur = p; } };
+  /** The picture before a pass: drawn at once the first time; after a finished pass, beat 1 plays the hand-back. */
+  function prime() {
+    if (drawn && cur !== P0) {
+      pendingLoop = true;
+      return;
+    }
+    apply(P0);
+  }
+
+  return { el, card, tok, narrow, clockDrop, apply, prime, takeLoop: () => { const v = pendingLoop; pendingLoop = false; return v; }, relayout, placeFor, tf, ptrAt, dotTf, setField, setClock, setYear, setFig, box, bridgeLen, get cur() { return cur; }, set cur(p: Pic) { cur = p; } };
 }
 type Scene = ReturnType<typeof createScene>;
 
 /* ── One beat's motion: animations on the film clock, cleared when they land ── */
 
-type Kit = { ctx: BeatCtx; A: AnimFn; at: (ms: number) => Promise<void>; s: Scene; ptr: Pointer };
+type Kit = { ctx: BeatCtx; A: AnimFn; at: (ms: number) => Promise<void>; s: Scene; ptr: Pointer; loop?: boolean };
 
 function curveOf(e?: string) {
   return e === "travel" ? TRAVEL : !e || e === "ease" ? EASE : e;
@@ -394,6 +426,22 @@ export function GiftHandover() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- made once; the pointer controller is stable
   }, []);
 
+  // The phone's sticky waitlist bar keeps off the stage while any of it is on screen (the stricter rule
+  // pricing uses too): an IntersectionObserver, so it holds through layout shifts with no scroll.
+  useEffect(() => {
+    const frame = rootRef.current?.closest(".fs-frame");
+    const page = frame?.closest<HTMLElement>(".ss");
+    if (!frame || !page || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) page.toggleAttribute("data-gh-quiet", e.isIntersecting);
+    });
+    io.observe(frame);
+    return () => {
+      io.disconnect();
+      page.removeAttribute("data-gh-quiet");
+    };
+  }, []);
+
   // The head block's height goes into the stage's height budget.
   useEffect(() => {
     const h = headRef.current;
@@ -416,6 +464,7 @@ export function GiftHandover() {
       (i: number, body: (k: Kit) => Promise<void>) =>
       async (ctx: BeatCtx): Promise<void> => {
         // A beat plays from the previous beat's finished picture, and lands exactly on its own.
+        const loop = i === 0 && S().takeLoop();
         S().cur = i === 0 ? P0 : PICS[i - 1];
         const list: Animation[] = [];
         const track = (a: Animation) => {
@@ -428,7 +477,7 @@ export function GiftHandover() {
           return track(e.animate(kf, { duration: o.d, delay: o.delay ?? 0, easing: curveOf(o.e), fill: o.fill ?? "both" }));
         };
         const at = (ms: number) => new Promise<void>((r) => ctx.at(ms, r));
-        await body({ ctx, A, at, s: S(), ptr: ptr.pointer });
+        await body({ ctx, A, at, s: S(), ptr: ptr.pointer, loop });
         await Promise.allSettled(list.map((a) => a.finished));
         if (ctx.cancelled) return;
         for (const a of list) a.cancel();
@@ -457,14 +506,29 @@ export function GiftHandover() {
     const dim = (k: Kit, from: number, to: number, at: number, d: number) => k.A(k.s.el.desk, [{ opacity: from }, { opacity: to }], { d, delay: at, fill: "backwards" });
 
     const scripts: Array<(k: Kit) => Promise<void>> = [
-      // 1. At the desk: the clock starts; the pointer comes to the first field.
+      // 1. At the desk: the clock starts; the pointer comes to the first field. After a finished pass the old
+      //    picture holds 300ms, the whole stage fades out (480), 200ms of ground, and the desk comes in (420)
+      //    with the card rising 12px.
       async (k) => {
+        const { s, A } = k;
+        let t = 0;
+        if (k.loop) {
+          k.ptr.hide();
+          A(s.el.art, [{ opacity: 1 }, { opacity: 0 }], { d: 480, delay: 300, e: "cubic-bezier(0.4, 0, 1, 1)", fill: "forwards" });
+          A(s.el.cardBox, [{ opacity: 1 }, { opacity: 0 }], { d: 480, delay: 300, e: "cubic-bezier(0.4, 0, 1, 1)", fill: "forwards" });
+          await k.at(780);
+          s.apply(P0, true);
+          A(s.el.art, [{ opacity: 0 }, { opacity: 0, offset: 200 / 620 }, { opacity: 1 }], { d: 620, e: "linear", fill: "backwards" });
+          A(s.el.cardBox, [{ opacity: 0 }, { opacity: 0, offset: 200 / 620 }, { opacity: 1 }], { d: 620, e: "linear", fill: "backwards" });
+          A(s.card.inner, [{ transform: "translateY(12px)" }, { transform: "translateY(12px)", offset: 200 / 620 }, { transform: "none" }], { d: 620, e: "cubic-bezier(0, 0, 0.2, 1)", fill: "backwards" });
+          t = 780 + 620;
+        }
         clockRun(k, 0, 2200);
-        await k.at(700);
+        await k.at(Math.max(700, t));
         const f = k.s.box(k.s.el.form);
         k.ptr.show({ x: f.x + f.w * 0.62, y: f.y + f.h + 40 });
-        await k.at(940);
-        k.ptr.moveTo(k.s.ptrAt("names"));
+        await k.at(Math.max(940, t + 120));
+        k.ptr.moveTo(k.s.ptrAt("names"), { ms: t ? 520 : undefined });
         k.s.cur = { ...k.s.cur, ptr: "names" };
       },
       // 2. Their names and their date: typed at 55ms a character; the card takes them.
@@ -515,7 +579,7 @@ export function GiftHandover() {
         A(s.card.inner, [{ transform: "scale(1.06)" }, { transform: "scale(1)" }], { d: 360, delay: hit - 80 + 140, fill: "forwards" });
         A(s.el.desk, [{ opacity: 1 }, { opacity: 0.4 }], { d: 220, fill: "forwards" });
         A(s.el.desk, [{ opacity: 0.4 }, { opacity: 1 }], { d: 360, delay: hit - 80 + 140, fill: "forwards" });
-        const roll = hit + 140 + 150;
+        const roll = hit + 140 + 300;
         // Then the count rolls, 57 to 56: only the changed digit, a full line under its mask.
         await k.at(roll);
         s.setFig("given");
@@ -525,7 +589,9 @@ export function GiftHandover() {
         await k.at(roll + 220);
         s.setYear("given");
         A(s.el.sq, [{ opacity: 0, transform: "scale(0.7)" }, { opacity: 1, transform: "scale(1)" }], { d: 220, fill: "backwards" });
-        A(s.el.ring, [{ opacity: 0, transform: "scale(1.5)" }, { opacity: 1, transform: "scale(1)", offset: 0.35 }, { opacity: 1, transform: "scale(1)", offset: 0.7 }, { opacity: 0, transform: "scale(1)" }], { d: 600, fill: "none" });
+        const ind = s.tok("--gh-ind");
+        const r = { borderColor: ind, borderWidth: "1.5px" };
+        A(s.el.ring, [{ ...r, opacity: 0, transform: "scale(1.5)" }, { ...r, opacity: 1, transform: "scale(1)", offset: 0.35 }, { ...r, opacity: 1, transform: "scale(1)", offset: 0.7 }, { ...r, opacity: 0, transform: "scale(1)" }], { d: 600, fill: "none" });
       },
       // 4. Text the link, read out the code, or let them scan it: the form gives way to three tiles; Copied.
       async (k) => {
@@ -547,49 +613,54 @@ export function GiftHandover() {
         s.el.copy.classList.remove("is-done");
         await k.at(stopAt);
       },
-      // 5. Ten seconds at the desk. Then it is theirs: the card crosses the hand-over line to the phone.
+      // 5. Ten seconds at the desk. Then it is theirs: the card crosses the hand-over line to the phone. On a
+      //    phone the crossing is a straight drop down the line, with the desk dimmed to 30% first.
       async (k) => {
         const { s, A } = k;
         const from = s.placeFor("desk");
         const to = s.placeFor("phone");
-        const D = 640;
+        const narrow = s.box(s.el.art).w < 640;
+        const pre = narrow ? 200 : 0;
+        const D = narrow ? 720 : 640;
         k.ptr.hide();
-        dim(k, 1, 0.55, 0, 360);
+        if (narrow) {
+          A(s.el.desk, [{ opacity: 1 }, { opacity: 0.3 }], { d: 200, fill: "forwards" });
+          A(s.el.desk, [{ opacity: 0.3 }, { opacity: 0.55 }], { d: 360, delay: pre + D, fill: "forwards" });
+        } else dim(k, 1, 0.55, 0, 360);
         s.apply({ ...s.cur, dim: 0.55, cardAt: "phone", dot: 1, ptr: null }, true);
-        // Its flight: a slight arc and a 2 degree lean into the move, upright by 85%, on --m-grow.
         const dx = to.x - from.x;
         const dy = to.y - from.y;
-        const across = Math.abs(dx) >= Math.abs(dy);
         const len = Math.hypot(dx, dy) || 1;
-        const bow = Math.min(56, len * 0.12);
-        // Across the stage it bows up; down a phone's column it bows to the right.
-        const nx = across ? 0 : bow;
-        const ny = across ? -bow : 0;
-        const lean = across ? 2 * Math.sign(dx || 1) : -2;
+        const bow = narrow ? 0 : Math.min(56, len * 0.12);
+        const lean = narrow ? 0 : 2 * Math.sign(dx || 1);
+        const ease = narrow ? bezier(0.3, 0, 0.1, 1) : GROW_AT;
+        // Across the stage: a slight arc up and a 2 degree lean into the move, upright by 85%, on --m-grow.
         sampled(
           A,
           s.el.cardBox,
           D,
-          0,
+          pre,
           (t) => {
-            const g = GROW_AT(t);
+            const g = ease(t);
             const arc = 4 * g * (1 - g);
-            const p = { x: from.x + dx * g + nx * arc, y: from.y + dy * g + ny * arc, s: from.s + (to.s - from.s) * g };
+            const p = { x: from.x + dx * g, y: from.y + dy * g - bow * arc, s: from.s + (to.s - from.s) * g };
             const r = t < 0.3 ? lean * (t / 0.3) : t < 0.85 ? lean * (1 - (t - 0.3) / 0.55) : 0;
             return { transform: s.tf(p, r) };
           },
           "backwards",
         );
-        A(s.el.deskPool, [{ opacity: 1 }, { opacity: 0 }], { d: 360, e: CURVE.in, fill: "backwards" });
-        A(s.el.phonePool, [{ opacity: 0 }, { opacity: 1 }], { d: 360, delay: D - 200, fill: "backwards" });
-        A(s.el.dot, [{ transform: s.dotTf(0) }, { transform: s.dotTf(1) }], { d: D, e: CURVE.grow, fill: "backwards" });
+        A(s.el.deskPool, [{ opacity: 1 }, { opacity: 0 }], { d: 360, delay: pre, e: CURVE.in, fill: "backwards" });
+        A(s.el.phonePool, [{ opacity: 0 }, { opacity: 1 }], { d: 360, delay: pre + D - 200, fill: "backwards" });
+        A(s.el.dot, [{ transform: s.dotTf(0) }, { transform: s.dotTf(1) }], { d: D, delay: pre, e: narrow ? "cubic-bezier(0.3, 0, 0.1, 1)" : CURVE.grow, fill: "backwards" });
         // It sets down on the phone.
-        A(s.card.inner, [{ transform: "scale(1)" }, { transform: "scale(1.02)", offset: 0.4 }, { transform: "scale(0.995)", offset: 0.75 }, { transform: "scale(1)" }], { d: 260, delay: D, fill: "none" });
-        // The phone wakes as the card arrives; the notification slides down.
-        await k.at(380);
+        A(s.card.inner, [{ transform: "scale(1)" }, { transform: "scale(1.02)", offset: 0.4 }, { transform: "scale(0.995)", offset: 0.75 }, { transform: "scale(1)" }], { d: 260, delay: pre + D, fill: "none" });
+        // The phone wakes 300ms into the crossing (400ms), so the card lands on a lit screen.
         s.apply({ ...s.cur, screen: "woke", notif: true }, true);
-        A(s.el.lock.querySelector(".gh-lock-clock"), [{ opacity: 0.35 }, { opacity: 1 }], { d: 360, fill: "backwards" });
-        A(s.el.notif, [{ opacity: 0, transform: "translateY(-24px)" }, { opacity: 1, transform: "none" }], { d: 360, delay: 200, fill: "backwards" });
+        A(s.el.lockGlow, [{ opacity: 0.45 }, { opacity: 1 }], { d: 400, delay: pre + 300, e: "cubic-bezier(0, 0, 0.2, 1)", fill: "backwards" });
+        // As it arrives the notification drops (280) and the clock steps down 40px and fades to half, so nothing overlaps.
+        const land = pre + D - 80;
+        A(s.el.notif, [{ opacity: 0, transform: "translateY(-24px)" }, { opacity: 1, transform: "none" }], { d: 280, delay: land, e: "cubic-bezier(0.2, 0.8, 0.2, 1)", fill: "backwards" });
+        A(s.el.lockClock, [{ opacity: 1, transform: "none" }, { opacity: 0.5, transform: s.clockDrop() }], { d: 280, delay: land, e: "cubic-bezier(0.2, 0.8, 0.2, 1)", fill: "backwards" });
       },
       // 6. It arrives sealed, and waits for them: the notification is tapped; their page opens round the card.
       async (k) => {
@@ -627,6 +698,11 @@ export function GiftHandover() {
       // 8. Their card, with a cover of their own: it turns in 3D, holds 1400ms, and turns back over 300ms.
       async (k) => {
         const { s, A } = k;
+        s.apply({ ...s.cur, pin: true }, true);
+        if (s.narrow()) {
+          show(k, s.el.pin, 0, 240, 6);
+          hide(k, s.el.pinLabel, 0);
+        }
         await press(k, 0);
         give(k, s.el.turnBtn, 0);
         const small = (s.placeFor("phone").s || 1) < 0.7;
@@ -637,12 +713,14 @@ export function GiftHandover() {
         await k.at(80 + 900 + 400);
         k.ptr.moveTo(s.ptrAt("start"), { ms: 500 });
         s.cur = { ...s.cur, ptr: "start" };
-        await k.at(80 + 900 + 1400);
-        const b = turnCard(s.card, A, "front", 300, small);
+        await k.at(80 + 900 + 1200);
+        // Back to the front over 600ms on a plain ease, not a whip.
+        const b = turnCard(s.card, A, "front", 600, small, bezier(0.4, 0, 0.2, 1));
         await Promise.allSettled(b.map((x) => x.finished));
         if (!k.ctx.cancelled) s.card.ob.classList.remove("is-turning");
       },
-      // 9. Inside, their plan is already theirs: the card's paper grows from where it sits to fill the screen.
+      // 9. Inside, their plan is already theirs: the plan screen opens out of the card's rect (560ms) while the
+      //    card itself shrinks down into its place in the plan, "Your card" (60ms later). One object, no jump.
       async (k) => {
         const { s, A } = k;
         await press(k, 0);
@@ -650,12 +728,12 @@ export function GiftHandover() {
         await k.at(80);
         const sc = s.box(s.el.screen);
         const p = s.placeFor("phone");
+        const m = s.placeFor("mini");
         const cx = p.x + ((CARD.ew - CARD.cw) / 2) * p.s;
         const cy = p.y + ((CARD.eh - CARD.ch) / 2) * p.s;
         const cw = CARD.cw * p.s;
         const chh = CARD.ch * p.s;
-        const ins = (t: number) => {
-          const g = GROW_AT(t);
+        const ins = (g: number) => {
           const k1 = 1 - g;
           const top = (cy - sc.y) * k1;
           const left = (cx - sc.x) * k1;
@@ -663,45 +741,46 @@ export function GiftHandover() {
           const bottom = (sc.y + sc.h - (cy + chh)) * k1;
           return `inset(${top.toFixed(2)}px ${right.toFixed(2)}px ${bottom.toFixed(2)}px ${left.toFixed(2)}px round ${(8 * p.s * k1).toFixed(2)}px)`;
         };
-        const D = 640;
-        s.apply({ ...s.cur, screen: "plan", ptr: null }, true);
-        // The card stays where it is, over its own paper, for the first 40% of the move, then gives way.
-        s.el.cardBox.style.transform = s.tf(p);
-        A(s.el.cardBox, [{ opacity: 1 }, { opacity: 0 }], { d: 240, delay: D * 0.4, fill: "forwards" });
-        sampled(A, s.el.sheet, D, 0, (t) => ({ clipPath: ins(t) }), "backwards");
-        A(s.el.page, [{ opacity: 1 }, { opacity: 0 }], { d: 240, e: CURVE.in, fill: "backwards" });
-        A(s.el.phonePool, [{ opacity: 1 }, { opacity: 0 }], { d: 240, fill: "backwards" });
-        A(s.el.plan, [{ opacity: 0 }, { opacity: 1 }], { d: 240, delay: D * 0.4, fill: "backwards" });
-        A(s.el.planIn, [{ transform: "translateY(10px)" }, { transform: "none" }], { d: 360, delay: D * 0.4, fill: "backwards" });
-        const onDark = s.tok("--gh-on-dark");
-        A(s.el.status, [{ color: onDark }, { color: onDark, offset: 0.5 }, { color: s.tok("--gh-ink") }], { d: 400, fill: "backwards" });
+        const R = 560;
+        s.apply({ ...s.cur, screen: "plan", cardAt: "mini", ptr: null }, true);
         k.ptr.hide();
-        // Their card keeps its place in their plan: it comes back, small, with the plan's words.
-        await k.at(D * 0.4 + 240);
-        s.el.cardBox.style.transform = s.tf(s.placeFor("mini"));
-        s.el.cardBox.dataset.at = "mini";
-        s.cur = { ...s.cur, cardAt: "mini" };
-        A(s.el.cardBox, [{ opacity: 0 }, { opacity: 1 }], { d: 240, delay: 0, fill: "backwards" });
-        await k.at(D * 0.4 + 240 + 240);
+        // The plan screen: from the card's rect to the whole screen, its words fading in over the first 200ms.
+        for (const e of [s.el.sheet, s.el.plan]) sampled(A, e, R, 0, (t) => ({ clipPath: ins(GROW_AT(t)) }), "backwards");
+        A(s.el.planIn, [{ opacity: 0 }, { opacity: 1 }], { d: 200, fill: "backwards" });
+        A(s.el.page, [{ opacity: 1 }, { opacity: 0 }], { d: 200, e: CURVE.in, fill: "backwards" });
+        A(s.el.phonePool, [{ opacity: 1 }, { opacity: 0 }], { d: 200, fill: "backwards" });
+        const onDark = s.tok("--gh-on-dark");
+        A(s.el.status, [{ color: onDark }, { color: onDark, offset: 0.4 }, { color: s.tok("--gh-ink") }], { d: R, fill: "backwards" });
+        // The card: FLIP from where it sits to its slot in the plan, 60ms after the screen starts.
+        A(s.el.cardBox, [{ transform: s.tf(p) }, { transform: s.tf(m) }], { d: R, delay: 60, e: "cubic-bezier(0.3, 0, 0, 1)", fill: "backwards" });
+        await k.at(R + 60);
       },
-      // 10. And at the venue, the register shows they have started: both sides at full brightness.
+      // 10. And at the venue, the register shows they have started: beat 5 mirrored. The dot runs back from the
+      //     phone to the desk (520); the desk brightens as it leaves (360); the row flips as it arrives; the
+      //     square fills 120ms later.
       async (k) => {
         const { s, A } = k;
+        const RUN = 520;
+        A(s.el.dot, [{ transform: s.dotTf(1) }, { transform: s.dotTf(0) }], { d: RUN, e: "cubic-bezier(0.4, 0, 0.2, 1)", fill: "backwards" });
         dim(k, 0.55, 1, 0, 360);
         hide(k, s.el.hand, 0);
-        s.apply({ ...s.cur, dim: 1, left: "reg" }, true);
-        A(s.el.reg, [{ opacity: 0 }, { opacity: 1 }], { d: 240, delay: 180, fill: "backwards" });
-        s.el.reg.querySelectorAll(".gh-k, .gh-row").forEach((t, i) => show(k, t, 180 + i * 40, 240, 6));
-        await k.at(420 + 400);
-        // The row flips.
-        s.el.row.dataset.state = "started";
-        const sNot = s.el.row.querySelector('[data-s="not"]');
-        const sOn = s.el.row.querySelector('[data-s="started"]');
-        A(sNot, [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(-6px)" }], { d: 180, e: CURVE.in, fill: "backwards" });
-        A(sOn, [{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { d: 220, delay: 120, fill: "backwards" });
-        A(s.el.row, [{ backgroundColor: s.tok("--gh-row-hi") }, { backgroundColor: s.tok("--gh-row-hi"), offset: 0.6 }, { backgroundColor: "transparent" }], { d: 1800, fill: "none" });
-        // 240ms later their square fills: indigo, a ring at a 4px offset for 1200ms, then white.
-        await k.at(420 + 400 + 240);
+        s.apply({ ...s.cur, dim: 1, left: "reg", dot: 0 }, true);
+        A(s.el.reg, [{ opacity: 0 }, { opacity: 1 }], { d: 240, delay: 160, fill: "backwards" });
+        s.el.reg.querySelectorAll(".gh-k, .gh-row").forEach((t, i) => show(k, t, 160 + i * 30, 240, 6));
+        // The count steps back so the register leads.
+        A(s.el.figN, [{ transform: "scale(1)" }, { transform: "scale(0.72)" }], { d: 360, fill: "backwards" });
+        await k.at(RUN);
+        // The row flips: an indigo rule, Started · today, and a 400ms indigo wash.
+        for (const row of [s.el.row, s.el.pin]) row.dataset.state = "started";
+        const flip = (row: Element) => {
+          A(row.querySelector('[data-s="not"]'), [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(-6px)" }], { d: 160, e: CURVE.in, fill: "backwards" });
+          A(row.querySelector('[data-s="started"]'), [{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { d: 220, delay: 80, fill: "backwards" });
+          A(row, [{ backgroundColor: s.tok("--gh-wash") }, { backgroundColor: "transparent" }], { d: 400, fill: "none" });
+        };
+        flip(s.el.row);
+        flip(s.el.pin);
+        // 120ms later their square fills: indigo, a ring at a 4px offset for 1200ms, then white.
+        await k.at(RUN + 120);
         s.setYear("started");
         A(s.el.sq, [{ transform: "scale(0.6)", easing: CURVE.ease }, { transform: "scale(1.08)", offset: 0.55, easing: CURVE.ease }, { transform: "scale(1)" }], { d: 520, e: "linear", fill: "backwards" });
         const ind = s.tok("--gh-ind");
@@ -730,7 +809,7 @@ export function GiftHandover() {
     label: "the gift film",
     beats,
     chapters: CHAPTERS,
-    prime: () => sceneRef.current?.apply(P0),
+    prime: () => sceneRef.current?.prime(),
     onYield: () => ptr.pointer.yield(),
   });
 
@@ -795,6 +874,13 @@ export function GiftHandover() {
                   <p className="gh-n gh-n-b">
                     <span>02</span> With the couple
                   </p>
+                  <div className="gh-pin" data-state="not">
+                    <b>{NAMES}</b>
+                    <span className="gh-flip">
+                      <span data-s="not">Not started</span>
+                      <span data-s="started">Started · today</span>
+                    </span>
+                  </div>
                   <div className="gh-l">
                     <GiftDesk />
                   </div>

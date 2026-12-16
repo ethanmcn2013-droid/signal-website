@@ -517,8 +517,10 @@ export function anglePath(a0: number, a1: number, v: number, n: number, d: numbe
  * faces exchange by their own backfaces at edge-on. Returns the animations; the card carries is-turning
  * while they run.
  */
-export function turnCard(p: CardParts, A: AnimFn, to: Face, d = 900, small = false) {
-  const f = to === "back" ? anglePath(0, 180, TURN_V, 3, d) : anglePath(180, 0, -TURN_V, 3, d);
+export function turnCard(p: CardParts, A: AnimFn, to: Face, d = 900, small = false, ease?: (t: number) => number) {
+  const [a0, a1] = to === "back" ? [0, 180] : [180, 0];
+  // The turn's own angle path; or, given a curve (the turn back), the angle eased along it.
+  const f = ease ? (t: number) => a0 + (a1 - a0) * ease(t) : to === "back" ? anglePath(0, 180, TURN_V, 3, d) : anglePath(180, 0, -TURN_V, 3, d);
   const up = small ? 4 : 12;
   const rad = Math.PI / 180;
   const z = "translateZ(-2.5px) ";
