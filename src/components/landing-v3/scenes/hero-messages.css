@@ -11,7 +11,8 @@
 .ss .hm {
   --hm-k: calc(0.86 * var(--bl-k, 1));
   --hm-grey: color-mix(in srgb, var(--ink) 8%, var(--surface));
-  --hm-blue: var(--lv3-c-0066da);
+  /* the phone's blue, toned toward the ink so the bubbles never out-shout the page's indigo */
+  --hm-blue: color-mix(in srgb, var(--lv3-c-0066da) 72%, var(--ink));
   --hm-on-blue: var(--lv3-c-ffffff);
   --hm-green: var(--lv3-c-0b7a4b);
   --hm-tint: color-mix(in srgb, var(--hm-green) 10%, var(--surface));
@@ -178,8 +179,22 @@
 .ss .hm-typing > i { display: block; width: calc(8px * var(--hm-k)); height: calc(8px * var(--hm-k)); border-radius: 999px; background: var(--ink-3); opacity: 0.3; transition: opacity var(--m-press) var(--m-ease); }
 .ss .hm-typing > i.is-v { opacity: 1; }
 
-/* The fold: script moves every message each frame; only the lift flattens to a line, over the move time. */
+/*
+ * The fold: script moves every message each frame; the lift flattens to a line, over the move time. In flight a
+ * message sheds its bubble (--shed, 0 to 1, set by script): fill, border, tail, sender and time fade, so only its
+ * words travel and land on the card. A sent message's white words turn to ink as their blue goes.
+ */
 .ss .hm.is-fold .hm-b { box-shadow: 0 0 0 1px var(--hm-rule); transition: box-shadow var(--m-move) var(--m-ease); }
+.ss .hm.is-fold .hm-b.is-shed {
+  --keep: calc((1 - var(--shed, 0)) * 100%);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--hm-rule) var(--keep), transparent);
+  transition: none;
+}
+.ss .hm.is-fold .hm-im.hm-in.is-shed { background: color-mix(in srgb, var(--hm-grey) var(--keep), transparent); }
+.ss .hm.is-fold .hm-im.hm-out.is-shed { background: color-mix(in srgb, var(--hm-blue) var(--keep), transparent); color: color-mix(in srgb, var(--hm-on-blue) var(--keep), var(--ink)); }
+.ss .hm.is-fold .hm-wa.is-shed { background: color-mix(in srgb, var(--hm-tint) var(--keep), transparent); }
+.ss .hm.is-fold .hm-card.is-shed { background: color-mix(in srgb, var(--surface) var(--keep), transparent); }
+.ss .hm.is-fold .is-shed :is(.hm-who, .hm-meta, .hm-seen, .hm-env, .hm-from, .hm-ico) { opacity: calc(1 - var(--shed, 0)); }
 
 /*
  * Phones: one column, the deck's stacked slide; the messages come one after another. The board's place is 400px

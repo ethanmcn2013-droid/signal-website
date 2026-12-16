@@ -17,12 +17,11 @@ import { GiftTimeline } from "./scenes/gift-timeline";
 import { VenueMap } from "./scenes/venue-map";
 import { PricingEnter } from "./scenes/pricing-enter";
 import { WaitlistMap } from "./scenes/waitlist-map";
-import { HeroMessages } from "./scenes/hero-messages";
 // Hand-placed: the hero's wordmark, drawn in, and the headline typed under it. Keep this import, and <HeroWordmark> around the hero's paragraph and form, when re-porting.
 import { HeroWordmark } from "./scenes/hero-wordmark";
-// Hand-placed: the sample board, drawn as the app's board, and its working moment. Keep this import, and
-// <SampleBoard /> after <HeroMessages /> in .win-wrap, when re-porting.
-import { SampleBoard } from "./scenes/sample-board";
+// Hand-placed: the board's film (the hero's messages become the sample board, and someone works it to Done), with
+// its line above and the film bar under it. Keep this import, and <BoardFilm /> in .hero-board, when re-porting.
+import { BoardFilm } from "./scenes/board-film";
 // Hand-placed: the header's island and the ground it floats over. Keep this import, and <HeaderGround /> in the header, when re-porting.
 import { HeaderGround } from "./scenes/site-header";
 // Hand-placed: the film kit's quiet sticky bar (film/use-quiet-sticky.ts). Keep this import, <QuietSticky> before the
@@ -490,11 +489,7 @@ class LandingV3 extends React.Component<any, any> {
 </div>
 </div>
 <div className="wrap hero-in hero-board">
-<div className="win-wrap rise d4" id="sample">
-<HeroMessages />
-<SampleBoard />
-</div>
-<p className="win-cap rise d4">A working sample. Tick any card. Nothing here is saved or sent.</p>
+<BoardFilm />
 </div>
 </section>
 <WeddingTools />
