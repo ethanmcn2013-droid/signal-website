@@ -3,12 +3,14 @@
 //
 //   BASE=http://localhost:3242/ node scripts/landing/fit-check.mjs
 //
-// - Wide enough (1081px and up): the stage is at least min(column, 960) - 1 px wide; the column is the stage's
+// - Wide enough (1081px and up): the stage is at least min(column, 900) - 1 px wide (960 until round 3, PR 5, where the floor follows the height); the column is the stage's
 //   nearest .wrap or .dk-canvas content box.
 // - Centred: its left and right gaps to that column differ by 2px at most.
 // - Nothing cut off: no visible text box inside the stage crosses the stage's edges, and none is cut by an
 //   element with overflow hidden inside it (unless that element has data-clip="ok"). The film bar's caption is
 //   never cut by its ellipsis.
+// - Bar on screen (1081px and up; round 3, PR 5): with the frame just under the header (header + 12px), the film
+//   bar's bottom is inside the viewport.
 // - On screen (phones): the element marked data-film-focus has its centre inside the viewport.
 import { walk, report } from "./walk.mjs";
 
@@ -23,7 +25,7 @@ const PROBE = ([id, phone]) => {
     if (vw >= 1081) {
       const col = lc.column(st);
       if (col) {
-        const need = Math.min(col.width, 960) - 1;
+        const need = Math.min(col.width, 900) - 1;
         if (sr.width < need) out.push(`${name} too narrow: ${Math.round(sr.width)}px in a ${Math.round(col.width)}px column (needs ${Math.round(need)}) (w)`);
         const gl = sr.left - col.left, gr = col.right - sr.right;
         if (Math.abs(gl - gr) > 2) out.push(`${name} off centre: gaps ${Math.round(gl)}px left, ${Math.round(gr)}px right (c)`);
@@ -51,6 +53,21 @@ const PROBE = ([id, phone]) => {
     }
   }
   const root = lc.root(id);
+  // Bar on screen (desktop): with the stage scrolled so its frame sits just under the header (12px below it), the
+  // bottom of its film bar is inside the viewport. Measured from the layout as it is, so no scroll is needed.
+  if (root && vw >= 1081) {
+    const hdr = parseFloat(getComputedStyle(document.querySelector(".ss") || document.body).getPropertyValue("--hdr-h")) || 72;
+    for (const st of lc.stages(id)) {
+      // The board's window travels in from below while the messages fly into it: measure from its wrapper's top.
+      const sr = (id === "sample" ? document.getElementById("sample") : st).getBoundingClientRect();
+      if (sr.width < 2 || sr.height < 2) continue;
+      const bar = id === "sample" ? root.querySelector(".bf-bar") : st.closest(".fs")?.querySelector(":scope > .fb");
+      if (!bar) continue;
+      const br = bar.getBoundingClientRect();
+      const bottom = hdr + 12 + (br.bottom - sr.top);
+      if (bottom > vh + 1) out.push(`film bar below the screen with the ${id === "sample" ? "board window" : "stage"} under the header: its bottom at ${Math.round(bottom)}px in ${vh} (${Math.round(st.offsetHeight * lc.k(st) || sr.height)}px frame, ${Math.round(br.height)}px bar)`);
+    }
+  }
   if (root && vw >= 1081) {
     for (const cap of root.querySelectorAll(".fb-cap")) {
       if (lc.opacity(cap) < 0.5) continue;
