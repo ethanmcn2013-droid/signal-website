@@ -21,9 +21,9 @@
  * reader or a translator reads the sentence as it is. The drawing is an image labelled "Signal Studio".
  *
  * The small script at the end runs before first paint. It reads ?slow=N (every time N times longer)
- * and ?rest (the settled picture). A visit is remembered for seven days: a returning visitor gets the
- * settled picture with the ring traced and the dot landing, about half a second (?play forces the
- * full draw, ?again the return). It also sets --u, user units per CSS pixel, so the outlines keep their weight at any
+ * and ?rest (the settled picture). The full draw plays on every load (?again shows the short return:
+ * the settled picture with the ring traced and the dot landing; ?play is still accepted and does
+ * nothing). It clears the old seven-day memory key, so no browser keeps it. It also sets --u, user units per CSS pixel, so the outlines keep their weight at any
  * width, and marks the wordmark as in view so the header shows only its ring and dot; an effect keeps
  * both current. Reduced motion shows the settled picture at once (hero-wordmark.css).
  */
@@ -305,7 +305,7 @@ const VARS = v({
   "--pn2": station(WORD_B.x0, baseline),
 });
 
-const BOOT = `(function(){var e=document.getElementById("hw");if(!e)return;try{var q=new URLSearchParams(location.search),s=parseFloat(q.get("slow")),r=q.get("rest"),k="ss-hero-drawn",n=Date.now();if(s>1)e.style.setProperty("--hw-slow",String(Math.min(20,s)));if(r!==null&&r!=="0"&&r!=="false")e.setAttribute("data-hw","rest");else if(q.has("again")||(!(s>1)&&!q.has("play")&&n-Number(localStorage.getItem(k))<6048e5))e.setAttribute("data-hw","again");else localStorage.setItem(k,String(n))}catch(x){}var b=e.querySelector(".hw-sv-b"),c=b&&b.getBoundingClientRect();if(c&&c.width){e.style.setProperty("--u",(${r2(WB)}/c.width).toFixed(4));if(c.bottom>80)e.setAttribute("data-wm","")}})()`;
+const BOOT = `(function(){var e=document.getElementById("hw");if(!e)return;try{var q=new URLSearchParams(location.search),s=parseFloat(q.get("slow")),r=q.get("rest");if(s>1)e.style.setProperty("--hw-slow",String(Math.min(20,s)));if(r!==null&&r!=="0"&&r!=="false")e.setAttribute("data-hw","rest");else if(q.has("again"))e.setAttribute("data-hw","again")}catch(x){}try{localStorage.removeItem("ss-hero-drawn")}catch(x){}var b=e.querySelector(".hw-sv-b"),c=b&&b.getBoundingClientRect();if(c&&c.width){e.style.setProperty("--u",(${r2(WB)}/c.width).toFixed(4));if(c.bottom>80)e.setAttribute("data-wm","")}})()`;
 
 export function HeroWordmark({ children }: { children?: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
