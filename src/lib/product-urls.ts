@@ -54,20 +54,15 @@ export const PRODUCT_APP_URLS: Readonly<Record<ProductId, string>> =
   });
 
 /**
- * The live Timeline showcase: the real guest page, played by a script, served by the app and framed
- * by the landing page (components/landing-v3/scenes/gift-timeline.tsx). This is the one place its
- * address is set: the frame, the "Open the Timeline demo" link and the frame-src allowance in
- * next.config.ts all read it.
- *
- * The frame is used only when NEXT_PUBLIC_TIMELINE_SHOWCASE_URL is set (TIMELINE_SHOWCASE_LIVE).
- * Until the app serves the showcase, it is not set, and the landing page plays a film of the same
- * page from its own files instead: it needs nothing from the app.
+ * The live Timeline showcase: the real guest page, played by a script, served by the app. This is the
+ * one place its address is set; the frame-src allowance in next.config.ts reads it. The landing page
+ * no longer frames it: it draws the guest page itself (components/landing-v3/scenes/timeline/).
  */
 export const TIMELINE_SHOWCASE_LIVE = Boolean(process.env.NEXT_PUBLIC_TIMELINE_SHOWCASE_URL);
 export const TIMELINE_SHOWCASE_URL = (
   process.env.NEXT_PUBLIC_TIMELINE_SHOWCASE_URL ?? `${APP_ORIGIN}/showcase/timeline`
 ).replace(/\/$/, "");
-/** The sample guest Timeline the app already serves: where "Open the Timeline demo" goes while the film plays. */
+/** The sample guest Timeline the app already serves: where the landing page's "Open the sample page" goes. */
 export const TIMELINE_DEMO_URL = `${APP_ORIGIN}/s/DemoMaraAndFinnTimelineToken2027Fixed000000`;
 
 /**

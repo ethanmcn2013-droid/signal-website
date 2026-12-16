@@ -1,0 +1,371 @@
+/*
+ * How venues pay: the price, and the guest Timeline page (guest-timeline.tsx, timeline-page.tsx). Hand-placed,
+ * not from the canvas port. Keep this file when re-porting. Plan: landing-review/build/05-timeline.md.
+ *
+ * On the ink ground. The price block is short enough that the window starts in the first screen, and the
+ * window's height comes from the film kit's budget with the price block passed in, so the whole window and
+ * the film bar sit on screen with the heading at 1920 x 1080 and 1440 x 900. The window is as wide as the
+ * column and lined up with its edges.
+ *
+ * The guest page inside is laid out at real size, never scaled: from 1081px in --pu, a point of a 1680 x 478
+ * page (the window at 1920), whichever of width and height is tighter, with type never under 12px; to 1080px
+ * on the CSS-drawn iPhone, in --pu, a point of its 390-wide screen, with type never under 13px.
+ *
+ * Nothing on the page transitions by itself except the header and the phone's status bar going dark with the
+ * photo (200ms): every other change of picture is played by the film, on its clock.
+ */
+
+.ss #timeline {
+  position: relative;
+  --tg-ink: var(--m-ink);
+  --tg-ind: var(--m-indigo);
+  --tg-paper: var(--lv3-c-ffffff);
+  --tg-night: var(--lv3-c-0e0e12);
+  /* Small type on the page's white: 0.64 of the ink is 5.1:1. */
+  --tg-ink2: rgba(17, 17, 20, 0.64);
+  --tg-rule: rgba(17, 17, 20, 0.1);
+  --tg-line: rgba(17, 17, 20, 0.16);
+  --tg-chrome: color-mix(in srgb, var(--m-ink) 90%, var(--m-on-ink));
+}
+.ss #timeline p { margin: 0; }
+/* Set where the deck's ink-ground tokens are, so it can mix --dk-acc. */
+.ss #timeline .dk { --tg-acc-lift: color-mix(in srgb, var(--dk-acc) 52%, var(--m-on-ink)); }
+.ss #timeline .tg-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+
+/* ── The head block: heading, lede, price, and the line above the window ── */
+.ss #timeline .tg-lede { max-width: 720px; margin-top: 24px; font-size: 22px; line-height: 30px; letter-spacing: -0.01em; color: var(--dk-fg2); text-wrap: pretty; }
+.ss #timeline .tg-price { display: grid; grid-template-columns: 5fr 4fr 3fr; column-gap: 24px; margin: 24px 0 0; padding: 0; list-style: none; }
+.ss #timeline .tg-pc { display: flex; flex-direction: column; row-gap: 8px; padding-top: 12px; border-top: 1px solid var(--dk-rule2); }
+.ss #timeline .tg-pk { font-size: 17px; line-height: 24px; color: var(--dk-fg2); }
+.ss #timeline .tg-pf { display: flex; align-items: last baseline; column-gap: 12px; font-weight: 600; font-size: 64px; line-height: 64px; letter-spacing: -0.04em; color: var(--dk-fg); white-space: nowrap; }
+.ss #timeline .tg-pf b { font-weight: inherit; }
+.ss #timeline .tg-unit { font-weight: 400; font-size: 17px; line-height: 24px; letter-spacing: 0; color: var(--dk-fg); }
+/* The punchline is the gift, not the price. */
+.ss #timeline [data-col="free"] .tg-pf { color: var(--dk-acc); }
+.ss #timeline .tg-extra { margin-top: 12px; font-size: 15px; line-height: 20px; color: var(--dk-fg2); }
+
+/* Above the window: what it is at the left; at the right, the label that points at the venue's name. */
+.ss #timeline .tg-above { display: flex; align-items: flex-end; justify-content: space-between; column-gap: 24px; margin-top: 24px; }
+.ss #timeline .tg-cap { font-size: 17px; line-height: 24px; color: var(--dk-fg); }
+.ss #timeline .tg-note { position: relative; z-index: 3; margin-right: var(--note-r, 0px); font-family: var(--dk-mono); font-size: 13px; line-height: 16px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dk-fg3); white-space: nowrap; }
+.ss #timeline[data-named] .tg-note { color: var(--dk-fg); }
+/* The hairline, from the label down to the venue's name in the page's header, with a dot on the name. */
+.ss #timeline .tg-note-line { position: absolute; top: calc(100% + 6px); right: var(--note-x, 40px); width: 1px; height: max(0px, calc(var(--note-h, 20px) - 6px)); background: var(--dk-acc); opacity: 0.5; pointer-events: none; }
+.ss #timeline .tg-note-line::after { content: ""; position: absolute; left: -2px; bottom: -2px; width: 5px; height: 5px; border-radius: 50%; background: inherit; }
+.ss #timeline[data-named] .tg-note-line { opacity: 1; }
+
+/* Under the window: the way to the sample at full size, and the sample line. */
+.ss #timeline .tg-open-row { margin-top: 20px; font-size: 17px; line-height: 24px; }
+.ss #timeline .tg-open { color: var(--dk-fg); text-decoration: underline; text-decoration-color: var(--dk-rule2); text-underline-offset: 4px; transition: text-decoration-color var(--m-hover) var(--m-ease); }
+.ss #timeline .tg-open:hover { text-decoration-color: currentColor; }
+.ss #timeline .tg-open:focus-visible { outline: 2px solid var(--dk-acc); outline-offset: 3px; border-radius: 4px; }
+.ss #timeline .tg-foot { margin-top: 8px; }
+
+/* The film bar on the ink ground: the deck's foregrounds (as the gift). */
+.ss #timeline .fb { color: var(--dk-fg); }
+.ss #timeline .fb-ch { color: var(--dk-fg3); }
+.ss #timeline .fb-ch.is-done { color: var(--dk-fg2); }
+.ss #timeline .fb-ch.is-on { color: var(--dk-fg); }
+@media (hover: hover) {
+  .ss #timeline .fb-ch:hover { color: var(--dk-fg); }
+}
+.ss #timeline .fb-ch:focus-visible, .ss #timeline .fb-btn:focus-visible .fb-ring { outline-color: var(--dk-acc); }
+/* No badge on the picture at rest: the film bar's button is the control. A tap still shows its 140ms answer. */
+.ss #timeline .fs[data-autoplay="false"][data-film="waiting"] .fs-badge:not(.is-flash) { opacity: 0; }
+
+/* ── The window (1081px and up) ─────────────────────────────────────── */
+.ss #timeline .tg-frame { background: var(--tg-chrome); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 40px 80px -40px rgba(0, 0, 0, 0.85); }
+.ss #timeline .tg { position: absolute; inset: 0; }
+.ss #timeline .tg .fp { z-index: 8; }
+.ss #timeline .tg-win { position: absolute; inset: 0; display: flex; flex-direction: column; --tmin: 12px; }
+
+/* The title strip, as macOS draws one; the film's progress is a hairline along its foot. */
+.ss #timeline .tg-bar { position: relative; flex: none; display: grid; grid-template-columns: 1fr minmax(0, auto) 1fr; align-items: center; column-gap: 12px; height: 36px; padding: 0 14px; border-bottom: 1px solid var(--dk-rule); }
+.ss #timeline .tg-bar::after { content: ""; width: 52px; justify-self: end; }
+.ss #timeline .tg-lights { display: flex; gap: 8px; }
+.ss #timeline .tg-lights i { width: 12px; height: 12px; border-radius: 50%; background: rgb(255, 95, 87); box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.24); }
+.ss #timeline .tg-lights i:nth-child(2) { background: rgb(254, 188, 46); }
+.ss #timeline .tg-lights i:nth-child(3) { background: rgb(40, 200, 64); }
+.ss #timeline .tg-url { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; height: 24px; padding: 0 28px; border-radius: 7px; background: var(--dk-fill); font-size: 13px; line-height: 16px; color: var(--dk-fg2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ss #timeline .tg-url svg { flex: none; width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 1.2; stroke-linecap: round; }
+.ss #timeline .tg-prog { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; overflow: hidden; pointer-events: none; }
+.ss #timeline .tg-prog i { display: block; height: 100%; background: rgba(255, 255, 255, 0.5); transform: scaleX(0); transform-origin: 0 50%; }
+
+/* The iPhone's drawing is for phones alone. */
+.ss #timeline :is(.tg-ph, .tg-status, .tg-home) { display: none; }
+
+.ss #timeline .tg-screen { position: relative; flex: 1; min-height: 0; overflow: hidden; background: var(--tg-paper); }
+
+/* ── The guest page ─────────────────────────────────────────────────── */
+.ss #timeline .tg-page {
+  --pu: min(calc(100cqw / 1680), calc(100cqh / 478));
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+  color: var(--tg-ink);
+  font-feature-settings: "ss01";
+}
+.ss #timeline .tg-page p { margin: 0; }
+
+/* The header: the mark and Timeline; at the right, the venue's name. */
+.ss #timeline .tg-head { position: relative; z-index: 4; display: flex; align-items: center; justify-content: space-between; height: max(40px, calc(var(--pu) * 56)); margin: 0 calc(var(--pu) * 64); border-bottom: 1px solid var(--tg-rule); transition: color calc(200ms * var(--m-slow)) var(--m-ease), border-color calc(200ms * var(--m-slow)) var(--m-ease); }
+.ss #timeline .tg-brand { display: inline-flex; align-items: center; gap: max(6px, calc(var(--pu) * 8)); font-size: max(13px, calc(var(--pu) * 17)); line-height: 1; font-weight: 600; letter-spacing: -0.01em; }
+.ss #timeline .tg-mark { width: max(15px, calc(var(--pu) * 19)); height: max(15px, calc(var(--pu) * 19)); color: var(--tg-ind); transition: color calc(200ms * var(--m-slow)) var(--m-ease); }
+.ss #timeline .tg-given { position: relative; font-size: max(13px, calc(var(--pu) * 15)); line-height: 1.2; font-weight: 600; letter-spacing: -0.005em; white-space: nowrap; }
+.ss #timeline .tg-given-by { color: var(--tg-ink2); transition: color calc(200ms * var(--m-slow)) var(--m-ease); }
+.ss #timeline .tg-given b { font-weight: 600; color: var(--tg-ink); }
+.ss #timeline .tg-given-ring { position: absolute; inset: -7px -12px; border: 1.5px solid var(--tg-ind); border-radius: 999px; opacity: 0; pointer-events: none; }
+/* With the photo up: the header stays, light on the dark ground, so the venue's name is always legible. */
+.ss #timeline .tg[data-dark] .tg-head { color: var(--m-on-ink); border-color: rgba(255, 255, 255, 0.14); }
+.ss #timeline .tg[data-dark] .tg-given-by { color: rgba(255, 255, 255, 0.72); }
+.ss #timeline .tg[data-dark] .tg-given b { color: var(--m-on-ink); }
+.ss #timeline .tg[data-dark] .tg-mark { color: var(--dk-acc); }
+
+/* The hero: counting down (and today), and married, in one place. */
+.ss #timeline .tg-hero { position: relative; display: grid; min-height: 0; padding: 0 calc(var(--pu) * 64); }
+.ss #timeline .tg-count, .ss #timeline .tg-wed { grid-area: 1 / 1; min-height: 0; min-width: 0; }
+.ss #timeline .tg-wed { opacity: 0; }
+.ss #timeline .tg-count { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; align-content: center; column-gap: calc(var(--pu) * 48); padding: calc(var(--pu) * 14) 0 calc(var(--pu) * 4); }
+.ss #timeline .tg-k { font-family: var(--dk-mono); font-size: max(var(--tmin), calc(var(--pu) * 12)); line-height: 1.3; letter-spacing: 0.1em; text-transform: uppercase; color: var(--tg-ink2); white-space: nowrap; }
+.ss #timeline .tg-names { margin-top: calc(var(--pu) * 6); font-size: calc(var(--pu) * 46); line-height: 1.05; font-weight: 600; letter-spacing: -0.035em; }
+.ss #timeline .tg-acts { display: flex; gap: calc(var(--pu) * 8); margin-top: calc(var(--pu) * 12); }
+.ss #timeline .tg-btn { display: inline-flex; align-items: center; gap: max(6px, calc(var(--pu) * 7)); height: max(28px, calc(var(--pu) * 32)); padding: 0 max(11px, calc(var(--pu) * 14)); border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(17, 17, 20, 0.22); font-size: max(var(--tmin), calc(var(--pu) * 13)); line-height: 1; font-weight: 600; white-space: nowrap; }
+.ss #timeline .tg-btn svg { flex: none; width: max(9px, calc(var(--pu) * 10)); height: max(9px, calc(var(--pu) * 10)); fill: currentColor; }
+.ss #timeline .tg-btn-share svg { fill: none; }
+.ss #timeline .tg-counter { display: flex; align-items: flex-end; gap: calc(var(--pu) * 20); margin-top: calc(var(--pu) * 8); }
+/* The figure rolls a line at a time inside its own mask; descenders (Today's y) are inside the mask. */
+.ss #timeline .tg-fig { display: inline-grid; height: 1em; margin: -0.1em 0 -0.12em -0.04em; overflow: hidden; font-size: calc(var(--pu) * 168); line-height: 1; font-weight: 600; letter-spacing: -0.06em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ss #timeline .tg-fig > span { grid-area: 1 / 1; display: block; padding-right: 0.06em; }
+.ss #timeline .tg-fig-l { display: flex; flex-direction: column; padding-bottom: calc(var(--pu) * 10); font-size: max(var(--tmin), calc(var(--pu) * 22)); line-height: 1.3; letter-spacing: -0.01em; white-space: nowrap; }
+
+/* Clear of the wedding day's card, which lifts at the far right. */
+.ss #timeline .tg-right { align-self: start; min-width: calc(var(--pu) * 330); padding: calc(var(--pu) * 8) calc(var(--pu) * 150) 0 0; }
+.ss #timeline .tg-date { margin-top: calc(var(--pu) * 10); font-size: calc(var(--pu) * 34); line-height: 1.1; font-weight: 600; letter-spacing: -0.03em; white-space: nowrap; }
+.ss #timeline .tg-cer { margin-top: calc(var(--pu) * 10); font-size: max(var(--tmin), calc(var(--pu) * 16)); line-height: 1.35; font-weight: 600; }
+.ss #timeline .tg-where { font-size: max(var(--tmin), calc(var(--pu) * 16)); line-height: 1.35; color: var(--tg-ink2); }
+.ss #timeline .tg-cal { display: inline-grid; margin-top: calc(var(--pu) * 16); }
+.ss #timeline .tg-cal > span { grid-area: 1 / 1; display: inline-flex; align-items: center; gap: max(6px, calc(var(--pu) * 8)); height: max(30px, calc(var(--pu) * 40)); padding: 0 max(13px, calc(var(--pu) * 18)); border-radius: 999px; background: var(--tg-ink); color: var(--m-on-ink); font-size: max(var(--tmin), calc(var(--pu) * 14)); line-height: 1; font-weight: 600; white-space: nowrap; }
+.ss #timeline .tg-cal svg { flex: none; width: max(11px, calc(var(--pu) * 13)); height: max(11px, calc(var(--pu) * 13)); }
+.ss #timeline .tg-cal [data-c="dir"] { opacity: 0; }
+.ss #timeline .tg[data-today] .tg-cal [data-c="cal"] { opacity: 0; }
+.ss #timeline .tg[data-today] .tg-cal [data-c="dir"] { opacity: 1; }
+
+/* Married: the names large at the left, the wedding photo at the right. */
+.ss #timeline .tg-wed { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: calc(var(--pu) * 56); }
+.ss #timeline .tg-wed-names { margin-top: calc(var(--pu) * 10); font-size: calc(var(--pu) * 96); line-height: 1; font-weight: 600; letter-spacing: -0.045em; white-space: nowrap; }
+.ss #timeline .tg-wed-at { margin-top: calc(var(--pu) * 16); font-size: calc(var(--pu) * 30); line-height: 1.2; font-weight: 500; letter-spacing: -0.02em; }
+.ss #timeline .tg-wed-date { margin-top: calc(var(--pu) * 4); font-size: max(var(--tmin), calc(var(--pu) * 19)); line-height: 1.35; color: var(--tg-ink2); }
+.ss #timeline .tg-wed-btn { margin-top: calc(var(--pu) * 18); }
+/* The photo's place: as tall as the hero allows, the photo's own 3:2, so the photo lands in it exactly. */
+.ss #timeline .tg-slot { --sh: calc(100cqh - max(40px, calc(var(--pu) * 56)) - calc(var(--pu) * 120 + 16px) - calc(var(--pu) * 28)); height: var(--sh); width: calc(var(--sh) * 1.5); overflow: hidden; border-radius: calc(var(--pu) * 14); }
+.ss #timeline .tg-slot img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* ── The moments line ───────────────────────────────────────────────── */
+.ss #timeline .tg-line { --r: calc(var(--pu) * 24); --top: calc(var(--pu) * 18); position: relative; z-index: 2; height: calc(var(--pu) * 120 + 16px); margin: 0 calc(var(--pu) * 64); }
+.ss #timeline .tg-rule { position: absolute; left: var(--r); right: var(--r); top: calc(var(--top) + var(--r) - 1px); height: 2px; background: var(--tg-line); }
+/* Ink up to the page's today (just past the third moment); all of it once they are married. */
+.ss #timeline .tg-rule i { display: block; width: calc(100% * 2.12 / 6); height: 100%; background: rgba(17, 17, 20, 0.72); }
+.ss #timeline .tg[data-wed] .tg-rule i { width: 100%; }
+.ss #timeline .tg-ms { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
+.ss #timeline .tg-m { position: absolute; top: var(--top); left: calc(var(--r) + var(--k) * (100% - 2 * var(--r)) / 6); width: 0; height: 0; }
+.ss #timeline .tg-dot { position: absolute; left: calc(-1 * var(--r)); top: 0; display: block; width: calc(2 * var(--r)); height: calc(2 * var(--r)); margin: 0; padding: 0; border: 0; border-radius: 50%; background: var(--tg-paper); box-shadow: 0 0 0 2px var(--tg-paper), 0 0 0 3px var(--tg-line), 0 4px 10px -4px rgba(0, 0, 0, 0.3); cursor: pointer; transition: transform var(--m-hover) var(--m-ease), box-shadow var(--m-hover) var(--m-ease); -webkit-tap-highlight-color: transparent; }
+/* A hit area of at least 44px. */
+.ss #timeline .tg-dot::before { content: ""; position: absolute; inset: min(0px, calc((2 * var(--r) - 44px) / 2)); border-radius: 50%; }
+.ss #timeline .tg-dot img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.ss #timeline .tg-dot.is-open, .ss #timeline .tg-dot[aria-pressed="true"] { transform: scale(1.08); box-shadow: 0 0 0 2px var(--tg-paper), 0 0 0 3.5px var(--tg-ink), 0 6px 14px -6px rgba(0, 0, 0, 0.4); }
+@media (hover: hover) {
+  .ss #timeline .tg-dot:hover { transform: scale(1.08); box-shadow: 0 0 0 2px var(--tg-paper), 0 0 0 3.5px var(--tg-ink), 0 6px 14px -6px rgba(0, 0, 0, 0.4); }
+}
+.ss #timeline .tg-dot:active { transform: scale(1.02); }
+.ss #timeline .tg-dot:focus-visible { outline: 2px solid var(--tg-ind); outline-offset: 4px; }
+.ss #timeline .tg-mt { position: absolute; top: calc(2 * var(--r) + var(--pu) * 10); left: calc(var(--pu) * -110); display: flex; flex-direction: column; align-items: center; gap: calc(var(--pu) * 2); width: calc(var(--pu) * 220); text-align: center; }
+.ss #timeline .tg-m:first-child .tg-mt { left: calc(-1 * var(--r)); align-items: flex-start; text-align: left; }
+.ss #timeline .tg-m:last-child .tg-mt { left: auto; right: calc(-1 * var(--r)); align-items: flex-end; text-align: right; }
+.ss #timeline .tg-mt b { font-size: max(var(--tmin), calc(var(--pu) * 15)); line-height: 1.3; font-weight: 500; white-space: nowrap; }
+.ss #timeline .tg-m.is-day .tg-mt b { font-weight: 700; }
+.ss #timeline .tg-md { font-size: max(var(--tmin), calc(var(--pu) * 13)); line-height: 1.3; color: var(--tg-ink2); white-space: nowrap; }
+/* Next: over the next moment's dot. */
+.ss #timeline .tg-next { display: none; }
+.ss #timeline .tg-m.is-next .tg-next { position: absolute; left: 50%; top: calc(-2 * var(--r) - var(--pu) * 10 - var(--pu) * 6); display: block; transform: translate(-50%, -100%); font-family: var(--dk-mono); font-size: max(var(--tmin), calc(var(--pu) * 12)); line-height: 1; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--tg-ind); }
+.ss #timeline .tg[data-wed] .tg-next { visibility: hidden; }
+
+/* A moment's card: its photo, lifted off the line over its dot. */
+.ss #timeline .tg-card { position: absolute; z-index: 3; bottom: calc(var(--pu) * 10); left: calc(var(--pu) * -94); width: calc(var(--pu) * 188); padding: max(4px, calc(var(--pu) * 5)); box-sizing: border-box; border-radius: max(9px, calc(var(--pu) * 12)); background: var(--tg-paper); box-shadow: 0 0 0 1px rgba(17, 17, 20, 0.08), 0 18px 40px -16px rgba(0, 0, 0, 0.38); opacity: 0; transform: translateY(12px); pointer-events: none; }
+.ss #timeline .tg-m:first-child .tg-card { left: calc(-1 * var(--r)); }
+.ss #timeline .tg-m:last-child .tg-card { left: auto; right: calc(-1 * var(--r)); }
+.ss #timeline .tg-card img { display: block; width: 100%; aspect-ratio: 3 / 2; height: auto; border-radius: max(6px, calc(var(--pu) * 8)); object-fit: cover; }
+/* The visitor's card: the same card, opened by a dot. While it is up, the film's cards keep out of sight. */
+.ss #timeline .tg-pcard { transition: opacity var(--m-select) var(--m-ease), transform var(--m-select) var(--m-ease); }
+.ss #timeline .tg-pcard.is-on { opacity: 1; transform: none; }
+.ss #timeline .tg-pcard.is-instant { transition: none; }
+.ss #timeline .tg-win[data-pick] .tg-card[data-card] { visibility: hidden; }
+
+/* ── The photo viewer: the dark ground, the photo as big as the window, the photo in flight ── */
+.ss #timeline .tg-dark { position: absolute; inset: 0; z-index: 3; background: var(--tg-night); opacity: 0; }
+.ss #timeline .tg-full { position: absolute; left: 0; right: 0; bottom: 0; top: max(40px, calc(var(--pu) * 56)); z-index: 3; display: grid; place-items: center; padding: calc(var(--pu) * 18) calc(var(--pu) * 64) calc(var(--pu) * 24); opacity: 0; pointer-events: none; }
+.ss #timeline .tg-full-box { display: block; height: 100%; aspect-ratio: 3 / 2; max-width: 100%; overflow: hidden; border-radius: calc(var(--pu) * 10); }
+.ss #timeline .tg-full-box img, .ss #timeline .tg-fly img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ss #timeline .tg-fly { position: absolute; left: 0; top: 0; z-index: 3; width: 0; height: 0; overflow: hidden; opacity: 0; pointer-events: none; }
+
+/* ── Wide screens: the head block flows; the window is the column's width, its height from the budget ── */
+@media (min-width: 1081px) {
+  .ss #timeline .dk-fit { height: auto; }
+  .ss #timeline .dk-canvas { position: static; display: flex; flex-direction: column; box-sizing: border-box; width: auto; max-width: 1440px; height: auto; margin: 0 auto; padding: 24px 72px 72px; transform: none; }
+  .ss #timeline .dk-canvas :is(.d-kicker, .d-head, .d-foot) { position: static; }
+  .ss #timeline .d-head { margin-top: 12px; }
+  .ss #timeline .tg-fs { --fs-max: max(360px, var(--fs-budget)); margin-top: 10px; }
+  .ss #timeline .tg-frame { width: 100%; height: auto; aspect-ratio: 2.45; max-height: var(--fs-max); }
+}
+@media (min-width: 1081px) and (hover: hover) {
+  .ss #timeline .tg-frame { transition: transform calc(240ms * var(--m-slow)) var(--m-reach), box-shadow calc(240ms * var(--m-slow)) var(--m-reach); }
+  .ss #timeline .tg-frame:hover { transform: translateY(-4px); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 52px 96px -40px rgba(0, 0, 0, 0.95); }
+}
+/* A 1440 screen: the head block a step smaller, so the window and the bar fit under the heading. */
+@media (min-width: 1081px) and (max-width: 1599px) {
+  .ss #timeline .d-label { font-size: 13px; line-height: 16px; }
+  .ss #timeline .d-head { margin-top: 10px; font-size: 56px; line-height: 56px; }
+  .ss #timeline .tg-lede { margin-top: 16px; font-size: 20px; line-height: 28px; }
+  .ss #timeline .tg-price { margin-top: 20px; }
+  .ss #timeline .tg-pc { row-gap: 6px; padding-top: 10px; }
+  .ss #timeline .tg-pk { font-size: 15px; line-height: 20px; }
+  .ss #timeline .tg-pf { font-size: 56px; line-height: 56px; }
+  .ss #timeline .tg-unit { font-size: 15px; line-height: 20px; }
+  .ss #timeline .tg-extra { margin-top: 8px; }
+  .ss #timeline .tg-above { margin-top: 18px; }
+  .ss #timeline .tg-cap { font-size: 15px; line-height: 20px; }
+}
+@media (min-width: 1600px) {
+  .ss #timeline .dk-canvas { max-width: 1824px; }
+}
+
+/* ── Phones and tablets: one column, and the page on an iPhone ──────── */
+@media (max-width: 1080px) {
+  .ss #timeline .dk-canvas { padding-top: 40px; }
+  .ss #timeline .d-label { font-size: 13px; line-height: 16px; }
+  .ss #timeline .tg-lede { margin-top: 12px; font-size: 17px; line-height: 25px; }
+  .ss #timeline .tg-price { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "pay free" "year year"; column-gap: 16px; margin-top: 20px; }
+  .ss #timeline [data-col="pay"] { grid-area: pay; }
+  .ss #timeline [data-col="free"] { grid-area: free; }
+  .ss #timeline [data-col="year"] { grid-area: year; flex-direction: row; align-items: baseline; justify-content: space-between; margin-top: 14px; padding: 9px 0 0; border-top-color: var(--dk-rule); }
+  .ss #timeline .tg-pc { row-gap: 4px; padding-top: 10px; }
+  .ss #timeline .tg-pk { font-size: 15px; line-height: 20px; }
+  .ss #timeline .tg-pf { flex-wrap: wrap; column-gap: 8px; font-size: 48px; line-height: 52px; letter-spacing: -0.045em; }
+  .ss #timeline .tg-unit { font-size: 15px; line-height: 20px; }
+  .ss #timeline [data-col="year"] .tg-pk { font-size: 20px; line-height: 28px; }
+  .ss #timeline [data-col="year"] .tg-pf { font-size: 20px; line-height: 28px; letter-spacing: -0.01em; }
+  .ss #timeline .tg-extra { margin-top: 6px; line-height: 22px; }
+  .ss #timeline .tg-above { flex-direction: column; align-items: stretch; row-gap: 6px; margin-top: 20px; }
+  .ss #timeline .tg-cap { font-size: 15px; line-height: 22px; }
+  .ss #timeline .tg-note { align-self: flex-end; font-size: 13px; }
+  .ss #timeline .tg-open-row { margin-top: 12px; }
+  .ss #timeline .tg-open { display: inline-flex; align-items: center; min-height: 44px; }
+
+  /* The stage is the phone itself: no frame round it, and nothing over it. */
+  .ss #timeline .tg-fs { margin-top: 14px; }
+  .ss #timeline .tg-fs .tg-frame { height: auto; max-height: none; overflow: visible; border: 0; border-radius: 0; background: none; box-shadow: none; }
+  .ss #timeline .tg { position: relative; inset: auto; }
+
+  /* The device: the section's old drawing, 418 x 868, kept to the screen's height. */
+  .ss #timeline .tg-win { --u: calc(100cqw / 418); --tmin: 13px; position: relative; inset: auto; display: block; container-type: inline-size; width: min(100%, 390px, calc((100svh - 150px) * 418 / 868)); aspect-ratio: 418 / 868; margin: 0 auto; }
+  .ss #timeline .tg-bar { display: none; }
+  .ss #timeline .tg-ph { display: block; pointer-events: none; }
+  .ss #timeline .tg-key { position: absolute; width: calc(var(--u) * 4); border-radius: calc(var(--u) * 2); background: linear-gradient(90deg, var(--lv3-c-17171c), var(--lv3-c-3b3b3b) 45%, var(--lv3-c-1c1c1c)); }
+  .ss #timeline .tg-key-a { left: 0; top: calc(var(--u) * 122); height: calc(var(--u) * 30); }
+  .ss #timeline .tg-key-b { left: 0; top: calc(var(--u) * 182); height: calc(var(--u) * 56); }
+  .ss #timeline .tg-key-c { left: 0; top: calc(var(--u) * 250); height: calc(var(--u) * 56); }
+  .ss #timeline .tg-key-d { right: 0; top: calc(var(--u) * 214); height: calc(var(--u) * 92); background: linear-gradient(270deg, var(--lv3-c-17171c), var(--lv3-c-3b3b3b) 45%, var(--lv3-c-1c1c1c)); }
+  .ss #timeline .tg-band { position: absolute; inset: 0 calc(var(--u) * 2); border-radius: calc(var(--u) * 60); background: linear-gradient(135deg, var(--lv3-c-4a4a52) 0%, var(--lv3-c-24242b) 22%, var(--lv3-c-34343d) 50%, var(--lv3-c-1b1b23) 78%, var(--lv3-c-4a4a52) 100%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14), inset 0 0 2px 1px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(0, 0, 0, 0.55), 0 calc(var(--u) * 44) calc(var(--u) * 70) calc(var(--u) * -34) rgba(8, 8, 14, 0.5); }
+  .ss #timeline .tg-bezel { position: absolute; inset: calc(var(--u) * 3) calc(var(--u) * 5); border-radius: calc(var(--u) * 57); background: var(--lv3-c-050507); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05); }
+
+  /* The screen, 390 x 844: the status bar (54), the page, the home strip (34). */
+  .ss #timeline .tg-screen { position: absolute; left: calc(var(--u) * 14); top: calc(var(--u) * 12); width: calc(var(--u) * 390); height: calc(var(--u) * 844); flex: none; border-radius: calc(var(--u) * 48); isolation: isolate; }
+  .ss #timeline .tg-status, .ss #timeline .tg-home { position: absolute; left: 0; right: 0; z-index: 5; display: block; background: var(--tg-paper); color: var(--tg-ink); transition: background-color calc(200ms * var(--m-slow)) var(--m-ease), color calc(200ms * var(--m-slow)) var(--m-ease); }
+  .ss #timeline .tg[data-dark] :is(.tg-status, .tg-home) { background: var(--tg-night); color: var(--m-on-ink); }
+  .ss #timeline .tg-status { top: 0; height: calc(var(--u) * 54); }
+  .ss #timeline .tg-home { bottom: 0; height: calc(var(--u) * 34); }
+  .ss #timeline .tg-home i { position: absolute; left: 50%; bottom: calc(var(--u) * 9); width: calc(var(--u) * 134); height: calc(var(--u) * 5); margin-left: calc(var(--u) * -67); border-radius: calc(var(--u) * 3); background: currentColor; }
+  .ss #timeline .tg-time { position: absolute; left: 0; top: calc(var(--u) * 19); width: calc(var(--u) * 132); text-align: center; font-size: calc(var(--u) * 17); line-height: calc(var(--u) * 22); font-weight: 600; letter-spacing: -0.02em; }
+  .ss #timeline .tg-sys { position: absolute; left: calc(var(--u) * 258); top: calc(var(--u) * 24); display: flex; align-items: flex-end; justify-content: center; gap: calc(var(--u) * 6); width: calc(var(--u) * 132); height: calc(var(--u) * 12); }
+  .ss #timeline .tg-signal { display: flex; align-items: flex-end; gap: calc(var(--u) * 2); height: calc(var(--u) * 12); }
+  .ss #timeline .tg-signal i { display: block; width: calc(var(--u) * 3); border-radius: calc(var(--u) * 1); background: currentColor; }
+  .ss #timeline .tg-signal i:nth-child(1) { height: calc(var(--u) * 4); }
+  .ss #timeline .tg-signal i:nth-child(2) { height: calc(var(--u) * 6.5); }
+  .ss #timeline .tg-signal i:nth-child(3) { height: calc(var(--u) * 9); }
+  .ss #timeline .tg-signal i:nth-child(4) { height: calc(var(--u) * 12); }
+  .ss #timeline .tg-wifi { display: block; width: calc(var(--u) * 17); height: calc(var(--u) * 12); background: radial-gradient(circle at 50% 100%, currentColor 0 calc(var(--u) * 2.7), transparent calc(var(--u) * 3.2) calc(var(--u) * 4.9), currentColor calc(var(--u) * 5.4) calc(var(--u) * 7.6), transparent calc(var(--u) * 8.1) calc(var(--u) * 9.6), currentColor calc(var(--u) * 10.1) calc(var(--u) * 12), transparent calc(var(--u) * 12.4)); clip-path: polygon(50% 100%, 0 29%, 0 0, 100% 0, 100% 29%); }
+  .ss #timeline .tg-batt { position: relative; display: block; width: calc(var(--u) * 25); height: calc(var(--u) * 12); margin-right: calc(var(--u) * 2.5); border-radius: calc(var(--u) * 3.8); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 42%, transparent); }
+  .ss #timeline .tg-batt i { position: absolute; inset: calc(var(--u) * 2); border-radius: calc(var(--u) * 2); background: currentColor; }
+  .ss #timeline .tg-batt::after { content: ""; position: absolute; right: calc(var(--u) * -2.5); top: calc(var(--u) * 4); width: calc(var(--u) * 1.5); height: calc(var(--u) * 4); border-radius: 0 calc(var(--u) * 1) calc(var(--u) * 1) 0; background: color-mix(in srgb, currentColor 45%, transparent); }
+  .ss #timeline .tg-island { position: absolute; left: calc(var(--u) * 132); top: calc(var(--u) * 11); width: calc(var(--u) * 126); height: calc(var(--u) * 37); border-radius: calc(var(--u) * 19); background: var(--lv3-c-000000); }
+
+  /* The page on the phone: --pu is a point of the 390-wide screen. */
+  .ss #timeline .tg-page { --pu: calc(100cqw / 390); top: calc(var(--u) * 54); bottom: calc(var(--u) * 34); }
+  .ss #timeline .tg-head { height: calc(var(--pu) * 48); margin: 0 calc(var(--pu) * 18); }
+  .ss #timeline .tg-brand { font-size: max(13px, calc(var(--pu) * 16)); }
+  .ss #timeline .tg-given { font-size: max(13px, calc(var(--pu) * 13)); }
+  .ss #timeline .tg-given-ring { inset: -5px -8px; }
+  .ss #timeline .tg-hero { padding: 0 calc(var(--pu) * 18); }
+  .ss #timeline .tg-count { grid-template-columns: minmax(0, 1fr); align-items: start; align-content: center; padding: calc(var(--pu) * 6) 0 calc(var(--pu) * 10); }
+  .ss #timeline .tg-names { margin-top: calc(var(--pu) * 4); font-size: calc(var(--pu) * 30); }
+  .ss #timeline .tg-acts { margin-top: calc(var(--pu) * 10); }
+  .ss #timeline .tg-btn { height: max(28px, calc(var(--pu) * 30)); }
+  .ss #timeline .tg-counter { flex-direction: column; align-items: flex-start; gap: calc(var(--pu) * 2); margin-top: calc(var(--pu) * 10); }
+  .ss #timeline .tg-fig { font-size: calc(var(--pu) * 100); }
+  .ss #timeline .tg-fig-l { flex-direction: row; gap: 0.3em; padding-bottom: 0; font-size: max(13px, calc(var(--pu) * 15)); }
+  .ss #timeline .tg-right { align-self: auto; min-width: 0; margin-top: calc(var(--pu) * 14); padding: calc(var(--pu) * 12) 0 0; border-top: 1px solid var(--tg-rule); }
+  .ss #timeline .tg-right .tg-k { display: none; }
+  .ss #timeline .tg-date { margin-top: 0; font-size: calc(var(--pu) * 20); }
+  .ss #timeline .tg-cer { margin-top: calc(var(--pu) * 4); font-size: max(13px, calc(var(--pu) * 14)); }
+  .ss #timeline .tg-where { font-size: max(13px, calc(var(--pu) * 14)); }
+  .ss #timeline .tg-cal { margin-top: calc(var(--pu) * 10); }
+  .ss #timeline .tg-cal > span { height: max(30px, calc(var(--pu) * 34)); }
+
+  .ss #timeline .tg-wed { grid-template-columns: minmax(0, 1fr); align-items: start; row-gap: calc(var(--pu) * 14); align-content: center; padding: calc(var(--pu) * 6) 0 calc(var(--pu) * 10); }
+  .ss #timeline .tg-wed .tg-k, .ss #timeline .tg-wed-btn { display: none; }
+  .ss #timeline .tg-wed-names { margin-top: 0; font-size: calc(var(--pu) * 42); }
+  .ss #timeline .tg-wed-at { margin-top: calc(var(--pu) * 8); font-size: calc(var(--pu) * 19); }
+  .ss #timeline .tg-wed-date { font-size: max(13px, calc(var(--pu) * 15)); }
+  .ss #timeline .tg-slot { --sh: auto; width: 100%; height: auto; aspect-ratio: 16 / 10; border-radius: calc(var(--pu) * 12); }
+
+  /* The moments run down the screen: a dot, the title, the date. */
+  .ss #timeline .tg-line { --r: calc(var(--pu) * 15); height: auto; margin: 0 calc(var(--pu) * 18); padding: calc(var(--pu) * 8) 0 calc(var(--pu) * 14); border-top: 1px solid var(--tg-rule); }
+  .ss #timeline .tg-rule { left: calc(var(--r) - 1px); right: auto; top: calc(var(--pu) * 8 + var(--pu) * 19); bottom: calc(var(--pu) * 14 + var(--pu) * 19); width: 2px; height: auto; }
+  .ss #timeline .tg-rule i { width: 100%; height: calc(100% * 2.12 / 6); }
+  .ss #timeline .tg[data-wed] .tg-rule i { width: 100%; height: 100%; }
+  .ss #timeline .tg-ms { position: relative; inset: auto; display: flex; flex-direction: column; }
+  .ss #timeline .tg-m { position: relative; top: auto; left: auto; display: flex; align-items: center; width: auto; height: calc(var(--pu) * 38); }
+  .ss #timeline .tg-dot { position: relative; left: auto; flex: none; }
+  .ss #timeline .tg-mt { position: static; flex: 1; flex-direction: row; align-items: baseline; gap: 8px; width: auto; margin-left: calc(var(--pu) * 12); text-align: left; }
+  .ss #timeline .tg-m:first-child .tg-mt, .ss #timeline .tg-m:last-child .tg-mt { align-items: baseline; text-align: left; }
+  .ss #timeline .tg-mt b { order: 1; font-size: max(13px, calc(var(--pu) * 14)); }
+  .ss #timeline .tg-m.is-next .tg-next { position: static; order: 2; transform: none; font-size: 12px; letter-spacing: 0.08em; }
+  .ss #timeline .tg-md { order: 3; margin-left: auto; font-size: 13px; }
+  .ss #timeline .tg-card, .ss #timeline .tg-m:first-child .tg-card, .ss #timeline .tg-m:last-child .tg-card { left: auto; right: 0; bottom: calc(100% - var(--pu) * 4); width: calc(var(--pu) * 156); }
+
+  .ss #timeline .tg-full { top: calc(var(--pu) * 48); padding: 0; }
+  .ss #timeline .tg-full-box { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; }
+}
+/* A tablet: the phone stays a phone. */
+@media (min-width: 761px) and (max-width: 1080px) {
+  .ss #timeline .tg-above { flex-direction: row; align-items: flex-end; }
+}
+
+/* The phone's sticky waitlist bar keeps off the stage while any of it is on screen (guest-timeline.tsx sets
+   data-tg-quiet from an IntersectionObserver, as pricing and the gift do). */
+@media (max-width: 760px) {
+  .ss[data-tg-quiet] .sticky-cta.on.on {
+    opacity: 0;
+    transform: translateY(8px);
+    pointer-events: none;
+    visibility: hidden;
+    transition: opacity calc(160ms * var(--m-slow)) var(--m-ease), transform calc(160ms * var(--m-slow)) var(--m-ease), visibility 0s linear calc(160ms * var(--m-slow));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ss #timeline :is(.tg-head, .tg-mark, .tg-given-by, .tg-status, .tg-home, .tg-dot, .tg-pcard, .tg-frame, .tg-open) { transition: none; }
+  .ss[data-tg-quiet] .sticky-cta.on.on { transition: none; }
+}
