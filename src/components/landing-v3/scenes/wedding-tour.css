@@ -270,7 +270,7 @@
 }
 
 /* A large screen (16 Dec 2026): the product is drawn at 1920 x 1080, so the window grows past the
-   1440 column to keep its type readable. Same rule in gift-timeline.css and gift-scene.css. */
+   1440 column to keep its type readable. Same rule in gift-timeline.css and gift/gift-handover.css. */
 @media (min-width: 1600px) {
   .ss #tools > .wrap { max-width: 1824px; }
 }

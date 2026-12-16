@@ -83,14 +83,14 @@ test("slash variants go directly home with tracking queries retained", async () 
 });
 
 test("root, private operations and required assets escape isolation", async () => {
-  for (const path of ["/", "/privacy", "/terms", "/api/csp-report", "/hq", "/hq/access", "/_next/static/test.js", "/landing/captures/test.webp", "/share/signal-studio-card-v4.png", "/brand/business-loan-pack-2026.html", "/landing/gift/gift-film.html", "/favicon.ico", "/icon", "/icon1", "/icon2", "/icon3", "/icon4", "/apple-icon", "/robots.txt", "/sitemap.xml"]) {
+  for (const path of ["/", "/privacy", "/terms", "/api/csp-report", "/hq", "/hq/access", "/_next/static/test.js", "/landing/captures/test.webp", "/share/signal-studio-card-v4.png", "/brand/business-loan-pack-2026.html", "/favicon.ico", "/icon", "/icon1", "/icon2", "/icon3", "/icon4", "/apple-icon", "/robots.txt", "/sitemap.xml"]) {
     assert.notEqual((await route(path)).status, 302, path);
   }
   assert.equal((await route("/about", "www.signalstudio.ie")).status, 302);
   assert.equal(getRedirectUrl(await route("/opengraph-image")), `${origin}/share/signal-studio-card-v4.png`);
 });
 
-test("only the gift film may be framed, and only by the site itself", async () => {
+test("nothing on the site may be framed by another page, the gift film included", async () => {
   const all = await config.headers!();
   const last = (path: string, key: string) => {
     let value: string | undefined;
@@ -101,22 +101,18 @@ test("only the gift film may be framed, and only by the site itself", async () =
     }
     return value;
   };
-  const film = "/landing/gift/gift-film.html";
-  assert.equal(last(film, "X-Frame-Options"), "SAMEORIGIN");
-  assert.match(last(film, "Content-Security-Policy-Report-Only")!, /frame-ancestors 'self'/);
-  assert.doesNotMatch(last(film, "Content-Security-Policy-Report-Only")!, /frame-ancestors 'none'/);
-  // The film is part of the home page, not a page of its own: kept out of every index.
-  assert.equal(last(film, "X-Robots-Tag"), "noindex, nofollow, noarchive");
-  assert.equal(last("/", "X-Robots-Tag"), undefined);
-  for (const path of ["/", "/privacy", "/landing/timeline/showcase-desktop.webp", "/landing/other.html"]) {
+  // The gift is drawn in the page itself now (scenes/gift/gift-handover.tsx); its old framed film is gone.
+  for (const path of ["/", "/privacy", "/landing/gift/gift-film.html", "/landing/timeline/showcase-desktop.webp", "/landing/other.html"]) {
     assert.equal(last(path, "X-Frame-Options"), "DENY", path);
     assert.match(last(path, "Content-Security-Policy-Report-Only")!, /frame-ancestors 'none'/, path);
   }
+  assert.equal(last("/", "X-Robots-Tag"), undefined);
   // The page may frame the live Timeline showcase, a page of the app, and no other site.
   const frames = /frame-src ([^;]+)/.exec(last("/", "Content-Security-Policy-Report-Only")!)![1].split(" ");
   assert.deepEqual(frames, ["'self'", "https://challenges.cloudflare.com", "https://app.signalstudio.ie"]);
-  // A sibling page under /landing is not let through the boundary with it.
+  // A page under /landing is not let through the boundary, the old gift film's address among them.
   assert.equal((await route("/landing/other.html")).status, 302);
+  assert.equal((await route("/landing/gift/gift-film.html")).status, 302);
   assert.equal((await route("/landing/gift/other.html")).status, 302);
 });
 
