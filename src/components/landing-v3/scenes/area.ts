@@ -112,7 +112,7 @@ export function hintOf(a: Area, via: Match["via"] = "name", county?: string): st
   if (a.group !== 2) return a.tile.nation === "NI" ? "BT" : "Ireland";
   if (via === "county" && county) return `${county} · ${a.codes[0]}`;
   if (a.name === "London") return "London";
-  return a.codes[0] ?? "Britain";
+  return a.codes[0] ?? "The United Kingdom";
 }
 
 /**
@@ -156,7 +156,7 @@ export function venuesOf(v: number) {
 /**
  * The answer under the field, from the data, in its three parts: the area, its count, and where it is in
  * the order. Limerick is in the first 24; any other county on the island of Ireland, Northern Ireland's
- * included, hears that Ireland comes next; Britain is the 11,150 after that.
+ * included, hears that Ireland comes next; the United Kingdom is the 11,150 after that.
  */
 export function answerParts(a: Area): { name: string; count: string; where: string } {
   const where = a.group === 0 ? `You are in the first ${fmt(REACH.limerick)}.` : a.group === 1 ? "Ireland comes next." : `You are in the ${fmt(REACH.britain)} after that.`;

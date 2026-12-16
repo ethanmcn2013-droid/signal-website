@@ -15,13 +15,13 @@
  *    480   The 1,302 row's bar thickens, leading its wave.
  *    600   The island of Ireland lands out from Limerick, 14ms a square; 1,302 counts up from 24 with it.
  *   1480   The 11,150 row's bar thickens.
- *   1600   Britain lands, over 1100ms on eased delays (1100 * (i / n) ^ 1.3); 11,150 counts up with it.
+ *   1600   The United Kingdom lands, over 1100ms on eased delays (1100 * (i / n) ^ 1.3); 11,150 counts up with it.
  *   2900   The 1,302 and 11,150 bars ease back to 4px grey (280ms) while Limerick holds its 6px indigo;
  *   3000   Limerick's ring goes out once more; 3400 the Replay control fades in; 3600 rest. The film
  *          ends on the 24, where the headline began.
  *
  * Below 600px the counts sit far above the map, so one live figure in the caption slot ticks with the
- * wave ("Ireland 1,302", then "Britain 11,150"), and Britain runs 1400ms; the close moves with it.
+ * wave ("Ireland 1,302", then "The United Kingdom 11,150"), and that wave runs 1400ms; the close moves with it.
  *
  * That last picture is the rest picture: what the server sends, what reduced motion and ?rest show,
  * and what a sequence cut short (the visitor scrolls away, or the keyboard arrives) jumps to.
@@ -63,12 +63,12 @@ function schedule(map: ReturnType<typeof mapHandle>, span: number) {
 }
 
 const MAP_LABEL =
-  "Map of wedding venues in Ireland and Britain, one square for each Irish county or British postcode area, shaded by how many each holds. Limerick is in colour. Use the arrow keys to move between areas and Enter to choose one.";
+  "Map of wedding venues in Ireland and the United Kingdom, one square for each county in Ireland or postcode area in the United Kingdom, shaded by how many each holds. Limerick is in colour. Use the arrow keys to move between areas and Enter to choose one.";
 
 const ROWS = [
   { label: "First", n: REACH.limerick, place: "Limerick" },
   { label: "Next", n: REACH.ireland, place: "Ireland" },
-  { label: "After that", n: REACH.britain, place: "Britain" },
+  { label: "After that", n: REACH.britain, place: "the United Kingdom" },
 ] as const;
 
 export function VenueMap({ onJoin }: { onJoin?: () => void }) {
@@ -171,7 +171,7 @@ export function VenueMap({ onJoin }: { onJoin?: () => void }) {
         const britain = countAt(sched.britain, ms, 0, REACH.britain);
         if (nIe) nIe.textContent = fmt(ie);
         if (nBritain) nBritain.textContent = fmt(britain);
-        if (liveFig) liveFig.textContent = ms < BEAT.ireland ? `Limerick ${fmt(REACH.limerick)}` : ms < BEAT.britain ? `Ireland ${fmt(ie)}` : `Britain ${fmt(britain)}`;
+        if (liveFig) liveFig.textContent = ms < BEAT.ireland ? `Limerick ${fmt(REACH.limerick)}` : ms < BEAT.britain ? `Ireland ${fmt(ie)}` : `The United Kingdom ${fmt(britain)}`;
         raf = ms < BEAT.close + shift ? requestAnimationFrame(tick) : 0;
       };
       raf = requestAnimationFrame(tick);
@@ -356,7 +356,7 @@ export function VenueMap({ onJoin }: { onJoin?: () => void }) {
                 </span>
                 <span className="rc-brk rc-brk-britain" aria-hidden="true">
                   <i />
-                  Britain
+                  <span className="rc-brk-t">The United Kingdom</span>
                 </span>
                 <div className="rc-keyrow">
                   <button type="button" className="rc-replay" onClick={() => live.current?.again()} aria-label="Replay the venue map from Limerick">
@@ -371,7 +371,7 @@ export function VenueMap({ onJoin }: { onJoin?: () => void }) {
             </div>
           </figure>
 
-          <p className="rc-note">One square for each Irish county or British postcode area, shaded by how many wedding venues it holds.</p>
+          <p className="rc-note">One square for each county in Ireland or postcode area in the United Kingdom, shaded by how many wedding venues it holds.</p>
         </div>
       </div>
     </section>

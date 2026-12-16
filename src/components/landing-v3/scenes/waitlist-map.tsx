@@ -34,9 +34,9 @@ const PHONE = "(max-width: 760px)";
 
 function labelFor(joined: boolean, area: string | null) {
   const lit = joined
-    ? "Limerick, the rest of Ireland and Britain are all lit."
-    : "Limerick and the rest of Ireland are lit; Britain is not lit yet.";
-  return `Map of Ireland and Britain, one square for each county or postcode area. ${lit}${area ? ` Your area, ${area}, is in colour.` : ""}`;
+    ? "Limerick, the rest of Ireland and the United Kingdom are all lit."
+    : "Limerick and the rest of Ireland are lit; the United Kingdom is not lit yet.";
+  return `Map of Ireland and the United Kingdom, one square for each county or postcode area. ${lit}${area ? ` Your area, ${area}, is in colour.` : ""}`;
 }
 
 export function WaitlistMap({ joined }: { joined: boolean }) {
@@ -177,9 +177,9 @@ export function WaitlistMap({ joined }: { joined: boolean }) {
     <div ref={ref} className="wl-side dk g-ink">
       <TileMap className="wl-map rc-soft" label={labelFor(joined, area)} lit={joined ? 2 : 1} pick={area} homeTag="Limerick" />
       <p className="wl-wait" data-on={joined ? undefined : ""} aria-hidden={joined ? "true" : undefined}>
-        Britain lights when you join.
+        The United Kingdom lights when you join.
       </p>
-      <p className="wl-cap">Made in Limerick. Opening across Ireland first, then Britain.</p>
+      <p className="wl-cap">Made in Limerick. Opening across Ireland first, then the United Kingdom.</p>
     </div>
   );
 }
