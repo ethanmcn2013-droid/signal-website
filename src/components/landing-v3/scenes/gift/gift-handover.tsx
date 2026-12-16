@@ -55,7 +55,7 @@ export const SCRIPT = [
 export const DESCRIPTION =
   `A film of the gift, in two acts. At the venue: at ${VENUE}'s desk on the day they book, the coordinator types the couple's names, ${NAMES}, and their wedding date, ${DATE}, and the blank card beside the form takes them as they are typed. ` +
   `She presses Make their plan: the card slides into its envelope and an indigo seal presses it shut, and the year's count goes from 57 plans left of 80 to 56. Then she presses Send invite, to ${COUPLE_EMAIL}, and the sealed envelope flies away. It took about ten seconds. ` +
-  `With the couple: that evening, on their phone's lock screen, an email from ${VENUE} arrives: ${SUBJECT}. It opens like wedding stationery, an envelope addressed to them. They press Open your plan, lift the seal, and the card comes out. ` +
+  `With the couple: that evening, on their phone's lock screen, a notification from Signal Studio arrives: Congratulations, ${NAMES}. ${VENUE}, your venue, has gifted you this wedding planning space. The email, from ${VENUE} via Signal Studio, is headed ${SUBJECT}. It opens like wedding stationery, an envelope addressed to them. They press Open your plan, lift the seal, and the card comes out. ` +
   `Its paper becomes their welcome screen: their names, ${WEDDING_LONG}, ${COUNTDOWN} days to go, and two first steps, Set your budget and Start your timeline. ` +
   `When they start, ${VENUE}'s register changes from Not started to Started, just now: ${startedLine("started")}. The venue sees that they started, never what they plan.`;
 

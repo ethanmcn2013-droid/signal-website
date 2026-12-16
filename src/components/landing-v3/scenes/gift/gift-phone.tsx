@@ -7,15 +7,15 @@
  * pixels on the stage, the frame's height from 1080px down. So the screen is a second fixed canvas: every
  * size on it is an iPhone point, and nothing on it is set under 19pt.
  *
- * The screens, bottom to top: the lock screen on their own photo, with a Mail notification from The Orchard (here), the email (gift-email.tsx), the
+ * The screens, bottom to top: the lock screen on their own photo, with Signal Studio's notification (here), the email (gift-email.tsx), the
  * paper the card grows into, the card's own layer (the couple's GiftCard: small in the email, then opened in
  * the middle), the welcome screen (gift-welcome.tsx), and the status bar over all of them.
  */
 import type { CSSProperties, ReactNode } from "react";
 import { GiftCard } from "./gift-card";
-import { GiftEmail, OrchardMark } from "./gift-email";
+import { GiftEmail, Seal, StudioMark } from "./gift-email";
 import { GiftWelcome } from "./gift-welcome";
-import { LOCK_DATE, LOCK_TIME, NOTE_BODY, NOTE_TITLE, VENUE } from "./gift-data";
+import { LOCK_DATE, LOCK_TIME, NOTE_BODY, NOTE_TITLE, STUDIO, WALLPAPER, WALLPAPER_SET } from "./gift-data";
 
 /** The device's own canvas, in points. It carries the kit's .fc-in so canvasK (and the legibility check)
  *  measure text on the screen at the size it is drawn. */
@@ -41,28 +41,39 @@ function Status() {
   );
 }
 
-/** The banner: a notification from The Orchard, under its own mark, at the screen's own scale, at most 128pt tall. */
+/** The notification's thumbnail: the corner of the sealed envelope, with the same "&" seal as the email's. */
+function EnvelopeThumb() {
+  return (
+    <span className="gi-nt-thumb">
+      <svg viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+        <path d="M0 6 20 22 40 6" />
+      </svg>
+      <Seal className="gi-nt-seal" />
+    </span>
+  );
+}
+
+/**
+ * The notification, as iOS 18 sets one on the lock screen: the app's icon at the leading edge, the app's name
+ * and "now" on the first line, then the title and the body; the attachment's thumbnail at the trailing edge.
+ * Signal Studio sends the email, so the notification is Signal Studio's. Every size is iOS's in proportion,
+ * scaled with the film's larger type (gift-handover.css, .gi-notif).
+ */
 export function GiftNotification() {
   return (
     <div className="gi-notif" data-notif="">
-      <div className="gi-nt-row">
-        <OrchardMark tile className="gi-nt-ic" />
-        <span className="gi-nt-app">{VENUE}</span>
-        <span className="gi-nt-now">now</span>
-      </div>
-      <div className="gi-nt-body">
-        <span className="gi-nt-x">
-          <span className="gi-nt-t">{NOTE_TITLE}</span>
+      <StudioMark tile className="gi-nt-ic" />
+      <span className="gi-nt-x">
+        <span className="gi-nt-row">
+          <span className="gi-nt-app">{STUDIO}</span>
+          <span className="gi-nt-now">now</span>
+        </span>
+        <span className="gi-nt-t">{NOTE_TITLE}</span>
+        <span className="gi-nt-body">
           <span className="gi-nt-b">{NOTE_BODY}</span>
+          <EnvelopeThumb />
         </span>
-        <span className="gi-nt-thumb">
-          <svg viewBox="0 0 44 32" aria-hidden="true" focusable="false">
-            <rect className="gi-th-paper" x="0.5" y="0.5" width="43" height="31" rx="3" />
-            <path className="gi-th-flap" d="M1.5 1.5 22 17 42.5 1.5" />
-            <circle className="gi-th-seal" cx="22" cy="17" r="6" />
-          </svg>
-        </span>
-      </div>
+      </span>
     </div>
   );
 }
@@ -70,7 +81,8 @@ export function GiftNotification() {
 function LockScreen() {
   return (
     <div className="gi-lock" data-layer="lock">
-      <i className="gi-lock-wall" />
+      {/* eslint-disable-next-line @next/next/no-img-element -- decorative, inside a scaled canvas; the fit is CSS (.gi-lock-wall) */}
+      <img className="gi-lock-wall" src={WALLPAPER} srcSet={WALLPAPER_SET} sizes="(max-width: 760px) 340px, 393px" alt="" decoding="async" loading="lazy" draggable={false} />
       <i className="gi-lock-shade" />
       <div className="gi-lock-clock" data-lock-clock="">
         <span className="gi-lock-d">{LOCK_DATE}</span>

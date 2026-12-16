@@ -3,13 +3,19 @@
  * canvas port. Keep this file when re-porting. Plan: landing-review/build/round-3/pr3-gift.md, "The welcome
  * screen (design brief)".
  *
- * On the phone's screen canvas (393 x 852 points), styles in gift-handover.css (.gi-wel). Their names and
- * date, the countdown ring at the centre, two first steps, and one line on privacy. The countdown is the
- * days from booking to the wedding (gift-data.ts COUNTDOWN), never typed. All of it is aria-hidden; the real
+ * On the phone's screen canvas (393 x 852 points), styles in gift-handover.css (.gi-wel). Their two monograms
+ * and "A gift from The Orchard", their names and date, the countdown ring at the centre, two first steps, and
+ * one line on privacy. No ornament crosses the type. The countdown is the days from booking to the wedding
+ * (gift-data.ts COUNTDOWN), never typed. All of it is aria-hidden; the real
  * "See their card" button sits over it on the phone's own layer (gift-phone.tsx).
  */
-import { COUNTDOWN, COUPLE, VENUE, WEDDING_LONG } from "./gift-data";
-import { OrchardMark } from "./gift-email";
+import { COUNTDOWN, COUPLE, VENUE, WEDDING_LONG, monogram } from "./gift-data";
+
+/** Their two initials, for the monograms at the top: M and F. */
+const INITIALS = (() => {
+  const m = monogram(COUPLE);
+  return m ? [m.first, m.last] : [];
+})();
 
 /** The ring: 216 across, a 2pt track. */
 export const RING_R = 107;
@@ -46,24 +52,6 @@ export function Names({ text = COUPLE }: { text?: string }) {
   );
 }
 
-/** The one venue touch: a faint orchard branch, drawn in line, behind their names and off the top right. */
-function Branch() {
-  return (
-    <svg className="gi-branch" viewBox="0 0 200 150" aria-hidden="true" focusable="false">
-      <path d="M200 18C168 26 140 40 116 60S74 102 46 120 12 140 2 146" />
-      <path d="M150 36c-4-14 2-26 14-32 2 14-4 26-14 32Z" />
-      <path d="M130 48c-16-2-26 6-30 18 14 2 24-6 30-18Z" />
-      <path d="M112 64c-2-16 6-28 18-32 0 14-6 26-18 32Z" />
-      <path d="M90 82c-16 0-26 8-28 20 14 0 24-8 28-20Z" />
-      <path d="M72 96c-2-14 4-26 16-30 0 12-6 24-16 30Z" />
-      <path d="M176 26c6-12 18-16 28-12-4 12-16 16-28 12Z" />
-      <circle cx="104" cy="78" r="7" />
-      <path d="M104 71c0-4 2-7 5-9" />
-      <circle cx="160" cy="44" r="6" />
-    </svg>
-  );
-}
-
 export function LockGlyph({ className }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 14 16" aria-hidden="true" focusable="false">
@@ -77,9 +65,11 @@ export function GiftWelcome() {
   return (
     <div className="gi-wel" data-layer="welcome">
       <div className="gi-wel-in" aria-hidden="true">
-        <Branch />
-        <span className="gi-wel-seal" data-part="">
-          <OrchardMark />
+        {/* Theirs, not the venue's: two small monograms, overlapping, one for each of them. */}
+        <span className="gi-wel-mono" data-part="">
+          {INITIALS.map((c, i) => (
+            <i key={i}>{c}</i>
+          ))}
         </span>
         <p className="gi-wel-gift" data-part="">
           A gift from {VENUE}

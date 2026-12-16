@@ -22,13 +22,18 @@ export const VENUE_NB = VENUE.replace(/ /g, "\u00a0");
 export const TODAY = BOOKED;
 export const LOCK_DATE = BOOKED_LONG.replace(/\s+\d{4}$/, "");
 export const LOCK_TIME = "18:40";
-/** The email's subject, and the notification's second line. */
+/** The email's subject. */
 export const SUBJECT = "Your wedding plan is ready";
-/** The notification's title and body: the first time anyone says congratulations, and the countdown it pays off. */
+/** Who the email and the notification come from: Signal Studio sends it, for the venue. */
+export const STUDIO = "Signal Studio";
+export const SENDER = `${VENUE} via ${STUDIO}`;
+/** The notification's title and body: the first time anyone says congratulations, and who the gift is from. */
 export const NOTE_TITLE = `Congratulations, ${COUPLE}`;
-export const NOTE_BODY = `Your wedding plan is ready. ${DAYS_FROM_BOOKING} days to go.`;
-/** The lock screen's wallpaper: their own photo, the warmest touch the phone has. */
-export const WALLPAPER = "/landing/timeline/moments/engaged-480.webp";
+export const NOTE_BODY = `${VENUE}, your venue, has gifted you this wedding planning space.`;
+/** The lock screen's wallpaper: their own photo, the warmest touch the phone has (invented, no faces). 733 x 2000,
+ *  with a 640-wide copy; the screen draws it about 340 to 393 CSS px wide, so 640 serves 1x and 2x on most laptops. */
+export const WALLPAPER = "/landing/gift/engaged-lock.webp";
+export const WALLPAPER_SET = "/landing/gift/engaged-lock-640.webp 640w, /landing/gift/engaged-lock.webp 733w";
 
 /** The welcome screen's countdown: the days from the booking to the wedding (553). Never typed. */
 export const COUNTDOWN = DAYS_FROM_BOOKING;

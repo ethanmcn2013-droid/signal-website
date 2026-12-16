@@ -201,8 +201,9 @@
 .ss .gc .seal { position: absolute; left: 50%; top: 100%; width: var(--sl); height: var(--sl); margin: calc(var(--sl) / -2) 0 0 calc(var(--sl) / -2); }
 .ss .gc .seal-face { position: absolute; inset: 0; border-radius: var(--slr); background-color: var(--gc-ind); background-image: linear-gradient(135deg, var(--gc-ind-l) 0%, var(--gc-ind) 42%, var(--gc-ind-d) 100%); box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.34), inset -1px -1px 0 rgba(17, 17, 17, 0.3); }
 .ss .gc .seal-face::before { content: ""; position: absolute; inset: var(--sli); border-radius: var(--sir); background-color: rgba(67, 56, 202, 0.7); background-image: linear-gradient(135deg, rgba(17, 17, 17, 0.16), rgba(17, 17, 17, 0) 60%); box-shadow: inset 1px 1px 0 rgba(17, 17, 17, 0.34), inset 2px 2px 3px rgba(17, 17, 17, 0.18), inset -1px -1px 0 rgba(255, 255, 255, 0.22); }
-/* Its ampersand: the monogram's own glyph at seal size, its ink centred in the pressed inner square. */
-.ss .gc .seal-face::after { content: "&"; position: absolute; left: 19px; top: 14px; font-family: var(--sans); font-weight: 400; font-size: 28px; line-height: 28px; letter-spacing: 0; color: var(--gc-white); }
+/* Its ampersand: the monogram's own glyph at seal size, centred in the pressed inner square (the same as the
+   email's and the notification's seals, gift-handover.css .gi-seal). */
+.ss .gc .seal-face::after { content: "&"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--sans); font-weight: 400; font-size: 28px; line-height: 1; letter-spacing: 0; color: var(--gc-white); transform: translateY(var(--gi-amp-y, 0)); }
 .ss .gc .seal-sh { position: absolute; inset: 0; border-radius: var(--slr); pointer-events: none; }
 .ss .gc .seal-sh.is-rest { box-shadow: 0 0 0 1px rgba(17, 17, 17, 0.07), 1px 2px 2px rgba(17, 17, 17, 0.22), 2px 4px 8px rgba(17, 17, 17, 0.1); }
 .ss .gc .seal-sh.is-up { box-shadow: 4px 8px 12px rgba(17, 17, 17, 0.12), 8px 16px 28px rgba(17, 17, 17, 0.14); opacity: 0; }
