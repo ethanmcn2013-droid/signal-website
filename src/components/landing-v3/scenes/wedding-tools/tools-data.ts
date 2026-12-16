@@ -15,10 +15,13 @@
  * and, in Money, the payment of 900 to Lark Studio (paid share 23% before, 27% after).
  */
 
-export const COUPLE = "Mara & Finn";
-export const VENUE = "The Orchard";
-export const DATE_SHORT = "18 September 2027";
-export const DATE_LONG = "Saturday 18 September 2027";
+import { COUPLE as SAMPLE_COUPLE, VENUE as SAMPLE_VENUE, WEDDING_LONG, WEDDING_SHORT } from "../../sample-wedding";
+
+/** The couple, venue and date come from the one sample wedding (sample-wedding.ts). */
+export const COUPLE = SAMPLE_COUPLE;
+export const VENUE = SAMPLE_VENUE;
+export const DATE_SHORT = WEDDING_SHORT;
+export const DATE_LONG = WEDDING_LONG;
 /** What The Orchard seats for dinner. */
 export const VENUE_SEATS = 84;
 

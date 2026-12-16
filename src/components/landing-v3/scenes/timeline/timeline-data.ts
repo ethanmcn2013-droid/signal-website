@@ -11,8 +11,13 @@
  * on each later moment's date, down to Today. It only ever counts down (timeline-data.test.ts).
  */
 
-export const NAMES = "Mara & Finn";
-export const VENUE = "The Orchard";
+import { BOOKED, COUPLE, VENUE as SAMPLE_VENUE, WEDDING as SAMPLE_WEDDING, WEDDING_SHORT, WEDDING_WEEKDAY as SAMPLE_WEEKDAY } from "../../sample-wedding";
+
+/** A sample-wedding date as an ISO day. */
+const isoDay = (d: { y: number; m: number; d: number }) => `${d.y}-${String(d.m).padStart(2, "0")}-${String(d.d).padStart(2, "0")}`;
+
+export const NAMES = COUPLE;
+export const VENUE = SAMPLE_VENUE;
 export const PLACE = "Ballinvale";
 export const GIVEN_BY = `Given by ${VENUE}`;
 /** The page's own address in the window's title strip. */
@@ -22,9 +27,12 @@ export const CAPTION = "This is the page their guests are given.";
 
 /** The day the page is read on, and the wedding day (ISO dates). */
 export const TODAY = "2026-07-16";
-export const WEDDING = "2027-09-18";
-export const WEDDING_LONG = "18 September 2027";
-export const WEDDING_WEEKDAY = "Saturday";
+export const WEDDING = isoDay(SAMPLE_WEDDING);
+/** "18 September 2027": the weekday is held apart, in WEDDING_WEEKDAY. */
+export const WEDDING_LONG = WEDDING_SHORT;
+export const WEDDING_WEEKDAY = SAMPLE_WEEKDAY;
+/** The day they booked the venue (sample-wedding.ts): the "Venue booked" moment. */
+export const VENUE_BOOKED = isoDay(BOOKED);
 export const CEREMONY = "Ceremony at 2pm";
 
 export type Moment = {
@@ -38,7 +46,7 @@ export type Moment = {
 
 export const MOMENTS: readonly Moment[] = [
   { id: "engaged", title: "We got engaged", date: "2025-12-20", photo: "engaged" },
-  { id: "venue", title: "Venue booked", date: "2026-03-14", photo: "venue" },
+  { id: "venue", title: "Venue booked", date: VENUE_BOOKED, photo: "venue" },
   { id: "save", title: "Save the dates posted", date: "2026-07-04", photo: "save-the-dates" },
   { id: "invites", title: "Invitations sent", date: "2027-05-01", photo: "invitations" },
   { id: "cake", title: "Cake tasting", date: "2027-06-12", photo: "cake" },

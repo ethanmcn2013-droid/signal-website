@@ -20,6 +20,7 @@ import { CARRY } from "../film/pointer-path";
 import { readMotion } from "../motion/scene";
 import { CARDS, CARRIES, DONE_SHOWN, FINAL, LANES, START, move, openIds, pulse, titleOf, type Card, type LaneKey, type Lanes } from "./board-data";
 import { EASE_APP, EASE_OUT, LIFE, PHONE_LIFE, boxIn, ghostOf, settled } from "./board-life";
+import { COUPLE, VENUE } from "../sample-wedding";
 import "./board-life.css";
 
 type Shape = "empty" | "half" | "three" | "waiting" | "done";
@@ -1041,7 +1042,7 @@ export const SampleBoard = forwardRef<BoardHandle, BoardProps>(function SampleBo
       ref={winRef}
       className="win bv"
       role="group"
-      aria-label="A working sample of the task board for Mara & Finn's wedding at The Orchard"
+      aria-label={`A working sample of the task board for ${COUPLE}'s wedding at ${VENUE}`}
       data-reveal="board"
       onPointerDownCapture={() => {
         if (!ghost.current) return;
@@ -1115,7 +1116,7 @@ export const SampleBoard = forwardRef<BoardHandle, BoardProps>(function SampleBo
             <span className="bv-slash">/</span>
             <span className="bv-pill">
               <i />
-              Mara &amp; Finn
+              {COUPLE}
             </span>
           </span>
           <span className="bv-acts" aria-hidden="true">

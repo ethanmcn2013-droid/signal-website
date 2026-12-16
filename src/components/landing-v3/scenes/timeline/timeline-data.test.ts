@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { BOOKED } from "../../sample-wedding";
 import { COMING_UP, GUESTS, DAYS_TODAY, MOMENTS, NEXT_INDEX, TODAY, WEDDING, countAt, counterText, daysBetween, shortDate } from "./timeline-data";
 
 test("the counter on the page's today is the days between it and 18 September 2027", () => {
@@ -46,4 +47,12 @@ test("coming up: the next three dates, counted from the page's today", () => {
 
 test("the share sheet's guests are the wedding tools' 91", () => {
   assert.equal(GUESTS, 91);
+});
+
+test("the Venue booked moment is the day they booked the venue, from the one sample wedding", () => {
+  const venue = MOMENTS.find((m) => m.id === "venue");
+  assert.ok(venue);
+  assert.equal(venue.title, "Venue booked");
+  assert.equal(venue.date, `${BOOKED.y}-${String(BOOKED.m).padStart(2, "0")}-${String(BOOKED.d).padStart(2, "0")}`);
+  assert.equal(venue.date, "2026-03-14");
 });
