@@ -32,6 +32,8 @@ import { QuietSticky } from "./film/use-quiet-sticky";
 // landing-review/build/06-venue-map.md and 08-waitlist.md). Keep these imports, and the area state below, when re-porting.
 import { getArea, setArea, subscribeArea } from "./scenes/area";
 import { FindSquare } from "./scenes/find-your-square";
+// Hand-placed: the launch date, written once (sample-wedding.ts).
+import { LAUNCH, LAUNCH_SHORT } from "./sample-wedding";
 
 const USE_CASE = { Venue: "venues", "Something else": "other" };
 // What each choice reads as on the page. The stored values above are unchanged.
@@ -563,7 +565,7 @@ class LandingV3 extends React.Component<any, any> {
     The entrance is scenes/pricing-enter.tsx (data-pe parts); the rules are scenes/pricing.css. Keep when re-porting. */}
 <header className="pr-head">
 <h2 className="h2 pr-title" id="price-title" data-m="">Pick the plan that fits.</h2>
-<p className="sub" data-m="" style={{'--d': '40ms'}}>Prices for launch on 1 March 2027. Joining the waitlist is free.</p>
+<p className="sub" data-m="" style={{'--d': '40ms'}}>Prices for launch on {LAUNCH}. Joining the waitlist is free.</p>
 <div className="pr-ask" role="group" aria-labelledby="pr-ask-q" data-m="" style={{'--d': '100ms'}}>
 <p className="pr-ask-q" id="pr-ask-q">What do you run?</p>
 <div className="chips">
@@ -615,8 +617,8 @@ class LandingV3 extends React.Component<any, any> {
 <div className="cl-form">
 {/* Hand-placed: the close (landing-review/build/08-waitlist.md). A date, the form, three facts; the map beside it is the reward.
     The entrance (data-m) and the map's motion are scenes/waitlist-map.tsx; the rules are scenes/waitlist.css. Keep when re-porting. */}
-<h2 className="h2" id="wl-title" data-m="">{(v.wl.done) ? (<span className="wl-done-h" id="close-done" tabIndex={-1}>You are on the list.</span>) : (<>Opening <span className="nw">1 March 2027.</span></>)}</h2>
-{(v.wl.done) ? (<p className="wl-date">We open on 1 March 2027.</p>) : (<p className="sub" data-m="" style={{'--d': '40ms'}}>Signal Studio opens to venues in small batches from 1 March. One email, when your place is ready.</p>)}
+<h2 className="h2" id="wl-title" data-m="">{(v.wl.done) ? (<span className="wl-done-h" id="close-done" tabIndex={-1}>You are on the list.</span>) : (<>Opening <span className="nw">{LAUNCH}.</span></>)}</h2>
+{(v.wl.done) ? (<p className="wl-date">We open on {LAUNCH}.</p>) : (<p className="sub" data-m="" style={{'--d': '40ms'}}>Signal Studio opens to venues in small batches from {LAUNCH_SHORT}. One email, when your place is ready.</p>)}
 {(v.wl.showForm) ? (<>
 <form className="wl-form" method="post" noValidate={true} onSubmit={v.wl.submit} aria-busy={v.wl.busy}>
 <div className="wl-field" data-m="" style={{'--d': '100ms'}}>
