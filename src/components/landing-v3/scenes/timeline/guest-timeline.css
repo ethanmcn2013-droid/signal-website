@@ -2,14 +2,14 @@
  * How venues pay: the price, and the guest Timeline page (guest-timeline.tsx, timeline-page.tsx). Hand-placed,
  * not from the canvas port. Keep this file when re-porting. Plan: landing-review/build/05-timeline.md.
  *
- * On the ink ground. The price block is short enough that the window starts in the first screen, and the
- * window's height comes from the film kit's budget with the price block passed in, so the whole window and
- * the film bar sit on screen with the heading at 1920 x 1080 and 1440 x 900. The window is as wide as the
- * column and lined up with its edges.
+ * On the ink ground. From 1081px the window is drawn once on a 1440 x 846 FilmCanvas (film/canvas.tsx): a 36px
+ * title strip over a 1440 x 810 page, scaled whole to the stage, whose width is the film kit's rule (as wide as
+ * the column, narrowed so the window and its bar share a screen, never under 960px). Inside, --pu is 1px, so the
+ * page is set in canvas pixels, and nothing is set under 16px (10.7px on screen at the smallest stage). The label
+ * above the window and the line under it take the stage's width (--tg-stage-w, guest-timeline.tsx).
  *
- * The guest page inside is laid out at real size, never scaled: from 1081px in --pu, a point of a 1680 x 478
- * page (the window at 1920), whichever of width and height is tighter, with type never under 12px; to 1080px
- * on the CSS-drawn iPhone, in --pu, a point of its 390-wide screen, with type never under 13px.
+ * To 1080px the page is on the CSS-drawn iPhone, in --pu, a point of its 390-wide screen, with type never under
+ * 13px.
  *
  * Nothing on the page transitions by itself except the header and the phone's status bar going dark with the
  * photo (200ms): every other change of picture is played by the film, on its clock.
@@ -333,24 +333,131 @@
 .ss #timeline .tg[data-done] .tg-sh-b { opacity: 1; }
 .ss #timeline .tg-wed-acts { margin-top: calc(var(--pu) * 18); }
 
-/* ── Wide screens: the price band, then the window gets a whole screen at 16:9 ── */
+/* ── Wide screens: the price band, then the window, drawn on its canvas ── */
 @media (min-width: 1081px) {
   .ss #timeline .tg-cap { display: none; }
   .ss #timeline .dk-fit { height: auto; }
   .ss #timeline .dk-canvas { position: static; display: flex; flex-direction: column; box-sizing: border-box; width: auto; max-width: 1440px; height: auto; margin: 0 auto; padding: 24px 72px 72px; transform: none; }
   .ss #timeline .dk-canvas :is(.d-kicker, .d-head, .d-foot) { position: static; }
   .ss #timeline .d-head { margin-top: 12px; }
-  /* The window plus the film bar fill the screen under the header, less 48px: the label sits in that space above.
-     The width follows from 16:9 (the page under a 36px title strip), never wider than the column. */
-  .ss #timeline { --tg-win-w: min(100%, calc((100svh - var(--hdr-h, 72px) - 88px - 48px - 36px) * 16 / 9)); }
-  .ss #timeline .tg-above { width: var(--tg-win-w); margin: 56px auto 0; }
-  .ss #timeline .tg-fs { width: var(--tg-win-w); margin: 8px auto 0; }
-  .ss #timeline .tg-fs .tg-frame { width: 100%; height: auto; max-height: none; }
-  .ss #timeline .tg { position: relative; inset: auto; }
-  .ss #timeline .tg-win { position: relative; inset: auto; }
-  .ss #timeline .tg-screen { flex: none; aspect-ratio: 16 / 9; }
-  .ss #timeline .tg-foot { width: var(--tg-win-w); margin-inline: auto; }
+  /* The stage's width (film/stage.css) for what lines up with it; guest-timeline.tsx writes the measured one. */
+  .ss #timeline { --tg-stage-w: min(100%, max(960px, calc((100svh - var(--hdr-h, 72px) - 24px - 68px) * 1440 / 846))); }
+  .ss #timeline .tg-above { width: min(100%, var(--tg-stage-w)); margin: 56px auto 0; }
+  .ss #timeline .tg-fs { margin-top: 8px; }
+  .ss #timeline .tg-foot { width: min(100%, var(--tg-stage-w)); margin-inline: auto; }
   .ss #timeline .tg-btn.tg-head-btn { display: inline-flex; }
+
+  /* ── The window on its 1440 x 846 canvas: canvas pixels from here on ── */
+  .ss #timeline .tg-bar { box-sizing: border-box; height: 36px; }
+  .ss #timeline .tg-bar-cap { font-size: 16px; line-height: 20px; }
+  .ss #timeline .tg-url { height: 26px; font-size: 16px; line-height: 20px; }
+  .ss #timeline .tg-url svg { width: 13px; height: 13px; }
+
+  .ss #timeline .tg-page {
+    --pu: 1px;
+    --tmin: 16px;
+    --t12: 16px;
+    --t15: 16px;
+    --t19: 18px;
+    grid-template-rows: 56px 290px 176px minmax(0, 1fr) 54px;
+  }
+  /* The header: 56. */
+  .ss #timeline .tg-head { margin: 0 56px; }
+  .ss #timeline .tg-brand { gap: 9px; font-size: 17px; }
+  .ss #timeline .tg-mark { width: 20px; height: 20px; }
+  .ss #timeline .tg-head-r { gap: 10px; }
+  .ss #timeline .tg-given { margin-right: 14px; font-size: 16px; }
+  .ss #timeline .tg-btn { gap: 8px; height: 36px; padding: 0 16px; font-size: 16px; }
+  .ss #timeline .tg-btn svg { width: 11px; height: 11px; }
+  .ss #timeline .tg-btn-share svg { width: 14px; height: 14px; }
+  .ss #timeline .tg-sh > span { gap: 8px; }
+
+  /* The hero: 290. */
+  .ss #timeline .tg-hero { padding: 0 56px; }
+  .ss #timeline .tg-count { grid-template-columns: minmax(0, 1fr) 400px; column-gap: 48px; padding: 30px 0 14px; }
+  .ss #timeline .tg-k { font-family: var(--dk-mono); font-size: 16px; line-height: 20px; font-weight: 500; letter-spacing: 0.06em; }
+  .ss #timeline .tg-names { margin-top: 8px; font-size: 44px; line-height: 1.05; }
+  .ss #timeline .tg-counter { gap: 18px; margin-top: 6px; }
+  .ss #timeline .tg-fig { font-size: 200px; letter-spacing: -0.05em; }
+  .ss #timeline .tg-fig-l { padding-bottom: 16px; font-size: 20px; line-height: 1.3; }
+  .ss #timeline .tg-date { margin-top: 12px; font-size: 34px; }
+  .ss #timeline .tg-cer { margin-top: 12px; font-size: 20px; line-height: 1.35; font-weight: 600; }
+  .ss #timeline .tg-where { font-size: 18px; line-height: 1.4; }
+  .ss #timeline .tg-cal > span { gap: 9px; height: 44px; padding: 0 22px; font-size: 17px; }
+  .ss #timeline .tg-cal svg { width: 15px; height: 15px; }
+  .ss #timeline .tg-cal .tg-chev { width: 11px; height: 11px; margin-left: 4px; }
+  .ss #timeline .tg-wed { column-gap: 56px; padding: 20px 0; }
+  .ss #timeline .tg-wed-names { margin-top: 10px; font-size: 88px; }
+  .ss #timeline .tg-wed-at { margin-top: 18px; font-size: 28px; }
+  .ss #timeline .tg-wed-date { margin-top: 6px; font-size: 18px; }
+  .ss #timeline .tg-slot { --sh: 250px; border-radius: 14px; }
+
+  /* The moments rail: 176. Seven places of (1440 - 112 - 40) / 6 apart; each title on one line under its dot. */
+  .ss #timeline .tg-line { --r: 20px; --in: 20px; --top: 30px; margin: 0 56px; }
+  .ss #timeline .tg-mt { top: calc(2 * var(--r) + 10px); left: -95px; gap: 3px; width: 190px; }
+  .ss #timeline .tg-m:first-child .tg-mt { left: calc(-1 * var(--r) + 2px); }
+  .ss #timeline .tg-m:last-child .tg-mt { right: calc(-1 * var(--r) + 2px); }
+  .ss #timeline .tg-mt b, .ss #timeline .tg-md { font-size: 16px; line-height: 1.3; }
+  .ss #timeline .tg-m.is-next .tg-next { top: -10px; font-size: 16px; }
+  .ss #timeline .tg-m.is-day .tg-dot::after { right: -5px; bottom: -3px; width: 16px; height: 16px; }
+  .ss #timeline .tg-axis { top: 138px; height: 20px; font-size: 16px; line-height: 20px; }
+  .ss #timeline .tg-axis-m { padding: 0 10px; }
+  .ss #timeline .tg-card { top: calc(2 * var(--r) + 58px); left: -95px; width: 190px; padding: 5px; border-radius: 12px; }
+  .ss #timeline .tg-card img { border-radius: 8px; }
+
+  /* Coming up and Follow along: 234. */
+  .ss #timeline .tg-low { grid-template-columns: minmax(0, 1fr) 440px; column-gap: 80px; padding: 20px 56px 0; }
+  .ss #timeline .tg-rows { margin-top: 10px; }
+  .ss #timeline .tg-row { grid-template-columns: 112px minmax(0, 1fr) auto 40px; column-gap: 16px; height: 60px; }
+  .ss #timeline .tg-row-n { font-size: 16px; }
+  .ss #timeline .tg-row-n b { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; }
+  .ss #timeline .tg-row-t { gap: 2px; }
+  .ss #timeline .tg-row-title { gap: 10px; font-size: 18px; line-height: 1.25; font-weight: 600; }
+  .ss #timeline .tg-chip { padding: 1px 8px; border-radius: 6px; font-size: 16px; line-height: 1.25; letter-spacing: 0.04em; }
+  .ss #timeline .tg-row-note, .ss #timeline .tg-row-when { font-size: 16px; line-height: 1.3; }
+  .ss #timeline .tg-row-img { width: 40px; height: 40px; border-radius: 6px; }
+  .ss #timeline .tg-all-row { gap: 12px; margin-top: 14px; }
+  .ss #timeline .tg-all-row img { border-radius: 10px; }
+  .ss #timeline .tg-follow-t { margin-top: 10px; font-size: 17px; line-height: 1.4; text-wrap: balance; }
+  .ss #timeline .tg-email { height: 44px; margin-top: 12px; padding: 0 4px 0 18px; font-size: 16px; }
+  .ss #timeline .tg-email-btn { height: 36px; padding: 0 16px; font-size: 16px; }
+  .ss #timeline .tg-follow-s { margin-top: 10px; font-size: 16px; }
+
+  /* The foot: 54. */
+  .ss #timeline .tg-pfoot { margin: 0 56px; font-size: 16px; }
+  .ss #timeline .tg-foot-r { gap: 20px; }
+  .ss #timeline .tg-foot-b { gap: 7px; font-size: 16px; }
+  .ss #timeline .tg-foot-b .tg-mark { width: 17px; height: 17px; }
+
+  /* The photo viewer, under the header. */
+  .ss #timeline .tg-full { inset: 56px 0 0; }
+  .ss #timeline .tg-full-box { border-radius: 12px; }
+
+  /* The share sheet, the toast: nothing under 16px. */
+  .ss #timeline .tg-sheet { width: 600px; border-radius: 24px; }
+  .ss #timeline .tg-sheet-in { padding: 26px 32px 32px; }
+  .ss #timeline .tg-sheet-t { font-size: 16px; line-height: 22px; }
+  .ss #timeline .tg-x-ghost { width: 36px; height: 36px; }
+  .ss #timeline .tg-sheet-lead { margin-top: 14px; }
+  .ss #timeline .tg-lead { font-size: 30px; line-height: 36px; }
+  .ss #timeline .tg-sheet-under { margin-top: 8px; }
+  .ss #timeline .tg-under { font-size: 17px; line-height: 24px; }
+  .ss #timeline .tg-guests { --face: 40px; --fo: 30px; --fr: 48px; margin-top: 22px; }
+  .ss #timeline .tg-face { font-size: 16px; }
+  .ss #timeline .tg-more { top: calc((var(--face) - 32px) / 2); min-width: 52px; height: 32px; font-size: 16px; }
+  .ss #timeline .tg-guests-t { left: calc(5 * var(--fo) + var(--face) + 16px); }
+  .ss #timeline .tg-guests-t b { font-size: 17px; line-height: 22px; }
+  .ss #timeline .tg-guests-t span { font-size: 16px; line-height: 20px; }
+  .ss #timeline .tg-link { height: 52px; margin-top: 22px; padding: 0 6px 0 20px; }
+  .ss #timeline .tg-link-url { font-size: 17px; }
+  .ss #timeline .tg-link-copy { height: 40px; padding: 0 16px; font-size: 17px; }
+  .ss #timeline .tg-go-wrap { height: 52px; margin-top: 14px; }
+  .ss #timeline .tg-go-t { font-size: 17px; }
+  .ss #timeline .tg:is([data-ticked], [data-shared]) .tg-go { width: 52px; }
+  .ss #timeline .tg-done, .ss #timeline .tg-ripple { width: 60px; height: 60px; }
+  .ss #timeline .tg-ripple { margin-left: -30px; }
+  .ss #timeline .tg-toast { top: calc(56px + 16px); height: 44px; padding: 0 20px 0 16px; font-size: 16px; }
+  .ss #timeline .tg-toast svg { width: 16px; height: 16px; }
 }
 @media (min-width: 1081px) and (hover: hover) {
   .ss #timeline .tg-frame { transition: transform calc(240ms * var(--m-slow)) var(--m-reach), box-shadow calc(240ms * var(--m-slow)) var(--m-reach); }
@@ -367,6 +474,10 @@
   .ss #timeline .tg-pf { font-size: 56px; line-height: 56px; }
   .ss #timeline .tg-unit { font-size: 15px; line-height: 20px; }
   .ss #timeline .tg-extra { margin-top: 8px; }
+}
+/* The narrow desktop band: a little less side padding, so the column is never under 1017px. */
+@media (min-width: 1081px) and (max-width: 1279px) {
+  .ss #timeline .dk-canvas { padding-inline: 32px; }
 }
 @media (min-width: 1600px) {
   .ss #timeline .dk-canvas { max-width: 1824px; }
@@ -398,8 +509,9 @@
   .ss #timeline .tg { position: relative; inset: auto; }
 
   /* The device: the section's old drawing, 418 x 868, kept to the screen's height: the whole of it fits under
-     the price block's last line and the line above it, with the film bar under it (212px of a phone's screen). */
-  .ss #timeline .tg-win { --u: calc(100cqw / 418); --tmin: 13px; position: relative; inset: auto; display: block; container-type: inline-size; width: min(100%, 390px, calc((100svh - 212px) * 418 / 868)); aspect-ratio: 418 / 868; margin: 0 auto; }
+     the price block's last line and the line above it, with the film bar under it (212px of a phone's screen).
+     Never under 340px wide (round 3, PR 2): narrower, the share sheet's link and guest line ran out of it. */
+  .ss #timeline .tg-win { --u: calc(100cqw / 418); --tmin: 13px; position: relative; inset: auto; display: block; container-type: inline-size; width: min(100%, 390px, max(340px, calc((100svh - 212px) * 418 / 868))); aspect-ratio: 418 / 868; margin: 0 auto; }
   .ss #timeline .tg-bar { display: none; }
   .ss #timeline .tg-ph { display: block; pointer-events: none; }
   .ss #timeline .tg-key { position: absolute; width: calc(var(--u) * 4); border-radius: calc(var(--u) * 2); background: linear-gradient(90deg, var(--lv3-c-17171c), var(--lv3-c-3b3b3b) 45%, var(--lv3-c-1c1c1c)); }
@@ -498,7 +610,7 @@
   .ss #timeline .tg-lead { font-size: 20px; line-height: 25px; }
   .ss #timeline .tg-under { font-size: 13px; line-height: 18px; }
   .ss #timeline .tg-guests { --face: 30px; --fo: 22px; --fr: 34px; margin-top: 14px; }
-  .ss #timeline .tg-face { font-size: 11px; }
+  .ss #timeline .tg-face { font-size: 12px; }
   .ss #timeline .tg-more { min-width: 36px; }
   .ss #timeline .tg-guests-t b { font-size: 14px; }
   .ss #timeline .tg-link { height: 40px; margin-top: 14px; padding-left: 14px; }
