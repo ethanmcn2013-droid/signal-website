@@ -484,8 +484,9 @@ function createScene(root: HTMLElement, film: HTMLElement, pointer: Pointer) {
 
   /** Lay the picture out again after a resize: the chip, the tabs and the pointer follow their places. */
   function relayout() {
-    const fr = film.querySelector<HTMLElement>(".fs-frame");
-    if (fr) film.dataset.narrow = fr.getBoundingClientRect().width < NARROW ? "1" : "0";
+    // A phone has no narrow desktop stage: no measuring at load there.
+    const fr = phone() ? null : film.querySelector<HTMLElement>(".fs-frame");
+    film.dataset.narrow = fr && fr.getBoundingClientRect().width < NARROW ? "1" : "0";
     if (!drawn) return;
     placeTabs(cur.view);
     placeChip(cur);

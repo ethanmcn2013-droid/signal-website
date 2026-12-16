@@ -398,7 +398,7 @@
   .ss #timeline .tg-m:first-child .tg-mt { left: calc(-1 * var(--r) + 2px); }
   .ss #timeline .tg-m:last-child .tg-mt { right: calc(-1 * var(--r) + 2px); }
   .ss #timeline .tg-mt b, .ss #timeline .tg-md { font-size: 16px; line-height: 1.3; }
-  .ss #timeline .tg-m.is-next .tg-next { top: -10px; font-size: 16px; }
+  .ss #timeline .tg-m.is-next .tg-next { top: calc(-2 * var(--r) - 20px); font-size: 16px; }
   .ss #timeline .tg-m.is-day .tg-dot::after { right: -5px; bottom: -3px; width: 16px; height: 16px; }
   .ss #timeline .tg-axis { top: 138px; height: 20px; font-size: 16px; line-height: 20px; }
   .ss #timeline .tg-axis-m { padding: 0 10px; }

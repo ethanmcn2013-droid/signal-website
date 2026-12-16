@@ -164,7 +164,8 @@ export async function walk(name, sample) {
         const lc = window.__lc;
         const root = lc.root(id);
         if (!root) return false;
-        const st = lc.stage(id) || root;
+        // The board's window travels in from below while the hero's messages fly into it: place by its wrapper.
+        const st = id === 'sample' ? document.getElementById('sample') : (lc.stage(id) || root);
         const hdr = parseFloat(getComputedStyle(document.querySelector('.ss') || document.body).getPropertyValue('--hdr-h')) || 72;
         const r = st.getBoundingClientRect();
         const y = r.top + window.scrollY;
