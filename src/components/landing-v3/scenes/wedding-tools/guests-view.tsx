@@ -105,7 +105,7 @@ export function GuestsView() {
           </ul>
         </aside>
         {/* The Lynches' own reply, on their link: it rises from their row and folds back into it. */}
-        <div className="wt-reply" data-reply="">
+        <div className="wt-reply" data-reply="" data-film-cover="">
           <p className="wt-rp-k">Mara &amp; Finn · 18 September 2027</p>
           <p className="wt-rp-t">{lynch.name}</p>
           <p className="wt-rp-s">One reply for all four of you</p>
