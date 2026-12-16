@@ -331,7 +331,7 @@
 @container gidesk (max-width: 400px) {
   .ss #venues .gi-legend i, .ss #venues .gi-legend .gi-lg-b { display: none; }
 }
-@container gidesk (min-width: 640px) {
+@container gidesk (min-width: 560px) {
   .ss #venues .gi-desk-in { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; column-gap: 40px; padding: 28px 32px 24px; }
   .ss #venues .gi-slot { grid-column: 2; grid-row: 1; }
   .ss #venues .gi-form { grid-column: 1; grid-row: 1; align-content: center; }
