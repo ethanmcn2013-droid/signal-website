@@ -44,7 +44,7 @@ export const SCRIPT = [
   { id: "names", chapter: "venue", caption: "Their names and their date.", hold: 3000, lead: "type" },
   { id: "seal", chapter: "venue", caption: "Sealed in their names.", hold: 2800, lead: "press" },
   { id: "send", chapter: "venue", caption: "One tap sends it to them.", hold: 2200, lead: "press" },
-  { id: "arrive", chapter: "couple", caption: "That evening, it arrives.", hold: 2400, lead: 120 },
+  { id: "arrive", chapter: "couple", caption: "That evening, it arrives.", hold: 2400, lead: "none" },
   { id: "email", chapter: "couple", caption: "It opens like an invitation.", hold: 3000, lead: "press" },
   { id: "open", chapter: "couple", caption: "Sealed, until they open it.", hold: 3000, lead: "press" },
   { id: "welcome", chapter: "couple", caption: "A place of their own.", hold: 3400, lead: 360 },
@@ -80,6 +80,8 @@ type Pic = {
   btn: "make" | "send" | "sent";
   /** The desk's envelope: still in its slot, or flown. */
   dcard: boolean;
+  /** The desk has left (the end of the send beat): the hand-over has begun. */
+  deskGone: boolean;
   denv: "off" | "sealed";
   stage: YearStage;
   screen: Screen;
@@ -99,6 +101,7 @@ const P0: Pic = {
   form: "fields",
   btn: "make",
   dcard: true,
+  deskGone: false,
   denv: "off",
   stage: "before",
   screen: "lock",
@@ -115,7 +118,7 @@ export const PICS: Pic[] = (() => {
     { clock: startOf(1), ptr: "names" },
     { clock: startOf(2), names: NAMES, date: DATE, ptr: "btn" },
     { clock: startOf(3), denv: "sealed", stage: "given", ptr: "btn" },
-    { clock: CLOCK_STOP, form: "to", btn: "sent", dcard: false, ptr: null },
+    { clock: CLOCK_STOP, form: "to", btn: "sent", dcard: false, deskGone: true, ptr: null },
     { act: "phone", notif: true, reg: "wait" },
     { screen: "mail", notif: false },
     { screen: "open", pcard: "centre", penv: "out" },
@@ -314,7 +317,7 @@ function createScene(root: HTMLElement, pointer: Pointer) {
     writeCard(dcard, p.names, p.date);
     writeCard(pcard, NAMES, DATE);
     setYear(p.stage);
-    setOp(el.desk, desk ? 1 : 0, quiet);
+    setOp(el.desk, desk && !p.deskGone ? 1 : 0, quiet);
     el.desk.style.transform = "";
     el.form.style.opacity = "";
     setOp(el.fields, p.form === "fields" ? 1 : 0, quiet);
@@ -666,24 +669,22 @@ export function GiftHandover() {
         A(s.el.btn, [{ backgroundColor: s.tok("--gi-ind") }, { backgroundColor: "rgba(255, 255, 255, 0.08)" }], { d: 240, fill: "backwards" });
         A(s.el.tick, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { d: 320, delay: 160, e: CURVE.ease, fill: "backwards" });
         k.ptr.hide();
-        await k.at(L + F + t0);
+        // "Invite sent" holds 520ms, then the hand-over begins: the desk leaves to the left, as the envelope left to the
+        // right (x 0 to -160px, 0.94, faded over 420ms). The phone comes in as the next beat starts.
+        const exitAt = sent + 520;
+        A(s.el.desk, [{ transform: "none" }, { transform: "translateX(-160px) scale(0.94)" }], { d: 420, delay: exitAt - sent, e: "cubic-bezier(0.4, 0, 0.7, 0.2)", fill: "backwards" });
+        A(s.el.desk, [{ opacity: 1 }, { opacity: 0 }], { d: 420, delay: exitAt - sent, e: "cubic-bezier(0.4, 0, 0.7, 0.2)", fill: "forwards" });
+        await k.at(Math.max(L + F + t0, exitAt + 420));
       },
-      // 5. That evening, it arrives: the desk leaves to the left as the envelope left to the right, and the phone comes
-      //    in from the right, the two never both above 30%. The register card waits beside it at 60%. At 760ms the
-      //    notification drops in, carrying the same envelope.
+      // 5. That evening, it arrives: the desk has gone left (the send beat's end), and the phone comes in from the right,
+      //    so the two are never both on screen. The register card waits beside it at 60%. At 760ms the notification
+      //    drops in, carrying the same envelope.
       async (k) => {
         const { s, A } = k;
-        const OUT = "cubic-bezier(0.4, 0, 0.7, 0.2)";
-        const outAt = bezier(0.4, 0, 0.7, 0.2);
-        // When the desk is down to 30%, the phone's own fade may start.
-        let cut = 0;
-        while (cut < 420 && 1 - outAt(cut / 420) > 0.3) cut += 10;
-        A(s.el.desk, [{ transform: "none" }, { transform: "translateX(-160px) scale(0.94)" }], { d: 420, e: OUT, fill: "backwards" });
-        A(s.el.desk, [{ opacity: 1 }, { opacity: 0 }], { d: 420, e: OUT, fill: "backwards" });
-        A(s.el.phone, [{ transform: "translateX(200px) scale(0.96)" }, { transform: "none" }], { d: 640, delay: 240, e: "cubic-bezier(0.2, 0.8, 0.2, 1)", fill: "backwards" });
-        A(s.el.phone, [{ opacity: 0 }, { opacity: 1 }], { d: 420, delay: cut, e: CURVE.ease, fill: "backwards" });
-        A(s.el.reg, [{ opacity: 0, transform: "translateX(-24px)" }, { opacity: 0.6, transform: "none" }], { d: 520, delay: cut + 120, e: CURVE.ease, fill: "backwards" });
         s.apply({ ...s.cur, act: "phone", notif: true, reg: "wait" }, true);
+        A(s.el.phone, [{ transform: "translateX(200px) scale(0.96)" }, { transform: "none" }], { d: 640, e: "cubic-bezier(0.2, 0.8, 0.2, 1)", fill: "backwards" });
+        A(s.el.phone, [{ opacity: 0 }, { opacity: 1 }], { d: 420, e: CURVE.ease, fill: "backwards" });
+        A(s.el.reg, [{ opacity: 0, transform: "translateX(-24px)" }, { opacity: 0.6, transform: "none" }], { d: 520, delay: 160, e: CURVE.ease, fill: "backwards" });
         A(s.el.notif, [{ opacity: 0, transform: "translateY(-18px) scale(0.96)" }, { opacity: 1, transform: "none" }], { d: 380, delay: 760, e: CURVE.spring, fill: "backwards" });
       },
       // 6. It opens like an invitation: a tap on the notification; the lock screen cross-fades to the email.
