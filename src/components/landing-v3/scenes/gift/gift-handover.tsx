@@ -549,7 +549,7 @@ export function GiftHandover() {
           A(s.el.desk, [{ opacity: 0 }, { opacity: 0, offset: 200 / 620 }, { opacity: 1 }], { d: 620, e: "linear", fill: "backwards" });
           t = 480 + 620;
         }
-        clockRun(k, 0, 2200);
+        clockRun(k, 0, 2200 - leadOf(SCRIPT[0].lead));
         await k.at(Math.max(500, t));
         const f = s.box(s.el.form);
         k.ptr.show({ x: f.x + f.w * 0.7, y: f.y + f.h * 0.82 });
@@ -560,7 +560,7 @@ export function GiftHandover() {
       // 2. Their names and their date: typed at 55ms a character, 60ms more after a space or "&"; the card takes them.
       async (k) => {
         const { s } = k;
-        clockRun(k, 1, 3000);
+        clockRun(k, 1, 3000 - leadOf(SCRIPT[1].lead));
         const p = { ...s.cur };
         void press(k, 0);
         await k.at(80);
@@ -595,7 +595,7 @@ export function GiftHandover() {
       // 3. Sealed in their names: the seal first; the card grows to 1.04 and the form dims; then the count and the square.
       async (k) => {
         const { s, A } = k;
-        clockRun(k, 2, 2800);
+        clockRun(k, 2, 2800 - leadOf(SCRIPT[2].lead));
         void press(k, 0);
         give(k, s.el.btn, 0);
         await k.at(80);
@@ -694,7 +694,7 @@ export function GiftHandover() {
         hand.show(s.fingerOn(s.el.openBtn, 0.6, 0.55));
         hand.tap(0);
         give(k, s.el.openBtn, 140);
-        await k.at(300);
+        await k.at(220);
         const from = s.phonePlace("mail");
         const to = s.phonePlace("centre");
         s.apply({ ...s.cur, screen: "open", pcard: "centre" }, true);
@@ -702,7 +702,7 @@ export function GiftHandover() {
         // The dark ground is already whole under the email, so nothing of the lock screen shows as it leaves.
         A(s.el.status, [{ color: s.tok("--gi-ink") }, { color: s.tok("--gi-on-dark") }], { d: 320, fill: "backwards" });
         A(s.el.pbox, [{ transform: s.tf(from) }, { transform: s.tf(to) }], { d: 520, e: CURVE.ease, fill: "backwards" });
-        await k.at(300 + 560);
+        await k.at(220 + 380);
         openIt(s.pcard, A);
         await k.at(OPEN.END + 80);
       },
