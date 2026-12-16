@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { DAYS_TODAY, MOMENTS, NEXT_INDEX, TODAY, WEDDING, countAt, counterText, daysBetween, shortDate } from "./timeline-data";
+import { COMING_UP, GUESTS, DAYS_TODAY, MOMENTS, NEXT_INDEX, TODAY, WEDDING, countAt, counterText, daysBetween, shortDate } from "./timeline-data";
 
 test("the counter on the page's today is the days between it and 18 September 2027", () => {
   assert.equal(WEDDING, "2027-09-18");
@@ -34,4 +34,16 @@ test("the film's counter only ever counts down, and never shows 0 days", () => {
 test("dates read as a guest would read them", () => {
   assert.equal(shortDate("2025-12-20"), "20 Dec 2025");
   assert.equal(shortDate(WEDDING), "18 Sep 2027");
+});
+
+test("coming up: the next three dates, counted from the page's today", () => {
+  assert.deepEqual(COMING_UP.map((m) => [m.title, m.days, m.when]), [
+    ["Invitations sent", 289, "Sat 1 May ’27"],
+    ["Cake tasting", 331, "Sat 12 Jun ’27"],
+    ["Rehearsal dinner", 428, "Fri 17 Sep ’27"],
+  ]);
+});
+
+test("the share sheet's guests are the wedding tools' 91", () => {
+  assert.equal(GUESTS, 91);
 });

@@ -104,111 +104,121 @@
 
 .ss #timeline .tg-screen { position: relative; flex: 1; min-height: 0; overflow: hidden; background: var(--tg-paper); }
 
-/* ── The guest page ─────────────────────────────────────────────────── */
+/* ── The guest page: the real page, region for region, in points of its 1920 x 1080 ── */
 .ss #timeline .tg-page {
-  --pu: min(calc(100cqw / 1680), calc(100cqh / 478));
+  --pu: min(calc(100cqw / 1920), calc(100cqh / 1080));
+  --t12: max(var(--tmin), calc(var(--pu) * 14));
+  --t15: max(var(--tmin), calc(var(--pu) * 15));
+  --t19: max(13px, calc(var(--pu) * 19));
   position: absolute;
   inset: 0;
   container-type: size;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-rows: calc(var(--pu) * 64) calc(var(--pu) * 406) calc(var(--pu) * 200) minmax(0, 1fr) calc(var(--pu) * 66);
   overflow: hidden;
   color: var(--tg-ink);
-  font-feature-settings: "ss01";
-  /* The page's content column, about 1320 points wide, centred in the window. */
-  --cw: min(calc(100cqw - var(--pu) * 128), calc(var(--pu) * 1320));
 }
 .ss #timeline .tg-page p { margin: 0; }
 
-/* The header: the mark and Timeline; at the right, the venue's name. */
-.ss #timeline .tg-head { position: relative; z-index: 4; display: flex; align-items: center; justify-content: space-between; box-sizing: border-box; width: var(--cw); height: max(40px, calc(var(--pu) * 52)); margin: 0 auto; border-bottom: 1px solid var(--tg-rule); transition: color calc(200ms * var(--m-slow)) var(--m-ease), border-color calc(200ms * var(--m-slow)) var(--m-ease); }
-.ss #timeline .tg-brand { display: inline-flex; align-items: center; gap: max(6px, calc(var(--pu) * 8)); font-size: max(13px, calc(var(--pu) * 17)); line-height: 1; font-weight: 600; letter-spacing: -0.01em; }
-.ss #timeline .tg-mark { width: max(15px, calc(var(--pu) * 19)); height: max(15px, calc(var(--pu) * 19)); color: var(--tg-ind); transition: color calc(200ms * var(--m-slow)) var(--m-ease); }
-.ss #timeline .tg-given { position: relative; font-size: max(13px, calc(var(--pu) * 15)); line-height: 1.2; font-weight: 600; letter-spacing: -0.005em; white-space: nowrap; }
+/* The header: the mark and Timeline; at the right, the venue's name, Play all and Share. */
+.ss #timeline .tg-head { position: relative; z-index: 4; display: flex; align-items: center; justify-content: space-between; margin: 0 calc(var(--pu) * 64); border-bottom: 1px solid var(--tg-rule); transition: color calc(200ms * var(--m-slow)) var(--m-ease), border-color calc(200ms * var(--m-slow)) var(--m-ease); }
+.ss #timeline .tg-brand { display: inline-flex; align-items: center; gap: max(6px, calc(var(--pu) * 9)); font-size: var(--t19); line-height: 1; font-weight: 600; letter-spacing: -0.015em; }
+.ss #timeline .tg-mark { flex: none; width: max(15px, calc(var(--pu) * 22)); height: max(15px, calc(var(--pu) * 22)); color: var(--tg-ind); transition: color calc(200ms * var(--m-slow)) var(--m-ease); }
+.ss #timeline .tg-head-r { display: flex; align-items: center; gap: max(8px, calc(var(--pu) * 10)); }
+.ss #timeline .tg-given { position: relative; margin-right: calc(var(--pu) * 14); font-size: var(--t15); line-height: 1.2; font-weight: 600; letter-spacing: -0.005em; white-space: nowrap; }
 .ss #timeline .tg-given-by { color: var(--tg-ink2); transition: color calc(200ms * var(--m-slow)) var(--m-ease); }
 .ss #timeline .tg-given b { font-weight: 600; color: var(--tg-ink); }
 .ss #timeline .tg-given-ring { position: absolute; inset: -7px -12px; border: 1.5px solid var(--tg-ind); border-radius: 999px; opacity: 0; pointer-events: none; }
+.ss #timeline .tg-btn { display: inline-flex; align-items: center; gap: max(6px, calc(var(--pu) * 9)); height: max(28px, calc(var(--pu) * 40)); padding: 0 max(11px, calc(var(--pu) * 18)); box-sizing: border-box; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(17, 17, 20, 0.24); font-size: var(--t15); line-height: 1; font-weight: 600; white-space: nowrap; transition: box-shadow calc(200ms * var(--m-slow)) var(--m-ease); }
+.ss #timeline .tg-btn svg { flex: none; width: max(9px, calc(var(--pu) * 11)); height: max(9px, calc(var(--pu) * 11)); fill: currentColor; }
+.ss #timeline .tg-btn-share svg { fill: none; width: max(10px, calc(var(--pu) * 14)); height: max(10px, calc(var(--pu) * 14)); }
+.ss #timeline .tg-btn-share:not(.tg-head-btn) { display: inline-flex; }
 /* With the photo up: the header stays, light on the dark ground, so the venue's name is always legible. */
 .ss #timeline .tg[data-dark] .tg-head { color: var(--m-on-ink); border-color: transparent; }
 .ss #timeline .tg[data-dark] .tg-given-by { color: rgba(255, 255, 255, 0.72); }
 .ss #timeline .tg[data-dark] .tg-given b { color: var(--m-on-ink); }
 .ss #timeline .tg[data-dark] .tg-mark { color: var(--dk-acc); }
+.ss #timeline .tg[data-dark] .tg-head .tg-btn { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3); }
 
 /* The hero: counting down (and today), and married, in one place. */
-.ss #timeline .tg-hero { position: relative; display: grid; width: var(--cw); min-height: 0; margin: 0 auto; }
+.ss #timeline .tg-hero { position: relative; display: grid; min-height: 0; padding: 0 calc(var(--pu) * 64); }
 .ss #timeline .tg-count, .ss #timeline .tg-wed { grid-area: 1 / 1; min-height: 0; min-width: 0; }
 .ss #timeline .tg-wed { opacity: 0; }
-/* Counting down: one band at the top (the names, the counter, the day), and under it the band the moments' cards
-   lift into, so a card never covers the counter. */
-.ss #timeline .tg-count { display: grid; grid-template-columns: minmax(0, 1fr) calc(var(--pu) * 470) calc(var(--pu) * 330); align-items: start; align-content: start; column-gap: calc(var(--pu) * 36); padding: calc(var(--pu) * 24) 0 0; }
-.ss #timeline .tg-k { font-family: var(--dk-mono); font-size: max(var(--tmin), calc(var(--pu) * 12)); line-height: 1.3; letter-spacing: 0.1em; text-transform: uppercase; color: var(--tg-ink2); white-space: nowrap; }
-.ss #timeline .tg-names { margin-top: calc(var(--pu) * 6); font-size: calc(var(--pu) * 46); line-height: 1.05; font-weight: 600; letter-spacing: -0.035em; }
-.ss #timeline .tg-acts { display: flex; gap: calc(var(--pu) * 8); margin-top: calc(var(--pu) * 12); }
-.ss #timeline .tg-btn { display: inline-flex; align-items: center; gap: max(6px, calc(var(--pu) * 7)); height: max(28px, calc(var(--pu) * 32)); padding: 0 max(11px, calc(var(--pu) * 14)); border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(17, 17, 20, 0.22); font-size: max(var(--tmin), calc(var(--pu) * 13)); line-height: 1; font-weight: 600; white-space: nowrap; }
-.ss #timeline .tg-btn svg { flex: none; width: max(9px, calc(var(--pu) * 10)); height: max(9px, calc(var(--pu) * 10)); fill: currentColor; }
-.ss #timeline .tg-btn-share svg { fill: none; }
-.ss #timeline .tg-counter { display: flex; flex-direction: column; align-items: flex-start; gap: calc(var(--pu) * 6); min-width: 0; }
+.ss #timeline .tg-count { display: grid; grid-template-columns: minmax(0, 1fr) calc(var(--pu) * 470); column-gap: calc(var(--pu) * 48); padding: calc(var(--pu) * 58) 0 calc(var(--pu) * 12); }
+.ss #timeline .tg-left { display: flex; flex-direction: column; min-width: 0; }
+.ss #timeline .tg-k { font-size: var(--t15); line-height: 1.3; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(17, 17, 20, 0.72); white-space: nowrap; }
+.ss #timeline .tg-names { margin-top: calc(var(--pu) * 14); font-size: calc(var(--pu) * 66); line-height: 1.05; font-weight: 600; letter-spacing: -0.04em; white-space: nowrap; }
+.ss #timeline .tg-acts { display: none; gap: calc(var(--pu) * 8); }
+.ss #timeline .tg-counter { display: flex; align-items: flex-end; gap: calc(var(--pu) * 18); min-width: 0; margin-top: calc(var(--pu) * 4); }
 /* The figure rolls a line at a time inside its own mask; descenders (Today's y) are inside the mask. */
-.ss #timeline .tg-fig { display: inline-grid; height: 1em; margin: -0.1em 0 -0.12em -0.04em; overflow: hidden; font-size: calc(var(--pu) * 150); line-height: 1; font-weight: 600; letter-spacing: -0.06em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ss #timeline .tg-fig { display: inline-grid; height: 1em; margin: -0.14em 0 -0.13em -0.06em; overflow: hidden; font-size: calc(var(--pu) * 282); line-height: 1; font-weight: 600; letter-spacing: -0.065em; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ss #timeline .tg-fig > span { grid-area: 1 / 1; display: block; padding-right: 0.06em; }
-.ss #timeline .tg-fig-l { display: flex; gap: 0.3em; font-size: max(var(--tmin), calc(var(--pu) * 20)); line-height: 1.3; letter-spacing: -0.01em; white-space: nowrap; }
+.ss #timeline .tg-fig-l { display: flex; flex-direction: column; padding-bottom: calc(var(--pu) * 14); font-size: max(var(--tmin), calc(var(--pu) * 32)); line-height: 1.2; letter-spacing: -0.015em; white-space: nowrap; }
 
-/* Clear of the wedding day's card, which lifts at the far right. */
-.ss #timeline .tg-right { min-width: 0; }
-.ss #timeline .tg-date { margin-top: calc(var(--pu) * 8); font-size: calc(var(--pu) * 32); line-height: 1.1; font-weight: 600; letter-spacing: -0.03em; white-space: nowrap; }
-.ss #timeline .tg-cer { margin-top: calc(var(--pu) * 8); font-size: max(var(--tmin), calc(var(--pu) * 16)); line-height: 1.35; font-weight: 600; }
-.ss #timeline .tg-where { font-size: max(var(--tmin), calc(var(--pu) * 16)); line-height: 1.35; color: var(--tg-ink2); }
-.ss #timeline .tg-cal { display: inline-grid; margin-top: calc(var(--pu) * 12); }
-.ss #timeline .tg-cal > span { grid-area: 1 / 1; display: inline-flex; align-items: center; gap: max(6px, calc(var(--pu) * 8)); height: max(30px, calc(var(--pu) * 38)); padding: 0 max(13px, calc(var(--pu) * 18)); border-radius: 999px; background: var(--tg-ink); color: var(--m-on-ink); font-size: max(var(--tmin), calc(var(--pu) * 14)); line-height: 1; font-weight: 600; white-space: nowrap; }
-.ss #timeline .tg-cal svg { flex: none; width: max(11px, calc(var(--pu) * 13)); height: max(11px, calc(var(--pu) * 13)); }
+.ss #timeline .tg-right { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+.ss #timeline .tg-date { margin-top: calc(var(--pu) * 38); font-size: calc(var(--pu) * 46); line-height: 1.05; font-weight: 600; letter-spacing: -0.035em; white-space: nowrap; }
+.ss #timeline .tg-cer { margin-top: calc(var(--pu) * 20); font-size: var(--t19); line-height: 1.35; font-weight: 600; }
+.ss #timeline .tg-where { font-size: var(--t19); line-height: 1.35; color: var(--tg-ink2); }
+.ss #timeline .tg-cal { display: inline-grid; margin-top: auto; }
+.ss #timeline .tg-cal > span { grid-area: 1 / 1; display: inline-flex; align-items: center; gap: max(6px, calc(var(--pu) * 9)); height: max(30px, calc(var(--pu) * 44)); padding: 0 max(13px, calc(var(--pu) * 22)); border-radius: 999px; background: var(--tg-ink); color: var(--m-on-ink); font-size: var(--t15); line-height: 1; font-weight: 600; white-space: nowrap; }
+.ss #timeline .tg-cal svg { flex: none; width: max(11px, calc(var(--pu) * 14)); height: max(11px, calc(var(--pu) * 14)); }
+.ss #timeline .tg-cal .tg-chev { width: max(9px, calc(var(--pu) * 11)); height: max(9px, calc(var(--pu) * 11)); margin-left: calc(var(--pu) * 4); opacity: 0.8; }
 .ss #timeline .tg-cal [data-c="dir"] { opacity: 0; }
 .ss #timeline .tg[data-today] .tg-cal [data-c="cal"] { opacity: 0; }
 .ss #timeline .tg[data-today] .tg-cal [data-c="dir"] { opacity: 1; }
 
 /* Married: the names large at the left, the wedding photo at the right. */
-.ss #timeline .tg-wed { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: calc(var(--pu) * 56); }
-.ss #timeline .tg-wed-names { margin-top: calc(var(--pu) * 10); font-size: calc(var(--pu) * 96); line-height: 1; font-weight: 600; letter-spacing: -0.045em; white-space: nowrap; }
-.ss #timeline .tg-wed-at { margin-top: calc(var(--pu) * 16); font-size: calc(var(--pu) * 30); line-height: 1.2; font-weight: 500; letter-spacing: -0.02em; }
-.ss #timeline .tg-wed-date { margin-top: calc(var(--pu) * 4); font-size: max(var(--tmin), calc(var(--pu) * 19)); line-height: 1.35; color: var(--tg-ink2); }
-.ss #timeline .tg-wed-btn { margin-top: calc(var(--pu) * 18); }
-/* The photo's place: as tall as the hero allows, the photo's own 3:2, so the photo lands in it exactly. */
-.ss #timeline .tg-slot { --sh: calc(100cqh - max(40px, calc(var(--pu) * 52)) - calc(var(--pu) * 112 + 16px) - calc(var(--pu) * 40)); height: var(--sh); width: calc(var(--sh) * 1.5); overflow: hidden; border-radius: calc(var(--pu) * 14); }
+.ss #timeline .tg-wed { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: calc(var(--pu) * 56); padding: calc(var(--pu) * 24) 0 calc(var(--pu) * 20); }
+.ss #timeline .tg-wed-names { margin-top: calc(var(--pu) * 14); font-size: calc(var(--pu) * 112); line-height: 1; font-weight: 600; letter-spacing: -0.05em; white-space: nowrap; }
+.ss #timeline .tg-wed-at { margin-top: calc(var(--pu) * 26); font-size: calc(var(--pu) * 34); line-height: 1.2; font-weight: 500; letter-spacing: -0.02em; }
+.ss #timeline .tg-wed-date { margin-top: calc(var(--pu) * 6); font-size: max(var(--tmin), calc(var(--pu) * 22)); line-height: 1.35; color: var(--tg-ink2); }
+/* The photo's place: as tall as the hero, the photo's own 3:2, so the photo lands in it exactly. */
+.ss #timeline .tg-slot { --sh: calc(var(--pu) * 362); height: var(--sh); width: calc(var(--sh) * 1.5); overflow: hidden; border-radius: calc(var(--pu) * 16); }
 .ss #timeline .tg-slot img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
-/* ── The moments line ───────────────────────────────────────────────── */
-.ss #timeline .tg-line { --r: calc(var(--pu) * 24); --top: calc(var(--pu) * 18); position: relative; z-index: 2; width: var(--cw); height: calc(var(--pu) * 112 + 16px); margin: 0 auto; }
-.ss #timeline .tg-rule { position: absolute; left: var(--r); right: var(--r); top: calc(var(--top) + var(--r) - 1px); height: 2px; background: var(--tg-line); }
+/* ── The moments rail, with its month axis ──────────────────────────── */
+.ss #timeline .tg-line { --r: calc(var(--pu) * 28); --in: calc(var(--pu) * 24); --top: calc(var(--pu) * 35); position: relative; z-index: 2; margin: 0 calc(var(--pu) * 64); }
+.ss #timeline .tg-rule { position: absolute; left: var(--in); right: var(--in); top: calc(var(--top) + var(--r) - 1px); height: 2px; background: var(--tg-line); }
 /* Ink up to the page's today (just past the third moment); all of it once they are married. */
-.ss #timeline .tg-rule i { display: block; width: calc(100% * 2.12 / 6); height: 100%; background: rgba(17, 17, 20, 0.72); }
+.ss #timeline .tg-rule i { display: block; width: calc(100% * 2.06 / 6); height: 100%; background: rgba(17, 17, 20, 0.72); }
 .ss #timeline .tg[data-wed] .tg-rule i { width: 100%; }
 .ss #timeline .tg-ms { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
-.ss #timeline .tg-m { position: absolute; top: var(--top); left: calc(var(--r) + var(--k) * (100% - 2 * var(--r)) / 6); width: 0; height: 0; }
+.ss #timeline .tg-m { position: absolute; top: var(--top); left: calc(var(--in) + var(--k) * (100% - 2 * var(--in)) / 6); width: 0; height: 0; }
 .ss #timeline .tg-dot { position: absolute; left: calc(-1 * var(--r)); top: 0; display: block; width: calc(2 * var(--r)); height: calc(2 * var(--r)); margin: 0; padding: 0; border: 0; border-radius: 50%; background: var(--tg-paper); box-shadow: 0 0 0 2px var(--tg-paper), 0 0 0 3px var(--tg-line), 0 4px 10px -4px rgba(0, 0, 0, 0.3); cursor: pointer; transition: transform var(--m-hover) var(--m-ease), box-shadow var(--m-hover) var(--m-ease); -webkit-tap-highlight-color: transparent; }
 /* A hit area of at least 44px. */
 .ss #timeline .tg-dot::before { content: ""; position: absolute; inset: min(0px, calc((2 * var(--r) - 44px) / 2)); border-radius: 50%; }
 .ss #timeline .tg-dot img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+/* The wedding day's own mark, as the page draws it: a small ink badge with a flag. */
+.ss #timeline .tg-m.is-day .tg-dot::after { content: ""; position: absolute; right: calc(var(--pu) * -6); bottom: calc(var(--pu) * -4); width: max(12px, calc(var(--pu) * 20)); height: max(12px, calc(var(--pu) * 20)); border-radius: 50%; background: var(--tg-ink) radial-gradient(circle at 50% 50%, var(--tg-paper) 0 18%, transparent 19%); box-shadow: 0 0 0 2px var(--tg-paper); }
 .ss #timeline .tg-dot.is-open, .ss #timeline .tg-dot[aria-pressed="true"] { transform: scale(1.08); box-shadow: 0 0 0 2px var(--tg-paper), 0 0 0 3.5px var(--tg-ink), 0 6px 14px -6px rgba(0, 0, 0, 0.4); }
 @media (hover: hover) {
   .ss #timeline .tg-dot:hover { transform: scale(1.08); box-shadow: 0 0 0 2px var(--tg-paper), 0 0 0 3.5px var(--tg-ink), 0 6px 14px -6px rgba(0, 0, 0, 0.4); }
 }
 .ss #timeline .tg-dot:active { transform: scale(1.02); }
 .ss #timeline .tg-dot:focus-visible { outline: 2px solid var(--tg-ind); outline-offset: 4px; }
-.ss #timeline .tg-mt { position: absolute; top: calc(2 * var(--r) + var(--pu) * 10); left: calc(var(--pu) * -110); display: flex; flex-direction: column; align-items: center; gap: calc(var(--pu) * 2); width: calc(var(--pu) * 220); text-align: center; }
-.ss #timeline .tg-m:first-child .tg-mt { left: calc(-1 * var(--r)); align-items: flex-start; text-align: left; }
-.ss #timeline .tg-m:last-child .tg-mt { left: auto; right: calc(-1 * var(--r)); align-items: flex-end; text-align: right; }
-.ss #timeline .tg-mt b { font-size: max(var(--tmin), calc(var(--pu) * 15)); line-height: 1.3; font-weight: 500; white-space: nowrap; }
-.ss #timeline .tg-m.is-day .tg-mt b { font-weight: 700; }
-.ss #timeline .tg-md { font-size: max(var(--tmin), calc(var(--pu) * 13)); line-height: 1.3; color: var(--tg-ink2); white-space: nowrap; }
+.ss #timeline .tg-mt { position: absolute; top: calc(2 * var(--r) + var(--pu) * 12); left: calc(var(--pu) * -130); display: flex; flex-direction: column; align-items: center; gap: calc(var(--pu) * 3); width: calc(var(--pu) * 260); text-align: center; }
+.ss #timeline .tg-m:first-child .tg-mt { left: calc(-1 * var(--r) + var(--pu) * 4); align-items: flex-start; text-align: left; }
+.ss #timeline .tg-m:last-child .tg-mt { left: auto; right: calc(-1 * var(--r) + var(--pu) * 3); align-items: flex-end; text-align: right; }
+.ss #timeline .tg-mt b { font-size: var(--t15); line-height: 1.3; font-weight: 400; white-space: nowrap; }
+.ss #timeline .tg-m.is-next .tg-mt b, .ss #timeline .tg-m.is-day .tg-mt b { font-weight: 600; }
+.ss #timeline .tg-md { font-size: var(--t12); line-height: 1.3; color: var(--tg-ink2); white-space: nowrap; }
 /* Next: over the next moment's dot. */
 .ss #timeline .tg-next { display: none; }
-.ss #timeline .tg-m.is-next .tg-next { position: absolute; left: 50%; top: calc(-2 * var(--r) - var(--pu) * 10 - var(--pu) * 6); display: block; transform: translate(-50%, -100%); font-family: var(--dk-mono); font-size: max(var(--tmin), calc(var(--pu) * 12)); line-height: 1; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--tg-ind); }
+.ss #timeline .tg-m.is-next .tg-next { position: absolute; left: 50%; top: calc(-2 * var(--r) - var(--pu) * 12 - var(--pu) * 14); display: block; transform: translate(-50%, -100%); font-size: var(--t12); line-height: 1; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--tg-ind); }
 .ss #timeline .tg[data-wed] .tg-next { visibility: hidden; }
+.ss #timeline .tg[data-wed] .tg-m.is-next .tg-mt b { font-weight: 400; }
 
-/* A moment's card: its photo, lifted off the line over its dot. */
-.ss #timeline .tg-card { position: absolute; z-index: 3; bottom: calc(var(--pu) * 10); left: calc(var(--pu) * -84); width: calc(var(--pu) * 168); padding: max(4px, calc(var(--pu) * 5)); box-sizing: border-box; border-radius: max(9px, calc(var(--pu) * 12)); background: var(--tg-paper); box-shadow: 0 0 0 1px rgba(17, 17, 20, 0.08), 0 18px 40px -16px rgba(0, 0, 0, 0.38); opacity: 0; transform: translateY(12px); pointer-events: none; }
+/* The month axis. */
+.ss #timeline .tg-axis { position: absolute; left: 0; right: 0; top: calc(var(--pu) * 176); height: calc(var(--pu) * 18); font-size: var(--t12); line-height: calc(var(--pu) * 18); color: rgba(17, 17, 20, 0.6); }
+.ss #timeline .tg-axis-rule { position: absolute; left: var(--in); right: var(--in); top: 50%; height: 1px; background: var(--tg-rule); }
+.ss #timeline .tg-axis-m, .ss #timeline .tg-axis-x { position: absolute; top: 0; left: calc(var(--in) + var(--k) * (100% - 2 * var(--in)) / 6); padding: 0 calc(var(--pu) * 12); background: var(--tg-paper); transform: translateX(-50%); white-space: nowrap; }
+.ss #timeline .tg-axis-x { padding: 0 calc(var(--pu) * 4); letter-spacing: -0.1em; }
+
+/* A moment's card: its photo, opening under its dot (never over the counter). */
+.ss #timeline .tg-card { position: absolute; z-index: 3; top: calc(2 * var(--r) + var(--pu) * 64); left: calc(var(--pu) * -105); width: calc(var(--pu) * 210); padding: max(4px, calc(var(--pu) * 6)); box-sizing: border-box; border-radius: max(9px, calc(var(--pu) * 14)); background: var(--tg-paper); box-shadow: 0 0 0 1px rgba(17, 17, 20, 0.08), 0 22px 48px -18px rgba(0, 0, 0, 0.4); opacity: 0; transform: translateY(12px); pointer-events: none; }
 .ss #timeline .tg-m:first-child .tg-card { left: calc(-1 * var(--r)); }
 .ss #timeline .tg-m:last-child .tg-card { left: auto; right: calc(-1 * var(--r)); }
-.ss #timeline .tg-card img { display: block; width: 100%; aspect-ratio: 3 / 2; height: auto; border-radius: max(6px, calc(var(--pu) * 8)); object-fit: cover; }
+.ss #timeline .tg-card img { display: block; width: 100%; aspect-ratio: 3 / 2; height: auto; border-radius: max(6px, calc(var(--pu) * 9)); object-fit: cover; }
 /* The visitor's card: the same card, opened by a dot. While it is up, the film's cards keep out of sight. */
 .ss #timeline .tg-pcard { transition: opacity var(--m-select) var(--m-ease), transform var(--m-select) var(--m-ease); }
 .ss #timeline .tg-pcard.is-on { opacity: 1; transform: none; }
@@ -216,32 +226,125 @@
 .ss #timeline .tg-win[data-pick] .tg-card[data-card] { visibility: hidden; }
 .ss #timeline .tg-win[data-pick] .tg-dot.is-open:not([aria-pressed="true"]) { transform: none; box-shadow: 0 0 0 2px var(--tg-paper), 0 0 0 3px var(--tg-line), 0 4px 10px -4px rgba(0, 0, 0, 0.3); }
 
+/* ── Coming up and Follow along ─────────────────────────────────────── */
+.ss #timeline .tg-low { display: grid; grid-template-columns: minmax(0, 1fr) calc(var(--pu) * 470); column-gap: calc(var(--pu) * 96); min-height: 0; padding: calc(var(--pu) * 32) calc(var(--pu) * 64) 0; }
+.ss #timeline .tg-low-l { display: grid; min-width: 0; }
+.ss #timeline .tg-low-l > * { grid-area: 1 / 1; min-width: 0; }
+.ss #timeline .tg-all { opacity: 0; }
+.ss #timeline .tg-rows { margin: calc(var(--pu) * 14) 0 0; padding: 0; list-style: none; }
+.ss #timeline .tg-row { display: grid; grid-template-columns: calc(var(--pu) * 136) minmax(0, 1fr) auto calc(var(--pu) * 66); align-items: center; column-gap: calc(var(--pu) * 16); height: calc(var(--pu) * 62); border-top: 1px solid var(--tg-rule); }
+.ss #timeline .tg-row-n { font-size: var(--t15); color: var(--tg-ink2); white-space: nowrap; }
+.ss #timeline .tg-row-n b { font-size: calc(var(--pu) * 30); font-weight: 400; letter-spacing: -0.02em; color: var(--tg-ink); }
+.ss #timeline .tg-row-t { display: flex; flex-direction: column; gap: calc(var(--pu) * 2); min-width: 0; }
+.ss #timeline .tg-row-title { display: flex; align-items: center; gap: calc(var(--pu) * 10); font-size: var(--t19); line-height: 1.25; font-weight: 500; white-space: nowrap; }
+.ss #timeline .tg-chip { padding: calc(var(--pu) * 2) calc(var(--pu) * 8); border-radius: calc(var(--pu) * 6); background: color-mix(in srgb, var(--tg-ind) 10%, transparent); font-size: max(var(--tmin), calc(var(--pu) * 13)); line-height: 1.3; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--tg-ind); }
+.ss #timeline .tg-row-note, .ss #timeline .tg-row-when { font-size: var(--t15); line-height: 1.3; color: var(--tg-ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ss #timeline .tg-row-img { display: block; width: calc(var(--pu) * 66); height: calc(var(--pu) * 44); border-radius: calc(var(--pu) * 6); object-fit: cover; }
+.ss #timeline .tg-all-row { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: calc(var(--pu) * 12); margin-top: calc(var(--pu) * 18); }
+.ss #timeline .tg-all-row img { display: block; width: 100%; aspect-ratio: 1; height: auto; border-radius: calc(var(--pu) * 10); object-fit: cover; }
+.ss #timeline .tg-follow { min-width: 0; }
+.ss #timeline .tg-follow-t { margin-top: calc(var(--pu) * 12); font-size: var(--t19); line-height: 1.38; letter-spacing: -0.005em; text-wrap: pretty; }
+.ss #timeline .tg-follow-lab { margin-top: calc(var(--pu) * 14); font-size: var(--t15); line-height: 1.3; font-weight: 600; }
+.ss #timeline .tg-email { display: flex; align-items: center; justify-content: space-between; height: calc(var(--pu) * 52); margin-top: calc(var(--pu) * 8); padding: 0 calc(var(--pu) * 4) 0 calc(var(--pu) * 18); box-sizing: border-box; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(17, 17, 20, 0.24); font-size: max(var(--tmin), calc(var(--pu) * 16)); color: rgba(17, 17, 20, 0.5); }
+.ss #timeline .tg-email-btn { display: inline-flex; align-items: center; height: calc(var(--pu) * 44); padding: 0 calc(var(--pu) * 18); border-radius: 999px; background: rgba(17, 17, 20, 0.06); font-size: var(--t15); font-weight: 600; color: var(--tg-ink); }
+.ss #timeline .tg-follow-s { margin-top: calc(var(--pu) * 12); font-size: var(--t15); line-height: 1.3; color: var(--tg-ink2); }
+.ss #timeline .tg-follow-s + .tg-follow-s { margin-top: calc(var(--pu) * 8); }
+
+/* The foot: "A gift from The Orchard" at the left; the date it was updated and the mark at the right. */
+.ss #timeline .tg-pfoot { display: flex; align-items: center; justify-content: space-between; margin: 0 calc(var(--pu) * 64); border-top: 1px solid var(--tg-rule); font-size: var(--t15); line-height: 1.3; }
+.ss #timeline .tg-pfoot b { font-weight: 500; }
+.ss #timeline .tg-foot-r { display: inline-flex; align-items: center; gap: calc(var(--pu) * 20); }
+.ss #timeline .tg-foot-u { color: var(--tg-ink2); }
+.ss #timeline .tg-foot-b { font-size: var(--t15); gap: calc(var(--pu) * 7); }
+.ss #timeline .tg-foot-b .tg-mark { width: max(12px, calc(var(--pu) * 17)); height: max(12px, calc(var(--pu) * 17)); }
+
 /* ── The photo viewer: the dark ground, the photo as big as the window, the photo in flight ── */
 .ss #timeline .tg-dark { position: absolute; inset: 0; z-index: 3; background: var(--tg-night); opacity: 0; pointer-events: none; }
 /* With the photo up, the moments under the dark ground are not to be pressed blind. */
 .ss #timeline .tg[data-dark] .tg-dark { pointer-events: auto; }
-/* The viewer: the photo the window's inner height less 32px, centred (the header's words sit either side of it). */
-.ss #timeline .tg-full { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; padding: 16px; opacity: 0; pointer-events: none; }
-.ss #timeline .tg-full-box { display: block; height: 100%; aspect-ratio: 3 / 2; max-width: 100%; overflow: hidden; border-radius: calc(var(--pu) * 10); }
+/* The viewer: under the header (which stays, light, so the venue's name is always legible), the photo as tall as the
+   rest of the window less 32px, centred. */
+.ss #timeline .tg-full { position: absolute; inset: calc(var(--pu) * 64) 0 0; z-index: 3; display: grid; place-items: center; padding: 16px; opacity: 0; pointer-events: none; }
+.ss #timeline .tg-full-box { display: block; height: 100%; aspect-ratio: 3 / 2; max-width: 100%; overflow: hidden; border-radius: calc(var(--pu) * 12); }
 .ss #timeline .tg-full-box img, .ss #timeline .tg-fly img { display: block; width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 45%; }
 .ss #timeline .tg-fly { position: absolute; left: 0; top: 0; z-index: 3; width: 0; height: 0; overflow: hidden; opacity: 0; pointer-events: none; }
 
-/* ── Wide screens: the head block flows; the window is the column's width, its height from the budget ── */
+/* ── The share sheet: the page's own dialog (app: share-sheet.tsx), and the moment it is shared ── */
+.ss #timeline .tg { --tg-done-bg: color-mix(in srgb, var(--m-indigo) 9%, var(--lv3-c-ffffff)); }
+.ss #timeline .tg-shade { position: absolute; inset: 0; z-index: 5; background: rgba(17, 17, 20, 0.38); opacity: 0; pointer-events: none; }
+.ss #timeline .tg-sheet { position: absolute; inset: 0; z-index: 6; width: calc(var(--pu) * 600); height: fit-content; margin: auto; box-sizing: border-box; overflow: hidden; border-radius: calc(var(--pu) * 26); background: var(--tg-paper); box-shadow: 0 0 0 1px rgba(17, 17, 20, 0.06), 0 40px 90px -30px rgba(0, 0, 0, 0.55); opacity: 0; visibility: hidden; }
+.ss #timeline .tg-sheet-in { position: relative; display: flex; flex-direction: column; padding: calc(var(--pu) * 30) calc(var(--pu) * 34) calc(var(--pu) * 32); }
+.ss #timeline .tg-sheet-head { display: flex; align-items: center; justify-content: space-between; }
+.ss #timeline .tg-sheet-t { font-size: max(13px, calc(var(--pu) * 22)); line-height: 1.2; font-weight: 600; letter-spacing: -0.015em; }
+.ss #timeline .tg-x-ghost { position: relative; width: max(28px, calc(var(--pu) * 38)); height: max(28px, calc(var(--pu) * 38)); border-radius: 50%; background: rgba(17, 17, 20, 0.06); }
+.ss #timeline .tg-x-ghost::before, .ss #timeline .tg-x-ghost::after { content: ""; position: absolute; left: 50%; top: 50%; width: 38%; height: 1.5px; margin: -0.75px 0 0 -19%; border-radius: 1px; background: rgba(17, 17, 20, 0.7); transform: rotate(45deg); }
+.ss #timeline .tg-x-ghost::after { transform: rotate(-45deg); }
+.ss #timeline .tg-x { position: absolute; z-index: 2; top: calc(var(--pu) * 30 + max(14px, calc(var(--pu) * 19)) - 22px); right: calc(var(--pu) * 34 + max(14px, calc(var(--pu) * 19)) - 22px); display: grid; place-items: center; width: 44px; height: 44px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--tg-ink); cursor: pointer; }
+.ss #timeline .tg-x svg { width: 0; height: 0; }
+.ss #timeline .tg-x:focus-visible { outline: 2px solid var(--tg-ind); outline-offset: -4px; }
+.ss #timeline .tg-sheet-lead, .ss #timeline .tg-sheet-under { display: grid; }
+.ss #timeline .tg-sheet-lead > p, .ss #timeline .tg-sheet-under > p { grid-area: 1 / 1; }
+.ss #timeline .tg-sheet-lead { margin-top: calc(var(--pu) * 22); }
+.ss #timeline .tg-lead { font-size: max(14px, calc(var(--pu) * 28)); line-height: 1.15; font-weight: 600; letter-spacing: -0.025em; text-wrap: balance; }
+.ss #timeline .tg-lead span { font-variant-numeric: tabular-nums; }
+.ss #timeline .tg-sheet-under { margin-top: calc(var(--pu) * 8); }
+.ss #timeline .tg-under { font-size: var(--t15); line-height: 1.4; color: var(--tg-ink2); }
+.ss #timeline [data-say="after"] { opacity: 0; }
+.ss #timeline .tg-guests { position: relative; height: max(30px, calc(var(--pu) * 44)); margin-top: calc(var(--pu) * 24); }
+.ss #timeline .tg-faces { position: absolute; inset: 0; }
+.ss #timeline .tg-face { --face: max(30px, calc(var(--pu) * 44)); position: absolute; top: 0; left: calc(var(--f) * var(--face) * 0.52); z-index: calc(10 - var(--f)); display: grid; place-items: center; width: var(--face); height: var(--face); box-sizing: border-box; border-radius: 50%; border: 2px solid var(--tg-paper); background: var(--lv3-c-e2b677); font-size: max(11px, calc(var(--pu) * 14)); line-height: 1; font-weight: 600; letter-spacing: 0.02em; color: var(--tg-ink); }
+.ss #timeline .tg-face[data-face="1"] { background: var(--lv3-c-c7c3ff); }
+.ss #timeline .tg-face[data-face="2"] { background: var(--lv3-c-ec9eb4); }
+.ss #timeline .tg-face[data-face="3"] { background: var(--lv3-c-86cc9c); }
+.ss #timeline .tg-face[data-face="4"] { background: var(--lv3-c-f2b552); }
+.ss #timeline .tg-face[data-face="5"] { background: var(--lv3-c-91b1f5); }
+/* Shared: the guests side by side. */
+.ss #timeline .tg[data-shared] .tg-face { left: calc(var(--f) * var(--face) * 1.18); }
+.ss #timeline .tg-guests-t { position: absolute; top: 50%; left: calc(max(30px, calc(var(--pu) * 44)) * 3.6 + calc(var(--pu) * 16)); display: flex; flex-direction: column; transform: translateY(-50%); white-space: nowrap; }
+.ss #timeline .tg-guests-t b { font-size: max(13px, calc(var(--pu) * 17)); line-height: 1.25; font-weight: 600; }
+.ss #timeline .tg-guests-t span { font-size: var(--t12); line-height: 1.3; color: var(--tg-ink2); }
+.ss #timeline .tg-link { display: flex; align-items: center; justify-content: space-between; height: max(36px, calc(var(--pu) * 54)); margin-top: calc(var(--pu) * 24); padding: 0 calc(var(--pu) * 6) 0 calc(var(--pu) * 20); box-sizing: border-box; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(17, 17, 20, 0.18); }
+.ss #timeline .tg-link-url { font-size: max(var(--tmin), calc(var(--pu) * 16)); color: var(--tg-ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ss #timeline .tg-link-copy { display: inline-flex; align-items: center; height: max(28px, calc(var(--pu) * 42)); padding: 0 calc(var(--pu) * 18); border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(17, 17, 20, 0.2); font-size: var(--t15); font-weight: 600; white-space: nowrap; }
+.ss #timeline .tg-go-wrap { position: relative; display: flex; justify-content: center; height: max(38px, calc(var(--pu) * 58)); margin-top: calc(var(--pu) * 14); }
+.ss #timeline .tg-go { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; overflow: hidden; width: 100%; height: 100%; border-radius: 999px; background: var(--tg-ink); color: var(--m-on-ink); }
+.ss #timeline .tg-go-t { grid-area: 1 / 1; max-width: 100%; overflow: hidden; font-size: max(13px, calc(var(--pu) * 17)); line-height: 1; font-weight: 600; white-space: nowrap; }
+.ss #timeline .tg-done { grid-area: 1 / 1; width: max(38px, calc(var(--pu) * 58)); height: max(38px, calc(var(--pu) * 58)); opacity: 0; overflow: visible; }
+.ss #timeline .tg-done circle, .ss #timeline .tg-done path { fill: none; stroke: var(--tg-ind); stroke-dasharray: 1; stroke-dashoffset: 1; stroke-linecap: round; stroke-linejoin: round; }
+.ss #timeline .tg-done circle { stroke-width: 2.4; transform: rotate(-90deg); transform-origin: 50% 50%; }
+.ss #timeline .tg-done path { stroke-width: 3.2; }
+.ss #timeline .tg[data-shared] .tg-go { width: max(38px, calc(var(--pu) * 58)); background: var(--tg-done-bg); }
+.ss #timeline .tg-ripple { position: absolute; left: 50%; top: 0; width: max(38px, calc(var(--pu) * 58)); height: 100%; margin-left: calc(max(38px, calc(var(--pu) * 58)) / -2); box-sizing: border-box; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--m-indigo) 70%, transparent); opacity: 0; pointer-events: none; }
+.ss #timeline .tg-confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.ss #timeline .tg-confetti i { position: absolute; left: 0; top: 0; width: max(5px, calc(var(--pu) * 9)); height: max(7px, calc(var(--pu) * 13)); margin: calc(var(--pu) * -6) 0 0 calc(var(--pu) * -4); border-radius: 2px; opacity: 0; }
+.ss #timeline .tg-confetti i:nth-child(3n) { height: max(5px, calc(var(--pu) * 9)); border-radius: 50%; }
+/* The visitor closed the sheet, after the film. */
+.ss #timeline .tg-win[data-sheet-closed] :is(.tg-sheet, .tg-shade) { opacity: 0 !important; visibility: hidden !important; transition: opacity calc(200ms * var(--m-slow)) var(--m-ease-in), visibility 0s linear calc(200ms * var(--m-slow)); }
+
+/* ── Wide screens: the price band, then the window gets a whole screen at 16:9 ── */
 @media (min-width: 1081px) {
   .ss #timeline .tg-cap { display: none; }
-  .ss #timeline .tg-above { margin-top: 20px; }
   .ss #timeline .dk-fit { height: auto; }
   .ss #timeline .dk-canvas { position: static; display: flex; flex-direction: column; box-sizing: border-box; width: auto; max-width: 1440px; height: auto; margin: 0 auto; padding: 24px 72px 72px; transform: none; }
   .ss #timeline .dk-canvas :is(.d-kicker, .d-head, .d-foot) { position: static; }
   .ss #timeline .d-head { margin-top: 12px; }
-  .ss #timeline .tg-fs { --fs-max: max(360px, var(--fs-budget)); margin-top: 10px; }
-  .ss #timeline .tg-frame { width: 100%; height: auto; aspect-ratio: 2.45; max-height: var(--fs-max); }
+  /* The window plus the film bar fill the screen under the header, less 48px: the label sits in that space above.
+     The width follows from 16:9 (the page under a 36px title strip), never wider than the column. */
+  .ss #timeline { --tg-win-w: min(100%, calc((100svh - var(--hdr-h, 72px) - 88px - 48px - 36px) * 16 / 9)); }
+  .ss #timeline .tg-above { width: var(--tg-win-w); margin: 56px auto 0; }
+  .ss #timeline .tg-fs { width: var(--tg-win-w); margin: 8px auto 0; }
+  .ss #timeline .tg-fs .tg-frame { width: 100%; height: auto; max-height: none; }
+  .ss #timeline .tg { position: relative; inset: auto; }
+  .ss #timeline .tg-win { position: relative; inset: auto; }
+  .ss #timeline .tg-screen { flex: none; aspect-ratio: 16 / 9; }
+  .ss #timeline .tg-open-row, .ss #timeline .tg-foot { width: var(--tg-win-w); margin-inline: auto; }
+  .ss #timeline .tg-btn.tg-head-btn { display: inline-flex; }
 }
 @media (min-width: 1081px) and (hover: hover) {
   .ss #timeline .tg-frame { transition: transform calc(240ms * var(--m-slow)) var(--m-reach), box-shadow calc(240ms * var(--m-slow)) var(--m-reach); }
   .ss #timeline .tg-frame:hover { transform: translateY(-4px); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 52px 96px -40px rgba(0, 0, 0, 0.95); }
 }
-/* A 1440 screen: the head block a step smaller, so the window and the bar fit under the heading. */
+/* A 1440 screen: the price band a step smaller. */
 @media (min-width: 1081px) and (max-width: 1599px) {
   .ss #timeline .d-label { font-size: 13px; line-height: 16px; }
   .ss #timeline .d-head { margin-top: 10px; font-size: 56px; line-height: 56px; }
@@ -252,8 +355,6 @@
   .ss #timeline .tg-pf { font-size: 56px; line-height: 56px; }
   .ss #timeline .tg-unit { font-size: 15px; line-height: 20px; }
   .ss #timeline .tg-extra { margin-top: 8px; }
-  .ss #timeline .tg-above { margin-top: 18px; }
-  .ss #timeline .tg-cap { font-size: 15px; line-height: 20px; }
 }
 @media (min-width: 1600px) {
   .ss #timeline .dk-canvas { max-width: 1824px; }
@@ -321,19 +422,32 @@
   .ss #timeline .tg-island { position: absolute; left: calc(var(--u) * 132); top: calc(var(--u) * 11); width: calc(var(--u) * 126); height: calc(var(--u) * 37); border-radius: calc(var(--u) * 19); background: var(--lv3-c-000000); }
 
   /* The page on the phone: --pu is a point of the 390-wide screen. */
-  .ss #timeline .tg-page { --pu: calc(100cqw / 390); top: calc(var(--u) * 54); bottom: calc(var(--u) * 34); }
-  .ss #timeline :is(.tg-head, .tg-hero, .tg-line) { width: auto; }
+  .ss #timeline .tg-page { --pu: calc(100cqw / 390); --t12: 13px; --t15: max(13px, calc(var(--pu) * 14)); --t19: max(13px, calc(var(--pu) * 15)); top: calc(var(--u) * 54); bottom: calc(var(--u) * 34); grid-template-rows: auto minmax(0, 1fr) auto; }
+  /* The phone page: the header, the hero and the moments; the rest of the page is further down the phone. */
+  .ss #timeline :is(.tg-axis, .tg-low, .tg-pfoot, .tg-head-btn) { display: none; }
+  .ss #timeline .tg-acts { display: flex; margin-top: calc(var(--pu) * 10); }
+  .ss #timeline .tg-head-r { gap: 0; }
+  .ss #timeline .tg-given { margin-right: 0; }
+  .ss #timeline .tg-k { font-size: 13px; letter-spacing: 0.08em; }
+  .ss #timeline .tg-left { display: block; }
+  .ss #timeline .tg-names { white-space: normal; }
+  .ss #timeline .tg-right { display: block; }
+  .ss #timeline .tg-cal { margin-top: calc(var(--pu) * 10); }
+  .ss #timeline .tg-cal .tg-chev { display: none; }
+  .ss #timeline .tg-wed-names { white-space: normal; }
+  .ss #timeline .tg-m.is-day .tg-dot::after { right: -3px; bottom: -2px; width: 11px; height: 11px; }
   .ss #timeline .tg-head { height: calc(var(--pu) * 48); margin: 0 calc(var(--pu) * 18); }
+  .ss #timeline .tg-hero { padding: 0 calc(var(--pu) * 18); }
   .ss #timeline .tg-brand { font-size: max(13px, calc(var(--pu) * 16)); }
   .ss #timeline .tg-given { font-size: max(13px, calc(var(--pu) * 13)); }
   .ss #timeline .tg-given-ring { inset: -5px -8px; }
   .ss #timeline .tg-hero { padding: 0 calc(var(--pu) * 18); }
   .ss #timeline .tg-count { grid-template-columns: minmax(0, 1fr); align-items: start; align-content: center; column-gap: 0; padding: calc(var(--pu) * 6) 0 calc(var(--pu) * 10); }
   .ss #timeline .tg-names { margin-top: calc(var(--pu) * 4); font-size: calc(var(--pu) * 30); }
-  .ss #timeline .tg-acts { margin-top: calc(var(--pu) * 10); }
   .ss #timeline .tg-btn { height: max(28px, calc(var(--pu) * 30)); }
   .ss #timeline .tg-counter { gap: calc(var(--pu) * 2); margin-top: calc(var(--pu) * 10); }
-  .ss #timeline .tg-fig { font-size: calc(var(--pu) * 100); }
+  .ss #timeline .tg-counter { flex-direction: column; align-items: flex-start; }
+  .ss #timeline .tg-fig { font-size: calc(var(--pu) * 100); margin: -0.1em 0 -0.12em -0.04em; letter-spacing: -0.06em; }
   .ss #timeline .tg-fig-l { flex-direction: row; gap: 0.3em; padding-bottom: 0; font-size: max(13px, calc(var(--pu) * 15)); }
   .ss #timeline .tg-right { align-self: auto; min-width: 0; margin-top: calc(var(--pu) * 14); padding: calc(var(--pu) * 12) 0 0; border-top: 1px solid var(--tg-rule); }
   .ss #timeline .tg-right .tg-k { display: none; }
@@ -351,7 +465,7 @@
   .ss #timeline .tg-slot { --sh: auto; width: 100%; height: auto; aspect-ratio: 16 / 10; border-radius: calc(var(--pu) * 12); }
 
   /* The moments run down the screen: a dot, the title, the date. */
-  .ss #timeline .tg-line { --r: calc(var(--pu) * 15); height: auto; margin: 0 calc(var(--pu) * 18); padding: calc(var(--pu) * 8) 0 calc(var(--pu) * 14); border-top: 1px solid var(--tg-rule); }
+  .ss #timeline .tg-line { --r: calc(var(--pu) * 15); --in: 0px; --top: 0px; height: auto; margin: 0 calc(var(--pu) * 18); padding: calc(var(--pu) * 8) 0 calc(var(--pu) * 14); border-top: 1px solid var(--tg-rule); }
   .ss #timeline .tg-rule { left: calc(var(--r) - 1px); right: auto; top: calc(var(--pu) * 8 + var(--pu) * 19); bottom: calc(var(--pu) * 14 + var(--pu) * 19); width: 2px; height: auto; }
   .ss #timeline .tg-rule i { width: 100%; height: calc(100% * 2.12 / 6); }
   .ss #timeline .tg[data-wed] .tg-rule i { width: 100%; height: 100%; }
@@ -363,7 +477,27 @@
   .ss #timeline .tg-mt b { order: 1; font-size: max(13px, calc(var(--pu) * 14)); }
   .ss #timeline .tg-m.is-next .tg-next { position: static; order: 2; transform: none; font-size: 13px; letter-spacing: 0.06em; }
   .ss #timeline .tg-md { order: 3; margin-left: auto; font-size: 13px; }
-  .ss #timeline .tg-card, .ss #timeline .tg-m:first-child .tg-card, .ss #timeline .tg-m:last-child .tg-card { left: auto; right: 0; bottom: calc(100% - var(--pu) * 4); width: calc(var(--pu) * 156); }
+  .ss #timeline .tg-card, .ss #timeline .tg-m:first-child .tg-card, .ss #timeline .tg-m:last-child .tg-card { top: auto; left: auto; right: 0; bottom: calc(100% - var(--pu) * 4); width: calc(var(--pu) * 156); }
+  .ss #timeline .tg-mt b { font-weight: 500; }
+  /* The share sheet from the bottom of the phone's screen. */
+  .ss #timeline .tg-sheet { inset: auto 0 0 0; width: auto; height: auto; margin: 0; border-radius: calc(var(--pu) * 24) calc(var(--pu) * 24) 0 0; }
+  .ss #timeline .tg-sheet-in { padding: calc(var(--pu) * 22) calc(var(--pu) * 20) calc(var(--pu) * 24); }
+  .ss #timeline .tg-sheet-t { font-size: max(13px, calc(var(--pu) * 16)); }
+  .ss #timeline .tg-x-ghost { width: 30px; height: 30px; }
+  .ss #timeline .tg-x { top: calc(var(--pu) * 22 + 15px - 22px); right: calc(var(--pu) * 20 + 15px - 22px); }
+  .ss #timeline .tg-sheet-lead { margin-top: calc(var(--pu) * 14); }
+  .ss #timeline .tg-lead { font-size: max(16px, calc(var(--pu) * 22)); }
+  .ss #timeline .tg-guests { margin-top: calc(var(--pu) * 16); }
+  .ss #timeline .tg-face { --face: max(28px, calc(var(--pu) * 36)); font-size: 11px; }
+  .ss #timeline .tg-guests-t { left: calc(max(28px, calc(var(--pu) * 36)) * 3.6 + 12px); }
+  .ss #timeline .tg-guests-t b { font-size: 14px; }
+  .ss #timeline .tg-link { height: 40px; margin-top: calc(var(--pu) * 14); padding-left: 14px; }
+  .ss #timeline .tg-link-url { font-size: 13px; }
+  .ss #timeline .tg-link-copy { height: 30px; padding: 0 12px; font-size: 13px; }
+  .ss #timeline .tg-go-wrap { height: 44px; margin-top: calc(var(--pu) * 10); }
+  .ss #timeline .tg-go-t { font-size: 15px; }
+  .ss #timeline .tg-done, .ss #timeline .tg[data-shared] .tg-go { width: 44px; height: 44px; }
+  .ss #timeline .tg-ripple { width: 44px; margin-left: -22px; }
 
   .ss #timeline .tg-full { top: calc(var(--pu) * 48); padding: 0; }
   .ss #timeline .tg-fly img, .ss #timeline .tg-full-box img { transform-origin: 50% 40%; }

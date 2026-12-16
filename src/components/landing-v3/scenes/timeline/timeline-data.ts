@@ -46,6 +46,20 @@ export const MOMENTS: readonly Moment[] = [
   { id: "wedding", title: "The wedding day", date: WEDDING, photo: "wedding-day" },
 ];
 
+/** The guest list the couple share with: the wedding tools' list, 91 people (tools-data.ts). */
+export const GUESTS = 91;
+/** A few of them, as the share sheet's avatars show them. Invented initials. */
+export const GUEST_FACES = ["AK", "SO", "JM", "RB", "EL", "TD"] as const;
+/** The page's address, as the share sheet shows it. */
+export const SHARE_LINK = "signalstudio.ie/t/mara-finn";
+
+/** What the page says under each date still to come (the real page's "Coming up"). */
+export const COMING_NOTES: Readonly<Record<string, string>> = {
+  invites: "Keep an eye on your post · 3 photos",
+  cake: "3 photos",
+  rehearsal: "7pm · The Long Room · Ballinvale · 3 photos",
+};
+
 export const photoSmall = (m: Pick<Moment, "photo">) => `/landing/timeline/moments/${m.photo}-480.webp`;
 export const PHOTO_LARGE = "/landing/timeline/moments/wedding-day-1536.webp";
 
@@ -74,6 +88,20 @@ export function longDate(iso: string): string {
   return `${d} ${MONTHS_LONG[m - 1]} ${y}`;
 }
 
+/** "20 Dec": the date under a moment's dot, as the page shows it. */
+export function dayMonth(iso: string): string {
+  const [, m, d] = iso.split("-").map(Number);
+  return `${d} ${MONTHS[m - 1]}`;
+}
+
+const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+/** "Sat 1 May ’27": a coming-up row's date. */
+export function rowDate(iso: string): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  const wd = DAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
+  return `${wd} ${d} ${MONTHS[m - 1]} ’${String(y).slice(2)}`;
+}
+
 /** The counter on the page's own today: 429. */
 export const DAYS_TODAY = daysBetween(TODAY, WEDDING);
 
@@ -92,3 +120,11 @@ export function counterText(n: number): { figure: string; line: [string, string]
   if (n <= 0) return { figure: "Today", line: ["is the", "wedding day"] };
   return { figure: String(n), line: [n === 1 ? "day until" : "days until", "the wedding day"] };
 }
+
+/** The page's "Coming up": the next three dates after its today (the wedding day itself is the counter). */
+export const COMING_UP = MOMENTS.filter((m) => utc(m.date) > utc(TODAY) && m.date !== WEDDING)
+  .slice(0, 3)
+  .map((m) => ({ ...m, days: daysBetween(TODAY, m.date), note: COMING_NOTES[m.id] ?? "", when: rowDate(m.date) }));
+
+/** The month axis under the moments, as the page draws it: a month per moment, with a break where months are skipped. */
+export const AXIS = ["Dec", "Mar ’26", "Jul", "May ’27", "Jun", "Sep"] as const;

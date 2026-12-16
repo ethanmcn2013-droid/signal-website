@@ -27,7 +27,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperti
 import { TIMELINE_DEMO_URL } from "@/lib/product-urls";
 import { CURVE, FilmPointer, FilmStage, holdOf, useFilm, usePointer, type Beat, type BeatCtx, type Pointer, type Pt } from "../../film";
 import { readMotion } from "../../motion/scene";
-import { CAPTION, DAYS_TODAY, MOMENTS, NAMES, VENUE, countAt, counterText } from "./timeline-data";
+import { CAPTION, DAYS_TODAY, GUESTS, MOMENTS, NAMES, VENUE, countAt, counterText } from "./timeline-data";
 import { TimelinePage } from "./timeline-page";
 import "./guest-timeline.css";
 
@@ -36,6 +36,7 @@ import "./guest-timeline.css";
 export const CHAPTERS = [
   { key: "before", label: "Before the day" },
   { key: "day", label: "On the day" },
+  { key: "share", label: "With every guest" },
 ];
 
 export const SCRIPT = [
@@ -43,7 +44,9 @@ export const SCRIPT = [
   { id: "walk", chapter: "before", caption: "Seven moments on the way to the day.", hold: 5400, lead: "none" },
   { id: "today", chapter: "day", caption: "And then it is the day.", hold: 3000, lead: "none" },
   { id: "photo", chapter: "day", caption: "The photos, as big as the screen.", hold: 2600, lead: "none" },
-  { id: "married", chapter: "day", caption: `Married at ${VENUE}.`, hold: 4200, lead: "none" },
+  { id: "married", chapter: "day", caption: `Married at ${VENUE}.`, hold: 3400, lead: "none" },
+  { id: "share", chapter: "share", caption: "Share it with everyone coming.", hold: 3600, lead: "none" },
+  { id: "shared", chapter: "share", caption: "Shared. Every guest has the page.", hold: 3900, lead: "none" },
 ] as const satisfies ReadonlyArray<Pick<Beat, "id" | "chapter" | "caption" | "hold" | "lead">>;
 
 /** The whole film in words, for the hidden description. */
@@ -52,14 +55,16 @@ export const DESCRIPTION =
   `It counts down: ${DAYS_TODAY} days until the wedding day, Saturday 18 September 2027, at ${VENUE}. Seven moments sit on a line, each with a photo: ` +
   `${MOMENTS.map((m) => m.title).join(", ")}. They open one by one, faster and faster, and the counter falls to 140, 98 and 1 day as the moments pass. ` +
   `At the seventh, the counter reads Today, and in the price above, Couples pay nothing lifts. ` +
-  `Then the wedding photo grows to fill the window, and shrinks into the married page: ${NAMES}, married at ${VENUE}. The venue's name in the header rings once.`;
+  `Then the wedding photo grows to fill the window, and shrinks into the married page: ${NAMES}, married at ${VENUE}. The venue's name in the header rings once. ` +
+  `Last, Share this timeline is pressed: the page's share sheet says Share view access with all your guests, with ${GUESTS} guests and the link. ` +
+  `Share with guests is pressed, the button becomes a tick, and the sheet says Shared with all ${GUESTS} guests.`;
 
 /** The walk in beat 2: when each moment opens (film ms after the beat starts), moments 2 to 6. */
 export const WALK = [400, 1700, 2700, 3500, 4200] as const;
 
 /* ── The picture ─────────────────────────────────────────────────────── */
 
-type PtrAt = null | number | "play" | "park";
+type PtrAt = null | number | "play" | "park" | "share" | "go";
 type Pic = {
   layer: "count" | "married";
   /** What the counter reads (0 is Today). */
@@ -70,10 +75,12 @@ type Pic = {
   dark: boolean;
   /** The venue's name has rung: the label outside the window is bright. */
   named: boolean;
+  /** The share sheet: 0 not there, 1 open, 2 shared. */
+  sheet: 0 | 1 | 2;
   ptr: PtrAt;
 };
 
-const P0: Pic = { layer: "count", count: DAYS_TODAY, card: -1, dark: false, named: false, ptr: null };
+const P0: Pic = { layer: "count", count: DAYS_TODAY, card: -1, dark: false, named: false, sheet: 0, ptr: null };
 
 export const PICS: Pic[] = (() => {
   const steps: Array<Partial<Pic>> = [
@@ -82,6 +89,8 @@ export const PICS: Pic[] = (() => {
     { card: 6, count: countAt(6), ptr: 6 },
     { card: -1, dark: true, ptr: null },
     { layer: "married", dark: false, named: true, ptr: "park" },
+    { sheet: 1, ptr: "go" },
+    { sheet: 2, ptr: null },
   ];
   const out: Pic[] = [];
   let cur = P0;
@@ -100,6 +109,15 @@ const LOOP_EASE = "cubic-bezier(0.4, 0, 0.2, 1)";
 /** The photo viewer's slow push-in across the hold: 1.00 to this, linear. */
 const DRIFT = 1.04;
 const STANDARD = "cubic-bezier(0.4, 0, 0.2, 1)";
+/** The stacked layout: the page on a phone. */
+const isPhone = () => typeof window !== "undefined" && window.matchMedia("(max-width: 1080px)").matches;
+/** The confetti's colours: the page's indigo and the photos' warm tones (tokens, resolved on the section). */
+const BITS = ["--m-indigo", "--dk-acc", "--lv3-c-e2b677", "--lv3-c-f2b552", "--lv3-c-ec9eb4", "--lv3-c-ff8a7a"];
+/** A fixed scatter, so every pass throws the same burst: [angle from straight up in degrees, speed, spin]. */
+const THROW: ReadonlyArray<readonly [number, number, number]> = [
+  [-62, 0.92, 260], [-48, 1.05, -310], [-35, 0.84, 200], [-22, 1.12, -240], [-12, 0.96, 330], [-4, 1.18, -180], [6, 1.02, 280], [15, 0.88, -350],
+  [26, 1.1, 220], [38, 0.94, -260], [50, 1.06, 300], [64, 0.86, -200], [-56, 0.74, 180], [-28, 0.7, -220], [22, 0.72, 240], [58, 0.7, -280],
+];
 
 /* ── The scene: draws pictures and plays beats on the DOM ───────────── */
 
@@ -143,6 +161,24 @@ function createScene(root: HTMLElement, section: HTMLElement, pointer: Pointer) 
     note: q(".tg-note", section),
     noteLine: q(".tg-note-line", section),
     touch: q(".tg-touch"),
+    coming: q('[data-layer="coming"]'),
+    all: q('[data-layer="all"]'),
+    shade: q("[data-shade]"),
+    sheet: q("[data-sheet]"),
+    sheetIn: q(".tg-sheet-in"),
+    go: q("[data-go]"),
+    goT: q("[data-go-t]"),
+    done: q("[data-done]"),
+    doneRing: q("[data-done-ring]"),
+    doneTick: q("[data-done-tick]"),
+    ripple: q("[data-ripple]"),
+    faces: qa("[data-face]"),
+    facesBox: q("[data-faces]"),
+    guestsT: q("[data-guests]"),
+    guestN: q("[data-count]"),
+    before: qa('[data-say="before"]'),
+    after: qa('[data-say="after"]'),
+    bits: qa("[data-bit]"),
     progs: qa("[data-prog]"),
   };
   let cur: Pic = P0;
@@ -192,9 +228,13 @@ function createScene(root: HTMLElement, section: HTMLElement, pointer: Pointer) 
     const h = fpH();
     return { x: b.x + b.w * (1 - inset) - (h * 4) / 24, y: b.y + b.h * (1 - inset) - (h * 3) / 24 };
   };
+  /** Of the page's two copies of a control (the header's from 1081px, under the names on a phone), the one shown. */
+  const shown = (sel: string) => qa(sel).find((e) => e.offsetParent !== null) ?? q(sel);
   const ptrAt = (k: Exclude<PtrAt, null>): Pt => {
     if (typeof k === "number") return tipOn(el.dots[k], 0.3);
-    if (k === "play") return tipOn(el.play);
+    if (k === "play") return tipOn(shown('[data-btn="play"]'));
+    if (k === "share") return tipOn(shown('[data-btn="share"]'));
+    if (k === "go") return tipOn(el.go, 0.3);
     // Parked: in the open ground left of the married photo, low, out of the way of the words.
     const s = box(el.slot);
     const page = box(el.page);
@@ -225,6 +265,27 @@ function createScene(root: HTMLElement, section: HTMLElement, pointer: Pointer) 
     c.style.transform = open ? "none" : "translateY(12px)";
     const img = c.querySelector<HTMLElement>("[data-photo]");
     if (img) img.style.opacity = "";
+  };
+
+  /** The share sheet in one of its three states, drawn at once (the beats animate between them). */
+  const setSheet = (n: 0 | 1 | 2, quiet: boolean) => {
+    setOp(el.shade, n ? 1 : 0, quiet);
+    setOp(el.sheet, n ? 1 : 0, quiet);
+    el.sheet.style.transform = "";
+    el.sheet.style.visibility = n ? "visible" : "hidden";
+    root.toggleAttribute("data-shared", n === 2);
+    for (const e of el.before) e.style.opacity = n === 2 ? "0" : "1";
+    for (const e of el.after) e.style.opacity = n === 2 ? "1" : "0";
+    el.guestN.textContent = String(GUESTS);
+    el.guestsT.style.opacity = n === 2 ? "0" : "1";
+    el.go.style.cssText = "";
+    el.goT.style.opacity = n === 2 ? "0" : "1";
+    el.doneRing.style.strokeDashoffset = n === 2 ? "0" : "1";
+    el.doneTick.style.strokeDashoffset = n === 2 ? "0" : "1";
+    el.done.style.opacity = n === 2 ? "1" : "0";
+    el.ripple.style.opacity = "0";
+    for (const f of el.faces) f.style.transform = "";
+    for (const b of el.bits) b.style.opacity = "0";
   };
 
   /** Draw a picture. quiet: inside a beat's motion (the beat animates the change itself). */
@@ -261,6 +322,9 @@ function createScene(root: HTMLElement, section: HTMLElement, pointer: Pointer) 
     el.noteLine.style.transform = "";
     el.flyImg.style.transform = "";
     el.touch.style.opacity = "0";
+    setOp(el.coming, p.layer === "count" ? 1 : 0, quiet);
+    setOp(el.all, p.layer === "married" ? 1 : 0, quiet);
+    setSheet(p.sheet, quiet);
     el.fullImg.style.transform = p.dark ? `scale(${DRIFT})` : "";
     if (p.ptr !== null && !isTouch()) pointer.show(ptrAt(p.ptr));
     else pointer.hide();
@@ -291,6 +355,7 @@ function createScene(root: HTMLElement, section: HTMLElement, pointer: Pointer) 
     inPage,
     setCounter,
     mark: (name: string, on: boolean) => root.toggleAttribute(name, on),
+    setSheet,
     takeLoop: () => {
       const v = pendingLoop;
       pendingLoop = false;
@@ -530,6 +595,13 @@ export function GuestTimeline() {
           const down = s.el.ruleInk.offsetHeight > s.el.ruleInk.offsetWidth;
           const full = 6 / 2.12;
           A(s.el.ruleInk, [{ transformOrigin: "0 0", transform: down ? `scaleY(${full})` : `scaleX(${full})` }, { transformOrigin: "0 0", transform: "none" }], { d: LOOP_FADE, e: LOOP_EASE, fill: "backwards" });
+          if (was.sheet) {
+            // The share sheet and its shade go first, quickly, before the pages change over.
+            A(s.el.sheet, [{ opacity: 1, visibility: "visible" }, { opacity: 0, visibility: "visible" }], { d: 240, e: CURVE.in, fill: "backwards" });
+            A(s.el.shade, [{ opacity: 1 }, { opacity: 0 }], { d: 300, e: CURVE.in, fill: "backwards" });
+          }
+          A(s.el.all, [{ opacity: 1 }, { opacity: 0 }], { d: 380, e: LOOP_EASE, fill: "backwards" });
+          A(s.el.coming, [{ opacity: 0 }, { opacity: 1 }], { d: LOOP_FADE - 220, delay: 220, e: LOOP_EASE, fill: "backwards" });
           if (was.named) {
             A(s.el.note, [{ color: s.tok("--tg-note-on", s.el.note) }, { color: s.tok("--tg-note", s.el.note) }], { d: LOOP_FADE, e: LOOP_EASE, fill: "backwards" });
             A(s.el.noteLine, [{ transform: "none" }, { transform: "scaleY(0)" }], { d: 360, e: LOOP_EASE, fill: "backwards" });
@@ -636,6 +708,8 @@ export function GuestTimeline() {
         s.el.count.style.opacity = "0";
         s.el.married.style.opacity = "1";
         s.mark("data-wed", true);
+        s.el.coming.style.opacity = "0";
+        s.el.all.style.opacity = "1";
         s.el.slotImg.style.opacity = "0";
         for (const r of s.el.rise) r.style.opacity = "0";
         const to = s.inPage(s.el.slot);
@@ -666,14 +740,109 @@ export function GuestTimeline() {
         A(s.el.note, [{ color: s.tok("--tg-note", s.el.note) }, { color: s.tok("--tg-note-on", s.el.note) }], { d: 360, delay: R - 560 - 420, fill: "both" });
         A(s.el.noteLine, [{ transform: "scaleY(0)" }, { transform: "none" }], { d: 420, delay: R - 560 - 420, e: STANDARD, fill: "both" });
         // The pointer comes back and parks, out of the way.
-        await k.at(1500);
+        await k.at(1400);
         const park = s.ptrAt("park");
         const from2 = { x: park.x + 90, y: park.y + 70 };
         k.ptr.place(from2);
         k.ptr.show(from2);
         k.ptr.moveTo(park, { ms: 560 });
         s.cur = { ...s.cur, layer: "married", dark: false, named: true, ptr: "park" };
-        await k.at(2200);
+        await k.at(2000);
+      },
+      // 6. Share it with everyone coming: "Share this timeline" is pressed, and the page's share sheet rises over
+      //    the page (a dialog on a laptop, from the bottom on a phone). Hold to read, then the pointer goes to its
+      //    one button. The press is beat 7's first motion, so the answer follows it at once.
+      async (k) => {
+        const { s, A } = k;
+        k.ptr.moveTo(s.ptrAt("share"), { ms: 480 });
+        await press(k, 500);
+        const T = 600;
+        await k.at(T);
+        s.el.sheet.style.visibility = "visible";
+        s.el.sheet.style.opacity = "1";
+        s.el.shade.style.opacity = "1";
+        A(s.el.shade, [{ opacity: 0 }, { opacity: 1 }], { d: 300, e: CURVE.ease, fill: "backwards" });
+        if (isPhone()) A(s.el.sheet, [{ transform: "translateY(100%)" }, { transform: "none" }], { d: 420, e: CURVE.grow, fill: "backwards" });
+        else A(s.el.sheet, [{ opacity: 0, transform: "translateY(18px) scale(0.98)" }, { opacity: 1, transform: "none" }], { d: 380, e: CURVE.ease, fill: "backwards" });
+        // Its contents follow it in, 40ms apart.
+        Array.from(s.el.sheetIn.children).forEach((c, n) => {
+          if (c.matches(".tg-confetti")) return;
+          A(c, [{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { d: 260, delay: 120 + n * 40, e: CURVE.ease, fill: "backwards" });
+        });
+        s.cur = { ...s.cur, sheet: 1, ptr: null };
+        await k.at(2850);
+        k.ptr.moveTo(s.ptrAt("go"), { ms: 460 });
+        s.cur = { ...s.cur, ptr: "go" };
+        await k.at(3360);
+      },
+      // 7. Shared. Every guest has the page: the press; the button becomes a tick (its ring strokes in, then the
+      //    tick draws, 440ms); a soft indigo ring goes out from it; the guests fan out into a row while the count
+      //    rolls up to 91; and sixteen pieces of confetti, in the page's indigo and the photos' warm tones, go up
+      //    and fall inside the sheet. Then it holds: the film ends here.
+      async (k) => {
+        const { s, A, ctx } = k;
+        await press(k, 60);
+        const T = 140;
+        // The button: its words go, it closes to a circle, and the tick's ring strokes in, then the tick.
+        const go = s.el.go;
+        const w = go.getBoundingClientRect().width;
+        const h = go.getBoundingClientRect().height;
+        A(s.el.goT, [{ opacity: 1 }, { opacity: 0 }], { d: 100, delay: T, e: CURVE.in, fill: "forwards" });
+        A(go, [{ width: `${w}px`, backgroundColor: s.tok("--tg-ink") }, { width: `${h}px`, backgroundColor: s.tok("--tg-done-bg") }], { d: 260, delay: T + 40, e: CURVE.grow, fill: "forwards" });
+        A(s.el.done, [{ opacity: 0 }, { opacity: 1 }], { d: 80, delay: T + 140, fill: "both" });
+        A(s.el.doneRing, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { d: 240, delay: T + 140, e: STANDARD, fill: "both" });
+        A(s.el.doneTick, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { d: 200, delay: T + 380, e: CURVE.reach, fill: "both" });
+        // A soft indigo ring goes out from it.
+        A(s.el.ripple, [{ opacity: 0.5, transform: "scale(1)" }, { opacity: 0, transform: "scale(2.6)" }], { d: 760, delay: T + 420, e: CURVE.ease, fill: "none" });
+        // The words change over: shared, with the count rolling up to 91.
+        const R = T + 420;
+        for (const e of s.el.before) A(e, [{ opacity: 1 }, { opacity: 0 }], { d: 140, delay: R, e: CURVE.in, fill: "forwards" });
+        for (const e of s.el.after) A(e, [{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { d: 260, delay: R + 100, e: CURVE.ease, fill: "both" });
+        A(s.el.guestsT, [{ opacity: 1 }, { opacity: 0 }], { d: 160, delay: R, e: CURVE.in, fill: "forwards" });
+        ctx.at(R + 100, () => {
+          s.el.guestN.textContent = "0";
+          ctx.clock(700, (p) => {
+            const e = 1 - Math.pow(1 - p, 3);
+            s.el.guestN.textContent = String(Math.round(GUESTS * e));
+          });
+        });
+        // The guests fan out from their stack into a row (FLIP), 30ms apart, with a small overshoot.
+        ctx.at(R, () => {
+          const before = s.el.faces.map((f) => f.getBoundingClientRect().left);
+          s.mark("data-shared", true);
+          s.el.faces.forEach((f, n) => {
+            const dx = before[n] - f.getBoundingClientRect().left;
+            A(f, [{ transform: `translateX(${dx.toFixed(1)}px)` }, { transform: "none" }], { d: 520, delay: n * 30, e: CURVE.spring, fill: "backwards" });
+          });
+        });
+        // The confetti: up from the button, then down, inside the sheet, about 900ms.
+        ctx.at(R - 40, () => {
+          const box = s.el.sheetIn.getBoundingClientRect();
+          const g = go.getBoundingClientRect();
+          const ox = g.left + g.width / 2 - box.left;
+          const oy = g.top + g.height / 2 - box.top;
+          const reach = Math.min(box.height * 0.62, 300);
+          s.el.bits.forEach((b, n) => {
+            const [ang, spd, spin] = THROW[n];
+            const a = (ang * Math.PI) / 180;
+            const v = reach * spd;
+            const vx = Math.sin(a) * v * 1.15;
+            const vy = -Math.cos(a) * v * 2.1;
+            const grav = v * 3.4;
+            b.style.background = s.tok(BITS[n % BITS.length], s.el.sheetIn);
+            const frames: Keyframe[] = [];
+            for (let f = 0; f <= 12; f++) {
+              const t = (f / 12) * 0.9;
+              const x = ox + vx * t;
+              const y = oy + vy * t + 0.5 * grav * t * t;
+              frames.push({ transform: `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${(spin * t).toFixed(0)}deg)`, opacity: f < 8 ? 1 : 1 - (f - 8) / 4 });
+            }
+            A(b, frames, { d: 900, delay: n * 8, e: "linear", fill: "none" });
+          });
+        });
+        s.cur = { ...s.cur, sheet: 2, ptr: null };
+        await k.at(R + 1100);
+        k.ptr.hide();
       },
     ];
 
@@ -686,18 +855,20 @@ export function GuestTimeline() {
     beats,
     chapters: CHAPTERS,
     prime: () => sceneRef.current?.prime(),
-    rest: () => sceneRef.current?.apply(P0),
-    restCaption: SCRIPT[0].caption,
     onYield: () => pointer.yield(),
   });
   const st = film.snapshot.state;
 
-  // A film that plays again closes the visitor's card.
+  // A film that plays again closes the visitor's card, and brings the share sheet back if they closed it.
   const [lastSt, setLastSt] = useState(st);
+  const [sheetClosed, setSheetClosed] = useState(false);
   if (lastSt !== st) {
     setLastSt(st);
     if (st === "playing" && pick !== null) setPick(null);
+    if (st === "playing" && sheetClosed) setSheetClosed(false);
   }
+  // Once the film has ended (or rests on the shared sheet), the sheet's close button is the visitor's.
+  const sheetLive = st === "ended" || (st === "waiting" && !film.snapshot.autoplay);
 
   const onPick = (i: number) => {
       if (pick === i) {
@@ -772,7 +943,7 @@ export function GuestTimeline() {
             </p>
             <FilmStage film={film} head={head} interactive className="tg-fs" frameClassName="tg-frame">
               <div className="tg" ref={rootRef} style={{ "--tg-x": 0 } as CSSProperties}>
-                <TimelinePage pick={pick} pickInstant={pickInstant} onPick={onPick} />
+                <TimelinePage pick={pick} pickInstant={pickInstant} onPick={onPick} sheetLive={sheetLive} sheetClosed={sheetClosed} onCloseSheet={() => setSheetClosed(true)} />
                 <FilmPointer ref={ptrRef} />
                 <span className="tg-touch" aria-hidden="true" />
                 <span className="tg-mprog" aria-hidden="true">
