@@ -72,15 +72,15 @@
 }
 .ss #waitlist .wl-change:focus-visible { outline: 2px solid var(--wl-acc); outline-offset: 2px; border-radius: 4px; }
 /* The field from the venue map, on ink. */
-.ss #waitlist .fs {
-  --fs-fg: var(--wl-fg);
-  --fs-fg2: var(--wl-fg2);
-  --fs-fg3: var(--wl-fg3);
-  --fs-line: var(--wl-rule);
-  --fs-line2: var(--wl-rule2);
-  --fs-bg: var(--wl-fill);
-  --fs-pop: color-mix(in srgb, var(--m-on-ink) 9%, var(--m-ink));
-  --fs-acc: var(--wl-acc);
+.ss #waitlist .fy {
+  --fy-fg: var(--wl-fg);
+  --fy-fg2: var(--wl-fg2);
+  --fy-fg3: var(--wl-fg3);
+  --fy-line: var(--wl-rule);
+  --fy-line2: var(--wl-rule2);
+  --fy-bg: var(--wl-fill);
+  --fy-pop: color-mix(in srgb, var(--m-on-ink) 9%, var(--m-ink));
+  --fy-acc: var(--wl-acc);
   --fs-shadow: 0 24px 48px -16px color-mix(in srgb, var(--m-ink) 80%, transparent);
 }
 

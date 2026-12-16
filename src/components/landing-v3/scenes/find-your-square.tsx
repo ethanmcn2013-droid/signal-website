@@ -109,26 +109,26 @@ export function FindSquare({ id, label, hint, placeholder = "Start typing, for e
   const showList = open && !!text.trim();
   const hintId = hint ? `${id}-hint` : undefined;
   return (
-    <div className={`fs${compact ? " is-compact" : ""}${up ? " is-up" : ""} ${className}`}>
-      <label className="fs-l" htmlFor={id}>
+    <div className={`fy${compact ? " is-compact" : ""}${up ? " is-up" : ""} ${className}`}>
+      <label className="fy-l" htmlFor={id}>
         {label}
       </label>
       {hint ? (
-        <p className="fs-hint" id={hintId}>
+        <p className="fy-hint" id={hintId}>
           {hint}
         </p>
       ) : null}
-      <div className="fs-box">
-        <svg className="fs-ic" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+      <div className="fy-box">
+        <svg className="fy-ic" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
           <rect x="2" y="2" width="5" height="5" rx="1.2" />
           <rect x="9" y="2" width="5" height="5" rx="1.2" />
           <rect x="2" y="9" width="5" height="5" rx="1.2" />
-          <rect className="fs-ic-on" x="9" y="9" width="5" height="5" rx="1.2" />
+          <rect className="fy-ic-on" x="9" y="9" width="5" height="5" rx="1.2" />
         </svg>
         <input
           ref={input}
           id={id}
-          className="fs-in"
+          className="fy-in"
           type="text"
           role="combobox"
           autoComplete="off"
@@ -146,25 +146,25 @@ export function FindSquare({ id, label, hint, placeholder = "Start typing, for e
           onFocus={() => text.trim() && text !== value && setOpen(true)}
           onBlur={() => setOpen(false)}
         />
-        <ul className="fs-list" id={listId} role="listbox" aria-label={label} hidden={!showList}>
+        <ul className="fy-list" id={listId} role="listbox" aria-label={label} hidden={!showList}>
           {options.map((m, i) => (
             <li
               key={m.area.name}
               id={`${listId}-${i}`}
               role="option"
               aria-selected={i === active}
-              className={`fs-opt${i === active ? " is-active" : ""}`}
+              className={`fy-opt${i === active ? " is-active" : ""}`}
               // keep focus in the field: the choice happens on press, before the field's blur closes the list
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => choose(m)}
               onPointerEnter={() => setActive(i)}
             >
-              <span className="fs-name">{m.area.name}</span>
-              <span className="fs-tip">{m.hint}</span>
+              <span className="fy-name">{m.area.name}</span>
+              <span className="fy-tip">{m.hint}</span>
             </li>
           ))}
           {showList && options.length === 0 ? (
-            <li className="fs-none" role="presentation">
+            <li className="fy-none" role="presentation">
               No county or postcode area by that name. Try a county, or the first letters of a postcode.
             </li>
           ) : null}
