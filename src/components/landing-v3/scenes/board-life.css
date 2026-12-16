@@ -123,8 +123,10 @@
     /* the board's own height, fitted to its tallest column plus 24px (sample-board.tsx sets it) */
     --bv-budget: calc(100svh - var(--hdr-h, 72px) - 24px - var(--bf-line-h, 58px) - var(--bf-bar-h, 76px));
     --bl-k: clamp(1, min(tan(atan2(100cqw, 1152px)), tan(atan2(100svh - 168px, 640px))), 1.36);
-    /* Never wider than its column (round 3, PR 2: at 1248 to 1300px the old 0.86 floor ran 54px past the right edge). */
-    --bv-k: clamp(0.8, min(tan(atan2(100cqw, 1440px)), tan(atan2(var(--bv-budget), var(--bv-h, 780px)))), 1.3);
+    /* Round 3, PR 2: never wider than its column (the old 0.86 floor ran 54px past it at 1248 to 1300px). */
+    /* Led by the column's width; the screen's height narrows it to 0.9 at most (a small scroll beats small type,
+       as the film stages do), and never past the column. */
+    --bv-k: clamp(0.8, min(tan(atan2(100cqw, 1440px)), max(0.9, tan(atan2(var(--bv-budget), var(--bv-h, 780px))))), 1.3);
     max-width: none;
     width: calc(1440px * var(--bv-k));
   }
@@ -342,7 +344,7 @@
   font-size: 13px;
   font-weight: 600;
 }
-.ss .bv-new-m { display: inline-flex; align-items: center; gap: 6px; padding: 0 10px 0 9px; }
+.ss .bv-new-m { display: inline-flex; align-items: center; gap: 6px; padding: 0 10px 0 9px; white-space: nowrap; }
 .ss .bv-new-c { display: grid; place-items: center; width: 22px; border-left: 1px solid rgba(255, 255, 255, 0.28); }
 .ss .bv-me {
   display: grid;
@@ -925,6 +927,8 @@
 @media (min-width: 1248px) and (max-width: 1599px) {
   .ss .bv-due, .ss .bv-label, .ss .bv-count { font-size: 12.65px; }
   .ss .bv-title { font-size: 14px; }
+  /* Round 3, PR 2: nothing drawn under 10.5px (scripts/landing/legible-check.mjs), down to 0.82 at 1280px. */
+  .ss :is(.bv-due, .bv-label, .bv-count, .bv-sec, .bv-meter, .bv-lane-c, .bv-lane-note, .bv-note, .bv-all, .bv-tip) { font-size: 13px; }
 }
 
 /* Where a card came from: the mark of its message beside the label, and the message itself on hover or focus. */
@@ -1005,6 +1009,10 @@
 
 @media (max-width: 1247px) {
   .ss .bv-lane { flex: 0 0 240px; scroll-snap-align: start; }
+  /* An unscaled window: the trail starts at Tasks, as on a phone, and the actions never squeeze (round 3, PR 2). */
+  .ss .bv-crumbs > .bv-crumb:first-child,
+  .ss .bv-crumbs > .bv-crumb:first-child + .bv-slash { display: none; }
+  .ss .bv-acts, .ss .bv-new { flex: none; }
   .ss .bv-lanes { scroll-snap-type: x proximity; scroll-padding-inline: 20px; }
 }
 @media (max-width: 1080px) {
@@ -1034,6 +1042,8 @@
   /* Done shows its latest six on a phone, so no row is cut at the column's foot. */
   .ss [data-lane="done"] .bv-w:nth-child(n + 7) { display: none; }
   .ss .bv-top { gap: 8px; height: 44px; padding: 0 10px 0 16px; }
+  /* Round 3, PR 2: a phone's smallest words at 12px (scripts/landing/legible-check.mjs). */
+  .ss .bv-due, .ss .bv-label, .ss .bv-count { font-size: 12px; }
   .ss .bv-crumbs > .bv-crumb:first-child,
   .ss .bv-crumbs > .bv-crumb:first-child + .bv-slash,
   .ss .bv-meter-t,

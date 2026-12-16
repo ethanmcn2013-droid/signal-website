@@ -567,7 +567,8 @@
   .ss #timeline .tg-count { grid-template-columns: minmax(0, 1fr); align-items: start; align-content: center; column-gap: 0; padding: calc(var(--pu) * 6) 0 calc(var(--pu) * 10); }
   .ss #timeline .tg-names { margin-top: calc(var(--pu) * 4); font-size: calc(var(--pu) * 30); }
   .ss #timeline .tg-btn { height: max(28px, calc(var(--pu) * 30)); }
-  .ss #timeline .tg-counter { gap: calc(var(--pu) * 2); margin-top: calc(var(--pu) * 10); }
+  /* Room under the figure for Today's y (round 3, PR 2: it ran into the line under it). */
+  .ss #timeline .tg-counter { gap: calc(var(--pu) * 10); margin-top: calc(var(--pu) * 10); }
   .ss #timeline .tg-counter { flex-direction: column; align-items: flex-start; }
   .ss #timeline .tg-fig { font-size: calc(var(--pu) * 100); margin: -0.1em 0 -0.12em -0.04em; letter-spacing: -0.06em; }
   .ss #timeline .tg-fig-l { flex-direction: row; gap: 0.3em; padding-bottom: 0; font-size: max(13px, calc(var(--pu) * 15)); }

@@ -42,9 +42,11 @@
 .ss #tools .wt-intro .sub { max-width: 46ch; margin-top: 14px; }
 .ss #tools .wt-film { position: relative; margin-top: 40px; }
 
-/* The stage's width is the film kit's rule (film/stage.css); the head above is as wide as the column. */
+/* The stage's width is the film kit's rule (film/stage.css); the head above lines up with it (--wt-stage-w,
+   measured in wedding-tools.tsx; the CSS estimate of the same rule until then). */
 @media (min-width: 1081px) {
   .ss #tools > .wrap { max-width: 1440px; padding: 0 72px; }
+  .ss #tools .wt-intro { max-width: var(--wt-stage-w, min(100%, max(960px, calc((100svh - var(--hdr-h, 72px) - 24px - 100px) * 1.6)))); margin-inline: auto; }
   /* The head in one band: the heading on the left, the sub beside it, so the stage and its bar fit one
      screen under the header at 1440 x 900 as at 1920 x 1080. */
   .ss #tools .wt-intro .h2 { white-space: nowrap; }

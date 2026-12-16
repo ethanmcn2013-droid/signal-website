@@ -74,6 +74,9 @@ const PROBE = ([id, phone]) => {
     for (const f of root.querySelectorAll("[data-film-focus]")) {
       if (lc.opacity(f) < 0.5) continue;
       const r = f.getBoundingClientRect();
+      // Gone from the stage (a sheet sliding away under its edge): no longer what the film shows.
+      const st = f.closest(".fs-frame, .win.bv");
+      if (st && lc.clippedAway({ x: r.left, y: r.top, w: r.width, h: r.height }, f, st)) continue;
       const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
       if (cx < 0 || cx > vw || cy < 0 || cy > vh) out.push(`the film's focus is off screen: ${f.tagName.toLowerCase()}.${(f.className || "").toString().split(" ")[0]} at ${Math.round(cx)},${Math.round(cy)}`);
     }

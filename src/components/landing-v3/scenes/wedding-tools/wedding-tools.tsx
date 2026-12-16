@@ -486,7 +486,10 @@ function createScene(root: HTMLElement, film: HTMLElement, pointer: Pointer) {
   function relayout() {
     // A phone has no narrow desktop stage: no measuring at load there.
     const fr = phone() ? null : film.querySelector<HTMLElement>(".fs-frame");
-    film.dataset.narrow = fr && fr.getBoundingClientRect().width < NARROW ? "1" : "0";
+    const fw = fr ? fr.getBoundingClientRect().width : 0;
+    film.dataset.narrow = fr && fw < NARROW ? "1" : "0";
+    // The head above lines up with the stage (wedding-tools.css .wt-intro).
+    if (fr) film.closest("section")?.style.setProperty("--wt-stage-w", `${Math.round(fw)}px`);
     if (!drawn) return;
     placeTabs(cur.view);
     placeChip(cur);
