@@ -4,14 +4,14 @@
  * email", with the first-impression review's fixes (review-first-impression.md, section 2).
  *
  * On the phone's screen canvas (393 x 852 points), styles in gift-handover.css (.gi-mail). A mail app's
- * header (the venue's seal, its name, the time, the subject), then warm paper to the screen's edges: one
- * envelope addressed to Mara & Finn, the salutation, three lines, an indigo pill. The Orchard is named once
+ * header (The Orchard's own mark, its name, the time, the subject) on the same warm paper as the letter: one
+ * sealed envelope, the greeting "Mara & Finn,", three lines, an indigo pill. The Orchard is named once
  * in the header and once in the letter. The envelope's place (data-slot="mail") is where the opening starts.
  */
 import { COUPLE, LOCK_TIME, SUBJECT, VENUE } from "./gift-data";
 import { Names } from "./gift-welcome";
 
-/** The "&" seal: the card's indigo seal, flat, as an avatar and on the envelope. */
+/** The "&" seal: the card's indigo wax seal, flat. It belongs to the envelope alone. */
 export function Seal({ className }: { className?: string }) {
   return (
     <span className={`gi-seal${className ? ` ${className}` : ""}`}>
@@ -20,17 +20,26 @@ export function Seal({ className }: { className?: string }) {
   );
 }
 
-/** A still envelope, drawn: warm paper, its flap, the seal at the point, their names. `small` has no words. */
-export function MailEnvelope({ small }: { small?: boolean }) {
+/**
+ * The Orchard's own mark: an "O" in the card's display face inside a circle, warm ink on cream with a hairline.
+ * Invented for the sample venue; no real venue's logo. `tile` is the notification's app icon (a rounded square).
+ */
+export function OrchardMark({ className, tile }: { className?: string; tile?: boolean }) {
   return (
-    <span className={`gi-menv${small ? " is-sm" : ""}`}>
-      <i className="gi-menv-flap" />
-      {small ? <i className="gi-menv-dot" /> : <Seal className="gi-menv-seal" />}
-      {small ? null : (
-        <span className="gi-menv-n">
-          <Names />
-        </span>
-      )}
+    <span className={`gi-om${tile ? " is-tile" : ""}${className ? ` ${className}` : ""}`}>
+      <span>O</span>
+    </span>
+  );
+}
+
+/** A still envelope, drawn: warm paper tilted a little, its flap, the seal pressed into the flap's point. */
+export function MailEnvelope() {
+  return (
+    <span className="gi-menv">
+      <span className="gi-menv-in">
+        <i className="gi-menv-flap" />
+        <Seal className="gi-menv-seal" />
+      </span>
     </span>
   );
 }
@@ -45,7 +54,7 @@ export function GiftEmail() {
           </svg>
         </div>
         <div className="gi-mail-from">
-          <Seal className="gi-mail-av" />
+          <OrchardMark className="gi-mail-av" />
           <b>{VENUE}</b>
           <span>{LOCK_TIME}</span>
         </div>

@@ -13,10 +13,9 @@
  */
 import type { CSSProperties, ReactNode } from "react";
 import { GiftCard } from "./gift-card";
-import { GiftEmail, MailEnvelope } from "./gift-email";
-import { EnvelopeGlyph } from "./gift-desk";
+import { GiftEmail, MailEnvelope, OrchardMark } from "./gift-email";
 import { GiftWelcome } from "./gift-welcome";
-import { LOCK_DATE, LOCK_TIME, PREVIEW, SUBJECT, VENUE } from "./gift-data";
+import { LOCK_DATE, LOCK_TIME, NOTE_BODY, NOTE_TITLE, VENUE } from "./gift-data";
 
 /** The device's own canvas, in points. It carries the kit's .fc-in so canvasK (and the legibility check)
  *  measure text on the screen at the size it is drawn. */
@@ -42,24 +41,22 @@ function Status() {
   );
 }
 
-/** The banner: a Mail notification from The Orchard, at the screen's own scale, at most 128pt tall. */
+/** The banner: a notification from The Orchard, under its own mark, at the screen's own scale, at most 128pt tall. */
 export function GiftNotification() {
   return (
     <div className="gi-notif" data-notif="">
       <div className="gi-nt-row">
-        <span className="gi-nt-ic">
-          <EnvelopeGlyph />
-        </span>
+        <OrchardMark tile className="gi-nt-ic" />
         <span className="gi-nt-app">{VENUE}</span>
         <span className="gi-nt-now">now</span>
       </div>
       <div className="gi-nt-body">
         <span className="gi-nt-x">
-          <span className="gi-nt-t">{SUBJECT}</span>
-          <span className="gi-nt-b">{PREVIEW}</span>
+          <span className="gi-nt-t">{NOTE_TITLE}</span>
+          <span className="gi-nt-b">{NOTE_BODY}</span>
         </span>
         <span className="gi-nt-thumb">
-          <MailEnvelope small />
+          <MailEnvelope />
         </span>
       </div>
     </div>

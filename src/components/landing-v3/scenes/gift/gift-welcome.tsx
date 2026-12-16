@@ -9,11 +9,12 @@
  * "See their card" button sits over it on the phone's own layer (gift-phone.tsx).
  */
 import { COUNTDOWN, COUPLE, VENUE, WEDDING_LONG } from "./gift-data";
+import { OrchardMark } from "./gift-email";
 
-/** The ring: 180 across, a 3pt track, r = 88.5. */
-export const RING_R = 88.5;
-/** The sliver of progress drawn from 12 o'clock, in hundredths of the ring: day one of 553. */
-export const RING_ARC = 2;
+/** The ring: 210 across, a 1pt track. */
+export const RING_R = 100;
+/** Where the day sits: just short of closing the loop (radians before 12 o'clock), clear of today's dot. */
+export const DAY_AT = 0.11;
 
 function BudgetIcon() {
   return (
@@ -31,14 +32,6 @@ function TimelineIcon() {
       <path d="M6 8.75v6.5" />
       <circle cx="6" cy="17.5" r="2.25" />
       <path d="M11 6.5h9M11 17.5h6" />
-    </svg>
-  );
-}
-
-function Chevron() {
-  return (
-    <svg className="gi-step-go" viewBox="0 0 8 14" aria-hidden="true" focusable="false">
-      <path d="M1.5 1.5 6.5 7l-5 5.5" />
     </svg>
   );
 }
@@ -69,9 +62,7 @@ export function GiftWelcome() {
     <div className="gi-wel" data-layer="welcome">
       <div className="gi-wel-in" aria-hidden="true">
         <span className="gi-wel-seal" data-part="">
-          <span className="gi-seal">
-            <span>&amp;</span>
-          </span>
+          <OrchardMark />
         </span>
         <p className="gi-wel-gift" data-part="">
           A gift from {VENUE}
@@ -83,10 +74,11 @@ export function GiftWelcome() {
           {WEDDING_LONG}
         </p>
         <div className="gi-ring" data-part="">
-          <svg className="gi-ring-svg" viewBox="0 0 180 180" aria-hidden="true" focusable="false">
-            <circle className="gi-ring-track" cx="90" cy="90" r={RING_R} />
-            <circle className="gi-ring-arc" cx="90" cy="90" r={RING_R} pathLength={100} data-ring="" />
-            <circle className="gi-ring-dot" cx={90 + RING_R * Math.cos((RING_ARC / 100) * 2 * Math.PI)} cy={90 + RING_R * Math.sin((RING_ARC / 100) * 2 * Math.PI)} r="3" data-ring-dot="" />
+          <svg className="gi-ring-svg" viewBox="0 0 210 210" aria-hidden="true" focusable="false">
+            <circle className="gi-ring-track" cx="105" cy="105" r={RING_R} pathLength={1} data-ring="" />
+            {/* The day: a small hollow dot where the loop closes. Today: a solid dot at the top, where it starts. */}
+            <circle className="gi-ring-day" cx={105 + RING_R * Math.sin(-DAY_AT)} cy={105 - RING_R * Math.cos(-DAY_AT)} r="2" data-ring-day="" />
+            <circle className="gi-ring-dot" cx="105" cy={105 - RING_R} r="4" data-ring-dot="" />
           </svg>
           <span className="gi-ring-x">
             <b data-count="" data-n={COUNTDOWN}>
@@ -107,7 +99,6 @@ export function GiftWelcome() {
               <b>Set your budget</b>
               <span>Start with one number.</span>
             </span>
-            <Chevron />
           </div>
           <i className="gi-step-rule" />
           <div className="gi-step" data-step="timeline">
@@ -118,16 +109,14 @@ export function GiftWelcome() {
               <b>Start your timeline</b>
               <span>Add your first moment.</span>
             </span>
-            <Chevron />
           </div>
         </div>
         <p className="gi-wel-priv" data-part="">
-          <LockGlyph className="gi-lock-g" />
           <span>
-            {VENUE} sees that you started,
-            <br />
-            never what you plan.
+            <LockGlyph className="gi-lock-g" />
+            Private to you two.
           </span>
+          <span>{VENUE} only sees that you started.</span>
         </p>
       </div>
     </div>
