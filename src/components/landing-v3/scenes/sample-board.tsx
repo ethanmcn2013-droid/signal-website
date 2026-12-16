@@ -985,7 +985,8 @@ export function SampleBoard() {
                   </span>
                   <span className="bv-lane-note">{lane.note}</span>
                 </header>
-                <div className="bv-body">
+                {/* A column scrolls when its cards outgrow it (a phone's shorter board): it takes focus so the keyboard can scroll it too. */}
+                <div className="bv-body" tabIndex={0}>
                   {items(lane.key).map((it) => renderItem(lane.key, it))}
                   {lane.key === "done" ? (
                     <span className="bv-all" aria-hidden="true">
