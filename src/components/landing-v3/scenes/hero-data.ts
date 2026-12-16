@@ -66,7 +66,8 @@ export const fromOthers = (m: Message) => !m.out;
  * apart and untyped, as the deck's stacked slide has them, so each can be read.
  */
 export const ARRIVE = {
-  land: [760, 1120, 1600, 1860, 2040, 2180, 2300, 2400, 2490, 2570, 2640, 3000],
+  /* Round 3, PR 5: 400ms sooner than before, so a computer's stage is never empty for over a second at the start. */
+  land: [360, 720, 1200, 1460, 1640, 1780, 1900, 2000, 2090, 2170, 2240, 2600],
   typed: 3,
   typeLead: 400,
   dot: 80,
@@ -78,7 +79,7 @@ export const ARRIVE = {
 export const HINGE = { desk: 700, phone: 900 } as const;
 
 /**
- * The fold, in ms from its start (3700ms into the film on a computer). The five extra messages give way (280ms)
+ * The fold, in ms from its start (3300ms into the film on a computer). The five extra messages give way (280ms)
  * while the seven straighten into one list (480ms, the page's in-out curve, each a little after the one above), its
  * top kept 16px under the page's header, on one white sheet. The list then holds on its own, straight and readable,
  * with nothing of the board under it. The board comes up from 1000ms, to 35% with a 32px lift over 420ms; its cards
