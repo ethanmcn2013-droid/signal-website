@@ -796,8 +796,11 @@ function createScene(root: HTMLElement, film: HTMLElement, pointer: Pointer) {
       }
       own.querySelectorAll(".wt-seat").forEach((st) => A(st, [{ opacity: 0 }, { opacity: 1 }], { d: 240, delay: 120, e: CURVE.ease }));
     }
-    A(el.openDisc, [{ transform: "none" }, { transform: `translate(${(to.x - from.x).toFixed(2)}px, ${(to.y - from.y).toFixed(2)}px) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})` }], { d: 420, e: CURVE.grow });
-    [el.openName, el.openCount].forEach((e) => A(e, [{ opacity: 1 }, { opacity: 0 }], { d: 120, e: CURVE.in }));
+    const landing = A(el.openDisc, [{ transform: "none" }, { transform: `translate(${(to.x - from.x).toFixed(2)}px, ${(to.y - from.y).toFixed(2)}px) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})` }], { d: 420, e: CURVE.grow });
+    // The name rides down with the disc (scaled, it lands at about the room's own size); the count goes at once.
+    A(el.openCount, [{ opacity: 1 }, { opacity: 0 }], { d: 120, e: CURVE.in });
+    // The swap happens in the frame the disc lands, not on a timer that can trail it.
+    landing?.finished.then(() => { if (openKey === key) done(); }, () => {});
     chips().forEach((c) => A(c, [{ opacity: 1 }, { opacity: 0 }], { d: 160, e: CURVE.in }));
     A(el.openLine, [{ opacity: getComputedStyle(el.openLine).opacity }, { opacity: 0 }], { d: 160, e: CURVE.in });
     A(el.seatWork, [{ opacity: ROOM_DIM, transform: "scale(0.98)" }, { opacity: 1, transform: "scale(1)" }], { d: 360, delay: 60, e: CURVE.ease });
