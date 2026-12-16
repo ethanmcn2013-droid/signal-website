@@ -378,6 +378,19 @@ describe("the film player", () => {
     t.c.advance(holdOf({ hold: 3000 }) * 4 - FILM.lead.press * 4 - 500 * 4);
     assert.equal(t.film.snapshot().beat, "two", "the hold, four times longer");
   });
+
+  it("carries a beat's caption link in the snapshot, and the last beat's with the rest picture", () => {
+    const t = setup({ manual: true });
+    const last = t.def.beats[2];
+    t.film.define({ ...t.def, beats: [...t.def.beats.slice(0, 2), { ...last, link: { text: "Read on.", href: "#next" } }] });
+    t.film.play();
+    assert.equal(t.film.snapshot().link, null, "the first beat has none");
+    t.film.seek("three");
+    assert.deepEqual(t.film.snapshot().link, { text: "Read on.", href: "#next" });
+    t.c.advance(10_000);
+    assert.equal(t.film.snapshot().state, "ended");
+    assert.deepEqual(t.film.snapshot().link, { text: "Read on.", href: "#next" });
+  });
 });
 
 /* ---------- ?slow in the CSS ---------- */

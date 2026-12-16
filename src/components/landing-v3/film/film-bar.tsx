@@ -19,6 +19,8 @@
  *   first beat. Its 3px track fills with real time in the beat (film.progress()), and eases to its new
  *   place over 280ms on --m-reach after a seek.
  * - A visually hidden ordered list gives every caption, in order, as the stage's text alternative.
+ * - A beat may carry a link after its caption (Beat.link): drawn as a real link in the caption row, so the
+ *   closing line can lead on to the next section.
  */
 import { useEffect, useRef, useState } from "react";
 import type { Chapter, FilmSnapshot } from "./film";
@@ -64,28 +66,44 @@ export function FilmBar({ film: f, className }: { film: Pick<UseFilm, "film" | "
   const railRef = useRef<HTMLDivElement>(null);
   const [first] = useState(s.caption);
 
-  // The caption hand-over: out, a gap, in. Never two captions at once.
+  // The caption hand-over: out, a gap, in. Never two captions at once. A caption with a link (Beat.link)
+  // gets a real link after it, and while it shows, the caption is read where it is (not aria-hidden).
+  const link = s.link;
+  const key = link ? `${s.caption}\u0000${link.text}\u0000${link.href}` : s.caption;
   useEffect(() => {
     const cap = capRef.current;
     const box = cap?.parentElement;
     if (!cap || !box) return;
-    if (cap.textContent === s.caption) return;
-    const k = film.slow;
-    if (!cap.textContent) {
+    const was = cap.dataset.key ?? cap.textContent ?? "";
+    if (was === key) return;
+    const write = () => {
+      cap.dataset.key = key;
       cap.textContent = s.caption;
+      if (link) {
+        const a = document.createElement("a");
+        a.className = "fb-cap-a";
+        a.href = link.href;
+        a.textContent = link.text;
+        cap.append(" ", a);
+        box.removeAttribute("aria-hidden");
+      } else box.setAttribute("aria-hidden", "true");
+    };
+    const k = film.slow;
+    if (!cap.textContent || (!cap.dataset.key && cap.textContent === s.caption)) {
+      write();
       return;
     }
     box.classList.remove("is-in");
     box.classList.add("is-out");
     const t = window.setTimeout(() => {
-      cap.textContent = s.caption;
+      write();
       box.classList.remove("is-out");
       box.classList.add("is-in");
       void box.offsetWidth; // the rise starts from 4px below
       box.classList.remove("is-in");
     }, (CAPTION.out + CAPTION.gap) * k);
     return () => window.clearTimeout(t);
-  }, [s.caption, film]);
+  }, [key, s.caption, link, film]);
 
   // The rail fills from real time in the beat, every frame while the film plays.
   useEffect(() => {
@@ -157,7 +175,7 @@ export function FilmBar({ film: f, className }: { film: Pick<UseFilm, "film" | "
       ) : null}
       <ol className="fb-sr">
         {def.beats.map((b) => (
-          <li key={b.id}>{b.caption}</li>
+          <li key={b.id}>{b.link ? `${b.caption} ${b.link.text}` : b.caption}</li>
         ))}
       </ol>
     </div>

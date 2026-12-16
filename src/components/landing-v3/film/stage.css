@@ -136,6 +136,20 @@
 }
 .ss .fb-cap.is-out .fb-cap-t { opacity: 0; transition: opacity var(--m-caption-out) var(--m-ease-in); }
 .ss .fb-cap.is-in .fb-cap-t { opacity: 0; transform: translateY(4px); transition: none; }
+/* A link after the caption (Beat.link): the same line, in weight, underlined on hover. */
+.ss .fb-cap-a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 30%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color var(--m-hover) var(--m-ease);
+}
+@media (hover: hover) {
+  .ss .fb-cap-a:hover { text-decoration-color: currentColor; }
+}
+.ss .fb-cap-a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 3px; }
 @media (min-width: 1081px) {
   .ss .fb-cap { font-size: 22px; line-height: 30px; }
 }
