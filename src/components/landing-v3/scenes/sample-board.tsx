@@ -6,16 +6,20 @@
  * Hand-placed, not from the canvas port. Keep this file, board-data.ts, board-life.ts and board-life.css, and its
  * element in .win-wrap after <HeroMessages />, when re-porting.
  *
- * The hero's messages fly onto its cards (hero-messages.tsx finds them by data-card and .bv-title), then it plays
- * its working moment once (board-life.ts). It is a working sample: a press on any card, or its circle, ticks it
- * done; it goes to the top of Done and the numbers move; Undo puts it back. Nothing is saved or sent.
+ * The hero's messages fly onto its cards (hero-messages.tsx finds them by data-card and .bv-title), and each card a
+ * message landed on keeps a small mark of where it came from. Then someone works three cards across it to Done
+ * (board-life.ts), as beats of the board's film (board-film.tsx): the film kit plays, pauses, yields and resumes
+ * them, and the board answers through the handle below. It is a working sample: a press on any card, or its circle,
+ * ticks it done; it goes to the top of Done and the numbers move; Undo puts it back. Nothing is saved or sent.
  */
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
+import type { BeatCtx } from "../film/film";
 import { FilmPointer, createPointer } from "../film/pointer";
+import { CARRY } from "../film/pointer-path";
 import { readMotion } from "../motion/scene";
 import { CARDS, CARRIES, DONE_SHOWN, FINAL, LANES, START, move, openIds, pulse, titleOf, type Card, type LaneKey, type Lanes } from "./board-data";
-import { EASE_APP, EASE_IO, EASE_OUT, LIFE, beats, boxIn, ghostOf, settled } from "./board-life";
+import { EASE_APP, EASE_OUT, LIFE, PHONE_LIFE, boxIn, ghostOf, settled } from "./board-life";
 import "./board-life.css";
 
 type Shape = "empty" | "half" | "three" | "waiting" | "done";
@@ -24,6 +28,8 @@ const UNDO_FOR = 9000;
 const UNDO_LINGER = 3000;
 /** From a tick to the card leaving its column for Done. */
 const TICK_HOLD = 700;
+const REACH = "cubic-bezier(0.2, 0.8, 0.2, 1)";
+
 
 /* ---------- Drawing ---------- */
 
@@ -200,18 +206,62 @@ function Face({ who, tone }: { who: string; tone: string }) {
   );
 }
 
+/** The mark of the message a card came from (board-data.ts source): a chat bubble, an envelope or a phone. */
+function SourceMark({ source }: { source: NonNullable<Card["source"]> }) {
+  return (
+    <span className="bv-src" data-look={source.look}>
+      <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false">
+        {source.look === "mail" ? (
+          <>
+            <rect x="1.25" y="2.5" width="9.5" height="7" rx="1.4" />
+            <path d="M1.8 3.4 6 6.3l4.2-2.9" />
+          </>
+        ) : source.look === "call" ? (
+          <path d="M3 1.6h1.7l.8 2.2-1.1.8a5.6 5.6 0 0 0 2.9 2.9l.8-1.1 2.2.8v1.7a1.1 1.1 0 0 1-1.2 1.1A8.3 8.3 0 0 1 1.9 2.8 1.1 1.1 0 0 1 3 1.6z" />
+        ) : (
+          <>
+            <path d="M1.3 2.6a1.2 1.2 0 0 1 1.2-1.2h4.6a1.2 1.2 0 0 1 1.2 1.2v2.7a1.2 1.2 0 0 1-1.2 1.2H4.2L2.3 8V6.5h0a1.2 1.2 0 0 1-1-1.2z" />
+            <path d="M9.6 4.4a1.2 1.2 0 0 1 1.1 1.2v2.7a1.2 1.2 0 0 1-1.1 1.2v1.4L8 9.5H6.1a1.2 1.2 0 0 1-1.1-.8" />
+          </>
+        )}
+      </svg>
+    </span>
+  );
+}
+
+/** A number that lands with a small pulse when it changes (never on the first draw). */
+function Bump({ v, className, children }: { v: number | string; className?: string; children: ReactNode }) {
+  const [first] = useState(String(v));
+  const s = String(v);
+  return (
+    <span key={s} className={[className, s === first ? "" : "is-bump"].filter(Boolean).join(" ")}>
+      {children}
+    </span>
+  );
+}
+
 type CardView = {
   shape: Shape;
   ticked: boolean;
   placed: boolean;
   cue: boolean;
+  tap: boolean;
   hidden: boolean;
   tab: number;
   onTick?: (id: string, e: MouseEvent) => void;
 };
 
+/** What the tick button says: the card, and when it is due ("3 days late", "due Fri"). */
+function tickLabel(card: Card) {
+  const d = card.due;
+  const when = !d ? "" : d.kind === "late" ? `, ${d.label}` : d.kind === "today" ? ", due today" : `, due ${d.label}`;
+  return `Mark done: ${card.title}${when}`;
+}
+
 function CardFace({ id, card, v }: { id: string; card: Card; v: CardView }) {
-  const cls = ["bv-card", v.ticked ? "is-ticked" : "", v.placed ? "is-placed" : "", v.cue ? "is-cue" : "", v.hidden ? "is-gone" : ""].filter(Boolean).join(" ");
+  const cls = ["bv-card", v.ticked ? "is-ticked" : "", v.placed ? "is-placed" : "", v.cue ? "is-cue" : "", v.tap ? "is-tap" : "", v.hidden ? "is-gone" : "", card.source ? "has-src" : ""]
+    .filter(Boolean)
+    .join(" ");
   return (
     <article
       className={cls}
@@ -226,7 +276,7 @@ function CardFace({ id, card, v }: { id: string; card: Card; v: CardView }) {
           className="bv-toggle"
           tabIndex={v.tab}
           aria-pressed={v.ticked}
-          aria-label={`Mark done: ${card.title}`}
+          aria-label={tickLabel(card)}
           onClick={(e) => {
             e.stopPropagation();
             if (!v.ticked && v.onTick) v.onTick(id, e);
@@ -268,6 +318,7 @@ function CardFace({ id, card, v }: { id: string; card: Card; v: CardView }) {
               {card.label.name}
             </span>
           ) : null}
+          {card.source ? <SourceMark source={card.source} /> : null}
         </span>
         <span className="bv-end">
           {card.comments ? (
@@ -281,6 +332,11 @@ function CardFace({ id, card, v }: { id: string; card: Card; v: CardView }) {
           ))}
         </span>
       </div>
+      {card.source ? (
+        <span className="bv-tip" aria-hidden="true">
+          {card.source.line}
+        </span>
+      ) : null}
     </article>
   );
 }
@@ -297,8 +353,39 @@ const without = (lanes: Lanes, id: string): Lanes => {
   return next;
 };
 const laneOf = (lanes: Lanes, id: string) => (Object.keys(lanes) as LaneKey[]).find((k) => lanes[k].includes(id));
+const FILM_IDS: readonly string[] = CARRIES.map((c) => c.id);
+/** The Done moment's steps, in order: the circle, Done's count, the "of" count, the bar. */
+const STAGE = { card: 0, tick: 1, count: 2, sum: 3, bar: 4, all: 9 } as const;
 
-export function SampleBoard() {
+/** How the film drives the board (board-film.tsx). Every time is film time; the kit pauses and slows it. */
+export type BoardHandle = {
+  /** The film's first frame: the board as the messages find it, nothing in the air. */
+  prime(): void;
+  /**
+   * Bring the board forward to a beat's finished picture, never back: 1, the messages have landed (whatever is in the
+   * air lands); 2 or more, the working moment is done (the three moves made, unless the visitor took the board over).
+   */
+  advance(stage: number): void;
+  /** The rest picture: the board after the three moves, still. */
+  rest(): void;
+  /** The working moment, from wherever it got to. `from` is the card the last message landed on. */
+  runWork(ctx: BeatCtx, from: string | null): void;
+  /** The board is the visitor's: the first open card's circle asks once. */
+  runYours(ctx: BeatCtx): void;
+  /** The visitor's own pointer moved on the board: the drawn one fades, and a card in the air lands. */
+  yieldNow(): void;
+  /** The visitor ticked a card while the film played: from now the film never moves a card. */
+  takeover(): void;
+};
+
+export type BoardProps = {
+  /** The visitor ticked a card (board-film.tsx hands the board over if the film is playing). */
+  onVisitorTick?: () => void;
+  /** The visitor pressed the board while a card was in the air: the film yields. */
+  onInterrupt?: () => void;
+};
+
+export const SampleBoard = forwardRef<BoardHandle, BoardProps>(function SampleBoard({ onVisitorTick, onInterrupt }, handle) {
   const winRef = useRef<HTMLDivElement>(null);
   const [lanes, setLanes] = useState<Lanes>(FINAL);
   const [carry, setCarry] = useState<Carry | null>(null);
@@ -306,12 +393,15 @@ export function SampleBoard() {
   const [drop, setDrop] = useState<LaneKey | null>(null);
   const [placed, setPlaced] = useState<string | null>(null);
   const [finishing, setFinishing] = useState<Finishing | null>(null);
+  const [stage, setStage] = useState<number>(STAGE.all);
   const [ticked, setTicked] = useState<string[]>([]);
   const [fresh, setFresh] = useState<string[]>([]);
   const [toast, setToast] = useState<string[]>([]);
+  /** The scripted tick's toast on a phone: words only, no Undo. */
+  const [note, setNote] = useState<string | null>(null);
   const [say, setSay] = useState("");
   const [cue, setCue] = useState<string | null>(null);
-  const [lateCue, setLateCue] = useState(false);
+  const [tap, setTap] = useState<string | null>(null);
   const [rover, setRover] = useState<string | null>(null);
   const [meterMs, setMeterMs] = useState(0);
   /** The card in the air: out of its column, but still counted where it was until it lands. */
@@ -321,20 +411,24 @@ export function SampleBoard() {
   useLayoutEffect(() => {
     lanesRef.current = lanes;
   }, [lanes]);
+  /** The visitor's own timers (ticks, Undo, toast) and the yield's landings: never the film's. */
   const timers = useRef<number[]>([]);
-  const anims = useRef<Animation[]>([]);
-  const ghost = useRef<{ el: HTMLElement; id: string; to: LaneKey; finale: boolean } | null>(null);
-  const state = useRef({ armed: false, played: false, touched: false, playing: false, dead: false, rest: false, seen: false, whole: true, slow: 1 });
-  // The pointer of whoever is using the board: the film kit's drawn pointer (film/pointer.tsx), with the board's own timings.
+  const ghost = useRef<{ el: HTMLElement; id: string; to: LaneKey; finale: boolean; i: number } | null>(null);
+  /** How far the film has got, so a beat played again carries on rather than starts over. */
+  const prog = useRef({ moves: 0, paid: false, phone: false, takeover: false });
+  const slowRef = useRef(1);
+  const swallow = useRef(0);
+  // The pointer of whoever is using the board: the film kit's drawn pointer (film/pointer.tsx), at its defaults.
+  // Its animations go to the beat playing (ctx.track), so the film pauses, slows and cancels them.
+  const ctxRef = useRef<BeatCtx | null>(null);
   const ptrEl = useRef<HTMLSpanElement>(null);
   const [pointer] = useState(() => createPointer());
   useEffect(() => {
     pointer.configure({
       element: () => ptrEl.current,
-      slow: () => state.current.slow,
       track: (a) => {
-        anims.current.push(a);
-        return a;
+        const c = ctxRef.current;
+        return c && !c.cancelled ? c.track(a) : a;
       },
     });
   }, [pointer]);
@@ -351,21 +445,85 @@ export function SampleBoard() {
   const $ = (sel: string) => winRef.current?.querySelector<HTMLElement>(sel) ?? null;
   const cardEl = (id: string) => $(`[data-card="${id}"] .bv-card`);
 
-  /* ---------- the reader's tick, and the team's ---------- */
+  useEffect(() => {
+    const m = readMotion();
+    slowRef.current = m.slow;
+    winRef.current?.style.setProperty("--b-slow", String(m.slow));
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- ?slow is read once, on the client
+    setMeterMs(LIFE.meter * m.slow);
+    const ts = timers;
+    return () => {
+      ts.current.forEach(clearTimeout);
+      ts.current = [];
+      ghost.current?.el.remove();
+      ghost.current = null;
+    };
+  }, []);
+
+  /* ---------- the window's height: its tallest column, at any point of the film, plus 24px ---------- */
+
+  const heights = useRef<Record<string, number>>({});
+  useLayoutEffect(() => {
+    const win = winRef.current;
+    const wrap = win?.closest<HTMLElement>(".win-wrap");
+    if (!win || !wrap) return;
+    const fit = () => {
+      const lanesEl = win.querySelector<HTMLElement>(".bv-lanes");
+      if (!lanesEl || !win.offsetHeight) return;
+      const k = win.getBoundingClientRect().height / win.offsetHeight || 1;
+      const hs = heights.current;
+      for (const w of Array.from(win.querySelectorAll<HTMLElement>('[data-lane]:not([data-lane="done"]) [data-card]'))) {
+        if (w.dataset.card && w.offsetHeight > 20) hs[w.dataset.card] = w.offsetHeight;
+      }
+      const known = Object.values(hs).sort((a, b) => a - b);
+      if (!known.length) return;
+      const mid = known[Math.floor(known.length / 2)];
+      const h = (id: string) => hs[id] ?? mid;
+      const now = lanesRef.current;
+      const todo = win.querySelector<HTMLElement>('[data-lane="todo"]');
+      const done = win.querySelector<HTMLElement>('[data-lane="done"]');
+      if (!todo || !done) return;
+      // a column's own frame (header, padding, Add a task): its height less its cards'
+      const frame = todo.offsetHeight - now.todo.reduce((n, id) => n + h(id), 0);
+      // every arrangement the film passes through, with a card set down at the top of its new column
+      let stage = START;
+      const stages = [START];
+      for (const c of CARRIES) stages.push((stage = move(stage, c.id, c.to)));
+      let tallest = done.offsetHeight;
+      for (const st of stages) for (const key of ["todo", "doing", "check", "wait"] as const) tallest = Math.max(tallest, frame + st[key].reduce((n, id) => n + h(id), 0));
+      const top = (todo.getBoundingClientRect().top - win.getBoundingClientRect().top) / k;
+      // a phone keeps room under its columns for the toast, so it never sits over a card
+      const foot = window.matchMedia("(max-width: 760px)").matches ? 64 : 0;
+      wrap.style.setProperty("--bv-h", `${Math.ceil(top + tallest + 24 + 8 + foot)}px`);
+    };
+    fit();
+    let t = 0;
+    const onResize = () => {
+      window.clearTimeout(t);
+      t = window.setTimeout(fit, 120);
+    };
+    window.addEventListener("resize", onResize);
+    void document.fonts?.ready.then(fit);
+    return () => {
+      window.removeEventListener("resize", onResize);
+      window.clearTimeout(t);
+    };
+  }, []);
+
+  /* ---------- the reader's tick ---------- */
 
   const tick = useCallback(
-    (id: string, opts: { team?: boolean; kb?: boolean } = {}) => {
+    (id: string, opts: { kb?: boolean } = {}) => {
       const from = laneOf(lanesRef.current, id);
       if (!from || from === "done") return;
       const index = lanesRef.current[from].indexOf(id);
       setTicked((t) => (t.includes(id) ? t : t.concat(id)));
-      if (!opts.team) {
-        setSay(`${titleOf(id)} marked done. Undo is in the message at the foot of the board.`);
-        setToast((t) => t.concat(id));
-        undoUntil.current = Date.now() + UNDO_FOR;
-        window.clearTimeout(toastT.current);
-        toastT.current = later(() => setToast([]), UNDO_FOR);
-      }
+      setSay(`${titleOf(id)} marked done. Undo is in the message at the foot of the board.`);
+      setNote(null);
+      setToast((t) => t.concat(id));
+      undoUntil.current = Date.now() + UNDO_FOR;
+      window.clearTimeout(toastT.current);
+      toastT.current = later(() => setToast([]), UNDO_FOR);
       setCue(null);
       tickT.current[id] = later(() => {
         undoFrom.current[id] = { lane: from, index };
@@ -414,101 +572,90 @@ export function SampleBoard() {
     later(() => cardEl(ids[0])?.querySelector<HTMLElement>(".bv-toggle")?.focus(), 40);
   };
 
-  /* ---------- the working moment (board-life.ts) ---------- */
+  /* ---------- the working moment (board-life.ts), as the film's beats ---------- */
 
-  // The board's press: a little deeper and slower than the kit's, with no ring.
-  const PRESS = { ms: 160, scale: 0.88, easing: EASE_OUT, ring: false } as const;
+  useImperativeHandle(handle, () => {
+    /** The track shows all five columns, or scrolls sideways (a phone, a narrow window). */
+    const isWhole = () => {
+      const win = winRef.current;
+      const track = win?.querySelector<HTMLElement>(".bv-lanes");
+      const lastLane = win?.querySelector<HTMLElement>('[data-lane="done"]');
+      return !!(track && lastLane && lastLane.getBoundingClientRect().right <= track.getBoundingClientRect().right + 1);
+    };
+    const filmTrail = (t: Record<string, { lane: LaneKey; index: number }>) => {
+      const n = { ...t };
+      for (const id of FILM_IDS) delete n[id];
+      return n;
+    };
 
-  /** Ends the moment where it stands: whatever is in the air lands, and the board is coherent and still. */
-  const stop = useCallback(() => {
-    const s = state.current;
-    timers.current.forEach(clearTimeout);
-    timers.current = [];
-    anims.current.forEach((a) => a.cancel());
-    anims.current = [];
-    pointer.hide();
-    const g = ghost.current;
-    if (g) {
-      g.el.remove();
+    /** Takes the film's own marks off the board; a card in the air is set down where it was going. */
+    const clearFilm = () => {
+      const s = prog.current;
+      pointer.hide();
+      const g = ghost.current;
       ghost.current = null;
-      setLanes((l) => (l[g.to].includes(g.id) ? l : move(l, g.id, g.to)));
-      if (g.finale) setFinishing(null);
-    }
-    if (s.playing) {
-      setAir(null);
-      setCarry(null);
-      setDrop(null);
-      setTrail({});
-      setPlaced(null);
-      setFinishing((f) => (f ? null : f));
-      setLateCue(false);
-    }
-    s.playing = false;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const play = useCallback(() => {
-    const s = state.current;
-    if (s.played || s.touched || s.dead) return;
-    s.played = true;
-    const m = readMotion();
-    if (m.rest || m.reduced) return;
-    const win = winRef.current;
-    if (!win || !win.animate) return;
-    const slow = m.slow;
-    s.slow = slow;
-    s.playing = true;
-    win.style.setProperty("--b-slow", String(slow));
-    setMeterMs(LIFE.meter * slow);
-    const at = (ms: number, fn: () => void) =>
-      later(() => {
-        if (!s.touched && !s.dead) fn();
-      }, ms * slow);
-
-    // Where the board scrolls sideways, the moves would be out of sight: a card in view is ticked done in place.
-    if (!s.whole) {
-      at(LIFE.moves[0], () => {
-        const first = lanesRef.current.todo[0];
-        if (first) tick(first, { team: true });
+      if (g) {
+        g.el.remove();
+        if (s.moves <= g.i) s.moves = g.i + 1;
+        if (g.finale) s.paid = true;
+      }
+      flushSync(() => {
+        if (g) setLanes((l) => (l[g.to].includes(g.id) ? l : move(l, g.id, g.to)));
+        setAir(null);
+        setCarry(null);
+        setDrop(null);
+        setPlaced(null);
+        setFinishing(null);
+        setStage(STAGE.all);
+        setCue(null);
+        setTap(null);
+        setTrail(filmTrail);
       });
-      at(LIFE.moves[0] + 2400, () => {
-        s.playing = false;
-      });
-      return;
-    }
+      if (s.moves >= CARRIES.length) s.paid = true;
+    };
 
-    at(LIFE.pointer, () => {
+    /** The pointer's hand: where the last message landed, or where it last let a card go, or over To do. */
+    const handAt = (from: string | null) => {
+      const win = winRef.current!;
+      const last = prog.current.moves > 0 ? CARRIES[prog.current.moves - 1].id : from;
+      const el = last ? $(`[data-card="${last}"] .bv-title`) : null;
+      if (el) {
+        const b = boxIn(el, win);
+        return { x: b.x + Math.min(b.w * 0.5, 120), y: b.y + b.h * 0.7 };
+      }
       const lane = $('[data-lane="todo"]');
-      if (!lane) return;
-      const b = boxIn(lane, win);
-      pointer.show({ x: b.x + b.w * 0.78, y: b.y + b.h * 0.7 });
-    });
+      const b = lane ? boxIn(lane, win) : { x: 200, y: 300, w: 0, h: 0 };
+      return { x: b.x + b.w * 0.78, y: b.y + b.h * 0.7 };
+    };
 
-    CARRIES.forEach((c, i) => {
-      const b = beats(i);
+    /** One move: reach, press and lift, carry, slot, set down. S is its start, in the beat's time. */
+    const moveAt = (ctx: BeatCtx, i: number, S: number) => {
+      const c = CARRIES[i];
       const finale = c.to === "done";
-      let lift: { dx: number; dy: number } = { dx: 0, dy: 0 };
-      // the pointer goes to the card
-      at(b.start, () => {
+      const win = winRef.current!;
+      const press = S + LIFE.reach[i];
+      const fly = press + LIFE.press;
+      const land = fly + LIFE.carry[i] + CARRY.trail;
+      ctx.at(S, () => {
         const el = cardEl(c.id);
         if (!el) return;
         const box = boxIn(el, win);
-        pointer.moveTo({ x: box.x + Math.min(box.w * 0.56, 150), y: box.y + 24 }, { ms: LIFE.reach, easing: EASE_IO, bow: 0 });
+        pointer.moveTo({ x: box.x + Math.min(box.w * 0.56, 150), y: box.y + 24 }, { ms: LIFE.reach[i] });
       });
       // pressed: the card lifts off its column, which closes up behind it
-      at(b.press, () => {
+      ctx.at(press, () => {
         const el = cardEl(c.id);
         if (!el) return;
-        pointer.press(PRESS);
+        pointer.press();
         const { ghost: g } = ghostOf(el, win);
-        ghost.current = { el: g, id: c.id, to: c.to, finale };
-        anims.current.push(
+        ghost.current = { el: g, id: c.id, to: c.to, finale, i };
+        ctx.track(
           g.animate(
             [
-              { transform: "none", boxShadow: "var(--b-rest)" },
-              { transform: "translateY(-2px) rotate(-0.6deg) scale(1.02)", boxShadow: "var(--b-lift)" },
+              { scale: "1", boxShadow: "var(--b-rest)" },
+              { scale: "1.02", boxShadow: "var(--b-lift)" },
             ],
-            { duration: LIFE.press * slow, easing: EASE_APP, fill: "forwards" },
+            { duration: LIFE.press, easing: EASE_APP, fill: "forwards" },
           ),
         );
         const index = lanesRef.current[c.from].indexOf(c.id);
@@ -516,33 +663,19 @@ export function SampleBoard() {
         setAir({ id: c.id, from: c.from });
         setTrail((t) => ({ ...t, [c.id]: { lane: c.from, index } }));
       });
-      // carried to the top of its new column, with the pointer
-      at(b.fly, () => {
+      // carried to the top of its new column with the pointer: it trails by 50ms and leans into the move
+      ctx.at(fly, () => {
         const g = ghost.current;
         const first = $(`[data-lane="${c.to}"] .bv-w`) ?? $(`[data-lane="${c.to}"] .bv-body`);
         if (!g || !first) return;
         const from = { x: parseFloat(g.el.style.left), y: parseFloat(g.el.style.top) };
         const to = boxIn(first, win);
-        const dx = to.x - from.x;
-        const dy = to.y - from.y;
-        lift = { dx, dy };
-        const ms = LIFE.carry[i] * slow;
-        anims.current.push(
-          g.el.animate(
-            [
-              { transform: "translate(0,-2px) rotate(-0.6deg) scale(1.02)", boxShadow: "var(--b-lift)" },
-              { transform: `translate(${dx * 0.5}px,${dy * 0.5 - 10}px) rotate(1deg) scale(1.02)`, boxShadow: "var(--b-lift)", offset: 0.5 },
-              { transform: `translate(${dx}px,${dy - 2}px) rotate(0deg) scale(1.02)`, boxShadow: "var(--b-lift)" },
-            ],
-            { duration: ms, easing: EASE_IO, fill: "forwards" },
-          ),
-        );
-        // the pointer goes with it, on the card's own arc (its middle 10px above the straight line)
         const p = pointer.pos;
-        pointer.moveTo({ x: p.x + dx, y: p.y + dy - 2 }, { ms: LIFE.carry[i], easing: EASE_IO, bow: { x: 0, y: -9 } });
+        pointer.moveTo({ x: p.x + to.x - from.x, y: p.y + to.y - from.y }, { ms: LIFE.carry[i], easing: "cubic-bezier(0.3, 0, 0.15, 1)" });
+        pointer.carry(g.el, from, to, { ms: LIFE.carry[i] });
       });
       // over its new column: the column lights and opens a place, and the cards below make room
-      at(b.slot, () => {
+      ctx.at(fly + LIFE.carry[i] * LIFE.slot, () => {
         const g = ghost.current;
         if (!g) return;
         setDrop(c.to);
@@ -553,8 +686,8 @@ export function SampleBoard() {
           return n;
         });
       });
-      // set down
-      at(b.land, () => {
+      // set down: the card takes its place and settles through 1.02, 0.995, 1; the pointer lets go
+      ctx.at(land, () => {
         const g = ghost.current;
         if (!g) return;
         flushSync(() => {
@@ -562,149 +695,278 @@ export function SampleBoard() {
           setCarry(null);
           setDrop(null);
           setAir(null);
-          if (finale) setFinishing({ id: c.id, phase: "card" });
-          else setPlaced(c.id);
+          if (finale) {
+            setFinishing({ id: c.id, phase: "card" });
+            setStage(STAGE.card);
+          } else setPlaced(c.id);
         });
-        pointer.release(PRESS);
-        const settle = g.el.animate(
-          [
-            { transform: `translate(${lift.dx}px,${lift.dy - 2}px) scale(1.02)`, boxShadow: "var(--b-lift)" },
-            { transform: `translate(${lift.dx}px,${lift.dy}px) scale(1)`, boxShadow: "var(--b-rest)" },
-          ],
-          { duration: LIFE.settle * slow, easing: EASE_APP, fill: "forwards" },
-        );
-        anims.current.push(settle);
-        void settled(settle).then(() => {
-          if (ghost.current === g) {
-            g.el.remove();
-            ghost.current = null;
-          }
-        });
-        if (!finale) later(() => setPlaced((p) => (p === c.id ? null : p)), 1300 * slow);
+        g.el.remove();
+        ghost.current = null;
+        prog.current.moves = i + 1;
+        pointer.release();
+        const real = cardEl(c.id);
+        if (real)
+          ctx.track(
+            real.animate(
+              CARRY.settleScale.map((sc, j, all) => ({
+                offset: j / (all.length - 1),
+                scale: String(sc),
+                ...(finale ? {} : { boxShadow: j === all.length - 1 ? "var(--b-rest)" : "var(--b-lift)" }),
+              })),
+              { duration: LIFE.settle, easing: EASE_OUT },
+            ),
+          );
+        if (!finale) ctx.at(land + 1300, () => setPlaced((x) => (x === c.id ? null : x)));
       });
-    });
+      return land;
+    };
 
-    // The last card is done: its circle fills and ticks, and the numbers move on.
-    const last = beats(CARRIES.length - 1).land;
-    const fid = CARRIES[CARRIES.length - 1].id;
-    at(last + LIFE.complete, () => setFinishing({ id: fid, phase: "tick" }));
-    at(last + LIFE.leave, () => {
-      const p = pointer.pos;
-      pointer.moveTo({ x: p.x + 70, y: p.y + 120 }, { ms: 900, easing: EASE_OUT, bow: 0 });
-      pointer.hide();
-    });
-    // and it folds into Done's list
-    at(last + LIFE.compact, () => {
-      const w = $(`[data-lane="done"] [data-card="${fid}"]`);
-      const h0 = w ? w.offsetHeight : 0;
-      flushSync(() => setFinishing({ id: fid, phase: "row" }));
-      if (w) {
-        const h1 = w.offsetHeight;
-        anims.current.push(
-          w.animate([{ height: `${h0}px`, overflow: "clip" }, { height: `${h1}px`, overflow: "clip" }], { duration: 380 * slow, easing: EASE_IO }),
-        );
-      }
-      later(() => {
+    /** The Done moment, from the instant the last card lands at L: the card, then the numbers, one by one. */
+    const momentAt = (ctx: BeatCtx, L: number) => {
+      const fid = CARRIES[CARRIES.length - 1].id;
+      ctx.at(L + LIFE.complete, () => {
+        setFinishing({ id: fid, phase: "tick" });
+        setStage(STAGE.tick);
+      });
+      ctx.at(L + LIFE.count, () => setStage(STAGE.count));
+      ctx.at(L + LIFE.sum, () => setStage(STAGE.sum));
+      ctx.at(L + LIFE.bar, () => setStage(STAGE.bar));
+      // it folds into Done's list
+      ctx.at(L + LIFE.compact, () => {
+        const w = $(`[data-lane="done"] [data-card="${fid}"]`);
+        const h0 = w ? w.offsetHeight : 0;
+        flushSync(() => setFinishing({ id: fid, phase: "row" }));
+        if (w) {
+          const h1 = w.offsetHeight;
+          // its place closes to a row's height as the row fades in, in the same frames, and Done's rows below follow
+          ctx.track(w.animate([{ height: `${h0}px`, overflow: "clip" }, { height: `${h1}px`, overflow: "clip" }], { duration: LIFE.fold, easing: "cubic-bezier(0.4, 0, 0.2, 1)" }));
+        }
+      });
+      ctx.at(L + LIFE.compact + LIFE.fold + 40, () => {
         setFinishing(null);
-        s.playing = false;
-      }, 600 * slow);
-    });
-    at(LIFE.cue, () => {
-      const first = openIds(lanesRef.current)[0];
-      setLateCue(true);
-      later(() => {
-        if (!s.touched) setCue(first);
-      }, 520 * slow);
-      later(() => {
-        setCue(null);
-        setLateCue(false);
-      }, 2600 * slow);
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [later, tick]);
+        setStage(STAGE.all);
+        prog.current.paid = true;
+      });
+      // the pointer leaves; the board is the reader's 400ms later (the next beat)
+      ctx.at(L + LIFE.leave, () => {
+        const p = pointer.pos;
+        pointer.moveTo({ x: p.x + 50, y: p.y + 80 }, { ms: 360, easing: EASE_OUT, bow: 0 });
+        pointer.hide();
+      });
+      ctx.at(L + LIFE.leave + LIFE.cue, () => {});
+    };
 
-  useEffect(() => {
-    const s = state.current;
-    s.dead = false;
-    s.played = false;
-    const win = winRef.current;
-    const wrap = win?.closest<HTMLElement>(".win-wrap");
-    if (!win || !wrap) return;
-    const m = readMotion();
-    // The track shows all five columns, or scrolls sideways (a phone, a narrow window).
-    const track = win.querySelector<HTMLElement>(".bv-lanes");
-    const lastLane = win.querySelector<HTMLElement>('[data-lane="done"]');
-    s.whole = !!(track && lastLane && lastLane.getBoundingClientRect().right <= track.getBoundingClientRect().right + 1);
-    // The hero's messages are about to play over the board's place (the boot hides the board meanwhile): the board
-    // goes back to how it was before the moment, out of sight, so the messages find their cards there.
-    const boot = document.getElementById("hm-boot");
-    if (!m.rest && !m.reduced && boot && boot.hasAttribute("data-own") && s.whole) {
-      s.armed = true;
-      setLanes(START);
-    }
-    const go = () => {
-      if (s.rest && s.seen && (s.armed || !s.whole)) play();
+    /** A phone: a card in view is ticked in place, with a tap first, then the toast and Done's pill. */
+    const phoneAt = (ctx: BeatCtx) => {
+      const s = prog.current;
+      if (s.phone) return;
+      const id = lanesRef.current.todo[0];
+      if (!id) return;
+      const T = PHONE_LIFE.tap + PHONE_LIFE.ripple;
+      ctx.at(PHONE_LIFE.tap, () => setTap(id));
+      ctx.at(T, () => {
+        setTap(null);
+        setTicked((t) => (t.includes(id) ? t : t.concat(id)));
+      });
+      ctx.at(T + PHONE_LIFE.hold, () => {
+        const from = laneOf(lanesRef.current, id);
+        if (!from || from === "done") return;
+        const index = lanesRef.current[from].indexOf(id);
+        const next = move(lanesRef.current, id, "done");
+        setLanes(next);
+        setTicked((t) => t.filter((x) => x !== id));
+        setTrail((t) => ({ ...t, [id]: { lane: from, index } }));
+        setFresh((f) => f.concat(id));
+        setNote(`Done. ${pulse(next).week} this week`);
+        s.phone = true;
+      });
+      ctx.at(T + PHONE_LIFE.hold + 420, () => {
+        setTrail((t) => {
+          const n = { ...t };
+          delete n[id];
+          return n;
+        });
+        setFresh((f) => f.filter((x) => x !== id));
+      });
+      ctx.at(T + PHONE_LIFE.hold + PHONE_LIFE.toast, () => setNote(null));
     };
-    const hm = wrap.querySelector(".hm");
-    s.rest = !hm || hm.getAttribute("data-scene") === "rest";
-    const onRest = () => {
-      s.rest = true;
-      go();
+
+    return {
+      prime() {
+        timers.current.forEach(clearTimeout);
+        timers.current = [];
+        ghost.current?.el.remove();
+        ghost.current = null;
+        pointer.hide();
+        const whole = isWhole();
+        prog.current = { moves: whole ? 0 : CARRIES.length, paid: !whole, phone: false, takeover: false };
+        flushSync(() => {
+          setLanes(whole ? START : FINAL);
+          setCarry(null);
+          setTrail({});
+          setDrop(null);
+          setPlaced(null);
+          setFinishing(null);
+          setStage(STAGE.all);
+          setTicked([]);
+          setFresh([]);
+          setToast([]);
+          setNote(null);
+          setSay("");
+          setCue(null);
+          setTap(null);
+          setAir(null);
+          setRover(null);
+        });
+      },
+
+      advance(n) {
+        clearFilm();
+        const s = prog.current;
+        if (n < 2 || s.takeover) return;
+        if (isWhole()) {
+          if (s.moves < CARRIES.length) flushSync(() => setLanes(FINAL));
+        }
+        s.moves = CARRIES.length;
+        s.paid = true;
+      },
+
+      rest() {
+        prog.current = { moves: CARRIES.length, paid: true, phone: true, takeover: false };
+        pointer.hide();
+        setLanes(FINAL);
+      },
+
+      runWork(ctx, from) {
+        ctxRef.current = ctx;
+        const s = prog.current;
+        if (s.takeover || !winRef.current) return;
+        if (!isWhole()) return phoneAt(ctx);
+        const k0 = s.moves;
+        if (k0 >= CARRIES.length && s.paid) return;
+        ctx.at(LIFE.pointer, () => pointer.show(handAt(from)));
+        // What is left of the moment, at its own spacing, the first of it 600ms in.
+        const shift = LIFE.moves[Math.min(k0, CARRIES.length - 1)] - LIFE.moves[0];
+        let L: number = LIFE.pointer;
+        for (let i = k0; i < CARRIES.length; i++) L = moveAt(ctx, i, LIFE.moves[i] - shift);
+        if (k0 >= CARRIES.length)
+          ctx.at(0, () => {
+            const fid = CARRIES[CARRIES.length - 1].id;
+            setFinishing({ id: fid, phase: "card" });
+            setStage(STAGE.card);
+          });
+        momentAt(ctx, L);
+      },
+
+      runYours(ctx) {
+        ctxRef.current = ctx;
+        if (prog.current.takeover) return;
+        const first = openIds(lanesRef.current)[0];
+        if (!first) return;
+        ctx.at(0, () => setCue(first));
+        ctx.at(1400, () => setCue(null));
+      },
+
+      yieldNow() {
+        const win = winRef.current;
+        pointer.yield();
+        const g = ghost.current;
+        const s = prog.current;
+        const k = slowRef.current;
+        if (g && win) {
+          // Where it is now, held there; then it lands in its place over 200ms. Never a jump.
+          const now = getComputedStyle(g.el).transform;
+          g.el.getAnimations().forEach((a) => a.cancel());
+          g.el.style.transform = now === "none" ? "" : now;
+          g.el.style.scale = "1.02";
+          g.el.style.boxShadow = "var(--b-lift)";
+          const h = boxIn(g.el, win).h / 1.02;
+          flushSync(() => {
+            setCarry({ id: g.id, to: g.to, h });
+            setDrop(null);
+            setTrail((t) => {
+              const n = { ...t };
+              delete n[g.id];
+              return n;
+            });
+          });
+          const slot = $(`[data-lane="${g.to}"] .bv-slot`)?.parentElement?.parentElement ?? $(`[data-lane="${g.to}"] .bv-w`);
+          const to = slot ? boxIn(slot, win) : { x: parseFloat(g.el.style.left), y: parseFloat(g.el.style.top) };
+          const dx = to.x - parseFloat(g.el.style.left);
+          const dy = to.y - parseFloat(g.el.style.top);
+          const a = g.el.animate(
+            [
+              { transform: g.el.style.transform || "none", scale: "1.02", boxShadow: "var(--b-lift)" },
+              { transform: `translate(${dx}px,${dy}px)`, scale: "1", boxShadow: "var(--b-rest)" },
+            ],
+            { duration: 200 * k, easing: REACH, fill: "forwards" },
+          );
+          ghost.current = null;
+          if (s.moves <= g.i) s.moves = g.i + 1;
+          void settled(a).then(() => {
+            flushSync(() => {
+              setLanes((l) => (l[g.to].includes(g.id) ? l : move(l, g.id, g.to)));
+              setCarry(null);
+              setAir(null);
+              if (g.finale) {
+                setFinishing(null);
+                setStage(STAGE.all);
+              }
+            });
+            g.el.remove();
+            if (g.finale) s.paid = true;
+          });
+          return;
+        }
+        setDrop(null);
+        // The Done moment under way: it finishes at once, its numbers rolling on.
+        if (s.moves >= CARRIES.length && !s.paid) {
+          setFinishing(null);
+          setStage(STAGE.all);
+          s.paid = true;
+        }
+      },
+
+      takeover() {
+        prog.current.takeover = true;
+      },
     };
-    wrap.addEventListener("board:rest", onRest);
-    let io: IntersectionObserver | null = null;
-    if (typeof IntersectionObserver !== "undefined") {
-      io = new IntersectionObserver(
-        (en) => {
-          for (const e of en) {
-            if (e.intersectionRatio >= 0.5) {
-              s.seen = true;
-              io?.disconnect();
-              go();
-            }
-          }
-        },
-        { threshold: [0.5] },
-      );
-      io.observe(win);
-    }
-    // pressing or focusing anything on the board ends the moment for good
-    const onTouch = () => {
-      if (s.touched) return;
-      s.touched = true;
-      stop();
-    };
-    win.addEventListener("pointerdown", onTouch);
-    win.addEventListener("focusin", onTouch);
-    return () => {
-      s.dead = true;
-      wrap.removeEventListener("board:rest", onRest);
-      win.removeEventListener("pointerdown", onTouch);
-      win.removeEventListener("focusin", onTouch);
-      io?.disconnect();
-      timers.current.forEach(clearTimeout);
-      timers.current = [];
-      anims.current.forEach((a) => a.cancel());
-      anims.current = [];
-      ghost.current?.el.remove();
-      ghost.current = null;
-    };
-  }, [play, stop]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pointer]);
 
   /* ---------- what the board shows ---------- */
 
-  // The numbers count a ticked card as done the moment its circle fills; the last card of the moment, set down in
-  // Done, counts once its circle fills.
+  // The numbers count a ticked card as done the moment its circle fills. The last card of the moment counts in
+  // steps: Done's count, then the summary's "of" count, then the bar and its percentage.
   let counted: Lanes = lanes;
   for (const id of ticked) counted = move(counted, id, "done");
-  const hold = finishing && finishing.phase === "card" ? 1 : 0;
-  const p0 = pulse(air ? move(counted, air.id, air.from) : counted);
-  const p = { ...p0, done: p0.done - hold, open: p0.open + hold, week: p0.week - hold, percent: Math.round(((p0.done - hold) / p0.total) * 100) };
+  const base = pulse(air ? move(counted, air.id, air.from) : counted);
+  const held = (n: number) => (finishing && stage < n ? 1 : 0);
+  const shift = (h: number) => ({ ...base, done: base.done - h, open: base.open + h, week: base.week - h, percent: Math.round(((base.done - h) / base.total) * 100) });
+  const pCount = shift(held(STAGE.count));
+  const pSum = shift(held(STAGE.sum));
+  const pBar = shift(held(STAGE.bar));
+  // The progress pill swells as its count moves (never on the first draw).
+  const meterRef = useRef<HTMLSpanElement>(null);
+  const firstDone = useRef(pSum.done);
+  useEffect(() => {
+    const el = meterRef.current;
+    if (!el || pSum.done === firstDone.current) return;
+    firstDone.current = pSum.done;
+    el.classList.remove("is-pulse");
+    void el.offsetWidth;
+    el.classList.add("is-pulse");
+  }, [pSum.done]);
   const vis = openIds(lanes).filter((id) => !ticked.includes(id));
   const roverId = rover && vis.includes(rover) ? rover : vis[0];
 
   const onTick = (id: string, e: MouseEvent) => {
-    state.current.touched = true;
+    // A press that caught a card in the air lands it; it does not also tick what was under it.
+    if (swallow.current) {
+      swallow.current = 0;
+      return;
+    }
+    onVisitorTick?.();
     tick(id, { kb: e.detail === 0 });
   };
   const onKey = (e: KeyboardEvent) => {
@@ -759,6 +1021,7 @@ export function SampleBoard() {
             ticked: ticked.includes(it.id) || (!!fin && finishing!.phase === "tick"),
             placed: placed === it.id,
             cue: cue === it.id,
+            tap: tap === it.id,
             hidden: it.mode === "trail",
             tab: key !== "done" && it.mode === "card" && it.id === roverId ? 0 : -1,
             onTick: key === "done" ? undefined : onTick,
@@ -774,7 +1037,20 @@ export function SampleBoard() {
   };
 
   return (
-    <div ref={winRef} className={`win bv${lateCue ? " is-late-cue" : ""}`} role="group" aria-label="A working sample of the task board for Mara & Finn's wedding at The Orchard" data-reveal="board">
+    <div
+      ref={winRef}
+      className="win bv"
+      role="group"
+      aria-label="A working sample of the task board for Mara & Finn's wedding at The Orchard"
+      data-reveal="board"
+      onPointerDownCapture={() => {
+        if (!ghost.current) return;
+        swallow.current = 1;
+        // the click that follows is the press's own; any later one is a tick again
+        window.setTimeout(() => (swallow.current = 0), 800);
+        onInterrupt?.();
+      }}
+    >
       <aside className="bv-side" aria-hidden="true">
         <span className="bv-logo">
           <svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" focusable="false">
@@ -843,19 +1119,27 @@ export function SampleBoard() {
             </span>
           </span>
           <span className="bv-acts" aria-hidden="true">
-            <span className="bv-meter">
-              <span className="bv-meter-t">
+            <span className="bv-meter" ref={meterRef}>
+              <Bump v={pSum.done} className="bv-meter-t">
                 <b>
-                  <Roll v={p.done} />
+                  <Roll v={pSum.done} />
                 </b>{" "}
-                of {p.total} done
-              </span>
+                of {pSum.total} done
+              </Bump>
               <span className="bv-track">
-                <i style={{ transform: `scaleX(${p.percent / 100})`, transitionDuration: `${meterMs}ms` } as CSSProperties} />
+                <i style={{ transform: `scaleX(${pBar.percent / 100})`, transitionDuration: `${meterMs}ms` } as CSSProperties} />
               </span>
-              <span className="bv-pct">
-                <CountUp v={p.percent} ms={meterMs} />%
-              </span>
+              <Bump v={pBar.percent} className="bv-pct">
+                <CountUp v={pBar.percent} ms={meterMs} />%
+              </Bump>
+            </span>
+            {/* A phone's header: this week's done count beside the percentage, so a tick visibly goes somewhere. */}
+            <span className="bv-donepill">
+              <Glyph shape="done" size={13} />
+              Done{" "}
+              <Bump v={pSum.week} className="bv-donepill-n">
+                <Roll v={pSum.week} />
+              </Bump>
             </span>
             <span className="bv-act bv-share">
               <Icon name="share" size={13} />
@@ -884,10 +1168,10 @@ export function SampleBoard() {
         </div>
         <div className="bv-head" aria-hidden="true">
           <p className="bv-sum">
-            <span className="bv-ring" style={{ "--p": `${p.percent}%` } as CSSProperties} />
+            <span className="bv-ring" style={{ "--p": `${pBar.percent}%` } as CSSProperties} />
             <span>
               <b>
-                <Roll v={p.week} />
+                <Roll v={pSum.week} />
               </b>{" "}
               done this week
             </span>
@@ -895,32 +1179,32 @@ export function SampleBoard() {
               <span className="bv-dot">·</span>
               <span>
                 <b>
-                  <Roll v={p.open} />
+                  <Roll v={pSum.open} />
                 </b>{" "}
                 open
               </span>
             </span>
-            {p.late ? (
+            {pSum.late ? (
               <span className="bv-g">
                 <span className="bv-dot">·</span>
                 <span className="bv-late">
-                  <Roll v={p.late} /> late
+                  <Roll v={pSum.late} /> late
                 </span>
               </span>
             ) : null}
-            {p.today ? (
+            {pSum.today ? (
               <span className="bv-g">
                 <span className="bv-dot">·</span>
                 <span>
-                  <Roll v={p.today} /> due today
+                  <Roll v={pSum.today} /> due today
                 </span>
               </span>
             ) : null}
-            {p.undated ? (
+            {pSum.undated ? (
               <span className="bv-g">
                 <span className="bv-dot">·</span>
                 <span>
-                  <Roll v={p.undated} /> with no date
+                  <Roll v={pSum.undated} /> with no date
                 </span>
               </span>
             ) : null}
@@ -952,7 +1236,7 @@ export function SampleBoard() {
         </div>
         <div className="bv-lanes" onKeyDown={onKey}>
           {LANES.map((lane) => {
-            const n = counted[lane.key].length - (lane.key === "done" ? hold : 0);
+            const n = lane.key === "done" ? pCount.done : counted[lane.key].length;
             return (
               <section key={lane.key} className={`bv-lane${drop === lane.key ? " is-drop" : ""}`} data-lane={lane.key} aria-label={`${lane.name}, ${n} ${n === 1 ? "task" : "tasks"}`}>
                 <header className="bv-lane-h" aria-hidden="true">
@@ -964,9 +1248,9 @@ export function SampleBoard() {
                     </span>
                     <Glyph shape={SHAPE[lane.key]} size={15} />
                     <b className="bv-lane-n">{lane.name}</b>
-                    <span className="bv-lane-c">
+                    <Bump v={n} className="bv-lane-c">
                       <Roll v={n} />
-                    </span>
+                    </Bump>
                   </span>
                   <span className="bv-lane-note">{lane.note}</span>
                 </header>
@@ -975,7 +1259,7 @@ export function SampleBoard() {
                   {items(lane.key).map((it) => renderItem(lane.key, it))}
                   {lane.key === "done" ? (
                     <span className="bv-all" aria-hidden="true">
-                      Show all <Roll v={p.done} />
+                      Show all <Roll v={pCount.done} />
                     </span>
                   ) : null}
                 </div>
@@ -990,7 +1274,7 @@ export function SampleBoard() {
       </div>
       <FilmPointer ref={ptrEl} className="bv-ptr" />
       <div
-        className={`bv-toast${toast.length ? " on" : ""}`}
+        className={`bv-toast${toast.length || note ? " on" : ""}`}
         onMouseEnter={() => window.clearTimeout(toastT.current)}
         onMouseLeave={() => {
           window.clearTimeout(toastT.current);
@@ -1001,16 +1285,18 @@ export function SampleBoard() {
           <Glyph shape="done" size={16} />
         </span>
         <span className="bv-toast-t">
-          {toast.length > 1 ? `${toast.length} done` : toast.length ? "Done" : ""}
+          {toast.length > 1 ? `${toast.length} done` : toast.length ? "Done" : (note ?? "")}
           <span className="bv-toast-w">{toast.length === 1 ? `: ${titleOf(toast[0])}` : ""}</span>
         </span>
-        <button type="button" className="bv-undo" onClick={undo} tabIndex={toast.length ? 0 : -1}>
-          Undo
-        </button>
+        {note && !toast.length ? null : (
+          <button type="button" className="bv-undo" onClick={undo} tabIndex={toast.length ? 0 : -1}>
+            Undo
+          </button>
+        )}
       </div>
       <div className="sr" role="status">
         {say}
       </div>
     </div>
   );
-}
+});

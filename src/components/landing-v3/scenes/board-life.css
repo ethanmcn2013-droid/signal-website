@@ -90,7 +90,7 @@
 .ss .win.bv {
   position: relative;
   display: flex;
-  height: 640px;
+  height: var(--bv-h, 640px);
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 14px;
@@ -114,19 +114,75 @@
     padding: 0 48px;
     container-type: inline-size;
   }
+  /*
+   * The film kit's stage budget (film/stage.css): the line above, the window and the bar under it fit the screen
+   * under the floating header, so the header never covers the window's top bar, where the payoff lands. The window
+   * is 1440 wide and as tall as its tallest column plus 24px, so no column stands empty at the foot.
+   */
   .ss .hero-board .win-wrap {
+    /* the board's own height, fitted to its tallest column plus 24px (sample-board.tsx sets it) */
+    --bv-budget: calc(100svh - var(--hdr-h, 72px) - 24px - var(--bf-line-h, 58px) - var(--bf-bar-h, 76px));
     --bl-k: clamp(1, min(tan(atan2(100cqw, 1152px)), tan(atan2(100svh - 168px, 640px))), 1.36);
-    --bv-k: clamp(0.8, min(tan(atan2(100cqw, 1440px)), tan(atan2(100svh - 168px, 810px))), 1.3);
+    --bv-k: clamp(0.86, min(tan(atan2(100cqw, 1440px)), tan(atan2(var(--bv-budget), var(--bv-h, 780px)))), 1.3);
     max-width: none;
     width: calc(1440px * var(--bv-k));
   }
   .ss .hero-board .win.bv {
     width: 1440px;
-    height: 810px;
+    height: var(--bv-h, 780px);
     scale: var(--bv-k);
     transform-origin: 0 0;
-    margin-bottom: calc(810px * (var(--bv-k) - 1));
+    margin-bottom: calc(var(--bv-h, 780px) * (var(--bv-k) - 1));
   }
+}
+
+/* ---------- The section: its line above, and the film bar under the window ---------- */
+
+.ss .bf-line {
+  margin: 64px auto 24px;
+  max-width: 34ch;
+  color: var(--ink);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 28px;
+  letter-spacing: -0.015em;
+  text-align: center;
+  text-wrap: balance;
+}
+@media (min-width: 1081px) {
+  .ss .bf-line { font-size: 28px; line-height: 34px; }
+}
+.ss .bf .win-wrap { margin-top: 0; }
+.ss .bf-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding-top: 9px;
+  color: var(--ink-2);
+}
+.ss .bf-bar .fb-btn { flex: none; margin-left: -12px; }
+/* the film's control: a button that reads as one, never as a status dot */
+.ss .bf-bar .fb-ring {
+  width: 36px;
+  height: 36px;
+  border-color: var(--line-2);
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgba(17, 17, 20, 0.08);
+}
+.ss .bf-bar .fb-ring svg { width: 11px; height: 11px; }
+.ss .bf-bar .fb-cap {
+  min-height: 24px;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  letter-spacing: 0;
+}
+@media (max-width: 760px) {
+  .ss .bf-line { margin-top: 40px; padding: 0 16px; }
+  .ss .bf-bar { display: flex; padding: 9px 16px 0; }
+  .ss .bf-bar .fb-cap { max-width: 34ch; min-height: 2lh; }
 }
 
 /* ---------- The shell: sidebar, panel, top bar ---------- */
@@ -373,6 +429,8 @@
   flex: 1;
   min-height: 0;
   display: flex;
+  /* each column as tall as its cards, as the app's are: no empty column feet */
+  align-items: flex-start;
   gap: 12px;
   padding: 14px 20px 16px;
   overflow-x: auto;
@@ -385,12 +443,13 @@
   position: relative;
   flex: 1 1 0;
   min-width: 0;
+  max-height: 100%;
   display: flex;
   flex-direction: column;
   border-radius: 12px;
   background: var(--b-lane);
   box-shadow: inset 0 0 0 1px var(--b-lane-line);
-  transition: box-shadow 200ms var(--ease-out), background-color 200ms var(--ease-out);
+  transition: box-shadow 120ms var(--ease-out), background-color 120ms var(--ease-out);
 }
 /* The column a card is carried to lights, as the app's does under a dragged card. */
 .ss .bv-lane.is-drop {
@@ -426,7 +485,7 @@
 .ss .bv-body {
   --thumb: transparent;
   position: relative;
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   min-height: 0;
   display: flex;
   flex-direction: column;
@@ -735,18 +794,16 @@
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
-  color: var(--b-text-2);
+  /* done, not deleted: a green tick and the words at 70% ink, no strikethrough (marketing scale) */
+  color: color-mix(in srgb, var(--b-text) 70%, transparent);
   font-size: 13px;
   line-height: 18px;
-  text-decoration: line-through;
-  text-decoration-color: var(--b-border-strong);
 }
-/* The last card of the moment, folded into the list: it comes in with the faint green of done. */
-.ss .bv-row.is-folded { animation: bv-row-in calc(700ms * var(--b-slow)) var(--ease-out) both; }
+/* The last card of the moment, folded into the list: the row is there at once (160ms) as its place closes to a row's height over 360ms, Done's rows below following in the same frames. */
+.ss .bv-row.is-folded { animation: bv-row-in calc(160ms * var(--b-slow)) cubic-bezier(0.4, 0, 0.2, 1) both; }
 @keyframes bv-row-in {
-  0% { opacity: 0; background: color-mix(in srgb, var(--b-success) 10%, transparent); }
-  30% { opacity: 1; }
-  100% { background: transparent; }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 .ss .bv-all {
   align-self: flex-start;
@@ -771,14 +828,8 @@
   to { transform: none; opacity: 1; }
 }
 
-/* The pointer of whoever is using the board: the film kit's (film/pointer.css), with the board's own fade. */
-.ss .bv-ptr {
-  --fp-z: 7;
-  --fp-in: 320ms;
-  --fp-out: 320ms;
-  --fp-ease-in: var(--ease-out);
-  --fp-ease-out: var(--ease-out);
-}
+/* The pointer of whoever is using the board: the film kit's (film/pointer.css), at the kit's own fades. */
+.ss .bv-ptr { --fp-z: 7; }
 
 /* Carried: a copy of the card, above the board, in its window's pixels (board-life.ts). */
 .ss .win .bl-ghost {
@@ -828,12 +879,7 @@
 }
 .ss .bv-undo::before { content: ""; position: absolute; inset: -8px -2px; }
 
-/* The board is the reader's: the late dates light, then the first card's circle asks to be ticked. */
-.ss .bv.is-late-cue .bv-due[data-kind="late"] { animation: bv-bump 360ms var(--ease-out); }
-@keyframes bv-bump {
-  0%, 100% { transform: scale(1); }
-  40% { transform: scale(1.08); }
-}
+/* The board is the reader's: the first open card's circle asks, once, to be ticked. */
 .ss .bv-card.is-cue .bv-ring { stroke: var(--b-success); }
 .ss .bv-card.is-cue .bv-toggle::after {
   content: "";
@@ -841,11 +887,99 @@
   inset: 0;
   border: 2px solid var(--b-success);
   border-radius: 50%;
-  animation: bv-cue 900ms var(--ease-out) 2;
+  animation: bv-cue calc(900ms * var(--b-slow)) var(--ease-out) 1;
 }
 @keyframes bv-cue {
   from { transform: scale(1); opacity: 0.6; }
   to { transform: scale(1.9); opacity: 0; }
+}
+
+/* A number of the Done moment lands with a small pulse (sample-board.tsx Bump), so the eye finds it. */
+.ss .is-bump { display: inline-block; border-radius: 6px; animation: bv-pulse calc(300ms * var(--b-slow)) var(--ease-out), bv-flash calc(900ms * var(--b-slow)) var(--ease-out); }
+@keyframes bv-pulse {
+  0%, 100% { transform: scale(1); }
+  40% { transform: scale(1.06); }
+}
+/* and a soft green wash behind it that lingers a moment longer than the pulse */
+@keyframes bv-flash {
+  0% { background-color: transparent; box-shadow: 0 0 0 0 transparent; }
+  20% { background-color: color-mix(in srgb, var(--b-success) 16%, transparent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--b-success) 16%, transparent); }
+  100% { background-color: transparent; box-shadow: 0 0 0 4px transparent; }
+}
+
+/* The board as the messages land on it: cards wait at the film's hold (35%) until theirs arrives (hero-messages.tsx). */
+.ss .bv.is-arriving [data-card]:not([data-here]) > .bv-wi,
+.ss .bv.is-arriving .bv-all { opacity: var(--hold, 1); }
+.ss .bv.is-arriving [data-card] > .bv-wi { transition: opacity calc(160ms * var(--m-slow, 1)) var(--ease-out); }
+
+/* The progress pill takes the moment too: it swells as its count moves. */
+.ss .bv-meter { transform-origin: 100% 50%; }
+.ss .bv-meter.is-pulse { animation: bv-meter calc(600ms * var(--b-slow)) var(--ease-out); }
+@keyframes bv-meter {
+  0%, 100% { transform: scale(1); }
+  35% { transform: scale(1.08); }
+}
+
+/* Under 1600px the window is drawn smaller (down to 0.86, so line, window and bar fit a 900px screen): its chips are drawn 1.1x and its titles at 14px, so they stay at 11px and 12px. */
+@media (min-width: 1248px) and (max-width: 1599px) {
+  .ss .bv-due, .ss .bv-label, .ss .bv-count { font-size: 12.65px; }
+  .ss .bv-title { font-size: 14px; }
+}
+
+/* Where a card came from: the mark of its message beside the label, and the message itself on hover or focus. */
+.ss .bv-src { display: inline-grid; place-items: center; width: 14px; height: 20px; color: var(--b-text-3); }
+.ss .bv-src svg { fill: none; stroke: currentColor; stroke-width: 1.15; stroke-linecap: round; stroke-linejoin: round; }
+.ss .bv-tip {
+  position: absolute;
+  right: 8px;
+  bottom: 7px;
+  left: 8px;
+  z-index: 2;
+  overflow: hidden;
+  padding: 4px 9px;
+  border-radius: 7px;
+  background: var(--b-text);
+  color: var(--b-canvas);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  opacity: 0;
+  transform: translateY(3px);
+  pointer-events: none;
+  transition: opacity 120ms var(--ease-out), transform 120ms var(--ease-out);
+}
+.ss .bv-card.has-src:focus-within .bv-tip { opacity: 1; transform: none; }
+@media (hover: hover) and (pointer: fine) {
+  .ss .bv-card.has-src:hover .bv-tip { opacity: 1; transform: none; transition-delay: 300ms; }
+}
+
+/* A phone's scripted tick: a tap's ripple on the circle first. */
+.ss .bv-card.is-tap .bv-toggle::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 24px;
+  height: 24px;
+  margin: -12px 0 0 -12px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--b-text) 16%, transparent);
+  animation: bv-tap calc(300ms * var(--b-slow)) var(--ease-out) both;
+}
+@keyframes bv-tap {
+  from { transform: scale(0.3); opacity: 1; }
+  to { transform: scale(1.5); opacity: 0; }
+}
+
+/* Done's pill: a phone's header only (hidden where all five columns show). */
+.ss .bv-donepill { display: none; }
+
+/* Dark page: the window stays an object (the film kit's hairline and deep shadow), its chrome a step above the page. */
+.ss.dark .win.bv { --b-chrome: var(--surface); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 40px 80px -40px rgba(0, 0, 0, 0.85); }
+@media (prefers-color-scheme: dark) {
+  .ss:not(.light) .win.bv { --b-chrome: var(--surface); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 40px 80px -40px rgba(0, 0, 0, 0.85); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -860,8 +994,9 @@
   .ss .bv-card.is-ticked .bv-disc,
   .ss .bv-card.is-ticked .bv-tick,
   .ss .bv-row.is-folded,
-  .ss .bv.is-late-cue .bv-due,
-  .ss .bv-card.is-cue .bv-toggle::after { animation: none; }
+  .ss .bv-card.is-cue .bv-toggle::after,
+  .ss .bv-card.is-tap .bv-toggle::after,
+  .ss .is-bump { animation: none; }
   .ss .bv-burst { display: none; }
 }
 
@@ -876,7 +1011,27 @@
   .ss .bv-panel { margin: 0; border-radius: 0; box-shadow: none; }
 }
 @media (max-width: 760px) {
-  .ss .win.bv { height: 540px; border-right: 0; border-left: 0; border-radius: 0; }
+  .ss .win.bv { height: var(--bv-h, 640px); border-right: 0; border-left: 0; border-radius: 0; }
+  .ss .bf { min-height: calc(100svh - var(--hdr-h, 64px)); }
+  /* the next column shows as an edge under a fade, never as clipped words */
+  .ss .bv-lanes { -webkit-mask-image: linear-gradient(to right, var(--lv3-c-000000) calc(100% - 52px), transparent calc(100% - 22px)); mask-image: linear-gradient(to right, var(--lv3-c-000000) calc(100% - 52px), transparent calc(100% - 22px)); }
+  /* Done's pill, in the header row beside the percentage */
+  .ss .bv-donepill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 24px;
+    margin-left: 2px;
+    padding: 0 8px 0 6px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--b-success) 10%, var(--b-surface));
+    color: var(--b-text);
+    font-size: 12.5px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  /* Done shows its latest six on a phone, so no row is cut at the column's foot. */
+  .ss [data-lane="done"] .bv-w:nth-child(n + 7) { display: none; }
   .ss .bv-top { gap: 8px; height: 44px; padding: 0 10px 0 16px; }
   .ss .bv-crumbs > .bv-crumb:first-child,
   .ss .bv-crumbs > .bv-crumb:first-child + .bv-slash,
@@ -887,13 +1042,16 @@
   .ss .bv-new-c,
   .ss .bv-tool-t { display: none; }
   .ss .bv-meter { gap: 8px; padding: 0 4px; }
-  .ss .bv-track { width: 48px; }
+  /* room for Done's pill: the percentage carries the progress on a phone */
+  .ss .bv-track { display: none; }
   .ss .bv-new { margin: 0 6px 0 4px; }
   .ss .bv-new-m { padding: 0 7px; }
   .ss .bv-head { gap: 10px; padding: 12px 16px 10px; }
   .ss .bv-sum { font-size: 12.5px; }
   .ss .bv-tool { padding: 0 6px; }
   .ss .bv-lanes { padding: 12px 16px; scroll-snap-type: x mandatory; scroll-padding-inline: 16px; }
-  .ss .bv-lane { flex-basis: 260px; }
-  .ss .bv-toast { bottom: 14px; }
+  .ss .bv-lanes { gap: 10px; }
+  .ss .bv-lane { flex-basis: 78vw; }
+  /* the toast sits in the board's foot, under the columns and just above the caption, never over a card */
+  .ss .bv-toast { bottom: 12px; }
 }
