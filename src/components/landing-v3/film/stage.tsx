@@ -14,8 +14,8 @@
  *   </FilmStage>
  *
  * - Width: with `aspect`, the stage (frame and bar) is as wide as its column, narrowed only so the frame and
- *   its bar fit one screen under the floating header (100svh - --hdr-h - 24px - the bar's measured height),
- *   and never under 960px on a desktop: a small scroll beats a small picture. Always centred. From 1080px
+ *   its bar fit one screen under the floating header (100svh - --hdr-h - --fs-gap - the bar's measured height),
+ *   and never under 900px on a desktop: a small scroll beats a small picture. Always centred. From 1080px
  *   down it is the column's width and the scene sets its own height. Without `aspect`, the scene does.
  * - Scenes are drawn in a FilmCanvas (canvas.tsx): laid out once at a fixed design size and scaled whole,
  *   so nothing reflows and no type floor bites. Nothing on a 1440-wide canvas is set under 16px.

@@ -9,8 +9,10 @@
 
 .ss .fs {
   --fs-bar-h: 88px;
+  /* The space kept between the floating header and the frame's top when the frame is scrolled under it. */
+  --fs-gap: 24px;
   /* The width at which the frame and its bar fit the screen under the floating header. */
-  --fs-fit: calc((100svh - var(--hdr-h, 72px) - 24px - var(--fs-bar-h)) * var(--stage-ar, 1.6));
+  --fs-fit: calc((100svh - var(--hdr-h, 72px) - var(--fs-gap) - var(--fs-bar-h)) * var(--stage-ar, 1.6));
   position: relative;
 }
 .ss .fs-frame {
@@ -23,15 +25,20 @@
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--surface);
-  scroll-margin-top: calc(var(--hdr-h, 72px) + 24px);
+  scroll-margin-top: calc(var(--hdr-h, 72px) + var(--fs-gap, 24px));
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   /* The drawn pointer scales with the stage, never under 14px tall (pointer.css). */
   --fp-h: clamp(14px, 1.5cqi, 24px);
 }
 /* A shaped stage is as wide as its column, narrowed only so frame and caption share one screen, and never
-   under 960px on a desktop: a small scroll beats a small picture. Always centred. */
-.ss .fs.has-ar { width: min(100%, max(960px, var(--fs-fit))); margin-inline: auto; }
+   under 900px on a desktop: a small scroll beats a small picture. Always centred. The floor follows the height
+   (round 3, PR 5): on a short screen the bar is compact and the gap under the header 12px, so at 1366x768 a 1.6
+   stage is about 960x600 and at 1280x720 about 928x580, with the whole bar on screen. */
+.ss .fs.has-ar { width: min(100%, max(900px, var(--fs-fit))); margin-inline: auto; }
+@media (min-width: 1081px) and (max-height: 860px) {
+  .ss .fs { --fs-bar-h: 56px; --fs-gap: 12px; }
+}
 .ss .fs.has-ar .fs-frame { aspect-ratio: var(--stage-ar); }
 @media (max-width: 1080px) {
   .ss .fs.has-ar { width: 100%; }
@@ -184,6 +191,16 @@
 }
 @media (min-width: 1600px) {
   .ss .fb-cap { font-size: 24px; line-height: 32px; }
+}
+
+/* Short desktop screens (a laptop at 1366x768 or 1280x720): the compact bar, 56px tall. 8px over the row, the
+   pause button 36px wide, the caption at 19px/26px, the chapter rail on the same row. stage.tsx measures it into
+   --fs-bar-h, so the stage above takes the room it gives back. */
+@media (min-width: 1081px) and (max-height: 860px) {
+  .ss .fb { grid-template-columns: 36px minmax(0, 1fr) auto; column-gap: 12px; padding-top: 8px; padding-bottom: 4px; }
+  .ss .fb-btn { width: 36px; }
+  .ss .fb-cap { font-size: 19px; line-height: 26px; }
+  .ss .fb-ch { gap: 6px; }
 }
 
 /* The chapter rail. */
