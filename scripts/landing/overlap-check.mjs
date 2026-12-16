@@ -5,7 +5,7 @@
 //
 // Two boxes overlap when they share more than 3px of width and more than 30% of the shorter one's height. Text under
 // 0.5 effective opacity is skipped. A box is what can be seen of the text (walk.mjs lc.ink: cut to its clipping
-// ancestors, narrowed to the glyphs by the font's metrics); text under a drawn data-film-cover layer is skipped (it is meant to be under
+// ancestors, and for display type of 24px and up narrowed to its glyphs by the font's metrics); text under a drawn data-film-cover layer is skipped (it is meant to be under
 // it); and an overlap counts only when it holds still across two samples (a thing carried over a table is not a
 // collision). Pairs that touch by design are listed, with a reason, in overlap-allow.json.
 import fs from "node:fs";

@@ -82,8 +82,8 @@ export const LIB = `(() => {
   };
   /**
    * The part of a text box that can be seen: cut to every clipping ancestor up to the stage (a rolling figure's
-   * mask, a scrolling list), and narrowed to its glyphs (a line box of large display type is far taller than its
-   * ink). Null when nothing is left.
+   * mask, a scrolling list), and, for display type (24px and up on screen), narrowed to its glyphs (its line box
+   * is far taller than its ink). Null when nothing is left.
    */
   const cv = document.createElement('canvas').getContext('2d');
   lc.ink = (b, el, stop) => {
@@ -94,7 +94,8 @@ export const LIB = `(() => {
     const m = cv.measureText(txt);
     const fa = m.fontBoundingBoxAscent, fd = m.fontBoundingBoxDescent;
     let y0 = b.y, y1 = b.y + b.h;
-    if (fa > 0 && fd >= 0 && Number.isFinite(m.actualBoundingBoxAscent)) {
+    // Only display type (drawn 24px and up) is narrowed: at reading sizes the line's box is what must stay clear.
+    if (parseFloat(cs.fontSize) * lc.k(el) >= 24 && fa > 0 && fd >= 0 && Number.isFinite(m.actualBoundingBoxAscent)) {
       const k = b.h / (fa + fd);
       y0 = b.y + (fa - m.actualBoundingBoxAscent) * k;
       y1 = b.y + (fa + m.actualBoundingBoxDescent) * k;
