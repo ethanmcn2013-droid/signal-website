@@ -178,6 +178,7 @@ function createScene(root: HTMLElement, pointer: Pointer) {
     parts: Array.from(root.querySelectorAll<HTMLElement>('[data-layer="welcome"] [data-part]')),
     arc: q("[data-ring]"),
     dot: q("[data-ring-dot]"),
+    day: q("[data-ring-day]"),
     count: q("[data-count]"),
     budget: q('[data-step="budget"]'),
     scrim: q('[data-layer="scrim"]'),
@@ -349,7 +350,7 @@ function createScene(root: HTMLElement, pointer: Pointer) {
       x.style.opacity = "";
       x.style.transform = "";
     });
-    el.arc.style.strokeDasharray = "";
+    el.arc.style.strokeDashoffset = "";
     el.dot.style.opacity = "";
     el.line.style.transform = "";
     el.count.textContent = String(COUNTDOWN);
@@ -742,8 +743,10 @@ export function GiftHandover() {
         s.el.parts.forEach((e, i) => rise(k, e, cf + i * 60, 360, 12));
         // The ring draws, and the number counts up to the day.
         const ringAt = cf + 3 * 60;
-        A(s.el.arc, [{ strokeDasharray: "0 100" }, { strokeDasharray: "2 100" }], { d: 720, delay: ringAt, e: CURVE.carry, fill: "backwards" });
-        A(s.el.dot, [{ opacity: 0, transform: "scale(0.4)" }, { opacity: 1, transform: "scale(1)" }], { d: 320, delay: ringAt + 620, e: CURVE.spring, fill: "backwards" });
+        // The ring's track draws round from today, the day's hollow dot lands where it closes, then today's dot.
+        A(s.el.arc, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { d: 720, delay: ringAt, e: CURVE.carry, fill: "backwards" });
+        A(s.el.day, [{ opacity: 0 }, { opacity: 1 }], { d: 200, delay: ringAt + 640, fill: "backwards" });
+        A(s.el.dot, [{ opacity: 0, transform: "scale(0.4)" }, { opacity: 1, transform: "scale(1)" }], { d: 360, delay: ringAt + 700, e: CURVE.spring, fill: "backwards" });
         s.el.count.textContent = "0";
         await k.at(ringAt);
         k.ctx.clock(700, (pr) => {
