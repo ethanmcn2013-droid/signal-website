@@ -190,63 +190,79 @@
 .ss #venues .gi-st-batt::after { content: ""; position: absolute; right: -2.5px; top: 4px; width: 1.5px; height: 4px; border-radius: 0 1px 1px 0; background: color-mix(in srgb, currentColor 45%, transparent); }
 
 /* The lock screen: their own photo, dimmed to about 60%, with a soft dark gradient at the top and the foot so
-   the clock and the banner read. The date and the clock at the top, the notification below, as iOS sets them. */
-.ss #venues .gi-lock-wall { position: absolute; inset: -6px; background: url(/landing/timeline/moments/engaged-480.webp) -630px -394px / auto 1252px no-repeat, var(--gi-night); filter: brightness(0.69) saturate(1.05) blur(1.5px); }
+   the clock and the banner read. As iOS 18 sets it: the date and the clock under the Dynamic Island, the
+   flashlight and camera buttons at the foot, a new notification just above them. */
+/* The photo (gift-data.ts WALLPAPER): cover, so it fills the screen's width and its height overflows by about
+   220pt; at 60% down the dark top sits behind the date and the clock and the ring (54% across, 45% down in the
+   source) lands about y 440, between the clock and the notification. Dimmed a little so the white type reads. */
+.ss #venues .gi-lock-wall { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; background: var(--gi-night); filter: brightness(0.86) saturate(1.04); user-select: none; }
 .ss #venues .gi-lock-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10, 8, 12, 0.5) 0%, rgba(10, 8, 12, 0.12) 30%, rgba(10, 8, 12, 0) 48%, rgba(10, 8, 12, 0.08) 70%, rgba(10, 8, 12, 0.6) 100%); }
-.ss #venues .gi-lock-clock { position: absolute; left: 0; right: 0; top: 104px; display: flex; flex-direction: column; align-items: center; gap: 0; }
+.ss #venues .gi-lock-clock { position: absolute; left: 0; right: 0; top: 64px; display: flex; flex-direction: column; align-items: center; gap: 0; }
 .ss #venues .gi-lock-d { font-size: 21px; line-height: 26px; font-weight: 600; letter-spacing: -0.005em; color: rgba(255, 255, 255, 0.92); }
-.ss #venues .gi-lock-t { margin-top: -2px; font-size: 96px; line-height: 100px; font-weight: 500; letter-spacing: -0.03em; color: rgba(255, 255, 255, 0.94); font-variant-numeric: tabular-nums; }
+.ss #venues .gi-lock-t { margin-top: -2px; font-size: 100px; line-height: 104px; font-weight: 600; letter-spacing: -0.035em; color: rgba(255, 255, 255, 0.94); font-variant-numeric: tabular-nums; }
 .ss #venues .gi-lock-btn { position: absolute; bottom: 44px; display: grid; place-items: center; width: 50px; height: 50px; border-radius: 50%; background: rgba(255, 255, 255, 0.16); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
 .ss #venues .gi-lock-btn.is-l { left: 46px; }
 .ss #venues .gi-lock-btn.is-r { right: 46px; }
 .ss #venues .gi-lock-btn svg { width: 22px; height: 22px; fill: none; stroke: var(--gi-on-dark); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
 
-/* The notification: from The Orchard, under its own mark, at y 600 (above the flashlight and camera row), 8pt
-   insets, radius 22, on the system's light material; a 40pt crop of the sealed envelope at the right. */
-.ss #venues .gi-notif { position: absolute; z-index: 2; left: 8px; top: 600px; width: 377px; box-sizing: border-box; padding: 16px; border-radius: 22px; background: color-mix(in srgb, var(--lv3-c-f5f5f5) 74%, transparent); -webkit-backdrop-filter: blur(30px) saturate(1.8); backdrop-filter: blur(30px) saturate(1.8); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22); color: var(--gi-ink); opacity: 0; transform-origin: 50% 0; }
-.ss #venues .gi-nt-row { display: flex; align-items: center; gap: 8px; height: 24px; }
-.ss #venues .gi-nt-ic { width: 24px; height: 24px; border-radius: 6px; }
-.ss #venues .gi-nt-ic span { font-size: 14px; }
-.ss #venues .gi-nt-app { flex: 1; font-size: 19px; line-height: 24px; font-weight: 600; letter-spacing: -0.015em; }
-.ss #venues .gi-nt-now { font-size: 19px; line-height: 24px; letter-spacing: -0.01em; color: color-mix(in srgb, var(--m-ink) 50%, transparent); }
-.ss #venues .gi-nt-body { display: flex; align-items: center; gap: 12px; margin-top: 3px; }
+/* The notification, iOS 18's in proportion: 8pt side insets, its foot 28pt above the flashlight and camera
+   buttons (so it grows upwards, as iOS stacks them), the light material (blur 30, saturate 1.8, a hairline
+   highlight on its top edge), the app icon at the leading edge, the thumbnail at the trailing edge. iOS sets
+   15pt type in a 14pt padding with a 38pt icon; the film's type is 18.5pt for laptops, so the padding, the
+   icon, the gaps and the radius grow with it, and only the width stays the screen's. */
+.ss #venues .gi-notif { position: absolute; z-index: 2; left: 8px; right: 8px; bottom: 122px; display: flex; align-items: center; gap: 12px; box-sizing: border-box; padding: 15px 16px 16px 15px; border-radius: 26px; background: color-mix(in srgb, var(--lv3-c-f5f5f5) 72%, transparent); -webkit-backdrop-filter: blur(30px) saturate(1.8); backdrop-filter: blur(30px) saturate(1.8); box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.55), 0 10px 30px rgba(0, 0, 0, 0.2); color: var(--gi-ink); opacity: 0; transform-origin: 50% 100%; }
+.ss #venues .gi-nt-ic { align-self: center; width: 44px; height: 44px; }
 .ss #venues .gi-nt-x { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-.ss #venues .gi-nt-t { font-size: 18.5px; line-height: 22px; font-weight: 600; letter-spacing: -0.02em; white-space: nowrap; }
-.ss #venues .gi-nt-b { font-size: 18.5px; line-height: 22px; letter-spacing: -0.02em; color: color-mix(in srgb, var(--m-ink) 80%, transparent); text-wrap: balance; }
-.ss #venues .gi-nt-thumb { flex: none; display: block; width: 44px; height: 32px; }
-.ss #venues .gi-nt-thumb svg { display: block; width: 44px; height: 32px; overflow: visible; filter: drop-shadow(0 1px 2px rgba(17, 17, 17, 0.16)); }
-.ss #venues .gi-th-paper { fill: var(--gi-env); stroke: color-mix(in srgb, var(--m-ink) 14%, transparent); stroke-width: 1; }
-.ss #venues .gi-th-flap { fill: none; stroke: color-mix(in srgb, var(--m-ink) 22%, transparent); stroke-width: 1; stroke-linejoin: round; }
-.ss #venues .gi-th-seal { fill: var(--gi-ind); }
+.ss #venues .gi-nt-row { display: flex; align-items: baseline; gap: 8px; }
+.ss #venues .gi-nt-app { flex: 1; font-size: 18.5px; line-height: 22px; font-weight: 600; letter-spacing: -0.02em; }
+.ss #venues .gi-nt-now { font-size: 18.5px; line-height: 22px; letter-spacing: -0.02em; color: color-mix(in srgb, var(--m-ink) 50%, transparent); }
+.ss #venues .gi-nt-t { font-size: 18.5px; line-height: 22px; font-weight: 400; letter-spacing: -0.02em; white-space: nowrap; }
+.ss #venues .gi-nt-body { display: flex; align-items: center; gap: 12px; }
+.ss #venues .gi-nt-b { flex: 1; min-width: 0; font-size: 18.5px; line-height: 22px; letter-spacing: -0.02em; color: color-mix(in srgb, var(--m-ink) 72%, transparent); }
+/* The thumbnail: the envelope's corner on its own paper, the flap's two edges, the "&" seal on the point. */
+.ss #venues .gi-nt-thumb { position: relative; flex: none; width: 44px; height: 44px; overflow: hidden; border-radius: 9px; background: var(--gi-env); box-shadow: inset 0 0 0 0.5px color-mix(in srgb, var(--m-ink) 16%, transparent); }
+.ss #venues .gi-nt-thumb svg { position: absolute; inset: 0; width: 44px; height: 44px; overflow: visible; }
+.ss #venues .gi-nt-thumb path { fill: none; stroke: color-mix(in srgb, var(--m-ink) 16%, transparent); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.ss #venues .gi-seal.gi-nt-seal { --gs: 22px; position: absolute; left: 11px; top: 13px; }
 
-/* The seal: the card's indigo "&", flat; on the envelope alone. */
-.ss #venues .gi-seal { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 11px; background: linear-gradient(160deg, color-mix(in srgb, var(--m-indigo) 82%, var(--lv3-c-ffffff)), var(--m-indigo) 52%, var(--gi-ind-d)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 -1px 0 rgba(0, 0, 0, 0.18), 0 2px 6px color-mix(in srgb, var(--m-indigo) 30%, transparent); color: var(--m-on-ink); }
-.ss #venues .gi-seal span { font-size: 22px; line-height: 1; font-weight: 400; transform: translateY(-1px); }
+/* The seal: the card's own (gift-card.css .seal-face), at any size. Every length is a fraction of --gs (the
+   seal's font size is --gs, so 1em is the seal): a rounded indigo square lit from the top left, a hairline of
+   light on its upper edges and shade on its lower, a pressed inner square, and the "&" in its middle. */
+.ss #venues .gi-seal { --gs: 42px; position: relative; display: inline-grid; place-items: center; box-sizing: border-box; width: var(--gs); height: var(--gs); border-radius: 0.214em; font-size: var(--gs); background-color: var(--gi-ind); background-image: linear-gradient(135deg, color-mix(in srgb, var(--m-indigo) 84%, var(--lv3-c-ffffff)) 0%, var(--m-indigo) 42%, var(--gi-ind-d) 100%); box-shadow: inset 0.018em 0.018em 0 rgba(255, 255, 255, 0.34), inset -0.018em -0.018em 0 rgba(17, 17, 17, 0.3), 0 0 0 0.018em rgba(17, 17, 17, 0.07), 0.018em 0.036em 0.036em rgba(17, 17, 17, 0.22), 0.036em 0.072em 0.143em rgba(17, 17, 17, 0.1); color: var(--m-on-ink); }
+.ss #venues .gi-seal::before { content: ""; position: absolute; inset: 0.107em; border-radius: 0.107em; background-color: rgba(67, 56, 202, 0.7); background-image: linear-gradient(135deg, rgba(17, 17, 17, 0.16), rgba(17, 17, 17, 0) 60%); box-shadow: inset 0.018em 0.018em 0 rgba(17, 17, 17, 0.34), inset 0.036em 0.036em 0.054em rgba(17, 17, 17, 0.18), inset -0.018em -0.018em 0 rgba(255, 255, 255, 0.22); }
+.ss #venues .gi-seal > span { position: relative; font-size: 0.5em; line-height: 1; font-weight: 400; letter-spacing: 0; transform: translateY(var(--gi-amp-y, 0)); }
 
-/* The Orchard's mark: an "O" in the card's display face in a circle, warm ink on cream, a hairline. Invented. */
-.ss #venues .gi-om { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--gi-env); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lv3-c-453b2d) 28%, transparent); color: var(--lv3-c-453b2d); }
-.ss #venues .gi-om span { font-size: 19px; line-height: 1; font-weight: 600; letter-spacing: -0.02em; transform: translateY(0.5px); }
-.ss #venues .gi-om.is-tile { border-radius: 6px; }
+/* Signal Studio's mark: the brand kit's ring and dot on white. A circle (the email's avatar) or, as the
+   notification's app icon, iOS's rounded square, with the hairline iOS draws round a white icon. */
+.ss #venues .gi-sm { display: block; flex: none; overflow: hidden; border-radius: 50%; background: var(--lv3-c-ffffff); box-shadow: inset 0 0 0 0.5px color-mix(in srgb, var(--m-ink) 14%, transparent); }
+.ss #venues .gi-sm svg { display: block; width: 100%; height: 100%; }
+.ss #venues .gi-sm-ring { fill: none; stroke: var(--m-indigo); stroke-width: 4.7; }
+.ss #venues .gi-sm-dot { fill: var(--m-indigo); }
+.ss #venues .gi-sm.is-tile { border-radius: 22.5%; }
 
-/* A still envelope, 240 x 160: warm paper tilted -2 degrees, a soft lift, the flap 3% darker with a 1pt highlight
-   along its top, and the seal pressed into the flap's point. */
+/* A still envelope, 240 x 160: warm paper, a soft lift, the flap 3% darker with a 1pt highlight along its top,
+   and the seal pressed into the flap's point. */
 .ss #venues .gi-menv { position: relative; display: block; width: 240px; height: 160px; }
 .ss #venues .gi-menv-in { position: absolute; inset: 0; border-radius: 6px; background: var(--gi-env); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--m-ink) 8%, transparent), 0 12px 24px rgba(17, 17, 17, 0.09), 0 1px 2px rgba(17, 17, 17, 0.06); }
 .ss #venues .gi-menv-flap { position: absolute; left: 0; right: 0; top: 0; height: 58%; }
 .ss #venues .gi-menv-flap::before { content: ""; position: absolute; inset: 0; border-radius: 6px 6px 0 0; background: linear-gradient(180deg, color-mix(in srgb, var(--lv3-c-ffffff) 70%, var(--gi-env)) 0, color-mix(in srgb, var(--lv3-c-ffffff) 70%, var(--gi-env)) 1px, color-mix(in srgb, var(--gi-env) 97%, var(--m-ink)) 1px); clip-path: polygon(0 0, 100% 0, 50% 100%); }
 .ss #venues .gi-menv-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .ss #venues .gi-menv-lines path { fill: none; stroke: color-mix(in srgb, var(--m-ink) 10%, transparent); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
-.ss #venues .gi-menv-seal { position: absolute; left: 50%; top: 58%; display: grid; place-items: center; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; background: radial-gradient(circle at 38% 32%, color-mix(in srgb, var(--m-indigo) 70%, var(--lv3-c-ffffff)), var(--m-indigo) 48%, var(--gi-ind-d)); box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--gi-ind-d) 55%, transparent), inset 0 2px 2px rgba(255, 255, 255, 0.25), inset 0 -2px 3px rgba(0, 0, 0, 0.25), 0 2px 5px color-mix(in srgb, var(--m-indigo) 30%, transparent); color: var(--m-on-ink); }
-.ss #venues .gi-menv-seal span { font-size: 20px; line-height: 1; font-weight: 400; transform: translateY(-1px); }
+.ss #venues .gi-seal.gi-menv-seal { --gs: 42px; position: absolute; left: 50%; top: 58%; margin: -21px 0 0 -21px; }
 
 /* ── The email: the venue's header on the letter's own cream, then one sealed envelope, the greeting, the pill ── */
 .ss #venues .gi-mail { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--gi-paper); color: var(--gi-ink); opacity: 0; }
 .ss #venues .gi-mail-head { flex: none; padding: 54px 20px 0; }
 .ss #venues .gi-mail-bar { display: flex; align-items: center; height: 44px; margin-left: -2px; }
 .ss #venues .gi-mail-back { width: 12px; height: 20px; fill: none; stroke: var(--gi-ind); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-.ss #venues .gi-mail-from { display: flex; align-items: center; gap: 12px; height: 40px; }
-.ss #venues .gi-mail-from b { flex: 1; font-size: 19px; line-height: 24px; font-weight: 600; letter-spacing: -0.015em; }
-.ss #venues .gi-mail-from > span:last-child { font-size: 19px; line-height: 24px; color: var(--gi-ink-2); font-variant-numeric: tabular-nums; }
+/* The sender: Signal Studio's mark, "The Orchard via Signal Studio" on one line, who it is to and the time under it. */
+.ss #venues .gi-mail-from { display: flex; align-items: center; gap: 12px; }
+.ss #venues .gi-mail-av { width: 44px; height: 44px; }
+.ss #venues .gi-mail-who { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.ss #venues .gi-mail-name { font-size: 19px; line-height: 24px; letter-spacing: -0.02em; white-space: nowrap; }
+.ss #venues .gi-mail-name b { font-weight: 600; }
+.ss #venues .gi-mail-to { display: flex; justify-content: space-between; gap: 12px; font-size: 18.5px; line-height: 23px; letter-spacing: -0.015em; color: var(--gi-ink-2); white-space: nowrap; }
+.ss #venues .gi-mail-to > span:last-child { font-variant-numeric: tabular-nums; }
 .ss #venues .gi-mail-s { margin-top: 12px; font-size: 20px; line-height: 26px; font-weight: 600; letter-spacing: -0.02em; }
 .ss #venues .gi-mail-body { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 44px 40px 0; text-align: center; }
 .ss #venues .gi-mail-env { position: relative; width: 240px; height: 160px; }
@@ -264,8 +280,10 @@
 /* ── The welcome screen: the card's paper, grown into a place of their own ── */
 .ss #venues .gi-wel { position: absolute; inset: 0; background: var(--gi-paper); color: var(--gi-ink); opacity: 0; }
 .ss #venues .gi-wel-in { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; padding: 60px 20px 0; text-align: center; overflow: hidden; }
-.ss #venues .gi-branch { position: absolute; top: 96px; right: -36px; width: 216px; height: 162px; fill: none; stroke: color-mix(in srgb, var(--m-indigo) 6%, transparent); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
-.ss #venues .gi-wel-seal { display: block; line-height: 0; }
+/* Their monograms: two small circles, M and F, the second over the first with a ring of the paper between. */
+.ss #venues .gi-wel-mono { display: flex; line-height: 0; }
+.ss #venues .gi-wel-mono i { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--gi-env); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lv3-c-453b2d) 24%, transparent); color: var(--lv3-c-453b2d); font-style: normal; font-size: 18.5px; line-height: 1; font-weight: 600; letter-spacing: 0; }
+.ss #venues .gi-wel-mono i + i { position: relative; margin-left: -8px; box-shadow: 0 0 0 2.5px var(--gi-paper), inset 0 0 0 1px color-mix(in srgb, var(--lv3-c-453b2d) 24%, transparent); }
 .ss #venues .gi-wel-gift { margin-top: 10px; font-size: 18.5px; line-height: 23px; letter-spacing: -0.005em; color: color-mix(in srgb, var(--m-ink) 60%, transparent); }
 .ss #venues .gi-wel-n { position: relative; margin-top: 20px; font-size: 46px; line-height: 50px; font-weight: 600; letter-spacing: -0.035em; }
 .ss #venues :is(.gi-wel-n, .gi-mail-n) .gi-amp { font-weight: 400; color: var(--gi-ind); }

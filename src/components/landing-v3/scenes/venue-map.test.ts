@@ -32,7 +32,7 @@ describe("the venue map's sequence", () => {
     }
   });
 
-  it("Britain takes visibly longer than Ireland, starting near Ireland", () => {
+  it("the United Kingdom takes visibly longer than Ireland, starting near Ireland", () => {
     const ieSpan = ieDelay(N_IE);
     const britainSpan = britainDelay(N_BRITAIN - 1);
     assert.ok(britainSpan >= 2.5 * ieSpan, `${britainSpan} vs ${ieSpan}`);
@@ -45,11 +45,11 @@ describe("the venue map's sequence", () => {
     assert.ok(b.bar1 < b.ireland && b.ireland - b.bar1 === 120);
     assert.ok(b.bar2 < b.britain && b.britain - b.bar2 === 120);
     assert.ok(b.britain + b.britainSpan < b.close && b.close < b.home2 && b.home2 < b.end);
-    assert.ok(b.ireland + ieDelay(N_IE) < b.britain, "Ireland is done, with a hold, before Britain");
+    assert.ok(b.ireland + ieDelay(N_IE) < b.britain, "Ireland is done, with a hold, before the United Kingdom");
     assert.ok(b.close < b.replay && b.replay < b.end, "Replay fades in before rest");
   });
 
-  it("on a phone Britain runs 1400ms and the close moves with it", () => {
+  it("on a phone the United Kingdom runs 1400ms and the close moves with it", () => {
     assert.equal(britainDelay(N_BRITAIN - 1, VM_BEAT.britainSpanPhone), 1400);
     assert.ok(VM_BEAT.britain + VM_BEAT.britainSpanPhone < VM_BEAT.close + phoneShift());
   });

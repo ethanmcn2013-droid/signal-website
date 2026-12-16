@@ -24,7 +24,7 @@ describe("the venues we are for", () => {
     assert.equal(stage(HOME), 0);
   });
 
-  it("ripples through the island of Ireland before Britain", () => {
+  it("ripples through the island of Ireland before the United Kingdom", () => {
     const firstBritain = Math.min(...REACH_TILES.filter((t) => stage(t) === 2).map(order));
     for (const t of REACH_TILES) if (stage(t) === 1) assert.ok(order(t) < firstBritain, t.name);
     for (const t of REACH_TILES) if (t.nation === "NI") assert.equal(stage(t), 1, t.name);

@@ -1,17 +1,22 @@
 /**
  * The email the couple open: a wedding invitation's envelope, not a product's notice. Hand-placed, not from
  * the canvas port. Keep this file when re-porting. Plan: landing-review/build/round-3/pr3-gift.md, "The
- * email", with the first-impression review's fixes (review-first-impression.md, section 2).
+ * email", with the first-impression reviews' fixes (v3/pr3-polish-2/review-first-impression-4.md).
  *
  * On the phone's screen canvas (393 x 852 points), styles in gift-handover.css (.gi-mail). A mail app's
- * header (The Orchard's own mark, its name, the time, the subject) on the same warm paper as the letter: one
- * sealed envelope, the greeting "Mara & Finn,", three lines, an indigo pill. The Orchard is named once
- * in the header and once in the letter. The envelope's place (data-slot="mail") is where the opening starts.
+ * header (Signal Studio's mark, "The Orchard via Signal Studio", who it is to and the time, the subject) on
+ * the same warm paper as the letter: one sealed envelope, the greeting, three lines, an indigo pill. Signal
+ * Studio sends the email for the venue, so the avatar and the sender line agree. The envelope's place
+ * (data-slot="mail") is where the opening starts.
  */
-import { COUPLE, LOCK_TIME, SUBJECT, VENUE, VENUE_NB, WEDDING_LONG } from "./gift-data";
+import { COUPLE, LOCK_TIME, STUDIO, SUBJECT, VENUE, VENUE_NB, WEDDING_LONG } from "./gift-data";
 import { Names } from "./gift-welcome";
 
-/** The "&" seal: the card's indigo wax seal, flat. It belongs to the envelope alone. */
+/**
+ * The "&" seal: the card's own seal (gift-card.css .seal-face) at any size: a rounded indigo square lit from the
+ * top left, a pressed inner square and a centred "&". Every size is a fraction of --gs, so it is the same seal
+ * on the email's envelope (42pt) and in the notification's thumbnail (18pt) as on the card (56px).
+ */
 export function Seal({ className }: { className?: string }) {
   return (
     <span className={`gi-seal${className ? ` ${className}` : ""}`}>
@@ -21,18 +26,22 @@ export function Seal({ className }: { className?: string }) {
 }
 
 /**
- * The Orchard's own mark: an "O" in the card's display face inside a circle, warm ink on cream with a hairline.
- * Invented for the sample venue; no real venue's logo. `tile` is the notification's app icon (a rounded square).
+ * Signal Studio's mark: the ring and dot, drawn as the brand kit draws its app icon (public/brand/kit/svg/mark/
+ * dot-ring-indigo.svg: a ring of radius 33.65 and stroke 4.7, a dot of radius 18, on white, in a 100 box).
+ * `tile` is the notification's app icon (iOS's rounded square); otherwise a circle, the email's avatar.
  */
-export function OrchardMark({ className, tile }: { className?: string; tile?: boolean }) {
+export function StudioMark({ className, tile }: { className?: string; tile?: boolean }) {
   return (
-    <span className={`gi-om${tile ? " is-tile" : ""}${className ? ` ${className}` : ""}`}>
-      <span>O</span>
+    <span className={`gi-sm${tile ? " is-tile" : ""}${className ? ` ${className}` : ""}`}>
+      <svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+        <circle className="gi-sm-ring" cx="50" cy="50" r="33.65" />
+        <circle className="gi-sm-dot" cx="50" cy="50" r="18" />
+      </svg>
     </span>
   );
 }
 
-/** A still envelope, drawn level: warm paper with a soft shadow, the flap's edges in 1pt lines, a round wax seal. */
+/** A still envelope, drawn level: warm paper with a soft shadow, the flap's edges in 1pt lines, the "&" seal. */
 export function MailEnvelope() {
   return (
     <span className="gi-menv">
@@ -41,9 +50,7 @@ export function MailEnvelope() {
         <svg className="gi-menv-lines" viewBox="0 0 240 160" preserveAspectRatio="none" aria-hidden="true" focusable="false">
           <path d="M1 1 120 93 239 1" />
         </svg>
-        <span className="gi-menv-seal">
-          <span>&amp;</span>
-        </span>
+        <Seal className="gi-menv-seal" />
       </span>
     </span>
   );
@@ -59,9 +66,16 @@ export function GiftEmail() {
           </svg>
         </div>
         <div className="gi-mail-from">
-          <OrchardMark className="gi-mail-av" />
-          <b>{VENUE}</b>
-          <span>{LOCK_TIME}</span>
+          <StudioMark className="gi-mail-av" />
+          <span className="gi-mail-who">
+            <span className="gi-mail-name">
+              <b>{VENUE}</b> via {STUDIO}
+            </span>
+            <span className="gi-mail-to">
+              <span>To: {COUPLE}</span>
+              <span>{LOCK_TIME}</span>
+            </span>
+          </span>
         </div>
         <p className="gi-mail-s">{SUBJECT}</p>
       </div>
