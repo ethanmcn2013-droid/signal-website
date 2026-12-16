@@ -284,3 +284,8 @@
   .ss > .hdr .nav-join,
   .ss > .hdr .nav-menu-b { border: 1px solid ButtonText; }
 }
+
+/* While the hero's wordmark is on screen the name is already there, large: the header shows only the
+   ring and dot, and the words come back as the wordmark leaves (hero-wordmark.tsx says when). */
+.ss > .hdr .mark-w { transition: opacity var(--hd-fade) var(--ease-out); }
+.ss:has(#hw[data-wm]) > .hdr .mark-w { opacity: 0; }

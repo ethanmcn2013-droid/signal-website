@@ -21,7 +21,8 @@ import { HeroMessages } from "./scenes/hero-messages";
 import { CARRIES, LIFE, LIFE_CARDS, STEPS, glide } from "./scenes/board-life";
 import { readMotion } from "./motion/scene";
 import "./scenes/board-life.css";
-import { HeroSignal } from "./scenes/hero-signal";
+// Hand-placed: the hero's wordmark, drawn in, and the headline typed under it. Keep this import, and <HeroWordmark> around the hero's paragraph and form, when re-porting.
+import { HeroWordmark } from "./scenes/hero-wordmark";
 // Hand-placed: the header's island and the ground it floats over. Keep this import, and <HeaderGround /> in the header, when re-porting.
 import { HeaderGround } from "./scenes/site-header";
 
@@ -683,7 +684,7 @@ class LandingV3 extends React.Component<any, any> {
 <HeaderGround />
 <div className="wrap">
 <nav className="nav" aria-label="Main">
-<a href="#top" className="mark" aria-label="Signal Studio home"><span className="lv" aria-hidden="true"><svg className="lv-mark" viewBox="0 0 16 16" focusable="false" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" strokeWidth="2" /><circle cx="8" cy="8" r="2.87" fill="currentColor" /></svg></span>Signal Studio</a>
+<a href="#top" className="mark" aria-label="Signal Studio home"><span className="lv" aria-hidden="true"><svg className="lv-mark" viewBox="0 0 16 16" focusable="false" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" strokeWidth="2" /><circle cx="8" cy="8" r="2.87" fill="currentColor" /></svg></span><span className="mark-w">Signal Studio</span></a>
 <div className="nav-links">
 <a href="#venues">For venues</a>
 <a href="#pricing">Pricing</a>
@@ -704,10 +705,10 @@ class LandingV3 extends React.Component<any, any> {
 </header>
 <main id="main" tabIndex="-1">
 <section className="hero" id="tasks" aria-labelledby="hero-title" data-reveal="hero">
-<div className="hero-ink"><HeroSignal />
+<div className="hero-ink">
 <div className="wrap hero-in">
-<h1 className="h1 hl" id="hero-title"><span className="w"><span style={{'--k': '0'}}>Project</span></span> <span className="w"><span style={{'--k': '1'}}>management</span></span> <span className="w"><span style={{'--k': '2'}}>for</span></span> <span className="w"><span style={{'--k': '3'}}>weddings<em>.</em></span></span></h1>
-<p className="lede rise d2">Signal Studio keeps the work of every wedding in one place, in plain English, and gives each couple you book a private plan of their own. Made for wedding venues. Nothing to set up.</p>
+<HeroWordmark>
+<p className="lede rise d2">Keeps the work of every wedding in one place, in plain English, and gives each couple you book a private plan of their own. Made for wedding venues. Nothing to set up.</p>
 {(v.wl.showForm) ? (<>
 <form className="hero-form rise d3" method="post" noValidate={true} onSubmit={v.wl.submitHero} aria-busy={v.wl.busy}>
 <label htmlFor="hero-email" className="hero-l">Email address</label>
@@ -721,15 +722,8 @@ class LandingV3 extends React.Component<any, any> {
 {(v.wl.done) ? (<>
 <p className="hero-done rise" id="hero-done" tabIndex={-1}><span className="hd-ck" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></span><span className="hd-t">You are on the list. We will email <b>{v.wl.email}</b> once, when your access is ready.</span></p>
 </>) : null}
-<p className="trust rise d3">Access opens in small batches. We email you once, when yours is ready. <a href="/privacy" className="trust-priv">Privacy notice</a></p>
-<p className="trust trust-org rise d3">Run a wedding venue? <a href="#venues" className="trust-link">See what your couples get <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" /></svg></a></p>
-<ul className="hero-facts rise d3" aria-label="About Signal Studio">
-<li>Signal Studio Limited</li>
-<li>Registered in Ireland</li>
-<li>Workspace data stored mainly in the EU</li>
-<li>No advertising trackers</li>
-<li>Your work is never used to train a model</li>
-</ul>
+<p className="trust rise d3">One email, when your access is ready. <a href="/privacy" className="trust-priv">Privacy notice</a></p>
+</HeroWordmark>
 </div>
 </div>
 <div className="wrap hero-in hero-board">
@@ -948,6 +942,11 @@ class LandingV3 extends React.Component<any, any> {
 <button type="button" className="btn btn-line btn-sm" onClick={v.wl.reset}>Use a different email</button>
 </div>
 </>) : null}
+<ul className="wl-privacy wl-facts" aria-label="About Signal Studio">
+<li>Workspace data stored mainly in the EU</li>
+<li>No advertising trackers</li>
+<li>Your work is never used to train a model</li>
+</ul>
 </div>
 <WaitlistMap />
 </div>

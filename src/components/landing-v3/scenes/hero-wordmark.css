@@ -1,0 +1,406 @@
+/*
+ * The hero's wordmark, drawn in (founder, December 2026). Hand-placed, not from the canvas port. Keep
+ * this file with hero-wordmark.tsx; the timeline's numbers live there (T) and arrive here as custom
+ * properties, in ms. Every time is multiplied by --hw-slow (?slow=N) through --ms.
+ *
+ * Everything is measured in the wordmark's own units (it is 1000 wide): --k is one unit as a length.
+ * On a computer the word is one line the width of the column; on a phone it is two rows, "Signal" over
+ * "Studio", at about twice the size. The headline is set in the same units, to the wordmark's width,
+ * so the two read as one block: the outline is the name, the solid line is what it does.
+ *
+ * Colours are the hero ink's own: the outline in white, the dot, the cursor, the full stop and the one
+ * action in the mark's indigo, the construction in the wallpaper's lilac. The letters are filled with
+ * the ground, so the lines pass behind them, as on the wallpaper.
+ */
+
+.ss .hw {
+  --u: 0.868; /* user units per CSS pixel; set before first paint by the hero's script */
+  --k: 0.1cqw; /* one wordmark unit */
+  --ox: 0; /* where the second word starts, from the stage's corner, in units */
+  --oy: 0;
+  --stage-h: var(--h);
+  --hw-hair: 2px; /* the settled outline's weight on screen */
+  --hw-draft: 1.25px; /* and while it is being drawn */
+  --hw-slow: 1;
+  --ms: calc(1ms * var(--hw-slow));
+  --hw-mark: var(--lv3-c-6860ff); /* ds-allow — the mark's indigo on ink, as the share card has it */
+  --hw-lilac: var(--lv3-c-c7c3ff); /* ds-allow — the wallpaper's anchors, a pale lilac that sits quietly on ink and indigo */
+  --hw-action: color-mix(in srgb, var(--hw-mark) 98%, var(--lv3-c-000000)); /* the mark's indigo a step darker, for the button only, so white 15px text reaches 4.62:1 */
+  --hw-handle: var(--lv3-c-8e86ff);
+  --hw-white: var(--lv3-c-ffffff);
+  --hw-line-in: cubic-bezier(0.16, 0.8, 0.2, 1); /* ds-allow — the wallpaper's guide growth */
+  --hw-firm: cubic-bezier(0.2, 0.7, 0.2, 1); /* ds-allow — arrives and stops, never past its mark */
+  --hw-go: cubic-bezier(0.3, 0, 0.15, 1); /* ds-allow — the carriage return: off at once, a clean stop */
+  --hw-leave: cubic-bezier(0.5, 0, 0.6, 1); /* ds-allow — a guide retracting off its far end, evenly */
+  --hw-fall: cubic-bezier(0.5, 0, 0.75, 0.7); /* ds-allow — something let go: it gathers pace and is caught */
+  --hw-round: cubic-bezier(0.35, 0, 0.25, 1); /* ds-allow — the ring, drawn in one sweep */
+  --hw-seat: cubic-bezier(0.4, 0, 0.2, 1); /* ds-allow — the dot taking its seat: in the ring, and as the full stop */
+  --hw-sheet: 0.08; /* the lines that stay */
+  /* The headline, in wordmark units: its size (set so the line is as wide as the wordmark), the space above it, its leading. */
+  --hf: 64.19;
+  --hgap: 20;
+  --lh: 1;
+  --hml: -0.052; /* of its size: the P's stem stands on the left bound */
+  --fz: calc(var(--k) * var(--hf));
+  /* Geist's ascent and descent as the page loads it, of the type size: where the baseline sits in a line, and a letter's box (the cursor's height). */
+  --asc: 1;
+  --desc: 0.2975;
+  /* One dot, two jobs: the full stop is to the headline's o what the mark's dot is to its ring. */
+  --stop: calc(var(--fz) * 0.19);
+  --hw-pen: calc(var(--hf) * 0.095 / var(--mr)); /* the travelling dot, of the parked one */
+  --cur: max(2px, calc(var(--fz) * 0.05)); /* the cursor's width, and its distance from the letter before */
+  --cur-gap: calc(var(--fz) * 0.035);
+  position: relative;
+  container-type: inline-size;
+}
+
+/* ── The sheet: two rules to the edges of the screen and the two outer bounds. They stay. ── */
+.ss .hw-rule,
+.ss .hw-bound { position: absolute; z-index: 0; background: var(--hw-white); opacity: var(--hw-sheet); pointer-events: none; }
+.ss .hw-rule { left: calc(50% - 50vw); width: 100vw; height: 1px; transform-origin: 0 50%; }
+.ss .hw-rule-b { top: calc(var(--k) * var(--base)); }
+.ss .hw-rule-x { top: calc(var(--k) * var(--xh)); }
+.ss .hw-rule-2 { display: none; }
+.ss .hw-bound {
+  top: -64px;
+  bottom: -48px;
+  width: 1px;
+  background: linear-gradient(to bottom, transparent, var(--hw-white) 88px, var(--hw-white) calc(100% - 96px), transparent);
+  transform-origin: 50% 0;
+}
+.ss .hw-bound-l { left: 0; }
+.ss .hw-bound-r { right: 0; }
+.ss .hw-rule {
+  animation:
+    hw-grow-x calc(var(--sheet-dur) * var(--ms)) var(--hw-line-in) calc(var(--sheet) * var(--ms)) backwards,
+    hw-dim calc(var(--refine-all) * var(--ms)) ease calc(var(--refine) * var(--ms)) backwards;
+}
+.ss .hw-rule-x { animation-delay: calc((var(--sheet) + 40) * var(--ms)), calc(var(--refine) * var(--ms)); }
+.ss .hw-bound {
+  animation:
+    hw-grow-y calc(560 * var(--ms)) var(--hw-line-in) calc((var(--sheet) + 40) * var(--ms)) backwards,
+    hw-dim-b calc(var(--refine-all) * var(--ms)) ease calc(var(--refine) * var(--ms)) backwards;
+}
+.ss .hw-bound-r { animation-delay: calc((var(--sheet) + 420) * var(--ms)), calc(var(--refine) * var(--ms)); }
+
+/* ── The drawing. Each word is its own picture, so a phone can stand one on the other. ── */
+.ss .hw-stage { position: relative; display: flex; align-items: flex-start; }
+.ss .hw-svg { position: relative; z-index: 1; display: block; flex: none; height: auto; overflow: visible; pointer-events: none; }
+.ss .hw-sv-a { width: calc(var(--k) * var(--wa)); }
+.ss .hw-sv-b { width: calc(var(--k) * var(--wb)); margin-left: calc(var(--k) * var(--gap)); z-index: 2; }
+
+.ss .hw-gs { stop-color: var(--ink); }
+.ss .hw-gs-p { stop-color: var(--hw-mark); }
+.ss .hw-gl { stroke-width: 1px; vector-effect: non-scaling-stroke; transform-box: fill-box; }
+.ss .hw-narrow { display: none; }
+
+.ss .hw-g { --d: var(--dw); }
+.ss .hw-g-mark { --d: var(--ring); }
+.ss .hw-l {
+  fill: var(--m-ink);
+  stroke: var(--hw-white);
+  /* Twice the weight, under the fill: only the outer half shows, so where the font's contours
+     overlap (the joins in n, a, l, t, u) no line is drawn inside the letter. */
+  stroke-width: calc(2 * var(--hw-hair) * var(--u));
+  stroke-linejoin: round;
+  paint-order: stroke fill;
+}
+.ss .hw-ring { fill: none; stroke: var(--hw-mark); stroke-width: calc(1.25 * var(--hw-hair) * var(--u)); } /* a quarter heavier than the letters: indigo is darker than white, and this is what reads as the same line */
+.ss .hw-dot { fill: var(--hw-mark); transform-box: fill-box; transform-origin: center; }
+
+/* Anchors are squares, handle ends are dots: zero-length strokes with square and round caps. */
+.ss .hw-hl { fill: none; stroke: var(--hw-handle); stroke-opacity: 0.34; stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.ss .hw-hd { fill: none; stroke: var(--hw-handle); stroke-opacity: 0.75; stroke-width: 3px; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.ss .hw-an { fill: none; stroke: var(--hw-lilac); stroke-opacity: 0.6; stroke-width: 4px; stroke-linecap: square; vector-effect: non-scaling-stroke; }
+
+/* ── The draw ── */
+/* Construction lines draw from their start and, at the refine, retract the same way: on, and off the far end. */
+.ss .hw-gl-h {
+  transform-origin: 0 50%;
+  animation:
+    hw-grow-x calc(var(--dur) * var(--ms)) var(--hw-line-in) calc(var(--d) * var(--ms)) backwards,
+    hw-off-x calc(var(--odur) * var(--ms)) var(--hw-leave) calc(var(--o) * var(--ms)) forwards;
+}
+.ss .hw-gl-v {
+  transform-origin: 50% 0;
+  animation:
+    hw-grow-y calc(var(--dur) * var(--ms)) var(--hw-line-in) calc(var(--d) * var(--ms)) backwards,
+    hw-off-y calc(var(--odur) * var(--ms)) var(--hw-fall) calc(var(--o) * var(--ms)) forwards;
+}
+.ss .hw-gl-p {
+  transform-origin: 50% 50%;
+  animation:
+    hw-grow calc(var(--dur) * var(--ms)) var(--hw-line-in) calc(var(--d) * var(--ms)) backwards,
+    hw-shrink calc(var(--odur) * var(--ms)) ease-in calc(var(--o) * var(--ms)) forwards;
+}
+
+/* A letter is one pen stroke, started as the dot passes. As the stroke lands it fills with the ground
+   (hiding the lines behind it). At the refine its outline firms: draft weight and grey to the full
+   white line. The dash only exists while tracing, so the settled outline is drawn without one.
+   Later in this list wins while it runs, so the fill's single line gives way to the firm's. */
+.ss .hw-l {
+  animation:
+    hw-firm calc(var(--refine-dur) * var(--ms)) var(--hw-firm) calc(var(--f) * var(--ms)) backwards,
+    hw-fill calc(140 * var(--ms)) ease calc((var(--d) + var(--ld) * 0.7) * var(--ms)) backwards,
+    hw-trace calc(var(--ld) * var(--ms)) var(--stroke-ease) calc(var(--d) * var(--ms)) backwards;
+}
+.ss .hw-ring {
+  animation:
+    hw-firm-ring calc(var(--refine-dur) * var(--ms)) var(--hw-firm) calc(var(--f) * var(--ms)) backwards,
+    hw-trace calc(var(--ld) * var(--ms)) var(--hw-round) calc(var(--d) * var(--ms)) backwards;
+}
+/* Each anchor and its handles arrive as the stroke reaches them. */
+.ss .hw-pt { animation: hw-in calc(70 * var(--ms)) ease-out calc((var(--d) + var(--at)) * var(--ms)) backwards; }
+/* And go, letter by letter, as the outline firms. */
+.ss .hw-pts { animation: hw-out calc(var(--refine-dur) * var(--ms)) ease calc(var(--f) * var(--ms)) forwards; }
+
+/* The dot is the pen. It appears on the baseline, runs along it, and as the ring closes from its foot
+   rises into the middle and grows to its size: the mark. It arrives and stops; no bounce, no pulse. */
+.ss .hw-dot {
+  animation:
+    hw-in calc(var(--pen-in) * var(--ms)) ease-out calc(var(--pen-at) * var(--ms)) backwards,
+    hw-run-w calc(var(--run-dur) * var(--ms)) var(--run-ease) calc(var(--run) * var(--ms)) both,
+    hw-park calc(var(--ring-dur) * var(--ms)) var(--hw-seat) calc(var(--ring) * var(--ms)) forwards;
+}
+
+/* ── The line under it ── */
+.ss .hero-ink .hw-line {
+  position: relative;
+  z-index: 1;
+  max-width: none;
+  margin: calc(var(--k) * var(--hgap)) 0 0 calc(var(--fz) * var(--hml));
+  font-size: var(--fz);
+  font-weight: 600;
+  line-height: var(--lh);
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+  color: var(--ink);
+}
+/* A keystroke: the character is already in place (its space was held), it only takes its colour. */
+.ss .hw-k { animation: hw-key calc(60 * var(--ms)) ease-out calc(var(--t, 0) * var(--ms)) backwards; }
+/* The cursor stands after the newest character until the next key lands. It is drawn as the
+   character's own shadow, a sliver to its right (a little ground first, for the gap), because a box
+   placed between two letters would stop the font kerning them, and the line would change width when
+   the cursor left. */
+.ss .hw-k:not(.hw-k0) {
+  animation:
+    hw-key calc(60 * var(--ms)) ease-out calc(var(--t, 0) * var(--ms)) backwards,
+    hw-on calc(var(--dt) * var(--ms)) step-end calc(var(--t) * var(--ms));
+}
+.ss .hw-k0 { position: relative; animation: none; }
+.ss .hw-k0::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: var(--cur);
+  border-radius: 1px;
+  background: var(--hw-mark);
+  opacity: 0;
+  pointer-events: none;
+}
+/* Before the first key: the dot that came from the mark stands up as the cursor, at the line's start. */
+.ss .hw-k0::after {
+  left: calc(var(--fz) * var(--hml) * -1);
+  margin-left: 0;
+  animation:
+    hw-stand calc(var(--stand-dur) * var(--ms)) var(--hw-firm) calc(var(--stand) * var(--ms)) forwards,
+    hw-gone 1ms linear calc(var(--type) * var(--ms)) forwards;
+}
+
+/* The full stop is the dot. Its glyph keeps its place in the sentence at no size; the dot stands on
+   the baseline in its stead. After the last word the cursor blinks twice there, then settles into it. */
+.ss .hw-kz-t { font-size: 0; }
+.ss .hw-stop { position: relative; display: inline-block; width: var(--stop); height: var(--stop); margin-left: calc(var(--fz) * 0.068); vertical-align: baseline; }
+.ss .hw-stop::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: var(--hw-mark);
+  animation:
+    hw-gone calc(var(--typed) * var(--ms)) linear,
+    hw-blink calc((var(--tail) - var(--settle)) * var(--ms)) linear calc(var(--typed) * var(--ms)),
+    hw-settle calc(var(--settle) * var(--ms)) var(--hw-seat) calc((var(--typed) + var(--tail) - var(--settle)) * var(--ms));
+}
+
+/* The dot that leaves the mark: down to the headline's baseline, then back along it to the line's start. */
+.ss .hw-drop {
+  --p: calc(var(--k) * var(--mr) * 2);
+  --x0: calc(var(--k) * (var(--mx) - var(--ox) - var(--mr)));
+  --y0: calc(var(--k) * (var(--my) + var(--oy) - var(--mr)));
+  --y1: calc(var(--k) * (var(--stage-h) + var(--hgap)) + var(--fz) * ((var(--lh) - var(--asc) - var(--desc)) / 2 + var(--asc)) - var(--stop) / 2 - var(--p) / 2);
+  --x1: calc(var(--stop) / 2 - var(--p) / 2);
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  top: 0;
+  width: var(--p);
+  height: var(--p);
+  border-radius: 50%;
+  background: var(--hw-mark);
+  opacity: 0;
+  pointer-events: none;
+  animation:
+    hw-drop calc(var(--drop-dur) * var(--ms)) var(--hw-fall) calc(var(--drop) * var(--ms)) forwards,
+    hw-return calc(var(--ret-dur) * var(--ms)) var(--hw-go) calc(var(--ret) * var(--ms)) forwards,
+    hw-gone 1ms linear calc(var(--stand) * var(--ms)) forwards;
+}
+
+@keyframes hw-grow-x { from { transform: scaleX(0); } }
+@keyframes hw-grow-y { from { transform: scaleY(0); } }
+@keyframes hw-grow { from { transform: scale(0); } }
+@keyframes hw-off-x { from { transform-origin: 100% 50%; transform: scaleX(1); } to { transform-origin: 100% 50%; transform: scaleX(0); } }
+@keyframes hw-off-y { from { transform-origin: 50% 100%; transform: scaleY(1); } to { transform-origin: 50% 100%; transform: scaleY(0); } }
+@keyframes hw-shrink { to { transform: scale(0); } }
+@keyframes hw-dim { from { opacity: 0.3; } }
+@keyframes hw-dim-b { from { opacity: 0.17; } }
+@keyframes hw-trace {
+  from { stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+  to { stroke-dasharray: 1 1; stroke-dashoffset: 0; }
+}
+/* While the letter is unfilled its whole stroke shows, so it is a single line until the fill arrives. */
+@keyframes hw-fill {
+  from { fill-opacity: 0; stroke-width: calc(var(--hw-draft) * var(--u)); }
+  to { fill-opacity: 1; stroke-width: calc(2 * var(--hw-draft) * var(--u)); }
+}
+@keyframes hw-firm { from { stroke: var(--ink-2); stroke-width: calc(2 * var(--hw-draft) * var(--u)); } }
+@keyframes hw-firm-ring { from { stroke-width: calc(var(--hw-draft) * var(--u)); stroke-opacity: 0.8; } }
+@keyframes hw-in { from { opacity: 0; } }
+@keyframes hw-out { to { opacity: 0; visibility: hidden; } }
+@keyframes hw-gone { from, to { opacity: 0; } }
+@keyframes hw-run-w { from { transform: var(--pw0); } to { transform: var(--pw1); } }
+@keyframes hw-run-n1 { from { transform: var(--pn0); } to { transform: var(--pn1); } }
+@keyframes hw-run-n2 { from { transform: var(--pn1); } to { transform: var(--pn2); } }
+@keyframes hw-run-n3 { from { transform: var(--pn2); } to { transform: var(--pw1); } }
+@keyframes hw-park { from { transform: var(--pw1); } to { transform: translate(0, 0) scale(1); } }
+@keyframes hw-land { from { opacity: 0; transform: scale(0.6); } }
+@keyframes hw-key { from { color: transparent; } }
+@keyframes hw-on { 0%, 100% { box-shadow: var(--cur-gap) 0 0 var(--m-ink), calc(var(--cur-gap) + var(--cur)) 0 0 var(--hw-mark); } }
+@keyframes hw-drop {
+  from { opacity: 1; transform: translate(var(--x0), var(--y0)); }
+  to { opacity: 1; transform: translate(var(--x0), var(--y1)) scale(var(--hw-pen)); }
+}
+@keyframes hw-return {
+  from { opacity: 1; transform: translate(var(--x0), var(--y1)) scale(var(--hw-pen)); }
+  to { opacity: 1; transform: translate(var(--x1), var(--y1)) scale(var(--hw-pen)); }
+}
+/* The dot, on the baseline, stands up as the cursor. */
+@keyframes hw-stand {
+  from { opacity: 1; top: calc(var(--fz) * (var(--asc) - 0.19)); bottom: calc(var(--fz) * var(--desc)); width: var(--stop); border-radius: calc(var(--stop) / 2); }
+  to { opacity: 1; }
+}
+/* The cursor after the last word, where the full stop will be: on, off, on, off. */
+@keyframes hw-blink {
+  0%, 100% { left: calc(var(--cur-gap) - var(--fz) * 0.068); bottom: calc(var(--fz) * var(--desc) * -1); width: var(--cur); height: calc(var(--fz) * (var(--asc) + var(--desc))); border-radius: 1px; }
+  0%, 25% { opacity: 1; }
+  25.01%, 50% { opacity: 0; }
+  50.01%, 75% { opacity: 1; }
+  75.01%, 100% { opacity: 0; }
+}
+/* And it sits down as the full stop. */
+@keyframes hw-settle {
+  from { left: calc(var(--cur-gap) - var(--fz) * 0.068); bottom: calc(var(--fz) * var(--desc) * -1); width: var(--cur); height: calc(var(--fz) * (var(--asc) + var(--desc))); border-radius: 1px; }
+  to { border-radius: calc(var(--stop) / 2); }
+}
+
+/* ── Under the line: the paragraph hangs under "Signal", the form under "Studio". They come up with the typing. ── */
+.ss .hw-below {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: calc(var(--k) * var(--wa)) minmax(0, 1fr);
+  column-gap: calc(var(--k) * var(--gap));
+  align-items: start;
+  margin-top: calc(var(--k) * 38);
+}
+.ss .hero-ink .hw-below > .lede { grid-column: 1; grid-row: 1 / span 8; max-width: 31em; margin: 0; }
+.ss .hero-ink .hw-below > :not(.lede) { grid-column: 2; }
+.ss .hero-ink .hw-below > .hero-form { max-width: none; margin: 3px 0 0; }
+.ss .hero-ink .hw-below > .trust { margin-top: 2px; }
+.ss .hw .hw-below > .rise { animation-delay: calc(var(--type) * var(--ms)); }
+.ss .hw .hw-below > .rise:not(.lede) { animation-delay: calc((var(--type) + 110) * var(--ms)); }
+/* The one accent-coloured action on the screen. */
+.ss .hero-ink .hw .hero-form .btn-solid { background: var(--hw-action); border-color: transparent; color: var(--hw-white); }
+@media (hover: hover) and (pointer: fine) {
+  .ss .hero-ink .hw .hero-form .btn-solid:hover { background: color-mix(in srgb, var(--hw-action) 86%, var(--hw-white)); }
+}
+
+/* ── Settled: ?rest, reduced motion, and a return visit (which adds the half-second signature) ── */
+.ss .hw[data-hw] :is(.hw-scaf, .hw-pts, .hw-drop),
+.ss .hw[data-hw] .hw-k::after { display: none; }
+.ss .hw[data-hw] :is(.hw-rule, .hw-bound, .hw-drop),
+.ss .hw[data-hw] :is(.hw-stage, .hw-line) *,
+.ss .hw[data-hw] .hw-stop::before { animation: none; }
+.ss .hw[data-hw="rest"] .hw-below > .rise { animation: none; }
+/* A returning visitor is not made to wait: everything is set, the ring is traced and the dot lands as it closes. */
+.ss .hw[data-hw="again"] .hw-ring { animation: hw-trace calc(460 * var(--ms)) var(--hw-round) calc(80 * var(--ms)) backwards; }
+.ss .hw[data-hw="again"] .hw-dot { animation: hw-land calc(300 * var(--ms)) var(--hw-firm) calc(240 * var(--ms)) backwards; }
+.ss .hw[data-hw="again"] .hw-below > .rise { animation-delay: 60ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ss .hw :is(.hw-scaf, .hw-pts, .hw-drop),
+  .ss .hw .hw-k::after { display: none; }
+  .ss .hw :is(.hw-rule, .hw-bound, .hw-drop),
+  .ss .hw :is(.hw-stage, .hw-line) *,
+  .ss .hw .hw-stop::before { animation: none !important; }
+}
+
+/* ── The hero around it: the block stands in the middle of the first screen, a little above centre. ── */
+.ss .hero-ink { display: flex; flex-direction: column; justify-content: center; padding: calc(var(--hdr-h, 72px) + 56px) 0 112px; }
+.ss .hero-ink > .hero-in { box-sizing: border-box; width: 100%; }
+
+@media (max-width: 1080px) {
+  .ss .hero-ink { padding: calc(var(--hdr-h, 72px) + 56px) 0 96px; }
+}
+@media (max-width: 760px) {
+  .ss .hero-ink { justify-content: flex-start; padding: calc(var(--hdr-h, 64px) + 56px) 0 64px; }
+  /* Two rows, "Signal" over "Studio": a unit is now the column over the longer word. */
+  .ss .hw {
+    --k: calc(100cqw / var(--wb));
+    --ox: var(--bx);
+    --oy: var(--row2);
+    --stage-h: calc(var(--h) + var(--row2));
+    --hw-hair: 1.5px;
+    --hw-draft: 1px;
+    --hf: 47;
+    --hgap: 36;
+    --lh: 1.08;
+    --hml: -0.04;
+  }
+  .ss .hw-stage { flex-direction: column; row-gap: calc(var(--k) * var(--row-gap)); }
+  .ss .hw-sv-b { margin-left: 0; }
+  .ss .hw-rule-2 { display: block; }
+  .ss .hw-rule-b.hw-rule-2 { top: calc(var(--k) * (var(--base) + var(--row2))); }
+  .ss .hw-rule-x.hw-rule-2 { top: calc(var(--k) * (var(--xh) + var(--row2))); }
+  .ss .hw-narrow { display: inline; }
+  .ss .hw-g { --d: var(--dn); }
+  .ss .hw-g-mark { --d: var(--ring); }
+  /* The dot runs the first row, returns like a carriage to the start of the second, and runs that. */
+  .ss .hw-dot {
+    animation:
+      hw-in calc(var(--pen-in) * var(--ms)) ease-out calc(var(--pen-at) * var(--ms)) backwards,
+      hw-run-n1 calc(var(--row1-dur) * var(--ms)) var(--row-ease) calc(var(--run) * var(--ms)) both,
+      hw-run-n2 calc(var(--back-dur) * var(--ms)) var(--hw-go) calc((var(--run) + var(--row1-dur)) * var(--ms)) forwards,
+      hw-run-n3 calc(var(--row2-dur) * var(--ms)) var(--row-ease) calc((var(--run) + var(--row1-dur) + var(--back-dur)) * var(--ms)) forwards,
+      hw-park calc(var(--ring-dur) * var(--ms)) var(--hw-seat) calc(var(--ring) * var(--ms)) forwards;
+  }
+  .ss .hero-ink .hw-line { white-space: normal; text-wrap: balance; }
+  /* Smaller anchors, and no handles. */
+  .ss .hw-an { stroke-width: 3px; stroke-opacity: 0.5; }
+  .ss .hw-hl,
+  .ss .hw-hd { display: none; }
+  .ss .hw-below { display: block; margin-top: 22px; }
+  .ss .hero-ink .hw-below > .lede { max-width: none; }
+  .ss .hero-ink .hw-below > .hero-form { margin-top: 26px; }
+  .ss .hero-ink .hw-below > .trust { margin-top: 4px; }
+}
+
+@media (forced-colors: active) {
+  .ss .hw-stage,
+  .ss .hw-stop,
+  .ss .hw-drop { forced-color-adjust: none; }
+}
