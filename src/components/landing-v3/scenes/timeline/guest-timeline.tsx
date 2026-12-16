@@ -126,6 +126,8 @@ function createScene(root: HTMLElement, section: HTMLElement, pointer: Pointer) 
     ring: q("[data-ring]"),
     venue: q("[data-venue]"),
     prog: q("[data-prog]"),
+    next: q(".tg-m.is-next .tg-next"),
+    ruleInk: q(".tg-rule i"),
     pay: q('[data-col="pay"]', section),
     year: q('[data-col="year"]', section),
     free: q('[data-col="free"]', section),
@@ -468,6 +470,11 @@ export function GuestTimeline() {
           // pages' names never stand at full strength together.
           A(s.el.married, [{ opacity: 1 }, { opacity: 0 }], { d: 380, e: LOOP_EASE, fill: "backwards" });
           A(s.el.count, [{ opacity: 0 }, { opacity: 1 }], { d: LOOP_FADE - 220, delay: 220, e: LOOP_EASE, fill: "backwards" });
+          // The Next marker and the rule's ink (all of it while married) follow the page in, never snap.
+          A(s.el.next, [{ opacity: 0 }, { opacity: 1 }], { d: LOOP_FADE - 220, delay: 220, e: LOOP_EASE, fill: "backwards" });
+          const down = s.el.ruleInk.offsetHeight > s.el.ruleInk.offsetWidth;
+          const full = 6 / 2.12;
+          A(s.el.ruleInk, [{ transformOrigin: "0 0", transform: down ? `scaleY(${full})` : `scaleX(${full})` }, { transformOrigin: "0 0", transform: "none" }], { d: LOOP_FADE, e: LOOP_EASE, fill: "backwards" });
           if (was.named) {
             A(s.el.note, [{ color: s.tok("--dk-fg", s.el.note) }, { color: s.tok("--dk-fg3", s.el.note) }], { d: LOOP_FADE, e: LOOP_EASE, fill: "backwards" });
             A(s.el.noteLine, [{ opacity: 1 }, { opacity: 0.5 }], { d: LOOP_FADE, e: LOOP_EASE, fill: "backwards" });

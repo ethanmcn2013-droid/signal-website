@@ -345,7 +345,7 @@
   .ss #timeline .tg-mt { position: static; flex: 1; flex-direction: row; align-items: baseline; gap: 8px; width: auto; margin-left: calc(var(--pu) * 12); text-align: left; }
   .ss #timeline .tg-m:first-child .tg-mt, .ss #timeline .tg-m:last-child .tg-mt { align-items: baseline; text-align: left; }
   .ss #timeline .tg-mt b { order: 1; font-size: max(13px, calc(var(--pu) * 14)); }
-  .ss #timeline .tg-m.is-next .tg-next { position: static; order: 2; transform: none; font-size: 12px; letter-spacing: 0.08em; }
+  .ss #timeline .tg-m.is-next .tg-next { position: static; order: 2; transform: none; font-size: 13px; letter-spacing: 0.06em; }
   .ss #timeline .tg-md { order: 3; margin-left: auto; font-size: 13px; }
   .ss #timeline .tg-card, .ss #timeline .tg-m:first-child .tg-card, .ss #timeline .tg-m:last-child .tg-card { left: auto; right: 0; bottom: calc(100% - var(--pu) * 4); width: calc(var(--pu) * 156); }
 
