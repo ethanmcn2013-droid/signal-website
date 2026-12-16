@@ -10,14 +10,10 @@ import "./landing-v3.css";
 // Hand-placed, not from the canvas port: the weddings page. Keep this import when re-porting.
 import "./landing-weddings.css";
 // Hand-placed, not from the canvas port: the deck scenes. Keep these imports, and their elements below, when re-porting.
-import { GiftHandover } from "./scenes/gift/gift-handover";
-// Hand-placed: the couple's three tools, drawn for the page, under the hero (scenes/wedding-tools/). Keep when re-porting.
-import { WeddingTools } from "./scenes/wedding-tools/wedding-tools";
-// Hand-placed: how venues pay, and the guest Timeline drawn in the page (landing-review/build/05-timeline.md). Keep when re-porting.
-import { GuestTimeline } from "./scenes/timeline/guest-timeline";
-import { VenueMap } from "./scenes/venue-map";
+// The scenes below the first screen are split out with next/dynamic (round 3, PR 2): the server still sends each
+// one's picture, and each sets its film up only when it comes within a screen of the viewport (film/use-film.ts).
+import dynamic from "next/dynamic";
 import { PricingEnter } from "./scenes/pricing-enter";
-import { WaitlistMap } from "./scenes/waitlist-map";
 // Hand-placed: the hero's wordmark, drawn in, and the headline typed under it. Keep this import, and <HeroWordmark> around the hero's paragraph and form, when re-porting.
 import { HeroWordmark } from "./scenes/hero-wordmark";
 // Hand-placed: the board's film (the hero's messages become the sample board, and someone works it to Done), with
@@ -34,6 +30,14 @@ import { getArea, setArea, subscribeArea } from "./scenes/area";
 import { FindSquare } from "./scenes/find-your-square";
 // Hand-placed: the launch date, written once (sample-wedding.ts).
 import { LAUNCH, LAUNCH_SHORT } from "./sample-wedding";
+// Hand-placed (round 3, PR 2): the scenes below the first screen, split out (see the note at their imports above).
+const GiftHandover = dynamic(() => import("./scenes/gift/gift-handover").then((m) => m.GiftHandover), { ssr: true });
+// Hand-placed: the couple's three tools, drawn for the page, under the hero (scenes/wedding-tools/). Keep when re-porting.
+const WeddingTools = dynamic(() => import("./scenes/wedding-tools/wedding-tools").then((m) => m.WeddingTools), { ssr: true });
+// Hand-placed: how venues pay, and the guest Timeline drawn in the page (landing-review/build/05-timeline.md). Keep when re-porting.
+const GuestTimeline = dynamic(() => import("./scenes/timeline/guest-timeline").then((m) => m.GuestTimeline), { ssr: true });
+const VenueMap = dynamic(() => import("./scenes/venue-map").then((m) => m.VenueMap), { ssr: true });
+const WaitlistMap = dynamic(() => import("./scenes/waitlist-map").then((m) => m.WaitlistMap), { ssr: true });
 
 const USE_CASE = { Venue: "venues", "Something else": "other" };
 // What each choice reads as on the page. The stored values above are unchanged.
