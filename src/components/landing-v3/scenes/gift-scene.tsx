@@ -30,7 +30,7 @@ export const FILM_SRC = "/landing/gift/gift-film.html";
 /** The reading pace: shorter holds and caption leads, the gift's own motion untouched. */
 export const FILM_PACE = 0.8;
 /** Bumped with each release of the film, so a copy a browser already holds is not reused. */
-export const FILM_VERSION = "2026-12-16b";
+export const FILM_VERSION = "2026-12-16c";
 export const filmSrc = (side: Side) => `${FILM_SRC}?v=${FILM_VERSION}#side=${side}&pace=${FILM_PACE}&wait`;
 
 type Side = "venue" | "couple";
