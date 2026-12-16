@@ -15,12 +15,19 @@
 .ss .pr-ask { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px 14px; margin-top: 28px; }
 .ss .pr-ask-q { margin: 0; font-size: 15px; font-weight: 500; color: var(--ink-2); }
 .ss .pr-ask .chips { gap: 8px; }
-.ss .pr-ask .chip { min-height: 40px; font-size: 15px; }
+/* The chips read as a control: 44px, a 15px label and a clear 1.5px ink edge; a fill under the pointer. */
+.ss #pricing .pr-ask .chip { min-height: 44px; padding: 0 18px; font-size: 15px; font-weight: 500; color: var(--ink); border: 1.5px solid color-mix(in srgb, var(--ink) 55%, transparent); }
+@media (hover: hover) and (pointer: fine) {
+  .ss #pricing .pr-ask .chip:hover { background: var(--chip); border-color: var(--ink); }
+}
+.ss #pricing .pr-ask .chip[aria-pressed="true"] { color: var(--bg); border-color: var(--ink); }
 @media (max-width: 760px) {
   .ss .pr-ask { flex-direction: column; gap: 10px; margin-top: 22px; }
   .ss .pr-ask .chips { justify-content: center; }
-  .ss .pr-ask .chip { min-height: 44px; }
 }
+
+/* Pro's note under its button, in the place of Venues' email line. */
+.ss .plan-pro .plan-mail { color: var(--ink-3); }
 
 /* ---------- At rest ---------- */
 /* A part still moving when its entrance class comes off finishes on these, never jumps. */
@@ -63,8 +70,8 @@
   50% { transform: translateY(-4px); animation-timing-function: var(--m-ease); }
   100% { transform: none; }
 }
-/* The other plan steps back to 72%. With no answer, both are at full strength. */
-.ss #pricing .plans[data-run] .plan:not(.is-hi) { opacity: 0.72; }
+/* The other plan steps back a little, to 88%, never greyed. With no answer, both are at full strength. */
+.ss #pricing .plans[data-run] .plan:not(.is-hi) { opacity: 0.88; }
 
 /* ---------- Hover: the card under the pointer comes forward, the other steps back ---------- */
 @media (hover: hover) and (pointer: fine) {
@@ -118,4 +125,21 @@
   .ss #pricing .plan.is-hi::after { transition: none; }
   .ss #pricing .plan.is-hi { animation: none; }
   .ss #pricing .plan.pe-wait:not(#pr-x), .ss #pricing .pe-wait [data-pe] { opacity: 1; transform: none; }
+}
+
+/* ---------- The phone's sticky waitlist bar keeps off pricing ---------- */
+/* pricing-enter.tsx sets data-pr-quiet on the page while the question or either card is on screen at all
+   (an IntersectionObserver, so it also holds through layout shifts with no scroll). The kit's quiet-sticky
+   hook still runs; this is the stricter rule for this section: gone, not faded, and out of reach. */
+@media (max-width: 760px) {
+  .ss[data-pr-quiet] .sticky-cta.on.on {
+    opacity: 0;
+    transform: translateY(8px);
+    pointer-events: none;
+    visibility: hidden;
+    transition: opacity calc(160ms * var(--m-slow)) var(--m-ease), transform calc(160ms * var(--m-slow)) var(--m-ease), visibility 0s linear calc(160ms * var(--m-slow));
+  }
+}
+@media (max-width: 760px) and (prefers-reduced-motion: reduce) {
+  .ss[data-pr-quiet] .sticky-cta.on.on { transition: none; }
 }

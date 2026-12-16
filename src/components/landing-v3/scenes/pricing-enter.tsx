@@ -56,7 +56,35 @@ function endOf(hosts: HTMLElement[]) {
   return end;
 }
 
+/**
+ * While the question or either card is on screen at all, the page carries data-pr-quiet and the phone's
+ * sticky bar is gone (pricing.css). An IntersectionObserver, so it holds through layout shifts above the
+ * section that move it with no scroll event.
+ */
+function useStickyClear(id: string) {
+  useEffect(() => {
+    const sec = document.getElementById(id);
+    const root = sec?.closest<HTMLElement>(".ss");
+    if (!sec || !root || typeof IntersectionObserver === "undefined") return;
+    const zones = Array.from(sec.querySelectorAll(".pr-ask, .plan"));
+    const seen = new Set<Element>();
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (e.isIntersecting) seen.add(e.target);
+        else seen.delete(e.target);
+      }
+      root.toggleAttribute("data-pr-quiet", seen.size > 0);
+    });
+    zones.forEach((z) => io.observe(z));
+    return () => {
+      io.disconnect();
+      root.removeAttribute("data-pr-quiet");
+    };
+  }, [id]);
+}
+
 export function PricingEnter({ id = "pricing" }: { id?: string }) {
+  useStickyClear(id);
   useEffect(() => {
     const sec = document.getElementById(id);
     if (!sec) return;

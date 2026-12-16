@@ -543,9 +543,11 @@ class LandingV3 extends React.Component<any, any> {
 <li data-pe="row" style={{'--d': '160ms'}}>One account, every tool</li>
 <li data-pe="row" style={{'--d': '200ms'}}>Board, timeline, analytics, files and chat</li>
 <li data-pe="row" style={{'--d': '240ms'}}>Plain English, nothing to set up</li>
+<li data-pe="row" style={{'--d': '280ms'}}>Month to month, cancel any time</li>
 </ul>
 <div className="plan-cta" data-pe="cta" style={{'--d': '900ms'}}>
 <a href="#waitlist" className="btn plan-btn">Join the waitlist</a>
+<p className="plan-mail">Two weeks free, then €12 a month</p>
 </div>
 </article>
 </div>
