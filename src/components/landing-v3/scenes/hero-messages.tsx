@@ -13,8 +13,8 @@
  * Mara & Finn's, giving way to it as the board comes up (1200ms); each card answers as its message
  * lands. Nothing waits on the scroll: reaching the place plays the whole of it (founder, December 2026).
  *
- * The board is the generated page's and is never changed: while the messages are up it is out of
- * sight (hero-data.ts says how), and at rest it is exactly as the server sent it. Reduced motion,
+ * The board is the sample board's (sample-board.tsx): while the messages are up it is out of sight
+ * (hero-data.ts says how), set back to how it was before its working moment, and the messages land on its cards there. Reduced motion,
  * ?rest, a page loaded away from the hero and the keyboard show the board at once.
  */
 import { useEffect, useRef, type CSSProperties } from "react";
@@ -222,14 +222,14 @@ export function HeroMessages() {
       const winR = win.getBoundingClientRect();
       // The board may be scaled as a whole to the page's size (board-life.css): its words are that much larger.
       const bk = winR.width / win.offsetWidth || 1;
-      const boardR = (win.querySelector(".board") ?? win).getBoundingClientRect();
+      const boardR = (win.querySelector(".bv-lanes") ?? win).getBoundingClientRect();
       const shown = (el: Element | null) => {
         if (!el) return null;
         const r = el.getBoundingClientRect();
         const ok = r.width > 0 && r.left >= boardR.left - 1 && r.right <= boardR.right + 1 && r.bottom <= winR.bottom - 8;
         return ok ? r : null;
       };
-      const titles = Array.from(win.querySelectorAll<HTMLElement>(".tk-t"));
+      const titles = Array.from(win.querySelectorAll<HTMLElement>(".bv-title"));
       const first = titles.find((el) => shown(el));
       const tcs = first ? getComputedStyle(first) : null;
       const tf = (tcs ? Number.parseFloat(tcs.fontSize) : 13) * bk;
@@ -250,7 +250,7 @@ export function HeroMessages() {
         // Its own card where the board shows it. Where the board does not (a phone shows two of its columns),
         // the message straightens into the list and gives way there: flown to another card, it read as that
         // card's (blind review, December 2026).
-        const card = msg.to ? shown(win.querySelector(`[data-card="${msg.to}"] .tk-t`)) : null;
+        const card = msg.to ? shown(win.querySelector(`[data-card="${msg.to}"] .bv-title`)) : null;
         if (!card) {
           return { fx, fy, x: fx, y: fy, s: 1, ox: msg.out ? b.offsetWidth : 0, oy: b.offsetHeight, r: flow ? 0 : msg.r };
         }
@@ -347,7 +347,7 @@ export function HeroMessages() {
             const tint = (edge: number, wash: number) => `inset 0 0 0 1.5px ${mix(edge)}, inset 0 0 22px 0 ${mix(wash)}`;
             MESSAGES.forEach((msg, i) => {
               if (!msg.to || !drawn(bubbles[i])) return;
-              const tk = win.querySelector<HTMLElement>(`[data-card="${msg.to}"] .tk`);
+              const tk = win.querySelector<HTMLElement>(`[data-card="${msg.to}"] .bv-card`);
               if (!tk || !ring) return;
               ctx.at(FOLD.fly[1] + i * FOLD.stagger - FOLD.fade[0] / 2, () => {
                 const own = getComputedStyle(tk).boxShadow;

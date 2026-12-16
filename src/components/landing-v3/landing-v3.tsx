@@ -18,20 +18,17 @@ import { VenueMap } from "./scenes/venue-map";
 import { PricingEnter } from "./scenes/pricing-enter";
 import { WaitlistMap } from "./scenes/waitlist-map";
 import { HeroMessages } from "./scenes/hero-messages";
-import { CARRIES, LIFE, LIFE_CARDS, STEPS, glide } from "./scenes/board-life";
-import { readMotion } from "./motion/scene";
-import "./scenes/board-life.css";
 // Hand-placed: the hero's wordmark, drawn in, and the headline typed under it. Keep this import, and <HeroWordmark> around the hero's paragraph and form, when re-porting.
 import { HeroWordmark } from "./scenes/hero-wordmark";
+// Hand-placed: the sample board, drawn as the app's board, and its working moment. Keep this import, and
+// <SampleBoard /> after <HeroMessages /> in .win-wrap, when re-porting.
+import { SampleBoard } from "./scenes/sample-board";
 // Hand-placed: the header's island and the ground it floats over. Keep this import, and <HeaderGround /> in the header, when re-porting.
 import { HeaderGround } from "./scenes/site-header";
 
 const USE_CASE = { Venue: "venues", "Something else": "other" };
 // What each choice reads as on the page. The stored values above are unchanged.
 const RUN_LABEL = { Venue: "A wedding venue", "Something else": "Something else" };
-
-const CARDS = [{"id": "c0", "col": 0, "title": "Agree the winter price list"}, {"id": "c1", "col": 0, "title": "Order the heating manifold"}, {"id": "c2", "col": 0, "title": "Reprint the faded welcome sign"}, {"id": "c3", "col": 0, "title": "Hire extra glassware for the launch evening"}, {"id": "c14", "col": 1, "title": "Reprint the faded welcome sign"}, {"id": "c4", "col": 1, "title": "Order tonic and the good olives"}, {"id": "c5", "col": 1, "title": "Menu tasting at The Orchard"}, {"id": "c6", "col": 1, "title": "Build the Saturday run-sheet"}, {"id": "c15", "col": 2, "title": "Order tonic and the good olives"}, {"id": "c7", "col": 2, "title": "Approve the seating plan"}, {"id": "c8", "col": 2, "title": "Chase florist deposit"}, {"id": "c9", "col": 2, "title": "Confirm the band’s arrival time with The Lindens"}, {"id": "c13", "col": 3, "title": "Approve the seating plan"}, {"id": "c10", "col": 3, "title": "Sign off the winter menu"}, {"id": "c11", "col": 3, "title": "Approve the brochure copy"}, {"id": "c12", "col": 3, "title": "Lay out the long table for twenty"}];
-const COL_BASE = [23, 7, 5, 4];
 
 const EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)';
 const EASE_IO = 'cubic-bezier(0.77, 0, 0.175, 1)';
@@ -41,17 +38,12 @@ const WL_FAULT = 'We could not add you just now. Try again in a moment, or write
 const WL_OFFLINE = 'You appear to be offline. Check your connection, then try again.';
 const WL_SLOW = 'That is taking longer than it should. Check your connection and try again, or write to hello@signalstudio.ie.';
 const WL_WAIT = 12000;
-// How long Undo stays after a tick, and how long it lingers once the pointer or focus leaves it.
-const UNDO_FOR = 9000;
-const UNDO_LINGER = 3000;
 
 class LandingV3 extends React.Component<any, any> {
   constructor(props) {
     super(props);
     this.state = {
-      run: null, done: [], gone: [], toast: [], bump: false, say: '', cue: null, rover: 'c0', flashRun: false,
-      // the board's working moment (board-life.ts): steps ticked on the tasting, Mara's reply, and where each moving card is
-      steps: STEPS.from, replied: false, moved: 0, waited: 0, picked: 0,
+      run: null, flashRun: false,
       email: '', wl: 'idle', wlKind: null, wlMsg: '', wlFrom: 'close',
       sticky: false, vp: false, vpWide: false
     };
@@ -77,28 +69,7 @@ class LandingV3 extends React.Component<any, any> {
     const io = new IntersectionObserver((en) => { en.forEach((e) => { if (e.intersectionRatio >= ratio) { io.disconnect(); fn(); } }); }, { threshold: [ratio] });
     io.observe(el); (this.ios = this.ios || []).push(io);
   }
-  // a small dot that travels between two points on screen (done goes somewhere)
-  flyDot(fromEl, toEl, opt) {
-    if (!fromEl || !toEl || !this.root || this.reduced() || !document.body.animate) { if (opt && opt.done) opt.done(); return; }
-    const a = fromEl.getBoundingClientRect(), b = toEl.getBoundingClientRect();
-    const sx = a.left + a.width / 2, sy = a.top + a.height / 2;
-    const ex = (opt && opt.toLeft) ? b.left + 14 : b.left + b.width / 2, ey = b.top + b.height / 2;
-    const dot = document.createElement('span');
-    dot.className = 'fly-dot'; dot.setAttribute('aria-hidden', 'true');
-    dot.style.left = (sx - 5) + 'px'; dot.style.top = (sy - 5) + 'px';
-    this.root.appendChild(dot);
-    const dx = ex - sx, dy = ey - sy, lift = Math.min(80, Math.abs(dx) * 0.25 + 24);
-    const an = dot.animate([
-      { transform: 'translate(0, 0) scale(1)' },
-      { transform: `translate(${dx * 0.5}px, ${dy * 0.5 - lift}px) scale(1.15)`, offset: 0.5 },
-      { transform: `translate(${dx}px, ${dy}px) scale(.55)` }
-    ], { duration: 480, delay: (opt && opt.delay) || 0, easing: EASE_OUT, fill: 'both' });
-    an.onfinish = () => { dot.remove(); if (opt && opt.done) opt.done(); };
-  }
-
   componentDidMount() {
-    // mounted again (as development's strict mode does): the board's moment may play
-    this.dead = false; this.lifePlayed = false; this.boardSeen = false; this.boardRest = false;
     this.adoptEarlyInput();
     try {
       const mq = window.matchMedia('(prefers-color-scheme: dark)');
@@ -223,22 +194,6 @@ class LandingV3 extends React.Component<any, any> {
       entries.forEach((e) => { if (e.isIntersecting) { fire(e.target); this.io.unobserve(e.target); } });
     }, { rootMargin: '0px 0px -15% 0px', threshold: 0 });
     els.forEach((el) => this.io.observe(el));
-    // the board's working moment waits until the board is at rest (the hero's messages are done with it)
-    // and half of it is in view; pressing or focusing anything on it ends the moment for good
-    const board = root.querySelector('.win');
-    if (board) {
-      const go = () => { if (this.boardSeen && this.boardRest) this.playBoard(); };
-      this.boardIo = new IntersectionObserver((en) => {
-        en.forEach((e) => { if (e.intersectionRatio >= 0.5) { this.boardSeen = true; this.boardIo.disconnect(); go(); } });
-      }, { threshold: [0.5] });
-      this.boardIo.observe(board);
-      this.onBoardRest = () => { this.boardRest = true; go(); };
-      root.addEventListener('board:rest', this.onBoardRest);
-      this.onBoardTouch = () => { this.touched = true; };
-      board.addEventListener('pointerdown', this.onBoardTouch);
-      board.addEventListener('focusin', this.onBoardTouch);
-      this.boardEl = board;
-    }
     // phone sticky bar: after the hero, until the waitlist
     const hero = root.querySelector('.hero'), wl = root.querySelector('#waitlist');
     if (hero && wl) {
@@ -278,12 +233,8 @@ class LandingV3 extends React.Component<any, any> {
     if (this.root && this.onAnchor) this.root.removeEventListener('click', this.onAnchor);
     if (this.onMenuKey) document.removeEventListener('keydown', this.onMenuKey);
     if (this.onMenuOut) document.removeEventListener('pointerdown', this.onMenuOut);
-    if (this.root && this.onBoardRest) this.root.removeEventListener('board:rest', this.onBoardRest);
-    if (this.boardEl && this.onBoardTouch) { this.boardEl.removeEventListener('pointerdown', this.onBoardTouch); this.boardEl.removeEventListener('focusin', this.onBoardTouch); }
-    if (this.glider) this.glider.drop();
-    this.dead = true;
     this.timers.forEach(clearTimeout);
-    [this.io, this.boardIo, this.stickyIo].concat(this.ios || []).forEach((o) => { if (o) o.disconnect(); });
+    [this.io, this.stickyIo].concat(this.ios || []).forEach((o) => { if (o) o.disconnect(); });
   }
 
   // Where an in-page link lands: the section's content just under the header, not its top padding.
@@ -371,194 +322,6 @@ class LandingV3 extends React.Component<any, any> {
     if (name === 'venues') this.later(() => this.setState({ vp: true }), this.reduced() ? 0 : 640);
   }
 
-  // ---------- the board's working moment (board-life.ts) ----------
-  // Ordinary things the team does on the board's own cards, one after another, the work moving along the board a
-  // column at a time; then the board is the reader's.
-  playBoard() {
-    if (this.lifePlayed) return;
-    this.lifePlayed = true;
-    const m = readMotion();
-    // where the board scrolls sideways (a phone), the cards it would move are out of sight: only the invitation
-    const last = this.$('.win .col:nth-child(4)'), area = this.$('.win .board');
-    const whole = !!(last && area && last.getBoundingClientRect().right <= area.getBoundingClientRect().right + 1);
-    if (m.rest || m.reduced || this.touched || !whole) { this.cueBoard(); return; }
-    this.lifeSlow = m.slow;
-    // at(ms): a beat's time from the start; inside a beat, ms counts from that beat
-    const at = (ms, fn) => this.later(() => { if (!this.touched && !this.dead) fn(); }, ms * m.slow);
-    const card = (id) => this.$(`.win [data-card="${id}"] .tk`);
-    // a face on the card says who did it: it swells a touch and rings once
-    const ping = (el) => this.anim(el, [
-      { transform: 'scale(1)', boxShadow: '0 0 0 0 color-mix(in srgb, currentColor 50%, transparent)' },
-      { transform: 'scale(1.16)', boxShadow: '0 0 0 4px color-mix(in srgb, currentColor 24%, transparent)', offset: 0.35 },
-      { transform: 'scale(1)', boxShadow: '0 0 0 9px color-mix(in srgb, currentColor 0%, transparent)' }
-    ], { duration: 760, fill: 'none' });
-    at(LIFE.step, () => {
-      const c = card(LIFE_CARDS.step);
-      ping(c && c.querySelector('.prog .av'));
-      at(260, () => this.setState({ steps: STEPS.from + 1 }, () => this.roll(c && c.querySelector('.prog-n'))));
-    });
-    at(LIFE.done, () => {
-      const c = card(LIFE_CARDS.done);
-      ping(c && c.querySelector('.av'));
-      at(320, () => this.teamTick(LIFE_CARDS.done));
-    });
-    at(LIFE.reply, () => this.setState({ replied: true }));
-    at(LIFE.move, () => this.carry('moved'));
-    // whoever has the card says so with their face, then it goes
-    const handOn = (key) => {
-      const c = card(CARRIES[key].from);
-      ping(c && c.querySelector('.av'));
-      at(LIFE.lift, () => this.carry(key));
-    };
-    at(LIFE.wait, () => handOn('waited'));
-    at(LIFE.pick, () => handOn('picked'));
-    at(LIFE.cue, () => this.cueBoard());
-  }
-  // a number on the board changes: the new one drops into place
-  roll(el) { this.anim(el, [{ transform: 'translateY(-55%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 320, fill: 'none' }); }
-  colCount(i) { return this.$(`.win .col:nth-child(${i + 1}) .col-t .n`); }
-  // a card is picked up from its column and set down at the top of the next (CARRIES in board-life.ts)
-  carry(key) {
-    const { from: a, to: b, cols } = CARRIES[key];
-    const from = this.$(`.win [data-card="${a}"] .tk`), to = this.$(`.win [data-card="${b}"] .tk`), host = this.$('.win');
-    if (!from || !to || !host || !host.animate) { this.setState({ [key]: 2 }); return; }
-    const g = glide(from, to, host, LIFE.glide * (this.lifeSlow || 1));
-    this.glider = g;
-    this.setState({ [key]: 1 }, () => {
-      this.roll(this.colCount(cols[0]));
-      requestAnimationFrame(() => g.fly().then(() => {
-        if (this.dead) return;
-        // the card itself fades in under its copy, and only then does the copy go: no blink as it lands
-        this.setState({ [key]: 2 }, () => { this.roll(this.colCount(cols[1])); this.later(() => { g.drop(); if (this.glider === g) this.glider = null; }, LIFE.settle); });
-      }));
-    });
-  }
-  // someone on the team ticks a card: as the reader's tick looks, with no message and nothing to undo
-  teamTick(id) {
-    if (this.state.done.indexOf(id) !== -1) return;
-    this.setState({ done: this.state.done.concat(id) });
-    const chip = this.$('.tdone');
-    this.later(() => this.flyDot(this.$(`.win [data-card="${id}"] .tk-ck`), chip, { toLeft: true, delay: 0 }), 120);
-    this.goneT = this.goneT || {};
-    this.goneT[id] = this.later(() => {
-      this.setState((st) => ({ gone: st.gone.concat(id), bump: true }));
-      this.anim(chip, [{ transform: 'scale(1)' }, { transform: 'scale(1.08)' }, { transform: 'scale(1)' }], { duration: 240, fill: 'none' });
-      clearTimeout(this.bumpT); this.bumpT = this.later(() => this.setState({ bump: false }), 360);
-    }, 600);
-  }
-
-  cueBoard() {
-    if (this.reduced() || this.touched) return;
-    const first = this.visibleCards()[0];
-    if (!first) return;
-    // "what needs you": the late chips light in reading order, then the first card invites a tick
-    const late = this.$$('.win .dc.late');
-    late.forEach((el, i) => this.anim(el, [{ transform: 'scale(1)' }, { transform: 'scale(1.08)' }, { transform: 'scale(1)' }], { duration: 280, delay: i * 50, fill: 'none' }));
-    const lead = Math.min(late.length, 12) * 50 + 200;
-    this.later(() => { if (!this.touched) this.setState({ cue: first.id }); }, lead);
-    this.later(() => this.setState({ cue: null }), lead + 1900);
-  }
-
-  // ---------- board ----------
-  visibleCards() { return CARDS.filter((c) => this.state.gone.indexOf(c.id) === -1 && this.onBoard(c.id)); }
-  // a moving card is in its own column until it moves, then in its place in the next (CARRIES in board-life.ts)
-  onBoard(id) {
-    for (const key of Object.keys(CARRIES)) {
-      const s = this.state[key];
-      if (id === CARRIES[key].from) return s === 0;
-      if (id === CARRIES[key].to) return s === 2;
-    }
-    return true;
-  }
-  focusCard(id) {
-    this.later(() => { const el = this.$(`[data-card="${id}"] .tk-ck`); if (el) el.focus(); }, 30);
-  }
-  tick(id, ev) {
-    this.touched = true;
-    const card = CARDS.find((c) => c.id === id);
-    if (!card || this.state.done.indexOf(id) !== -1) return;
-    const kb = !!(ev && ev.detail === 0);
-    const vis = this.visibleCards(); const at = vis.findIndex((c) => c.id === id);
-    const next = (vis[at + 1] || vis[at - 1] || {}).id;
-    this.goneT = this.goneT || {};
-    clearTimeout(this.toastT); clearTimeout(this.bumpT);
-    const toast = (this.state.toast || []).concat(id);
-    this.setState({ done: this.state.done.concat(id), toast: toast, say: card.title + ' marked done. Undo is in the message at the top of the board.', cue: null, kb: kb });
-    this.undoUntil = Date.now() + UNDO_FOR;
-    // the circle fills and the title is struck; a dot carries the work to the "done" count,
-    // which counts it on landing; only then does the card fold away
-    const chip = this.$('.tdone');
-    this.later(() => this.flyDot(this.$(`[data-card="${id}"] .tk-ck`), chip, { toLeft: true, delay: 0 }), kb ? 40 : 120);
-    this.goneT[id] = this.later(() => {
-      this.setState((st) => ({ gone: st.gone.concat(id), bump: true, rover: next || st.rover }));
-      if (kb && next) this.focusCard(next);
-      this.anim(chip, [{ transform: 'scale(1)' }, { transform: 'scale(1.08)' }, { transform: 'scale(1)' }], { duration: 240, fill: 'none' });
-      clearTimeout(this.bumpT); this.bumpT = this.later(() => this.setState({ bump: false }), 360);
-    }, kb ? 440 : 600);
-    this.toastT = this.later(() => this.setState({ toast: [] }), UNDO_FOR);
-  }
-  undo() {
-    const ids = this.state.toast || [];
-    if (!ids.length) return;
-    clearTimeout(this.toastT);
-    ids.forEach((id) => { if (this.goneT && this.goneT[id]) clearTimeout(this.goneT[id]); });
-    const first = ids[0];
-    const say = ids.length === 1 ? CARDS.find((c) => c.id === first).title + ' is back on the board.' : ids.length + ' cards are back on the board.';
-    this.setState({ done: this.state.done.filter((x) => ids.indexOf(x) === -1), gone: this.state.gone.filter((x) => ids.indexOf(x) === -1), toast: [], rover: first, say: say });
-    this.focusCard(first);
-    this.later(() => {
-      const card = this.$(`[data-card="${first}"] .tk`);
-      this.flyDot(this.$('.tdone'), this.$(`[data-card="${first}"] .tk-ck`), { done: () => this.anim(card, [{ transform: 'scale(.97)' }, { transform: 'none' }], { duration: 220, fill: 'none' }) });
-    }, 60);
-  }
-  boardKey(e) {
-    const keys = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1, Home: 'first', End: 'last' };
-    if (!(e.key in keys)) return;
-    const vis = this.visibleCards(); if (!vis.length) return;
-    const at = Math.max(0, vis.findIndex((c) => c.id === this.state.rover));
-    const k = keys[e.key];
-    const to = k === 'first' ? 0 : k === 'last' ? vis.length - 1 : Math.min(vis.length - 1, Math.max(0, at + k));
-    e.preventDefault();
-    this.setState({ rover: vis[to].id });
-    this.focusCard(vis[to].id);
-  }
-
-  renderBoard() {
-    const { done, gone, toast, bump, say, cue, rover, steps, replied, moved } = this.state;
-    const carries = Object.keys(CARRIES).map((key) => ({ ...CARRIES[key], s: this.state[key] }));
-    const bd = { bump: bump ? 'bump' : '', say: say, undo: () => this.undo(), key: (e) => this.boardKey(e),
-      // Undo never leaves while the pointer or focus is on it, and never sooner than it promised
-      hold: () => clearTimeout(this.toastT),
-      release: () => { clearTimeout(this.toastT); if ((this.state.toast || []).length) this.toastT = this.later(() => this.setState({ toast: [] }), Math.max(UNDO_LINGER, (this.undoUntil || 0) - Date.now())); } };
-    const n = COL_BASE.slice();
-    const vis = this.visibleCards();
-    const roverId = vis.some((c) => c.id === rover) ? rover : (vis[0] || {}).id;
-    CARDS.forEach((c) => {
-      const isDone = done.indexOf(c.id) !== -1, isGone = gone.indexOf(c.id) !== -1;
-      // a moving card: lifted out of its column (its place closes), and its place in the next opens as it is carried there
-      const lifted = carries.some((k) => c.id === k.from && k.s > 0), landing = carries.some((k) => c.id === k.to && k.s === 1);
-      const shut = lifted || carries.some((k) => c.id === k.to && k.s === 0);
-      if (isGone) n[c.col] -= 1;
-      bd[c.id] = { p: isDone ? 'true' : 'false', c: (isDone ? 'is-done' : '') + (cue === c.id ? ' cue' : '') + (isDone && this.state.kb ? ' kb' : '') + (lifted ? ' is-lifted' : '') + (landing ? ' is-landing' : '') + (c.id === LIFE_CARDS.reply && replied && !moved ? ' bl-heard' : ''), w: isGone || shut ? 'is-gone' : '',
-        ti: c.id === roverId ? 0 : -1, t: (e) => (isDone ? null : this.tick(c.id, e)),
-        // a press anywhere on the card ticks it; the circle is still the button, so it is not counted twice
-        tc: (e) => { if (isDone || (e.target.closest && e.target.closest('.tk-ck'))) return; this.tick(c.id, e); } };
-    });
-    carries.forEach((k) => { if (k.s > 0) n[k.cols[0]] -= 1; if (k.s === 2) n[k.cols[1]] += 1; });
-    bd.steps = steps + '/' + STEPS.of;
-    bd.dots = Array.from({ length: STEPS.of }, (_, i) => <i key={i} className={i < steps ? (steps > STEPS.from && i === steps - 1 ? 'on bl-new' : 'on') : undefined} />);
-    bd.replied = replied;
-    n.forEach((v, i) => { bd['n' + i] = String(v); bd['m' + i] = '+' + (v - vis.filter((c) => c.col === i).length) + ' more'; });
-    bd.doneLabel = (58 + gone.length) + ' done';
-    const ts = toast || [];
-    const tc = ts.length === 1 ? CARDS.find((c) => c.id === ts[0]) : null;
-    bd.toastLead = ts.length > 1 ? ts.length + ' done' : tc ? 'Done' : '';
-    bd.toastRest = tc ? ': ' + tc.title : '';
-    bd.toastCls = ts.length ? 'on' : '';
-    bd.undoTab = ts.length ? 0 : -1;
-    return bd;
-  }
-
   // ---------- waitlist: one state, two forms ----------
   // Every failure lands the same way: the message is the field's description, and focus goes to the field.
   wlFail(from, msg, kind) {
@@ -644,7 +407,6 @@ class LandingV3 extends React.Component<any, any> {
     return {
       themeClass: this.state.theme || '',
       setRoot: this.setRoot,
-      bd: this.renderBoard(),
       wl: this.renderWaitlist(),
       vpCls: this.state.vp ? 'on' : '',
       // the band's rows show themselves on the phone beside them. Where that phone is drawn they take focus, so the keyboard and a tap reach what a pointer does
@@ -729,141 +491,7 @@ class LandingV3 extends React.Component<any, any> {
 <div className="wrap hero-in hero-board">
 <div className="win-wrap rise d4" id="sample">
 <HeroMessages />
-<div className="win" role="group" aria-label="A working sample of the task board for The Orchard" data-reveal="board">
-<aside className="side" aria-hidden="true">
-<span className="mark"><span className="lv" aria-hidden="true"><svg className="lv-mark" viewBox="0 0 16 16" focusable="false" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" strokeWidth="2" /><circle cx="8" cy="8" r="2.87" fill="currentColor" /></svg></span>Signal Studio</span>
-<div className="side-search"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4-4" /></svg>Find a task</div>
-<div className="side-ws"><span className="lg">O</span><span><b>The Orchard, events</b><small>Adare</small></span></div>
-<span className="side-i"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" /></svg>Home</span>
-<span className="side-i"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 17l5-6 4 4 4-7 5 9" /></svg>Overview</span>
-<span className="side-i"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><rect x="3" y="4" width="7" height="7" rx="1.5" /><rect x="14" y="4" width="7" height="7" rx="1.5" /><rect x="3" y="15" width="7" height="5" rx="1.5" /><rect x="14" y="15" width="7" height="5" rx="1.5" /></svg>Projects</span>
-<span className="side-h">Tasks</span>
-<span className="side-i on"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><rect x="3" y="4" width="5" height="16" rx="1.5" /><rect x="10" y="4" width="5" height="10" rx="1.5" /><rect x="17" y="4" width="4" height="13" rx="1.5" /></svg>Board</span>
-<span className="side-i"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" /></svg>List</span>
-<span className="side-i"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2" /><path d="M3.5 10h17M8 3v4M16 3v4" /></svg>Calendar</span>
-<span className="side-h">{"\u200b"}</span>
-<span className="side-i"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z" /><path d="M14 3v5h5" /></svg>Files</span>
-<span className="side-i"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M5 20V11M12 20V4M19 20v-6" /></svg>Analytics</span>
-<span className="side-i"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 5h16v11H9l-5 4z" /></svg>Chat</span>
-</aside>
-<div className="board-area">
-<div className="tbar">
-<span className="tseg" aria-hidden="true"><span className="on"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><rect x="3" y="4" width="5" height="16" rx="1.5" /><rect x="10" y="4" width="5" height="10" rx="1.5" /><rect x="17" y="4" width="4" height="13" rx="1.5" /></svg>Board</span><span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" /></svg>List</span><span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2" /><path d="M3.5 10h17" /></svg>Calendar</span></span>
-<span className="tgroup" aria-hidden="true">Group by <b>Stage</b><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg></span>
-<span className="tdone-slot"><span className={`win-toast ${v.bd.toastCls}`} onMouseEnter={v.bd.hold} onMouseLeave={v.bd.release} onFocus={v.bd.hold} onBlur={v.bd.release}><span className="wt-ck" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></span><span className="wt-t">{v.bd.toastLead}<span className="wt-what">{v.bd.toastRest}</span></span><button type="button" className="wt-u" onClick={v.bd.undo} tabIndex={v.bd.undoTab}>Undo</button></span><span className={`tdone ${v.bd.bump}`}><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="var(--good)" /><path d="m8 12 3 3 5-6" stroke="var(--lv3-c-ffffff)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg><span className="done-n">{v.bd.doneLabel}</span></span></span><span className="tfind" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4-4" /></svg>Find a task</span>
-</div>
-<div className="board" onKeyDown={v.bd.key}>
-<div className="col">
-<div className="col-h"><div className="col-t"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="9" /></svg><b>To do</b><span className="n">{v.bd.n0}</span></div>
-</div>
-<div className={`tkw ${v.bd.c0.w}`} data-card="c0"><div className="tkw-in">
-<div className={`tk ${v.bd.c0.c}`} onClick={v.bd.c0.tc}><div className="tk-b"><button type="button" className="tk-ck" tabIndex={v.bd.c0.ti} aria-pressed={v.bd.c0.p} onClick={v.bd.c0.t} aria-label="Mark done: Agree the winter price list"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></button><span className="tk-t" aria-hidden="true">Agree the winter price list</span>
-<div className="tk-row"><span className="dc late"><svg aria-hidden="true" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2" /><path d="M3.5 10h17" /></svg>7 days late</span><span className="av" aria-hidden="true" style={{background: 'var(--tone-plum-bg)', color: 'var(--tone-plum-fg)'}}>OB</span></div>
-<div className="tk-row"><span className="pj"><i style={{background: 'var(--lv3-c-16a34a)'}} />Winter launch</span></div></div></div>
-</div></div>
-<div className={`tkw ${v.bd.c1.w}`} data-card="c1"><div className="tkw-in">
-<div className={`tk ${v.bd.c1.c}`} onClick={v.bd.c1.tc}><div className="tk-b"><button type="button" className="tk-ck" tabIndex={v.bd.c1.ti} aria-pressed={v.bd.c1.p} onClick={v.bd.c1.t} aria-label="Mark done: Order the heating manifold"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></button><span className="tk-t" aria-hidden="true">Order the heating manifold</span>
-<div className="tk-row"><span className="dc late"><svg aria-hidden="true" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2" /><path d="M3.5 10h17" /></svg>4 days late</span><span className="av" aria-hidden="true" style={{background: 'var(--tone-blue-bg)', color: 'var(--tone-blue-fg)'}}>TR</span></div>
-<div className="tk-row"><span className="pj"><i style={{background: 'var(--lv3-c-2563eb)'}} />Barn roof</span></div></div></div>
-</div></div>
-<div className={`tkw ${v.bd.c2.w}`} data-card="c2"><div className="tkw-in">
-<div className={`tk ${v.bd.c2.c}`} onClick={v.bd.c2.tc}><div className="tk-b"><button type="button" className="tk-ck" tabIndex={v.bd.c2.ti} aria-pressed={v.bd.c2.p} onClick={v.bd.c2.t} aria-label="Mark done: Reprint the faded welcome sign"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></button><span className="tk-t" aria-hidden="true">Reprint the faded welcome sign</span>
-<div className="tk-row"><span className="dc late"><svg aria-hidden="true" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2" /><path d="M3.5 10h17" /></svg>3 days late</span><span className="av" aria-hidden="true" style={{background: 'var(--tone-amber-bg)', color: 'var(--tone-amber-fg)'}}>NK</span></div>
-<div className="tk-row"><span className="pj"><i style={{background: 'var(--lv3-c-7c3aed)'}} />Mara &amp; Finn</span></div></div></div>
-</div></div>
-<div className={`tkw ${v.bd.c3.w}`} data-card="c3"><div className="tkw-in">
-<div className={`tk ${v.bd.c3.c}`} onClick={v.bd.c3.tc}><div className="tk-b"><button type="button" className="tk-ck" tabIndex={v.bd.c3.ti} aria-pressed={v.bd.c3.p} onClick={v.bd.c3.t} aria-label="Mark done: Hire extra glassware for the launch evening"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></button><span className="tk-t" aria-hidden="true">Hire extra glassware for the launch evening</span>
-<div className="tk-row"><span className="dc late"><svg aria-hidden="true" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2" /><path d="M3.5 10h17" /></svg>2 days late</span><span className="av" aria-hidden="true" style={{background: 'var(--tone-amber-bg)', color: 'var(--tone-amber-fg)'}}>NK</span></div>
-<div className="tk-row"><span className="pj"><i style={{background: 'var(--lv3-c-16a34a)'}} />Winter launch</span></div></div></div>
-</div></div>
-<p className="col-more">{v.bd.m0}</p>
-</div>
-<div className="col">
-<div className="col-h"><div className="col-t"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="9" /><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none" /></svg><b>In progress</b><span className="n">{v.bd.n1}</span></div>
-</div>
-<div className={`tkw ${v.bd.c14.w}`} data-card="c14"><div className="tkw-in">
-<div className={`tk ${v.bd.c14.c}`} onClick={v.bd.c14.tc}><div className="tk-b"><button type="button" className="tk-ck" tabIndex={v.bd.c14.ti} aria-pressed={v.bd.c14.p} onClick={v.bd.c14.t} aria-label="Mark done: Reprint the faded welcome sign"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></button><span className="tk-t" aria-hidden="true">Reprint the faded welcome sign</span>
-<div className="tk-row"><span className="dc late"><svg aria-hidden="true" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2" /><path d="M3.5 10h17" /></svg>3 days late</span><span className="av" aria-hidden="true" style={{background: 'var(--tone-amber-bg)', color: 'var(--tone-amber-fg)'}}>NK</span></div>
-<div className="tk-row"><span className="pj"><i style={{background: 'var(--lv3-c-7c3aed)'}} />Mara &amp; Finn</span></div></div></div>
-</div></div>
-<div className={`tkw ${v.bd.c4.w}`} data-card="c4"><div className="tkw-in">
-<div className={`tk ${v.bd.c4.c}`} onClick={v.bd.c4.tc}><div className="tk-b"><button type="button" className="tk-ck" tabIndex={v.bd.c4.ti} aria-pressed={v.bd.c4.p} onClick={v.bd.c4.t} aria-label="Mark done: Order tonic and the good olives"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></button><span className="tk-t" aria-hidden="true">Order tonic and the good olives</span>
-<div className="tk-row"><span className="dc late"><svg aria-hidden="true" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2" /><path d="M3.5 10h17" /></svg>2 days late</span><span className="av" aria-hidden="true" style={{background: 'var(--tone-green-bg)', color: 'var(--tone-green-fg)'}}>DQ</span></div>
-<div className="tk-row"><span className="pj"><i style={{background: 'var(--lv3-c-7c3aed)'}} />Mara &amp; Finn</span></div></div></div>
-</div></div>
-<div className={`tkw ${v.bd.c5.w}`} data-card="c5"><div className="tkw-in">
-<div className={`tk ${v.bd.c5.c}`} onClick={v.bd.c5.tc}><div className="tk-b"><button type="button" className="tk-ck" tabIndex={v.bd.c5.ti} aria-pressed={v.bd.c5.p} onClick={v.bd.c5.t} aria-label="Mark done: Menu tasting at The Orchard"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></button><span className="tk-t" aria-hidden="true">Menu tasting at The Orchard</span>
-<span className="att"><span className="att-i"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z" /><path d="M14 3v5h5" /></svg></span><span className="att-n">Tasting menu, draft 2</span><span className="att-k">PDF</span></span>
-<div className="tk-row"><span className="dc today"><svg aria-hidden="true" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2" /><path d="M3.5 10h17" /></svg>Today</span><span className="pj"><i style={{background: 'var(--lv3-c-7c3aed)'}} />Mara &amp; Finn</span></div></div>
-<div className="prog"><span className="dots5">{v.bd.dots}</span><span className="prog-n">{v.bd.steps}</span><span className="avs" aria-hidden="true"><span className="av" aria-hidden="true" style={{background: 'var(--tone-green-bg)', color: 'var(--tone-green-fg)'}}>DQ</span><span className="av" aria-hidden="true" style={{background: 'var(--tone-teal-bg)', color: 'var(--tone-teal-fg)'}}>AW</span><span className="av more" aria-hidden="true">+2</span></span></div></div>
-</div></div>
-<div className={`tkw ${v.bd.c6.w}`} data-card="c6"><div className="tkw-in">
-<div className={`tk ${v.bd.c6.c}`} onClick={v.bd.c6.tc}><div className="tk-b"><button type="button" className="tk-ck" tabIndex={v.bd.c6.ti} aria-pressed={v.bd.c6.p} onClick={v.bd.c6.t} aria-label="Mark done: Build the Saturday run-sheet"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></button><span className="tk-t" aria-hidden="true">Build the Saturday run-sheet</span>
-<span className="att"><span className="att-i"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z" /><path d="M14 3v5h5" /></svg></span><span className="att-n">Run-sheet v2</span><span className="att-k">DOC</span></span>
-<div className="tk-row"><span className="dc"><svg aria-hidden="true" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2" /><path d="M3.5 10h17" /></svg>Tue</span><span className="pj"><i style={{background: 'var(--lv3-c-7c3aed)'}} />Mara &amp; Finn</span></div></div>
-<div className="prog"><span className="dots5"><i className="on" /><i className="on" /><i className="on" /><i /><i /></span>3/8<span className="avs" aria-hidden="true"><span className="av" aria-hidden="true" style={{background: 'var(--tone-teal-bg)', color: 'var(--tone-teal-fg)'}}>AW</span></span></div></div>
-</div></div>
-<p className="col-more">{v.bd.m1}</p>
-</div>
-<div className="col">
-<div className="col-h"><div className="col-t"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg><b>Waiting</b><span className="n">{v.bd.n2}</span></div>
-</div>
-<div className={`tkw ${v.bd.c15.w}`} data-card="c15"><div className="tkw-in">
-<div className={`tk ${v.bd.c15.c}`} onClick={v.bd.c15.tc}><div className="tk-b"><button type="button" className="tk-ck" tabIndex={v.bd.c15.ti} aria-pressed={v.bd.c15.p} onClick={v.bd.c15.t} aria-label="Mark done: Order tonic and the good olives"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></button><span className="tk-t" aria-hidden="true">Order tonic and the good olives</span>
-<span className="wait"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>Waiting on <b>the wine merchant</b></span>
-<div className="tk-row"><span className="dc late"><svg aria-hidden="true" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2" /><path d="M3.5 10h17" /></svg>2 days late</span><span className="av" aria-hidden="true" style={{background: 'var(--tone-green-bg)', color: 'var(--tone-green-fg)'}}>DQ</span></div>
-<div className="tk-row"><span className="pj"><i style={{background: 'var(--lv3-c-7c3aed)'}} />Mara &amp; Finn</span></div></div></div>
-</div></div>
-<div className={`tkw ${v.bd.c7.w}`} data-card="c7"><div className="tkw-in">
-<div className={`tk ${v.bd.c7.c}`} onClick={v.bd.c7.tc}><div className="tk-b"><button type="button" className="tk-ck" tabIndex={v.bd.c7.ti} aria-pressed={v.bd.c7.p} onClick={v.bd.c7.t} aria-label="Mark done: Approve the seating plan"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></button><span className="tk-t" aria-hidden="true">Approve the seating plan</span>
-<span className="att"><span className="att-i"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z" /><path d="M14 3v5h5" /></svg></span><span className="att-n">Seating plan v4</span><span className="att-k">PDF</span></span>
-{v.bd.replied ? (<span className="wait bl-replied"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><path d="m8.5 12.4 2.4 2.4 4.6-5" /></svg><b>Mara</b> replied</span>) : (<span className="wait"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>Waiting on <b>Mara</b></span>)}
-<div className="tk-row"><span className="dc"><svg aria-hidden="true" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2" /><path d="M3.5 10h17" /></svg>Tomorrow</span><span className="av" aria-hidden="true" style={{background: 'var(--tone-teal-bg)', color: 'var(--tone-teal-fg)'}}>AW</span></div>
-<div className="tk-row"><span className="pj"><i style={{background: 'var(--lv3-c-7c3aed)'}} />Mara &amp; Finn</span></div></div></div>
-</div></div>
-<div className={`tkw ${v.bd.c8.w}`} data-card="c8"><div className="tkw-in">
-<div className={`tk ${v.bd.c8.c}`} onClick={v.bd.c8.tc}><div className="tk-b"><button type="button" className="tk-ck" tabIndex={v.bd.c8.ti} aria-pressed={v.bd.c8.p} onClick={v.bd.c8.t} aria-label="Mark done: Chase florist deposit"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></button><span className="tk-t" aria-hidden="true">Chase florist deposit</span>
-<span className="wait"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>Waiting on <b>Fern and Furrow</b><span className="dc amber">7 days</span></span>
-<div className="tk-row"><span className="dc">Mon</span><span className="pj"><i style={{background: 'var(--lv3-c-7c3aed)'}} />Mara &amp; Finn</span><span className="av" aria-hidden="true" style={{background: 'var(--tone-teal-bg)', color: 'var(--tone-teal-fg)'}}>AW</span></div></div></div>
-</div></div>
-<div className={`tkw ${v.bd.c9.w}`} data-card="c9"><div className="tkw-in">
-<div className={`tk ${v.bd.c9.c}`} onClick={v.bd.c9.tc}><div className="tk-b"><button type="button" className="tk-ck" tabIndex={v.bd.c9.ti} aria-pressed={v.bd.c9.p} onClick={v.bd.c9.t} aria-label="Mark done: Confirm the band's arrival time with The Lindens"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></button><span className="tk-t" aria-hidden="true">Confirm the band’s arrival time with The Lindens</span>
-<span className="wait"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>Waiting on <b>The Lindens</b></span>
-<div className="tk-row"><span className="dc">Tue</span><span className="pj"><i style={{background: 'var(--lv3-c-7c3aed)'}} />Mara &amp; Finn</span><span className="av" aria-hidden="true" style={{background: 'var(--tone-amber-bg)', color: 'var(--tone-amber-fg)'}}>NK</span></div></div></div>
-</div></div>
-<p className="col-more">{v.bd.m2}</p>
-</div>
-<div className="col">
-<div className="col-h"><div className="col-t"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" strokeWidth="2"><circle cx="12" cy="12" r="9" stroke="var(--accent)" /><path d="M12 3a9 9 0 0 1 9 9h-9z" fill="var(--accent)" /></svg><b>To check</b><span className="n">{v.bd.n3}</span></div>
-</div>
-<div className={`tkw ${v.bd.c13.w}`} data-card="c13"><div className="tkw-in">
-<div className={`tk ${v.bd.c13.c}`} onClick={v.bd.c13.tc}><div className="tk-b"><button type="button" className="tk-ck" tabIndex={v.bd.c13.ti} aria-pressed={v.bd.c13.p} onClick={v.bd.c13.t} aria-label="Mark done: Approve the seating plan"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></button><span className="tk-t" aria-hidden="true">Approve the seating plan</span>
-<span className="att"><span className="att-i"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z" /><path d="M14 3v5h5" /></svg></span><span className="att-n">Seating plan v4</span><span className="att-k">PDF</span></span>
-<span className="wait bl-replied"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><path d="m8.5 12.4 2.4 2.4 4.6-5" /></svg><b>Mara</b> replied</span>
-<div className="tk-row"><span className="dc"><svg aria-hidden="true" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2" /><path d="M3.5 10h17" /></svg>Tomorrow</span><span className="av" aria-hidden="true" style={{background: 'var(--tone-teal-bg)', color: 'var(--tone-teal-fg)'}}>AW</span></div>
-<div className="tk-row"><span className="pj"><i style={{background: 'var(--lv3-c-7c3aed)'}} />Mara &amp; Finn</span></div></div></div>
-</div></div>
-<div className={`tkw ${v.bd.c10.w}`} data-card="c10"><div className="tkw-in">
-<div className={`tk ${v.bd.c10.c}`} onClick={v.bd.c10.tc}><div className="tk-b"><button type="button" className="tk-ck" tabIndex={v.bd.c10.ti} aria-pressed={v.bd.c10.p} onClick={v.bd.c10.t} aria-label="Mark done: Sign off the winter menu"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></button><span className="tk-t" aria-hidden="true">Sign off the winter menu</span>
-<div className="tk-row"><span className="dc late"><svg aria-hidden="true" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2" /><path d="M3.5 10h17" /></svg>7 days late</span><span className="av" aria-hidden="true" style={{background: 'var(--tone-green-bg)', color: 'var(--tone-green-fg)'}}>DQ</span></div>
-<div className="tk-row"><span className="pj"><i style={{background: 'var(--lv3-c-16a34a)'}} />Winter launch</span></div></div></div>
-</div></div>
-<div className={`tkw ${v.bd.c11.w}`} data-card="c11"><div className="tkw-in">
-<div className={`tk ${v.bd.c11.c}`} onClick={v.bd.c11.tc}><div className="tk-b"><button type="button" className="tk-ck" tabIndex={v.bd.c11.ti} aria-pressed={v.bd.c11.p} onClick={v.bd.c11.t} aria-label="Mark done: Approve the brochure copy"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></button><span className="tk-t" aria-hidden="true">Approve the brochure copy</span>
-<span className="att"><span className="att-i"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z" /><path d="M14 3v5h5" /></svg></span><span className="att-n">Winter brochure v2</span><span className="att-k">PDF</span></span>
-<div className="tk-row"><span className="dc late"><svg aria-hidden="true" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2" /><path d="M3.5 10h17" /></svg>1 day late</span><span className="av" aria-hidden="true" style={{background: 'var(--tone-plum-bg)', color: 'var(--tone-plum-fg)'}}>OB</span></div>
-<div className="tk-row"><span className="pj"><i style={{background: 'var(--lv3-c-16a34a)'}} />Winter launch</span></div></div></div>
-</div></div>
-<div className={`tkw ${v.bd.c12.w}`} data-card="c12"><div className="tkw-in">
-<div className={`tk ${v.bd.c12.c}`} onClick={v.bd.c12.tc}><div className="tk-b"><button type="button" className="tk-ck" tabIndex={v.bd.c12.ti} aria-pressed={v.bd.c12.p} onClick={v.bd.c12.t} aria-label="Mark done: Lay out the long table for twenty"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></button><span className="tk-t" aria-hidden="true">Lay out the long table for twenty</span>
-<div className="tk-row"><span className="dc">Mon</span><span className="pj"><i style={{background: 'var(--lv3-c-7c3aed)'}} />Mara &amp; Finn</span><span className="avs" aria-hidden="true"><span className="av" aria-hidden="true" style={{background: 'var(--tone-amber-bg)', color: 'var(--tone-amber-fg)'}}>NK</span><span className="av" aria-hidden="true" style={{background: 'var(--tone-teal-bg)', color: 'var(--tone-teal-fg)'}}>AW</span></span></div></div></div>
-</div></div>
-<p className="col-more">{v.bd.m3}</p>
-</div>
-</div>
-</div>
-</div>
-<div className="sr" role="status">{v.bd.say}</div>
+<SampleBoard />
 </div>
 <p className="win-cap rise d4">A working sample. Tick any card. Nothing here is saved or sent.</p>
 </div>
