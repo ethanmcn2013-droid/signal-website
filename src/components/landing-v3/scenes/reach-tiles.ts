@@ -1,6 +1,6 @@
 /**
  * The venues we are for, by area: the market entry deck’s own tile map data (pack/reach.json, map built
- * 23 October 2026), one tile per Irish county or UK postcode area. Hand-placed, not from the canvas port.
+ * 23 October 2026), one tile per Irish county or British postcode area. Hand-placed, not from the canvas port.
  * Keep this file when re-porting.
  *
  * Copied as it is, with the venues book only (v: wedding venues placed in that area). The tiles place
@@ -11,8 +11,11 @@
 export type Nation = "IE" | "NI" | "GB";
 export type Tile = { name: string; x: number; y: number; nation: Nation; v: number };
 
-/** The full counts the page shows: Limerick, the Republic of Ireland (Limerick included), the UK, all. */
-export const REACH = { limerick: 24, ireland: 919, uk: 11533, all: 12452 } as const;
+/**
+ * The full counts the page shows: Limerick, the island of Ireland (Limerick included), Britain, all.
+ * The island is the Republic's 919 plus Northern Ireland's 383; Britain is 11,533 less those 383.
+ */
+export const REACH = { limerick: 24, ireland: 1302, britain: 11150, all: 12452 } as const;
 
 export const REACH_TILES: readonly Tile[] = [
   { name: "Donegal", x: 2, y: 8, nation: "IE", v: 51 },
@@ -172,15 +175,15 @@ export function shade(v: number): number {
   return s;
 }
 
-/** 0 Limerick, 1 the rest of the Republic of Ireland, 2 the UK (Northern Ireland with it). */
+/** 0 Limerick, 1 the rest of the island of Ireland, 2 Britain. */
 export function stage(t: Tile): 0 | 1 | 2 {
-  return t === HOME ? 0 : t.nation === "IE" ? 1 : 2;
+  return t === HOME ? 0 : t.nation === "GB" ? 2 : 1;
 }
 
 const dist = (t: Tile) => Math.hypot(t.x - HOME.x, t.y - HOME.y);
 const RANKED = REACH_TILES.slice().sort((a, b) => stage(a) - stage(b) || dist(a) - dist(b));
 
-/** The ripple order: Limerick, then Ireland by distance from it, then the UK by distance. */
+/** The ripple order: Limerick, then the island of Ireland by distance from it, then Britain by distance. */
 export function order(t: Tile): number {
   return RANKED.indexOf(t);
 }

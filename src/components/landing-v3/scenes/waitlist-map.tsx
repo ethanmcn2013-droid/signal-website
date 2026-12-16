@@ -1,22 +1,22 @@
 "use client";
 /**
- * Opening 1 March 2027: the waitlist's map, and the section's motion. Hand-placed, not from the canvas
+ * Opening March 1, 2027: the waitlist's map, and the section's motion. Hand-placed, not from the canvas
  * port. Keep this file, and its element in the #waitlist grid, when re-porting.
  *
  * Plan: landing-review/build/08-waitlist.md. The form is the page's (landing-v3.tsx); this is the map,
  * the form column's entrance, and the confirmation's wave. The map is the reward, not a rival to the ask:
  *
- *   At rest       Limerick and the Republic of Ireland lit, the UK in outline. The visitor's own area
+ *   At rest       Limerick and the island of Ireland lit, Britain in outline. The visitor's own area
  *                 (area.ts), if they found it, is lit in indigo with a ring, wherever it is.
  *   Arriving      The form column rises in (heading, line, field, question, button: 0, 40, 100, 160,
  *                 220ms). Once the map is 60% in view and scrolling has stopped for 120ms: Limerick's ring
  *                 goes out (0), Ireland glows in from it, 14ms a square (300ms), and the Join button's
  *                 border brightens once (1200ms). The last thing to move is the ask.
- *   Joining       The confirmation is the UK wave: from 300ms the UK glows in over about 700ms, rippling
+ *   Joining       The confirmation is Britain's wave: from 300ms Britain glows in over about 700ms, rippling
  *                 out from the visitor's own square where one is known (from Limerick otherwise); their
  *                 square rings once more as the wave leaves it.
  *
- * Reduced motion and ?rest: the rest picture, and on joining the UK simply lit. On a phone the map is a
+ * Reduced motion and ?rest: the rest picture, and on joining Britain simply lit. On a phone the map is a
  * short strip after the form, already lit, so there is never a tail of outlines after the ask.
  */
 import { useEffect, useRef } from "react";
@@ -25,18 +25,18 @@ import { setSlow } from "../film/slow";
 import { areaOf } from "./area";
 import { useArea } from "./find-your-square";
 import { REACH_TILES, stage } from "./reach-tiles";
-import { FIRST_UK, mapHandle, TileMap } from "./tile-map";
+import { FIRST_BRITAIN, mapHandle, TileMap } from "./tile-map";
 import "./waitlist.css";
 
-export const WL_BEAT = { ring: 0, ireland: 300, step: 14, cue: 1200, ukFrom: 300, ukSpan: 700 } as const;
-const N_UK = REACH_TILES.filter((t) => stage(t) === 2).length;
+export const WL_BEAT = { ring: 0, ireland: 300, step: 14, cue: 1200, britainFrom: 300, britainSpan: 700 } as const;
+const N_BRITAIN = REACH_TILES.filter((t) => stage(t) === 2).length;
 const PHONE = "(max-width: 760px)";
 
 function labelFor(joined: boolean, area: string | null) {
   const lit = joined
-    ? "Limerick, the rest of the Republic of Ireland and the UK are all lit."
-    : "Limerick and the rest of the Republic of Ireland are lit; the UK is not lit yet.";
-  return `Map of Ireland and the UK, one square for each county or postcode area. ${lit}${area ? ` Your area, ${area}, is in colour.` : ""}`;
+    ? "Limerick, the rest of Ireland and Britain are all lit."
+    : "Limerick and the rest of Ireland are lit; Britain is not lit yet.";
+  return `Map of Ireland and Britain, one square for each county or postcode area. ${lit}${area ? ` Your area, ${area}, is in colour.` : ""}`;
 }
 
 export function WaitlistMap({ joined }: { joined: boolean }) {
@@ -136,7 +136,7 @@ export function WaitlistMap({ joined }: { joined: boolean }) {
     };
   }, []);
 
-  // ---------- joining: the UK wave ----------
+  // ---------- joining: Britain's wave ----------
   useEffect(() => {
     if (joined === wasJoined.current) return;
     wasJoined.current = joined;
@@ -161,13 +161,13 @@ export function WaitlistMap({ joined }: { joined: boolean }) {
     const far = from ? Math.max(...REACH_TILES.filter((t) => stage(t) === 2).map((t) => Math.hypot(t.x - from.x, t.y - from.y))) || 1 : 1;
     const delay = (o: number, name: string) => {
       const t = at.get(name);
-      if (from && t) return WL_BEAT.ukFrom + WL_BEAT.ukSpan * (Math.hypot(t.x - from.x, t.y - from.y) / far);
-      return WL_BEAT.ukFrom + WL_BEAT.ukSpan * ((o - FIRST_UK) / Math.max(1, N_UK - 1));
+      if (from && t) return WL_BEAT.britainFrom + WL_BEAT.britainSpan * (Math.hypot(t.x - from.x, t.y - from.y) / far);
+      return WL_BEAT.britainFrom + WL_BEAT.britainSpan * ((o - FIRST_BRITAIN) / Math.max(1, N_BRITAIN - 1));
     };
-    map.wave((o, st, name) => (st === 2 ? delay(o, name) : pick && name === pick.name ? WL_BEAT.ukFrom : null));
+    map.wave((o, st, name) => (st === 2 ? delay(o, name) : pick && name === pick.name ? WL_BEAT.britainFrom : null));
     map.play(2);
     map.lit(2);
-    const t = window.setTimeout(() => map.calm(), (WL_BEAT.ukFrom + WL_BEAT.ukSpan + 700) * motion.current.slow);
+    const t = window.setTimeout(() => map.calm(), (WL_BEAT.britainFrom + WL_BEAT.britainSpan + 700) * motion.current.slow);
     return () => window.clearTimeout(t);
     // the area is read when the wave starts; a later choice needs no new wave
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -177,9 +177,9 @@ export function WaitlistMap({ joined }: { joined: boolean }) {
     <div ref={ref} className="wl-side dk g-ink">
       <TileMap className="wl-map rc-soft" label={labelFor(joined, area)} lit={joined ? 2 : 1} pick={area} homeTag="Limerick" />
       <p className="wl-wait" data-on={joined ? undefined : ""} aria-hidden={joined ? "true" : undefined}>
-        The UK lights when you join.
+        Britain lights when you join.
       </p>
-      <p className="wl-cap">Made in Limerick. Opening across Ireland first, then the UK.</p>
+      <p className="wl-cap">Made in Limerick. Opening across Ireland first, then Britain.</p>
     </div>
   );
 }
