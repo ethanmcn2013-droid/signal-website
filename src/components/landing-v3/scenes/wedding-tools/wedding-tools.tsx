@@ -155,8 +155,14 @@ function bezier(x1: number, y1: number, x2: number, y2: number) {
     return c(y1, y2, u);
   };
 }
-const GROW = bezier(0.2, 0, 0, 1);
 const EASE_AT = bezier(0.23, 1, 0.32, 1);
+/** An element's letter-spacing, in em (so the chip can take it at its own size). */
+const emSpacing = (e: Element) => {
+  const cs = getComputedStyle(e);
+  const fs = parseFloat(cs.fontSize) || 16;
+  const ls = parseFloat(cs.letterSpacing);
+  return `${(Number.isFinite(ls) ? ls / fs : 0).toFixed(4)}em`;
+};
 const smooth = (a: number, b: number, t: number) => {
   const k = Math.max(0, Math.min(1, (t - a) / (b - a)));
   return k * k * (3 - 2 * k);
@@ -317,16 +323,24 @@ function createScene(root: HTMLElement, film: HTMLElement, pointer: Pointer) {
 
   /* The chip's places. */
   const chipSize = () => ({ w: el.chip.offsetWidth, h: el.chip.offsetHeight });
-  // The figures' box inside the chip (the words sit in .wt-chip-t, which is the figures' offset parent).
-  const numIn = () => {
-    const t = el.chipN.parentElement as HTMLElement;
-    return { x: t.offsetLeft + el.chipN.offsetLeft, y: t.offsetTop + el.chipN.offsetTop, w: el.chipN.offsetWidth, h: el.chipN.offsetHeight };
+  /**
+   * A box inside the chip, in the chip's own unscaled pixels: measured on screen and taken back through the chip's
+   * transform, so it keeps its fractions (offsetTop is whole pixels, and times a landing's scale of 3 to 5 that put
+   * the figures 2px off the tool's at a hand-over; round 3, PR 5b).
+   */
+  const inChip = (e: Element) => {
+    const m = new DOMMatrix(getComputedStyle(el.chip).transform);
+    const inv = m.is2D && m.a ? m.inverse() : new DOMMatrix();
+    const f = fly.getBoundingClientRect();
+    const r = e.getBoundingClientRect();
+    const p0 = inv.transformPoint(new DOMPoint(r.left - f.left - el.chip.offsetLeft, r.top - f.top - el.chip.offsetTop));
+    const p1 = inv.transformPoint(new DOMPoint(r.right - f.left - el.chip.offsetLeft, r.bottom - f.top - el.chip.offsetTop));
+    return { x: p0.x, y: p0.y, w: p1.x - p0.x, h: p1.y - p0.y };
   };
+  /** The figures' box inside the chip. */
+  const numIn = () => inChip(el.chipN);
   /** The chip's words' box ("80 for dinner"), inside the chip. */
-  const textIn = () => {
-    const t = el.chipT;
-    return { x: t.offsetLeft, y: t.offsetTop, w: t.offsetWidth, h: t.offsetHeight };
-  };
+  const textIn = () => inChip(el.chipT);
   /** The dock: right-aligned in the strip's dock box, just left of the tabs (round 3, PR 5b; every size). */
   function dockPlace(): Place {
     const c = chipSize();
@@ -355,9 +369,37 @@ function createScene(root: HTMLElement, film: HTMLElement, pointer: Pointer) {
   function onto(target: Element): Place {
     const num = target.querySelector("[data-n]") ?? target;
     const r = fbox(num);
+    // Measured with the chip's words spaced as the tool spaces its own (the flight eases between the two), so the
+    // scale that matches their widths also matches their heights and the figures coincide exactly at a hand-over.
+    const was = el.chipT.style.letterSpacing;
+    el.chipT.style.letterSpacing = emSpacing(num);
     const n = numIn();
-    const s = r.w / Math.max(1, n.w);
+    el.chipT.style.letterSpacing = was;
+    // The scale is the ratio of the two type sizes on screen (the tool's is in canvas pixels): the same face, so
+    // widths and heights then match together, as a ratio of widths alone did not quite (the chip's 15px is hinted).
+    const fsTool = (parseFloat(getComputedStyle(num).fontSize) || 16) * canvasK(num);
+    const fsChip = parseFloat(getComputedStyle(el.chipN).fontSize) || 15;
+    const s = fsTool > 0 && fsChip > 0 ? fsTool / fsChip : r.w / Math.max(1, n.w);
+    // On the baselines, not the boxes' middles: the browser rounds a face's ascent and descent to whole pixels, which
+    // at the chip's 15px shifts its box's middle by about half a pixel, 1.5px once scaled to a headline.
+    const bt = baseIn(num);
+    const bc = baseIn(el.chipN);
+    if (bt !== null && bc !== null) {
+      const flyTop = fly.getBoundingClientRect().top;
+      const cLocal = inChip(el.chipN);
+      const bcLocal = cLocal.y + ((bc - el.chipN.getBoundingClientRect().top) / Math.max(1e-6, el.chipN.getBoundingClientRect().height)) * cLocal.h;
+      return { x: r.x - s * n.x, y: bt - flyTop - s * bcLocal, s };
+    }
     return { x: r.x - s * n.x, y: r.y + r.h / 2 - s * (n.y + n.h / 2), s };
+  }
+  /** An inline element's baseline on screen (a zero-size marker set on it for the measure), or null. */
+  function baseIn(e: Element): number | null {
+    const m = document.createElement("i");
+    m.style.cssText = "display:inline-block;width:0;height:0;vertical-align:baseline;padding:0;border:0;margin:0";
+    e.appendChild(m);
+    const y = m.getBoundingClientRect().top;
+    m.remove();
+    return Number.isFinite(y) ? y : null;
   }
   const tf = (p: Place, r = 0, k = 1) => {
     const c = chipSize();
@@ -1122,6 +1164,8 @@ type FlightOpts = {
 };
 type Rect = { x: number; y: number; w: number; h: number };
 const meets = (a: Rect, b: Rect) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+/** The chip's own letter-spacing (wedding-tools.css .wt-chip). */
+const CHIP_LS = "-0.02em";
 function flight(k: Kit, o: FlightOpts) {
   const { A, s } = k;
   const ms = o.ms ?? FLY_MS;
@@ -1185,21 +1229,17 @@ function flight(k: Kit, o: FlightOpts) {
   A(s.el.chip, frames, { d: total, delay: o.at, e: "linear" });
   // The lift's shadow: deepest mid-flight (it sits in the face, so it goes and comes with the pill).
   A(s.el.chipSh, [{ opacity: 0.25, offset: 0 }, { opacity: 0.25, offset: off(0) }, { opacity: 1, offset: off(0.5) }, { opacity: 0.25 }], { d: total, delay: o.at, e: "linear" });
-  // On a line ("80 for dinner") the words travel too, spaced as the line spaces them by the time the size has settled.
-  const lsTool = (() => {
-    const cs = getComputedStyle(o.glyphs);
-    const fs = parseFloat(cs.fontSize) || 16;
-    const ls = parseFloat(cs.letterSpacing);
-    return `${(Number.isFinite(ls) ? ls / fs : 0).toFixed(4)}em`;
-  })();
-  const lsChip = "-0.02em";
+  // The words are spaced as the tool spaces its own while the chip is on them, and as the chip does once its size has
+  // settled (onto() measures with the tool's spacing).
+  const lsTool = emSpacing(o.glyphs);
+  const lsChip = CHIP_LS;
   const num = o.kind === "num";
   if (lift) {
     A(s.el.chip, [{ opacity: 1 }, { opacity: 1 }], { d: total, delay: o.at, e: "linear" });
     // The pill grows back once the size has settled; "for dinner" after it.
     A(s.el.chipFace, [{ opacity: 0, offset: 0 }, { opacity: 0, offset: off(SETTLE) }, { opacity: 1, offset: off(0.6) }, { opacity: 1 }], { d: total, delay: o.at, e: "linear" });
     if (num) A(s.el.chipL, [{ opacity: 0, offset: 0 }, { opacity: 0, offset: off(0.42) }, { opacity: 1, offset: off(0.68) }, { opacity: 1 }], { d: total, delay: o.at, e: "linear" });
-    else A(s.el.chipT, [{ letterSpacing: lsTool, offset: 0 }, { letterSpacing: lsTool, offset: off(0) }, { letterSpacing: lsChip, offset: off(SETTLE) }, { letterSpacing: lsChip }], { d: total, delay: o.at, e: "linear" });
+    A(s.el.chipT, [{ letterSpacing: lsTool, offset: 0 }, { letterSpacing: lsTool, offset: off(0) }, { letterSpacing: lsChip, offset: off(SETTLE) }, { letterSpacing: lsChip }], { d: total, delay: o.at, e: "linear" });
     // The tool's figures: out under the chip over 80ms, back over 80ms once the chip's figures have cleared them.
     const back = hold + ms * clearAt;
     A(
@@ -1222,7 +1262,7 @@ function flight(k: Kit, o: FlightOpts) {
     // The pill goes while the size settles; "for dinner" a little sooner, so only the figures travel on.
     A(s.el.chipFace, [{ opacity: 1 }, { opacity: 0, offset: SETTLE }, { opacity: 0 }], { d: total, delay: o.at, e: "linear" });
     if (num) A(s.el.chipL, [{ opacity: 1 }, { opacity: 0, offset: 0.28 }, { opacity: 0 }], { d: total, delay: o.at, e: "linear" });
-    else A(s.el.chipT, [{ letterSpacing: lsChip }, { letterSpacing: lsTool, offset: SETTLE }, { letterSpacing: lsTool }], { d: total, delay: o.at, e: "linear" });
+    A(s.el.chipT, [{ letterSpacing: lsChip }, { letterSpacing: lsTool, offset: SETTLE }, { letterSpacing: lsTool }], { d: total, delay: o.at, e: "linear" });
   }
   return o.at + total + (lift ? 260 : 0);
 }
@@ -1694,9 +1734,12 @@ export function WeddingTools() {
         // Hold, then home: the chip lifts out of the sheet, the sheet goes down, the room comes back to full brightness.
         await k.at(3120);
         lift(k, s.el.sheetLine, "line", 0);
-        A(s.el.sheet, [{ transform: "none" }, { transform: "translateY(112%)" }], { d: 420, delay: 80, e: CURVE.in });
+        // On a phone the sheet covers the whole tool, and the chip rises over Seating's own 80 on its way to the strip:
+        // the sheet stays until the chip is nearly home (round 3, PR 5b), so the 80 under it never shows beside the chip.
+        const go = s.phone() ? 520 : 80;
+        A(s.el.sheet, [{ transform: "none" }, { transform: "translateY(112%)" }], { d: 420, delay: go, e: CURVE.in });
         // The room comes back once the sheet is on its way: 200ms into its slide.
-        A(s.el.dim, [{ opacity: 1 }, { opacity: 0 }], { d: 320, delay: 280, e: CURVE.grow });
+        A(s.el.dim, [{ opacity: 1 }, { opacity: 0 }], { d: 320, delay: go + 200, e: CURVE.grow });
       },
       // 10. The closing line: back on Guests at 80, the chip in the bar. It holds 4 seconds.
       async (k) => {
