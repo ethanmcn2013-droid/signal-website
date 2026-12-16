@@ -9,17 +9,14 @@
 
 .ss .fs {
   --fs-bar-h: 88px;
-  --stage-head: 0px;
-  /* What the screen leaves for the frame under the floating header, with the bar and the section's head. */
-  --fs-budget: calc(100svh - var(--hdr-h, 72px) - 24px - var(--fs-bar-h) - var(--stage-head));
-  --fs-max: max(520px, var(--fs-budget));
+  /* The width at which the frame and its bar fit the screen under the floating header. */
+  --fs-fit: calc((100svh - var(--hdr-h, 72px) - 24px - var(--fs-bar-h)) * var(--stage-ar, 1.6));
   position: relative;
 }
 .ss .fs-frame {
   position: relative;
   box-sizing: border-box;
   width: 100%;
-  max-height: var(--fs-max);
   margin-inline: auto;
   overflow: hidden;
   container-type: inline-size;
@@ -32,10 +29,13 @@
   /* The drawn pointer scales with the stage, never under 14px tall (pointer.css). */
   --fp-h: clamp(14px, 1.5cqi, 24px);
 }
-/* A shape of its own: kept inside the budget by narrowing, never cut off. */
-.ss .fs.has-ar .fs-frame {
-  aspect-ratio: var(--stage-ar);
-  max-width: calc(var(--fs-max) * var(--stage-ar));
+/* A shaped stage is as wide as its column, narrowed only so frame and caption share one screen, and never
+   under 960px on a desktop: a small scroll beats a small picture. Always centred. */
+.ss .fs.has-ar { width: min(100%, max(960px, var(--fs-fit))); margin-inline: auto; }
+.ss .fs.has-ar .fs-frame { aspect-ratio: var(--stage-ar); }
+@media (max-width: 1080px) {
+  .ss .fs.has-ar { width: 100%; }
+  .ss .fs.has-ar .fs-frame { aspect-ratio: auto; }
 }
 .ss .fs-scene { position: relative; height: 100%; }
 .ss .fs-frame [data-film-live] { cursor: auto; }
@@ -46,11 +46,6 @@
 .ss.dark .fs-frame { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 40px 80px -40px rgba(0, 0, 0, 0.85); }
 @media (prefers-color-scheme: dark) {
   .ss:not(.light) .fs-frame { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 40px 80px -40px rgba(0, 0, 0, 0.85); }
-}
-
-/* Phones: no 520px floor; the budget alone. */
-@media (max-width: 760px) {
-  .ss .fs { --fs-max: var(--fs-budget); }
 }
 
 /* The pause badge: a tap's answer, and the standing Play where the visitor has to press it. */
@@ -75,6 +70,33 @@
 /* Only as the answer to a tap on a playing film: never over a stopped picture, where the bar's Play button is
    the control (a section may give its stopped picture a corner button of its own, as the gift does). */
 .ss .fs-badge.is-flash { opacity: 1; }
+
+/* ---------- The canvas (canvas.tsx): one picture, scaled whole ---------- */
+.ss .fc {
+  position: relative;
+  width: 100%;
+  aspect-ratio: var(--fc-ar);
+  overflow: hidden;
+  container-type: inline-size;
+}
+.ss .fc-in {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--fc-w);
+  height: var(--fc-h);
+  transform-origin: 0 0;
+  /* The stage's width over the canvas's, as a plain number (the board does the same with --bv-k). */
+  scale: tan(atan2(100cqw, var(--fc-w)));
+  container-type: size;
+  /* The drawn pointer, in canvas pixels. */
+  --fp-h: 22px;
+}
+/* Phones and tablets: no canvas; the scene's own compact layout flows. */
+@media (max-width: 1080px) {
+  .ss .fc { aspect-ratio: auto; overflow: visible; container-type: normal; }
+  .ss .fc-in { position: static; width: auto; height: auto; scale: none; container-type: inline-size; --fp-h: clamp(14px, 1.5cqi, 24px); }
+}
 
 /* ---------- The film bar ---------- */
 
@@ -119,7 +141,7 @@
 .ss .fb-btn:focus-visible { outline: none; }
 .ss .fb-btn:focus-visible .fb-ring { outline: 2px solid var(--accent); outline-offset: 3px; }
 
-/* The caption: two lines kept, so nothing below moves. */
+/* The caption: on phones two lines kept, so nothing below moves. */
 .ss .fb-cap {
   display: flex;
   align-items: center;
@@ -151,7 +173,13 @@
   .ss .fb-cap-a:hover { text-decoration-color: currentColor; }
 }
 .ss .fb-cap-a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 3px; }
+/* Desktop: one line. Kept at one line's height, so nothing below moves; never cut (the type steps down
+   with the screen instead, and every caption is checked at 1280x720 by scripts/landing/fit-check.mjs). */
 @media (min-width: 1081px) {
+  .ss .fb-cap { min-height: 1lh; min-width: 0; font-size: 19px; line-height: 26px; }
+  .ss .fb-cap-t { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+@media (min-width: 1280px) {
   .ss .fb-cap { font-size: 22px; line-height: 30px; }
 }
 @media (min-width: 1600px) {
