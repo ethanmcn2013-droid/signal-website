@@ -1,20 +1,145 @@
 /*
- * Pick the plan that fits: the decks' entrance for the plan cards, in place of the canvas port's own.
- * Hand-placed, not from the canvas port. The kit's motion.css lands the heading and the rows; the cards
- * are windows, written out here at the section's specificity so the port's rules cannot hold them back.
+ * Pick the plan that fits: the question, the highlight, hover and the cards' entrance.
+ * Hand-placed, not from the canvas port. Keep this file when re-porting.
+ * Plan: landing-review/build/07-pricing.md. The cards' layout is in landing-v3.css (.plan rules); the
+ * entrance's triggers are pricing-enter.tsx. Every duration and delay multiplies --m-slow (?slow=N).
  */
 
-/* At rest the cards are simply there: the port's hidden-until-revealed state no longer applies. */
-.ss #pricing .plan,
-.ss[data-motion] #pricing:not([data-in]) .plan { visibility: visible; transform: none; transition: box-shadow var(--t-change) var(--ease-out); }
+@property --pr-ring {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
 
-/* Out of view, a window waits 24px low and clear; landing, it fades over the hover time and rises over the move time. */
-.ss #pricing.m-entering .plan,
-.ss[data-motion] #pricing.m-entering:not([data-in]) .plan { opacity: 0; transform: translateY(24px); }
-.ss #pricing.m-landing .plan,
-.ss[data-motion] #pricing.m-landing:not([data-in]) .plan {
+/* ---------- The question, centred under the line ---------- */
+.ss .pr-ask { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px 14px; margin-top: 28px; }
+.ss .pr-ask-q { margin: 0; font-size: 15px; font-weight: 500; color: var(--ink-2); }
+.ss .pr-ask .chips { gap: 8px; }
+/* The chips read as a control: 44px, a 15px label and a clear 1.5px ink edge; a fill under the pointer. */
+.ss #pricing .pr-ask .chip { min-height: 44px; padding: 0 18px; font-size: 15px; font-weight: 500; color: var(--ink); border: 1.5px solid color-mix(in srgb, var(--ink) 55%, transparent); }
+@media (hover: hover) and (pointer: fine) {
+  .ss #pricing .pr-ask .chip:hover { background: var(--chip); border-color: var(--ink); }
+}
+.ss #pricing .pr-ask .chip[aria-pressed="true"] { color: var(--bg); border-color: var(--ink); }
+@media (max-width: 760px) {
+  .ss .pr-ask { flex-direction: column; gap: 10px; margin-top: 22px; }
+  .ss .pr-ask .chips { justify-content: center; }
+}
+
+/* Pro's note under its button, in the place of Venues' email line. */
+.ss .plan-pro .plan-mail { color: var(--ink-3); }
+
+/* ---------- At rest ---------- */
+/* A part still moving when its entrance class comes off finishes on these, never jumps. */
+.ss #pricing .plan {
   transition:
-    opacity var(--m-hover) var(--m-ease) calc(var(--d, 0ms) * var(--m-slow)),
-    transform var(--m-move) var(--m-ease) calc(var(--d, 0ms) * var(--m-slow)),
-    box-shadow var(--t-change) var(--ease-out);
+    opacity var(--m-hover) var(--m-ease),
+    transform var(--m-land) var(--m-ease),
+    box-shadow var(--m-hover) var(--m-ease);
+}
+.ss #pricing [data-pe] { transition: opacity var(--m-select) var(--m-ease), transform var(--m-land) var(--m-ease); }
+.ss #pricing .plan-list li { transition: opacity var(--m-land) var(--m-ease); }
+
+/* ---------- The answer lights the plan that fits ---------- */
+/* The ring sits 4px outside the card and is drawn round it over 220ms, 120ms after the press. */
+.ss #pricing .plan::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border: 2px solid var(--accent);
+  border-radius: 25px;
+  pointer-events: none;
+  opacity: 0;
+  --pr-ring: 0deg;
+  -webkit-mask: conic-gradient(from -30deg, black var(--pr-ring), transparent 0);
+  mask: conic-gradient(from -30deg, black var(--pr-ring), transparent 0);
+  transition: opacity var(--m-hover) var(--m-ease-in), --pr-ring 0s linear var(--m-hover);
+}
+.ss #pricing .plan.is-hi::after {
+  opacity: 1;
+  --pr-ring: 360deg;
+  transition:
+    opacity 0s linear calc(120ms * var(--m-slow)),
+    --pr-ring var(--m-select) var(--m-ease) calc(120ms * var(--m-slow));
+}
+.ss .plan-feature.is-hi { box-shadow: none; }
+/* It lifts 4px once and comes back. */
+.ss #pricing .plan.is-hi { animation: pr-lift calc(720ms * var(--m-slow)) linear calc(120ms * var(--m-slow)) 1 both; }
+@keyframes pr-lift {
+  0% { transform: none; animation-timing-function: var(--m-ease); }
+  50% { transform: translateY(-4px); animation-timing-function: var(--m-ease); }
+  100% { transform: none; }
+}
+/* The other plan steps back a little, to 88%, never greyed. With no answer, both are at full strength. */
+.ss #pricing .plans[data-run] .plan:not(.is-hi) { opacity: 0.88; }
+
+/* ---------- Hover: the card under the pointer comes forward, the other steps back ---------- */
+@media (hover: hover) and (pointer: fine) {
+  .ss #pricing .plans:has(.plan:hover) .plan:not(:hover) { opacity: 0.72; }
+  .ss #pricing .plans:has(.plan:hover) .plan:hover { opacity: 1; box-shadow: 0 18px 40px -20px color-mix(in srgb, var(--m-ink) 35%, transparent); }
+  .ss.dark #pricing .plans:has(.plan:hover) .plan:hover { box-shadow: 0 18px 40px -20px color-mix(in srgb, black 80%, transparent); }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-color-scheme: dark) {
+  .ss:not(.light) #pricing .plans:has(.plan:hover) .plan:hover { box-shadow: 0 18px 40px -20px color-mix(in srgb, black 80%, transparent); }
+}
+/* The keyboard inside a card brings it to full strength. */
+.ss #pricing .plans .plan.plan:focus-within { opacity: 1; }
+
+/* ---------- The entrance (pricing-enter.tsx) ---------- */
+/* Set while a group is primed or settled: nothing transitions. */
+.ss #pricing .pe-still,
+.ss #pricing .pe-still *,
+.ss #pricing .pe-still::after { transition: none !important; }
+
+/* Waiting, out of view: each card 16px low and clear; its price 12px low; its rows, line and button clear. */
+/* :not(#pr-x) lifts these over the answer's and hover's opacity: a waiting card is never half there. */
+.ss #pricing .plan.pe-wait:not(#pr-x) { opacity: 0; transform: translateY(16px); }
+.ss #pricing .pe-wait [data-pe] { opacity: 0; }
+.ss #pricing .pe-wait [data-pe="price"] { transform: translateY(12px); }
+
+/* Landing. Delays are each part's --d, from the cards' start. On a phone each card is its own start. */
+.ss #pricing .plan { --pe-shift: 0ms; }
+@media (max-width: 760px) {
+  .ss #pricing .plan-pro { --pe-shift: 120ms; }
+  .ss #pricing .plan-feature { --pe-shift: 200ms; }
+}
+.ss #pricing .plan.pe-go {
+  --pe-at: calc((var(--d, 0ms) - var(--pe-shift)) * var(--m-slow));
+  transition:
+    opacity var(--m-select) var(--m-ease) var(--pe-at),
+    transform calc(420ms * var(--m-slow)) var(--m-ease) var(--pe-at),
+    box-shadow var(--m-hover) var(--m-ease);
+}
+.ss #pricing .pe-go [data-pe] {
+  --pe-at: calc((var(--d, 0ms) - var(--pe-shift)) * var(--m-slow));
+  transition: opacity var(--m-select) var(--m-ease) var(--pe-at), transform var(--m-land) var(--m-ease) var(--pe-at);
+}
+/* Venues' four reasons come slower and last. */
+.ss #pricing .plan-feature.pe-go [data-pe="row"] { transition: opacity var(--m-land) var(--m-ease) var(--pe-at); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ss #pricing .plan,
+  .ss #pricing [data-pe],
+  .ss #pricing .plan-list li,
+  .ss #pricing .plan::after,
+  .ss #pricing .plan.is-hi::after { transition: none; }
+  .ss #pricing .plan.is-hi { animation: none; }
+  .ss #pricing .plan.pe-wait:not(#pr-x), .ss #pricing .pe-wait [data-pe] { opacity: 1; transform: none; }
+}
+
+/* ---------- The phone's sticky waitlist bar keeps off pricing ---------- */
+/* pricing-enter.tsx sets data-pr-quiet on the page while the question or either card is on screen at all
+   (an IntersectionObserver, so it also holds through layout shifts with no scroll). The kit's quiet-sticky
+   hook still runs; this is the stricter rule for this section: gone, not faded, and out of reach. */
+@media (max-width: 760px) {
+  .ss[data-pr-quiet] .sticky-cta.on.on {
+    opacity: 0;
+    transform: translateY(8px);
+    pointer-events: none;
+    visibility: hidden;
+    transition: opacity calc(160ms * var(--m-slow)) var(--m-ease), transform calc(160ms * var(--m-slow)) var(--m-ease), visibility 0s linear calc(160ms * var(--m-slow));
+  }
+}
+@media (max-width: 760px) and (prefers-reduced-motion: reduce) {
+  .ss[data-pr-quiet] .sticky-cta.on.on { transition: none; }
 }

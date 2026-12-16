@@ -426,20 +426,14 @@ class LandingV3 extends React.Component<any, any> {
       // Hand-placed: quiet keeps the bar's place but fades it and takes it out of the tab order (film/quiet-sticky.css).
       stickyCls: sticky ? (this.state.quiet ? 'on is-quiet' : 'on') : '', stickyHidden: sticky && !this.state.quiet ? 'false' : 'true', stickyTab: sticky && !this.state.quiet ? '0' : '-1',
       onQuiet: this.onQuiet,
-      runs: labels.map((l, i) => ({
+      // Hand-placed: pricing asks the same question. Its answer lights the plan that fits (data-run on .plans).
+      prRun: run === 'Venue' ? 'venue' : run ? 'else' : undefined,
+      // Hand-placed: two toggle buttons in a labelled group, here and in the waitlist form. One state: answering
+      // either answers both. The answer is optional, so pressing the pressed one again takes it back.
+      runs: labels.map((l) => ({
         label: RUN_LABEL[l] || l, cls: this.state.flashRun && l === 'Venue' ? 'flash' : '',
-        checked: run === l ? 'true' : 'false',
-        ti: (run ? run === l : i === 0) ? '0' : '-1',
-        // the answer is optional, so pressing the chosen chip again takes it back
-        pick: () => this.setState({ run: run === l ? null : l }),
-        key: (e) => {
-          const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
-          if (!step) return;
-          e.preventDefault();
-          const next = labels[(i + step + labels.length) % labels.length];
-          this.setState({ run: next });
-          this.later(() => { const b = (this.root || document).querySelectorAll('.runs [role="radio"]')[labels.indexOf(next)]; if (b) b.focus(); }, 20);
-        }
+        pressed: run === l ? 'true' : 'false',
+        pick: () => this.setState({ run: run === l ? null : l })
       }))
     };
   }
@@ -509,36 +503,52 @@ class LandingV3 extends React.Component<any, any> {
 <VenueMap />
 <section className="sec pr-sec" id="pricing" aria-labelledby="price-title" data-reveal="pricing">
 <div className="wrap">
+{/* Hand-placed: the pricing section (landing-review/build/07-pricing.md). Ask who is here, then show them their plan.
+    The entrance is scenes/pricing-enter.tsx (data-pe parts); the rules are scenes/pricing.css. Keep when re-porting. */}
 <header className="pr-head">
 <h2 className="h2 pr-title" id="price-title" data-m="">Pick the plan that fits.</h2>
-<p className="sub" data-m="" style={{'--d': '40ms'}}>Planned pricing at launch. Joining the waitlist is free.</p>
+<p className="sub" data-m="" style={{'--d': '40ms'}}>Prices for launch on 1 March 2027. Joining the waitlist is free.</p>
+<div className="pr-ask" role="group" aria-labelledby="pr-ask-q" data-m="" style={{'--d': '100ms'}}>
+<p className="pr-ask-q" id="pr-ask-q">What do you run?</p>
+<div className="chips">
+{(v.runs).map((r: any, idx: number) => (<React.Fragment key={idx}>
+<button type="button" className="chip" aria-pressed={r.pressed} onClick={r.pick}>{r.label}</button>
+</React.Fragment>))}
+</div>
+</div>
 </header>
-<div className="plans">
-<article className={`plan ${v.hiPro}`} aria-labelledby="plan-pro" data-m="window" style={{'--d': '120ms'}}>
-<div className="plan-top"><h3 className="plan-name" id="plan-pro">Pro</h3><span className="plan-tag">Two weeks free</span></div>
-<p className="plan-price"><b>€12</b><span>/month</span></p>
-<p className="plan-desc">For work that keeps moving across projects.</p>
-<p className="plan-inc">Includes:</p>
+{/* Venues comes first for the keyboard and screen readers, and first on a phone; on a wide screen it sits on the right. */}
+<div className="plans" data-run={v.prRun}>
+<article className={`plan plan-feature ${v.hiOrg}`} aria-labelledby="plan-org" data-pe="card" style={{'--d': '200ms'}}>
+<div className="plan-top"><h3 className="plan-name" id="plan-org">Venues</h3><span className="plan-tag">For wedding venues</span></div>
+<p className="plan-price" data-pe="price" style={{'--d': '260ms'}}><b>€125</b><span>/month</span></p>
+<p className="plan-worth" data-pe="worth" style={{'--d': '340ms'}}>Up to 80 couples a year. Use all 80 and it is under €19 a couple.</p>
+<p className="plan-desc" data-pe="desc" style={{'--d': '280ms'}}>Give every couple you book a private place to plan their wedding.</p>
 <ul className="plan-list">
-<li data-m="" style={{'--d': '400ms'}}>Two weeks free, then €12 a month</li>
-<li data-m="" style={{'--d': '440ms'}}>Board, timeline, analytics, files and chat</li>
-<li data-m="" style={{'--d': '480ms'}}>Plain English, nothing to set up</li>
-<li data-m="" style={{'--d': '520ms'}}>Or €120 a year, two months free</li>
+<li data-pe="row" style={{'--d': '300ms'}}>Up to 80 couple workspaces a year, included</li>
+<li data-pe="row" style={{'--d': '360ms'}}>More than 80? Add couples at €5 each</li>
+<li data-pe="row" style={{'--d': '420ms'}}>Couples never pay</li>
+<li data-pe="row" style={{'--d': '480ms'}}>You see who has opened their gift. Their plans stay private.</li>
 </ul>
-<a href="#waitlist" className="btn plan-btn">Join the waitlist</a>
+<div className="plan-cta" data-pe="cta" style={{'--d': '900ms'}}>
+<a href="#waitlist" className="btn plan-btn" onClick={v.venueCta}>Join as a venue</a>
+<p className="plan-mail">or write to <a href="mailto:hello@signalstudio.ie?subject=Venues">hello@signalstudio.ie</a></p>
+</div>
 </article>
-<article className={`plan plan-feature ${v.hiOrg}`} aria-labelledby="plan-org" data-m="window" style={{'--d': '200ms'}}>
-<div className="plan-top"><h3 className="plan-name" id="plan-org">Venues</h3><span className="plan-tag">Wedding venues</span></div>
-<p className="plan-price"><b>€125</b><span>/month</span></p>
-<p className="plan-desc">Gift an account to every couple you book.</p>
-<p className="plan-inc">Includes:</p>
+<article className={`plan plan-pro ${v.hiPro}`} aria-labelledby="plan-pro" data-pe="card" style={{'--d': '120ms'}}>
+<div className="plan-top"><h3 className="plan-name" id="plan-pro">Pro</h3><span className="plan-tag">Two weeks free</span></div>
+<p className="plan-price"><b>€12</b><span>/month</span><span className="plan-alt">or €120 a year</span></p>
+<p className="plan-desc">For planners, suppliers and anyone working alone.</p>
 <ul className="plan-list">
-<li data-m="" style={{'--d': '480ms'}}>80 accounts to gift, included</li>
-<li data-m="" style={{'--d': '520ms'}}>Add more yourself, at a lower price each</li>
-<li data-m="" style={{'--d': '560ms'}}>Couples never pay</li>
-<li data-m="" style={{'--d': '600ms'}}>You see that they opened it, not what is in it</li>
+<li data-pe="row" style={{'--d': '160ms'}}>One account, every tool</li>
+<li data-pe="row" style={{'--d': '200ms'}}>Board, timeline, analytics, files and chat</li>
+<li data-pe="row" style={{'--d': '240ms'}}>Plain English, nothing to set up</li>
+<li data-pe="row" style={{'--d': '280ms'}}>Month to month, cancel any time</li>
 </ul>
-<a href="mailto:hello@signalstudio.ie?subject=Venues" className="btn plan-btn">Ask about Venues</a>
+<div className="plan-cta" data-pe="cta" style={{'--d': '900ms'}}>
+<a href="#waitlist" className="btn plan-btn">Join the waitlist</a>
+<p className="plan-mail">Two weeks free, then €12 a month</p>
+</div>
 </article>
 </div>
 </div>
@@ -556,11 +566,11 @@ class LandingV3 extends React.Component<any, any> {
 <input className="hp" type="text" name="company" tabIndex={-1} autoComplete="off" aria-hidden="true" data-1p-ignore="true" data-lpignore="true" defaultValue="" />
 <div id="wl-msg" className={`field-msg ${v.wl.msgCls}`} aria-live="polite">{v.wl.msg}</div>
 <noscript><p className="wl-nojs">Joining needs JavaScript. Or write to <a href="mailto:hello@signalstudio.ie">hello@signalstudio.ie</a> and we will add you.</p></noscript>
-<fieldset className="runs" role="radiogroup" aria-labelledby="runs-q">
-<legend id="runs-q" aria-hidden="true">What do you run? <span>Optional. It helps us invite you at the right time.</span></legend>
+<fieldset className="runs">
+<legend id="runs-q">What do you run? <span>Optional. It helps us invite you at the right time.</span></legend>
 <div className="chips">
 {(v.runs).map((r: any, idx: number) => (<React.Fragment key={idx}>
-<button type="button" role="radio" className={`chip ${r.cls}`} aria-checked={r.checked} tabIndex={r.ti} onClick={r.pick} onKeyDown={r.key}>{r.label}</button>
+<button type="button" className={`chip ${r.cls}`} aria-pressed={r.pressed} onClick={r.pick}>{r.label}</button>
 </React.Fragment>))}
 </div>
 </fieldset>
@@ -605,7 +615,7 @@ class LandingV3 extends React.Component<any, any> {
 </div>
 </div>
 </footer>
-<QuietSticky selector="#pricing .plan, #waitlist .wl-form" onChange={v.onQuiet} />
+<QuietSticky selector="#pricing .pr-ask, #pricing .plan, #waitlist .wl-form" onChange={v.onQuiet} />
 <div className={`sticky-cta ${v.stickyCls}`} aria-hidden={v.stickyHidden}><a href="#waitlist" className="btn btn-solid" tabIndex={v.stickyTab}>Join the waitlist</a></div>
 </div>
     );

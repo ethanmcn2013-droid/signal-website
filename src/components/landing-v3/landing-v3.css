@@ -2737,7 +2737,7 @@
 .ss .an-try{display:none}
 .ss .an-row-in{grid-template-columns:minmax(0,1fr) auto}}
 @media (prefers-reduced-motion:reduce){.ss .cx-replay, .ss .cx-replay.is-ready{transition:none}}
-.ss .chip[aria-checked="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:400}
+.ss .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:400}
 @media (max-width:760px){.ss .cx-replay, .ss .cx-replay.is-ready{display:none}
 .ss .cx-stream .cp-new{display:none}}
 .ss .fl-sug{border-style:solid}
@@ -2928,8 +2928,8 @@
 .ss .wl-done{animation:none}
 .ss .chip{position:relative;isolation:isolate;overflow:hidden}
 .ss .chip::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--ink);clip-path:circle(0 at var(--px,50%) var(--py,50%));transition:clip-path var(--t-change) var(--ease-out)}
-.ss .chip[aria-checked="true"]{background:transparent}
-.ss .chip[aria-checked="true"]::before{clip-path:circle(150% at var(--px,50%) var(--py,50%))}
+.ss .chip[aria-pressed="true"]{background:transparent}
+.ss .chip[aria-pressed="true"]::before{clip-path:circle(150% at var(--px,50%) var(--py,50%))}
 @keyframes lv3-ringin{from{outline-offset:7px;outline-color:transparent}}
 .ss :focus-visible{animation:lv3-ringin var(--t-press) var(--ease-out)}
 .ss .f4-col li a, .ss .f4-legal-links a{background:linear-gradient(currentColor,currentColor) no-repeat 0 calc(50% + .72em)/0 1px;transition:color var(--t-press) var(--ease-out),background-size var(--t-change) var(--ease-out)}
@@ -2986,41 +2986,53 @@
 .ss .price-name{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .ss .price-trial{font-size:11.5px;font-weight:600;letter-spacing:.01em;line-height:1;padding:5px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent-ink)}
 .ss .pr-sec{margin-top:136px}
-.ss .pr-head{text-align:center;max-width:640px;margin:0 auto}
+/* Hand-placed (landing-review/build/07-pricing.md): the plan cards. Pro left, Venues right and wider, so the
+   reading line ends on Venues. Motion, the question's highlight and hover are in scenes/pricing.css. */
+.ss .pr-head{text-align:center;max-width:680px;margin:0 auto}
 .ss .pr-title span{color:var(--ink-3)}
-.ss .pr-head .sub{margin-top:12px}
-.ss .plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;max-width:880px;margin:48px auto 0;align-items:stretch}
-.ss .plan{position:relative;display:flex;flex-direction:column;padding:28px;border:1px solid var(--line);border-radius:20px;background:var(--surface);box-shadow:none;transition:transform var(--t-change) var(--ease-out),box-shadow var(--t-change) var(--ease-out)}
+.ss .pr-head .sub{margin-top:12px;margin-inline:auto;font-size:18px}
+.ss .plans{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:24px;max-width:1040px;margin:48px auto 0;align-items:stretch}
+.ss .plan{position:relative;display:flex;flex-direction:column;padding:28px;border:1px solid var(--line);border-radius:20px;background:var(--surface);box-shadow:none}
 .ss .plan-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .ss .plan-name{font-size:15px;font-weight:600;color:var(--ink-2);margin:0}
 .ss .plan-tag{font-size:12px;font-weight:600;line-height:1;padding:6px 9px;border-radius:999px;background:var(--accent-soft);color:var(--accent-ink);white-space:nowrap}
-.ss .plan-price{display:flex;align-items:baseline;gap:6px;margin:22px 0 0}
-.ss .plan-price b{font-size:60px;font-weight:600;letter-spacing:-.045em;line-height:.95;color:var(--ink)}
-.ss .plan-price span{font-size:14px;color:var(--ink-3)}
-.ss .plan-desc{margin-top:12px;font-size:15px;line-height:1.5;color:var(--ink-2);min-height:3em}
-.ss .plan-inc{margin-top:22px;font-size:14px;font-weight:600;color:var(--ink)}
-.ss .plan-list{list-style:none;margin:12px 0 28px;padding:0;display:grid;gap:10px}
-.ss .plan-list li{position:relative;padding-left:26px;font-size:14px;line-height:1.45;color:var(--ink-2)}
-.ss .plan-list li::before{content:"";position:absolute;left:0;top:2px;width:16px;height:16px;border-radius:50%;background:var(--accent-soft)}
-.ss .plan-list li::after{content:"";position:absolute;left:5px;top:5.5px;width:6px;height:3.5px;border-left:1.6px solid var(--accent-ink);border-bottom:1.6px solid var(--accent-ink);transform:rotate(-45deg)}
-.ss .plan-btn{margin-top:auto;width:100%;justify-content:center;border:1px solid var(--line-2);background:var(--surface);color:var(--ink);font-weight:600}
+.ss .plan-price{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:6px;row-gap:4px;margin:22px 0 0}
+.ss .plan-price b{font-size:56px;font-weight:600;letter-spacing:-.045em;line-height:.95;color:var(--ink)}
+.ss .plan-price span{font-size:15px;color:var(--ink-3)}
+.ss .plan-price .plan-alt{flex-basis:100%;margin:10px 0 0;line-height:1.45;color:var(--ink-2)}
+.ss .plan-feature .plan-price b{font-size:72px}
+.ss .plan-worth{margin-top:14px;font-size:17px;line-height:1.45;font-weight:600}
+.ss .plan-desc{margin-top:16px;font-size:15px;line-height:1.5;color:var(--ink-2)}
+.ss .plan-list{list-style:none;margin:22px 0 28px;padding:0;display:grid;gap:12px}
+.ss .plan-list li{position:relative;padding-left:30px;font-size:16px;line-height:1.5;color:var(--ink-2)}
+.ss .plan-list li::before{content:"";position:absolute;left:0;top:3px;width:18px;height:18px;border-radius:50%;background:var(--accent-soft)}
+.ss .plan-list li::after{content:"";position:absolute;left:5.5px;top:8.25px;width:7px;height:4px;box-sizing:content-box;border-left:2px solid var(--accent);border-bottom:2px solid var(--accent);transform:rotate(-45deg)}
+.ss .plan-cta{margin-top:auto}
+.ss .plans>.plan-pro{grid-column:1;grid-row:1}
+.ss .plans>.plan-feature{grid-column:2;grid-row:1}
+.ss .plan-btn{width:100%;min-height:48px;justify-content:center;border:1px solid var(--line-2);background:transparent;color:var(--ink);font-size:15px;font-weight:600}
 .ss .plan-btn:hover{background:var(--bg-2)}
-.ss .plan.is-hi{transform:none;box-shadow:0 0 0 2px var(--accent)}
+.ss .plan-mail{margin-top:12px;text-align:center;font-size:13px;line-height:1.4}
+.ss .plan-mail a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;border-radius:4px}
 .ss .plan-feature{border-color:var(--lv3-c-111114);color:var(--lv3-c-ffffff);background:var(--lv3-c-111114);box-shadow:none}
 .ss .plan-feature .plan-name{color:rgba(255,255,255,.8)}
 .ss .plan-feature .plan-tag{background:color-mix(in srgb,var(--lv3-c-8e86ff) 20%,transparent);color:var(--lv3-c-aba5ff)}
-.ss .plan-feature .plan-price b, .ss .plan-feature .plan-inc{color:var(--lv3-c-ffffff)}
-.ss .plan-feature .plan-price span, .ss .plan-feature .plan-desc, .ss .plan-feature .plan-list li{color:rgba(255,255,255,.8)}
+.ss .plan-feature .plan-price b, .ss .plan-feature .plan-worth{color:var(--lv3-c-ffffff)}
+.ss .plan-feature .plan-price span, .ss .plan-feature .plan-list li{color:rgba(255,255,255,.8)}
+.ss .plan-feature .plan-desc{color:rgba(255,255,255,.7)}
+.ss .plan-feature .plan-mail{color:rgba(255,255,255,.72)}
+.ss .plan-feature .plan-mail a{color:var(--lv3-c-ffffff)}
 .ss .plan-feature .plan-list li::before{background:color-mix(in srgb,var(--lv3-c-8e86ff) 24%,transparent)}
 .ss .plan-feature .plan-list li::after{border-color:var(--lv3-c-aba5ff)}
 .ss .plan-feature .plan-btn{background:var(--lv3-c-4f46e5);color:var(--lv3-c-ffffff);border-color:var(--lv3-c-4f46e5)}
 .ss .plan-feature .plan-btn:hover{background:var(--lv3-c-4338ca);border-color:var(--lv3-c-4338ca)}
-.ss .plan-feature.is-hi{box-shadow:0 0 0 2px var(--lv3-c-4f46e5)}
-.ss.dark .plan-feature{border-color:var(--line-2);background:var(--lv3-c-1e1e23);box-shadow:none}
-@media (prefers-color-scheme:dark){.ss:not(.light) .plan-feature{border-color:var(--line-2);background:var(--lv3-c-1e1e23);box-shadow:none}}
-.ss .pr-sec .plan{transition:transform var(--t-arrive) var(--ease-out),box-shadow var(--t-change) var(--ease-out),visibility 0s}
-.ss[data-motion] .pr-sec:not([data-in]) .plan{visibility:hidden;transform:translateY(14px)}
-.ss .pr-sec[data-in] .plan:nth-child(2){transition-delay:70ms,0s,70ms}
+/* An indigo ring on the indigo button would vanish: the featured card's focus ring is pale. */
+.ss .plan-feature :focus-visible{outline:2px solid color-mix(in srgb,var(--lv3-c-8e86ff) 50%,white);outline-offset:3px}
+/* Dark mode: an ink card on a dark page nearly vanishes, so Venues is an accent-bordered, accent-washed card. */
+.ss.dark .plan-pro .plan-btn{border-color:rgba(255,255,255,.28)}
+@media (prefers-color-scheme:dark){.ss:not(.light) .plan-pro .plan-btn{border-color:rgba(255,255,255,.28)}}
+.ss.dark .plan-feature{border:1.5px solid var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--bg));box-shadow:none}
+@media (prefers-color-scheme:dark){.ss:not(.light) .plan-feature{border:1.5px solid var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--bg));box-shadow:none}}
 .ss .pr-qa{max-width:880px;margin:56px auto 0;padding-top:28px;border-top:1px solid var(--line)}
 .ss .pr-qa-h{font-size:13px;font-weight:600;color:var(--ink-2);margin:0 0 16px}
 .ss .pr-qa dl{margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
@@ -3029,15 +3041,15 @@
 .ss .cl-grid.cl-solo{grid-template-columns:minmax(0,600px);justify-content:center}
 .ss .cl-sec{margin-top:120px}
 @media (max-width:760px){.ss .pr-sec{margin-top:72px}
-.ss .plans{grid-template-columns:minmax(0,1fr);gap:14px;margin-top:32px}
+.ss .plans{grid-template-columns:minmax(0,1fr);gap:16px;margin-top:32px}
 .ss .plan{padding:22px}
+.ss .plans>.plan-pro, .ss .plans>.plan-feature{grid-column:1;grid-row:auto}
 .ss .plan-price b{font-size:48px}
-.ss .plan-desc{min-height:0}
+.ss .plan-feature .plan-price b{font-size:60px}
+.ss .plan-btn{scroll-margin-bottom:88px}
 .ss .pr-qa{margin-top:40px}
 .ss .pr-qa dl{grid-template-columns:minmax(0,1fr);gap:16px}
 .ss .cl-sec{margin-top:64px}}
-@media (prefers-reduced-motion:reduce){.ss .plan, .ss .pr-sec .plan{transition:none}
-.ss[data-motion] .pr-sec:not([data-in]) .plan{visibility:visible;transform:none}}
 .ss .pr-title span{font:inherit;letter-spacing:inherit}
 .ss .plan-tag{letter-spacing:0}
 /* Timeline graphics fixes. Hand-placed, not from the canvas port: keep this block when re-porting. */

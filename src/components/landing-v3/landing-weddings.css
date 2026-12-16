@@ -49,15 +49,3 @@
   .ss .hero-facts { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 14px; row-gap: 0; }
   .ss .hero-facts li:not(:last-child)::after { content: none; }
 }
-
-/* At night the Venues card is still the one that stands out: an indigo edge on a faint indigo ground. */
-.ss.dark .plan-feature {
-  border-color: color-mix(in srgb, var(--lv3-c-8e86ff) 55%, transparent);
-  background: color-mix(in srgb, var(--lv3-c-4f46e5) 12%, var(--lv3-c-16161b));
-}
-@media (prefers-color-scheme: dark) {
-  .ss:not(.light) .plan-feature {
-    border-color: color-mix(in srgb, var(--lv3-c-8e86ff) 55%, transparent);
-    background: color-mix(in srgb, var(--lv3-c-4f46e5) 12%, var(--lv3-c-16161b));
-  }
-}
