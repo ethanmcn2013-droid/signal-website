@@ -202,9 +202,12 @@
 .ss #timeline .tg-pcard.is-on { opacity: 1; transform: none; }
 .ss #timeline .tg-pcard.is-instant { transition: none; }
 .ss #timeline .tg-win[data-pick] .tg-card[data-card] { visibility: hidden; }
+.ss #timeline .tg-win[data-pick] .tg-dot.is-open:not([aria-pressed="true"]) { transform: none; box-shadow: 0 0 0 2px var(--tg-paper), 0 0 0 3px var(--tg-line), 0 4px 10px -4px rgba(0, 0, 0, 0.3); }
 
 /* ── The photo viewer: the dark ground, the photo as big as the window, the photo in flight ── */
-.ss #timeline .tg-dark { position: absolute; inset: 0; z-index: 3; background: var(--tg-night); opacity: 0; }
+.ss #timeline .tg-dark { position: absolute; inset: 0; z-index: 3; background: var(--tg-night); opacity: 0; pointer-events: none; }
+/* With the photo up, the moments under the dark ground are not to be pressed blind. */
+.ss #timeline .tg[data-dark] .tg-dark { pointer-events: auto; }
 .ss #timeline .tg-full { position: absolute; left: 0; right: 0; bottom: 0; top: max(40px, calc(var(--pu) * 56)); z-index: 3; display: grid; place-items: center; padding: calc(var(--pu) * 18) calc(var(--pu) * 64) calc(var(--pu) * 24); opacity: 0; pointer-events: none; }
 .ss #timeline .tg-full-box { display: block; height: 100%; aspect-ratio: 3 / 2; max-width: 100%; overflow: hidden; border-radius: calc(var(--pu) * 10); }
 .ss #timeline .tg-full-box img, .ss #timeline .tg-fly img { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -257,19 +260,20 @@
   .ss #timeline [data-col="year"] .tg-pk { font-size: 20px; line-height: 28px; }
   .ss #timeline [data-col="year"] .tg-pf { font-size: 20px; line-height: 28px; letter-spacing: -0.01em; }
   .ss #timeline .tg-extra { margin-top: 6px; line-height: 22px; }
-  .ss #timeline .tg-above { flex-direction: column; align-items: stretch; row-gap: 6px; margin-top: 20px; }
+  .ss #timeline .tg-above { flex-direction: column; align-items: stretch; row-gap: 4px; margin-top: 14px; }
   .ss #timeline .tg-cap { font-size: 15px; line-height: 22px; }
   .ss #timeline .tg-note { align-self: flex-end; font-size: 13px; }
   .ss #timeline .tg-open-row { margin-top: 12px; }
   .ss #timeline .tg-open { display: inline-flex; align-items: center; min-height: 44px; }
 
   /* The stage is the phone itself: no frame round it, and nothing over it. */
-  .ss #timeline .tg-fs { margin-top: 14px; }
+  .ss #timeline .tg-fs { margin-top: 10px; }
   .ss #timeline .tg-fs .tg-frame { height: auto; max-height: none; overflow: visible; border: 0; border-radius: 0; background: none; box-shadow: none; }
   .ss #timeline .tg { position: relative; inset: auto; }
 
-  /* The device: the section's old drawing, 418 x 868, kept to the screen's height. */
-  .ss #timeline .tg-win { --u: calc(100cqw / 418); --tmin: 13px; position: relative; inset: auto; display: block; container-type: inline-size; width: min(100%, 390px, calc((100svh - 150px) * 418 / 868)); aspect-ratio: 418 / 868; margin: 0 auto; }
+  /* The device: the section's old drawing, 418 x 868, kept to the screen's height: the whole of it fits under
+     the price block's last line and the line above it (168px of a phone's screen with the header). */
+  .ss #timeline .tg-win { --u: calc(100cqw / 418); --tmin: 13px; position: relative; inset: auto; display: block; container-type: inline-size; width: min(100%, 390px, calc((100svh - 168px) * 418 / 868)); aspect-ratio: 418 / 868; margin: 0 auto; }
   .ss #timeline .tg-bar { display: none; }
   .ss #timeline .tg-ph { display: block; pointer-events: none; }
   .ss #timeline .tg-key { position: absolute; width: calc(var(--u) * 4); border-radius: calc(var(--u) * 2); background: linear-gradient(90deg, var(--lv3-c-17171c), var(--lv3-c-3b3b3b) 45%, var(--lv3-c-1c1c1c)); }
