@@ -73,9 +73,9 @@ describe("product URL contract", () => {
     // unchanged; only the sources they read moved.
     // Weddings (2026-12): the deck scenes are hand-placed files in
     // landing-v3/scenes, and their links and anchors count as the page's own.
-    const scenes = readdirSync(new URL("../components/landing-v3/scenes/", import.meta.url))
+    const scenes = readdirSync(new URL("../components/landing-v3/scenes/", import.meta.url), { recursive: true, encoding: "utf8" })
       .filter((file) => file.endsWith(".tsx"))
-      .map((file) => `scenes/${file}`);
+      .map((file) => `scenes/${file.replaceAll("\\", "/")}`);
     const homeSources = ["landing-page.tsx", "landing-v3.tsx", ...scenes]
       .map((file) =>
         readFileSync(new URL(`../components/landing-v3/${file}`, import.meta.url), "utf8"),

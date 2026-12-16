@@ -10,7 +10,7 @@ import "./landing-v3.css";
 // Hand-placed, not from the canvas port: the weddings page. Keep this import when re-porting.
 import "./landing-weddings.css";
 // Hand-placed, not from the canvas port: the deck scenes. Keep these imports, and their elements below, when re-porting.
-import { GiftScene } from "./scenes/gift-scene";
+import { GiftHandover } from "./scenes/gift/gift-handover";
 // Hand-placed: the couple's three tools, played through under the hero. Keep when re-porting.
 import { WeddingTour } from "./scenes/wedding-tour";
 import { GiftTimeline } from "./scenes/gift-timeline";
@@ -498,7 +498,7 @@ class LandingV3 extends React.Component<any, any> {
 </div>
 </section>
 <WeddingTour />
-<GiftScene />
+<GiftHandover />
 <GiftTimeline />
 <VenueMap />
 <section className="sec pr-sec" id="pricing" aria-labelledby="price-title" data-reveal="pricing">
