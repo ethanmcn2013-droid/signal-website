@@ -119,6 +119,9 @@
 .ss #venues .gi-slot { position: absolute; left: 644px; top: 73px; width: 432px; height: 610px; }
 .ss #venues .gi-pool { position: absolute; left: -22%; right: -22%; top: -12%; bottom: -16%; pointer-events: none; background-image: radial-gradient(closest-side at 50% 48%, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.05) 52%, rgba(255, 255, 255, 0) 80%); }
 .ss #venues .gi-dcard { z-index: 2; }
+/* A sealed envelope at rest holds its card out of sight (the card's motion is untouched: sealIt and openIt
+   play with is-clip on, so the card shows while the envelope closes round it). */
+.ss #venues .gc .obj.env-sealed:not(.is-clip) .o-card { visibility: hidden; }
 
 /* The year: 96, 700, 1248 x 72. The figure and its sums over all 80 squares in one row. */
 .ss #venues .gi-year { position: absolute; left: 96px; top: 700px; width: 1248px; height: 72px; display: flex; flex-direction: column; justify-content: flex-end; gap: 12px; }
@@ -142,7 +145,7 @@
 /* ── Act two: the phone ──────────────────────────────────────────────── */
 /* Centred at 720, 760 tall (25 to 785). Its box is a size container: the device scales to its height. */
 .ss #venues .gi-phone { position: absolute; z-index: 3; top: 25px; left: calc(720px - 380px * 421 / 880); height: 760px; aspect-ratio: 421 / 880; container-type: size; opacity: 0; }
-.ss #venues .gi-dev { position: absolute; left: 0; top: 0; width: 421px; height: 880px; transform-origin: 0 0; scale: tan(atan2(100cqh, 880px)); color: var(--gi-on-dark); font-size: 19px; }
+.ss #venues .gi-dev.fc-in { position: absolute; left: 0; top: 0; width: 421px; height: 880px; transform-origin: 0 0; scale: tan(atan2(100cqh, 880px)); container-type: normal; color: var(--gi-on-dark); font-size: 19px; }
 .ss #venues .gi-key { position: absolute; width: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--lv3-c-17171c), var(--lv3-c-3b3b3b) 45%, var(--lv3-c-1c1c1c)); }
 .ss #venues .gi-key.is-a { left: -2px; top: 124px; height: 30px; }
 .ss #venues .gi-key.is-b { left: -2px; top: 186px; height: 58px; }
@@ -278,7 +281,7 @@
 /* ── Phones and tablets: the canvas steps aside; one act at a time, filling the frame ── */
 @media (max-width: 1080px) {
   .ss #venues .gi-fs { margin-top: 24px; }
-  .ss #venues .gi-sc { width: auto; height: clamp(600px, calc(100svh - var(--hdr-h, 64px) - 24px - var(--fs-bar-h, 88px)), 960px); --fp-h: 18px; }
+  .ss #venues .gi-sc { width: auto; height: clamp(600px, calc(100svh - var(--hdr-h, 64px) - 12px - var(--fs-bar-h, 88px)), 960px); --fp-h: 18px; }
   .ss #venues .gi-touch { width: 28px; height: 28px; margin: -14px 0 0 -14px; }
 
   /* The desk, compact: the title strip, the card, the form, the year. */
@@ -310,10 +313,10 @@
   .ss #venues .gi-sq .gi-ring { inset: -4px; }
 
   /* The phone fills the frame's height, under the register's strip. */
-  .ss #venues .gi-phone { top: 80px; bottom: 16px; left: 50%; height: auto; translate: -50% 0; }
+  .ss #venues .gi-phone { top: 70px; bottom: 6px; left: 50%; height: auto; translate: -50% 0; }
 
   /* The register: a 56px strip above the phone. */
-  .ss #venues .gi-reg { left: 16px; right: 16px; top: 12px; width: auto; height: 56px; flex-direction: row; align-items: center; gap: 12px; padding: 0 14px; border-radius: 12px; }
+  .ss #venues .gi-reg { left: 12px; right: 12px; top: 8px; width: auto; height: 54px; flex-direction: row; align-items: center; gap: 12px; padding: 0 14px; border-radius: 12px; }
   .ss #venues .gi-reg-k, .ss #venues .gi-reg-who span, .ss #venues .gi-reg-n { display: none; }
   .ss #venues .gi-reg-row { order: 0; flex: 1; min-width: 0; margin: 0; }
   .ss #venues .gi-reg-who b { font-size: 16px; line-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -350,16 +353,4 @@
 }
 @media (max-width: 760px) and (prefers-reduced-motion: reduce) {
   .ss[data-gi-quiet] .sticky-cta.on.on { transition: none; }
-}
-
-/* ── TEMPORARY (PR 3, phase 1): stands in for film/canvas.tsx until PR 2 merges. Remove with TempCanvas. ── */
-.ss #venues .gi-tmp { position: relative; width: 100%; aspect-ratio: 1440 / 810; overflow: hidden; container-type: inline-size; }
-.ss #venues .gi-tmp-in { position: absolute; left: 0; top: 0; width: 1440px; height: 810px; transform-origin: 0 0; scale: tan(atan2(100cqw, 1440px)); }
-@media (max-width: 1080px) {
-  .ss #venues .gi-tmp { aspect-ratio: auto; overflow: visible; container-type: normal; }
-  .ss #venues .gi-tmp-in { position: static; width: auto; height: auto; scale: none; }
-}
-@media (max-width: 1080px) {
-  /* TEMPORARY with the block above: PR 2's stage.css lets the frame's shape go from 1080px down. */
-  .ss #venues .gi-fs.has-ar .fs-frame { aspect-ratio: auto; max-width: none; max-height: none; }
 }

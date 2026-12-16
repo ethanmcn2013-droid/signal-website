@@ -11,11 +11,15 @@
  * paper the card grows into, the card's own layer (the couple's GiftCard: small in the email, then opened in
  * the middle), the welcome screen (gift-welcome.tsx), and the status bar over all of them.
  */
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { GiftCard } from "./gift-card";
 import { GiftEmail } from "./gift-email";
 import { GiftWelcome } from "./gift-welcome";
 import { COUPLE, LOCK_DATE, LOCK_TIME, VENUE } from "./gift-data";
+
+/** The device's own canvas, in points. It carries the kit's .fc-in so canvasK (and the legibility check)
+ *  measure text on the screen at the size it is drawn. */
+const DEV = { "--fc-w": "421px", "--fc-h": "880px" } as CSSProperties;
 
 /** The ring-and-dot mark, as the page's header draws it. */
 export function RingDot({ className }: { className?: string }) {
@@ -92,7 +96,7 @@ function LockScreen() {
 export function GiftPhone({ live }: { live?: ReactNode }) {
   return (
     <div className="gi-phone" data-phone="">
-      <div className="gi-dev">
+      <div className="gi-dev fc-in" style={DEV}>
         <i className="gi-key is-a" aria-hidden="true" />
         <i className="gi-key is-b" aria-hidden="true" />
         <i className="gi-key is-c" aria-hidden="true" />
@@ -112,7 +116,7 @@ export function GiftPhone({ live }: { live?: ReactNode }) {
           <GiftWelcome />
           <div className="gi-scrim" data-layer="scrim" aria-hidden="true" />
           <div className="gi-wel-live">{live}</div>
-          <div aria-hidden="true">
+          <div aria-hidden="true" data-artwork="">
             <Status />
           </div>
         </div>

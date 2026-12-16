@@ -22,8 +22,8 @@
  * For the visitor: a click on the stage pauses (kit), the two chapter buttons seek, and once the film has
  * ended "See their card" brings the couple's card up over their welcome screen and turns it.
  */
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { CURVE, FilmPointer, FilmStage, useFilm, usePointer, type Beat, type BeatCtx, type Pointer, type Pt } from "../../film";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { CURVE, FilmCanvas, FilmPointer, FilmStage, boxIn, useFilm, usePointer, type Beat, type BeatCtx, type Pointer, type Pt } from "../../film";
 import { readMotion } from "../../motion/scene";
 import { CARD, EASE, TRAVEL, cardParts, openIt, sampled, sealIt, setCard, turnCard, turnCardReduced, writeCard, bezier, OPEN, type AnimFn, type CardParts, type Face } from "./gift-card";
 import { GiftDesk } from "./gift-desk";
@@ -219,17 +219,8 @@ function createScene(root: HTMLElement, pointer: Pointer) {
     });
   };
 
-  /* Where things are, in the scene's own pixels (the canvas's on a desktop). */
-  const k = () => {
-    const w = root.offsetWidth;
-    return w ? root.getBoundingClientRect().width / w : 1;
-  };
-  const box = (e: Element) => {
-    const s = k();
-    const o = root.getBoundingClientRect();
-    const r = e.getBoundingClientRect();
-    return { x: (r.left - o.left) / s, y: (r.top - o.top) / s, w: r.width / s, h: r.height / s };
-  };
+  /* Where things are, in the scene's own pixels (the canvas's on a desktop): the kit's boxIn. */
+  const box = (e: Element) => boxIn(e, root);
   /** In the phone's screen points. */
   const kScr = () => el.scr.getBoundingClientRect().width / SCR.w || 1;
   const pt = (e: Element) => {
@@ -338,6 +329,7 @@ function createScene(root: HTMLElement, pointer: Pointer) {
     el.scr.dataset.screen = p.screen;
     el.scr.toggleAttribute("data-notified", p.notif);
     el.scr.removeAttribute("data-show");
+    setOp(el.lock, p.screen === "lock" ? 1 : 0, quiet);
     setOp(el.notif, p.notif ? 1 : 0, quiet);
     el.notif.style.transform = "";
     setOp(el.mail, p.screen === "mail" ? 1 : 0, quiet);
@@ -434,15 +426,6 @@ type Kit = { ctx: BeatCtx; A: AnimFn; at: (ms: number) => Promise<void>; s: Scen
 
 function curveOf(e?: string) {
   return e === "travel" ? TRAVEL : !e || e === "ease" ? EASE : e;
-}
-
-/* ── TEMPORARY (PR 3, phase 1): stands in for FilmCanvas (film/canvas.tsx, PR 2) until it merges. Remove. ── */
-function TempCanvas({ children }: { children: ReactNode }) {
-  return (
-    <div className="gi-tmp">
-      <div className="gi-tmp-in">{children}</div>
-    </div>
-  );
 }
 
 /* ── The section ────────────────────────────────────────────────────── */
@@ -701,6 +684,7 @@ export function GiftHandover() {
         A(s.el.mail, [{ opacity: 0 }, { opacity: 1 }], { d: 240, fill: "backwards" });
         A(s.el.pcard, [{ opacity: 0 }, { opacity: 1 }], { d: 240, fill: "backwards" });
         A(s.el.notif, [{ opacity: 1 }, { opacity: 0 }], { d: 200, e: CURVE.in, fill: "backwards" });
+        A(s.el.lock, [{ opacity: 1 }, { opacity: 1 }], { d: 240, fill: "backwards" });
         A(s.el.status, [{ color: s.tok("--gi-on-dark") }, { color: s.tok("--gi-ink") }], { d: 240, fill: "backwards" });
         s.el.mail.querySelectorAll(".gi-mail-from, .gi-mail-card").forEach((e, i) => rise(k, e, 60 + i * 60, 320, 8));
       },
@@ -733,12 +717,10 @@ export function GiftHandover() {
         };
         const R = 560;
         s.apply({ ...s.cur, screen: "welcome", pcard: "gone" }, true);
-        s.el.pcard.style.opacity = "1";
         sampled(A, s.el.sheet, R, 0, (t) => ({ clipPath: ins(GROW_AT(t)) }), "backwards");
         A(s.el.sheet, [{ opacity: 1 }, { opacity: 1 }], { d: R, fill: "backwards" });
         const cf = Math.round(R * 0.4);
-        A(s.el.pcard, [{ opacity: 1 }, { opacity: 0 }], { d: 240, delay: cf, fill: "backwards" });
-        A(s.el.pcard, [{ opacity: 1 }, { opacity: 1 }], { d: cf, fill: "backwards" });
+        A(s.el.pcard, [{ opacity: 1 }, { opacity: 0 }], { d: 240, delay: cf, fill: "both" });
         A(s.el.wel, [{ opacity: 0 }, { opacity: 1 }], { d: 240, delay: cf, fill: "backwards" });
         A(s.el.ground, [{ opacity: 1 }, { opacity: 1 }], { d: R, fill: "backwards" });
         A(s.el.status, [{ color: s.tok("--gi-on-dark") }, { color: s.tok("--gi-on-dark"), offset: 0.4 }, { color: s.tok("--gi-ink") }], { d: R, fill: "backwards" });
@@ -899,7 +881,7 @@ export function GiftHandover() {
               {DESCRIPTION}
             </p>
             <FilmStage film={film} aspect={16 / 9} interactive={live} className="gi-fs" frameClassName="gi-frame">
-              <TempCanvas>
+              <FilmCanvas width={1440} height={810}>
                 <div className="gi-sc" ref={rootRef}>
                   <GiftDesk />
                   <GiftPhone live={liveBtn} />
@@ -907,7 +889,7 @@ export function GiftHandover() {
                   <i className="gi-touch" aria-hidden="true" />
                   <FilmPointer ref={ptrRef} />
                 </div>
-              </TempCanvas>
+              </FilmCanvas>
             </FilmStage>
             <div className="gv-ask">
               <a href="mailto:hello@signalstudio.ie?subject=Venues" className="gv-ask-btn">
