@@ -3,45 +3,45 @@
  * Its colours are tokens a section can set (--fs-*): the page's own by default; the waitlist sets its ink.
  */
 
-.ss .fs {
-  --fs-fg: var(--ink);
-  --fs-fg2: var(--ink-2);
-  --fs-fg3: var(--ink-3);
-  --fs-line: var(--line-2);
-  --fs-line2: var(--ink-3);
-  --fs-bg: var(--surface);
-  --fs-pop: var(--surface);
-  --fs-acc: var(--accent);
+.ss .fy {
+  --fy-fg: var(--ink);
+  --fy-fg2: var(--ink-2);
+  --fy-fg3: var(--ink-3);
+  --fy-line: var(--line-2);
+  --fy-line2: var(--ink-3);
+  --fy-bg: var(--surface);
+  --fy-pop: var(--surface);
+  --fy-acc: var(--accent);
   --fs-shadow: 0 18px 44px -18px color-mix(in srgb, var(--m-ink) 32%, transparent), 0 2px 6px -2px color-mix(in srgb, var(--m-ink) 12%, transparent);
   position: relative;
   width: 100%;
   max-width: 360px;
 }
-.ss .fs .fs-l { display: block; margin: 0 0 8px; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--fs-fg); }
-.ss .fs .fs-hint { margin: -4px 0 8px; font-size: 14px; line-height: 20px; color: var(--fs-fg3); }
-.ss .fs-box { position: relative; }
-.ss .fs-ic { position: absolute; left: 16px; top: 50%; width: 16px; height: 16px; transform: translateY(-50%); fill: none; stroke: var(--fs-fg3); stroke-width: 1.4; pointer-events: none; }
-.ss .fs-ic .fs-ic-on { fill: var(--fs-acc); stroke: var(--fs-acc); }
-.ss .fs .fs-in {
+.ss .fy .fy-l { display: block; margin: 0 0 8px; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--fy-fg); }
+.ss .fy .fy-hint { margin: -4px 0 8px; font-size: 14px; line-height: 20px; color: var(--fy-fg3); }
+.ss .fy-box { position: relative; }
+.ss .fy-ic { position: absolute; left: 16px; top: 50%; width: 16px; height: 16px; transform: translateY(-50%); fill: none; stroke: var(--fy-fg3); stroke-width: 1.4; pointer-events: none; }
+.ss .fy-ic .fy-ic-on { fill: var(--fy-acc); stroke: var(--fy-acc); }
+.ss .fy .fy-in {
   box-sizing: border-box;
   width: 100%;
   height: 48px;
   padding: 0 16px 0 42px;
-  border: 1px solid var(--fs-line);
+  border: 1px solid var(--fy-line);
   border-radius: 12px;
-  background: var(--fs-bg);
-  color: var(--fs-fg);
+  background: var(--fy-bg);
+  color: var(--fy-fg);
   font: inherit;
   font-size: 16px;
   transition: border-color var(--m-hover) var(--m-ease), box-shadow var(--m-hover) var(--m-ease);
 }
-.ss .fs .fs-in::placeholder { color: var(--fs-fg3); opacity: 1; }
+.ss .fy .fy-in::placeholder { color: var(--fy-fg3); opacity: 1; }
 @media (hover: hover) and (pointer: fine) {
-  .ss .fs .fs-in:hover { border-color: var(--fs-line2); }
+  .ss .fy .fy-in:hover { border-color: var(--fy-line2); }
 }
-.ss .fs .fs-in:focus { outline: none; border-color: var(--fs-acc); box-shadow: 0 0 0 3px color-mix(in srgb, var(--fs-acc) 26%, transparent); }
+.ss .fy .fy-in:focus { outline: none; border-color: var(--fy-acc); box-shadow: 0 0 0 3px color-mix(in srgb, var(--fy-acc) 26%, transparent); }
 
-.ss .fs .fs-list {
+.ss .fy .fy-list {
   position: absolute;
   z-index: 30;
   left: 0;
@@ -50,23 +50,23 @@
   margin: 0;
   padding: 6px;
   list-style: none;
-  border: 1px solid var(--fs-line);
+  border: 1px solid var(--fy-line);
   border-radius: 12px;
-  background: var(--fs-pop);
+  background: var(--fy-pop);
   box-shadow: var(--fs-shadow);
   transform-origin: 50% 0;
-  animation: fs-open calc(140ms * var(--m-slow)) var(--m-ease) both;
+  animation: fy-open calc(140ms * var(--m-slow)) var(--m-ease) both;
 }
-.ss .fs .fs-list[hidden] { display: none; }
-.ss .fs.is-up .fs-list { top: auto; bottom: calc(100% + 6px); transform-origin: 50% 100%; }
-@keyframes fs-open {
+.ss .fy .fy-list[hidden] { display: none; }
+.ss .fy.is-up .fy-list { top: auto; bottom: calc(100% + 6px); transform-origin: 50% 100%; }
+@keyframes fy-open {
   from { opacity: 0; transform: translateY(-4px) scale(0.98); }
 }
-.ss .fs.is-up .fs-list { animation-name: fs-open-up; }
-@keyframes fs-open-up {
+.ss .fy.is-up .fy-list { animation-name: fy-open-up; }
+@keyframes fy-open-up {
   from { opacity: 0; transform: translateY(4px) scale(0.98); }
 }
-.ss .fs .fs-opt {
+.ss .fy .fy-opt {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -75,23 +75,23 @@
   padding: 0 12px;
   border-radius: 8px;
   cursor: pointer;
-  color: var(--fs-fg);
+  color: var(--fy-fg);
   transition: background-color calc(100ms * var(--m-slow)) var(--m-ease);
 }
-.ss .fs .fs-opt.is-active { background: color-mix(in srgb, var(--fs-acc) 12%, transparent); }
-.ss .fs-name { font-size: 15px; line-height: 20px; }
-.ss .fs-tip { flex: none; font-family: var(--dk-mono, ui-monospace, monospace); font-size: 12px; line-height: 16px; letter-spacing: 0.04em; color: var(--fs-fg2); }
-.ss .fs .fs-none { padding: 10px 12px; font-size: 14px; line-height: 20px; color: var(--fs-fg2); }
+.ss .fy .fy-opt.is-active { background: color-mix(in srgb, var(--fy-acc) 12%, transparent); }
+.ss .fy-name { font-size: 15px; line-height: 20px; }
+.ss .fy-tip { flex: none; font-family: var(--dk-mono, ui-monospace, monospace); font-size: 12px; line-height: 16px; letter-spacing: 0.04em; color: var(--fy-fg2); }
+.ss .fy .fy-none { padding: 10px 12px; font-size: 14px; line-height: 20px; color: var(--fy-fg2); }
 
 /* Compact, under the waitlist's chips. */
-.ss .fs.is-compact { max-width: none; }
+.ss .fy.is-compact { max-width: none; }
 
 @media (max-width: 760px) {
-  .ss .fs { max-width: none; }
+  .ss .fy { max-width: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ss .fs .fs-list { animation: none; }
+  .ss .fy .fy-list { animation: none; }
 }
 @media (forced-colors: active) {
-  .ss .fs .fs-opt.is-active { outline: 2px solid Highlight; }
+  .ss .fy .fy-opt.is-active { outline: 2px solid Highlight; }
 }
