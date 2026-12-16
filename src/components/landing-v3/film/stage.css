@@ -1,0 +1,211 @@
+/*
+ * The film stage (stage.tsx) and the film bar (film-bar.tsx). Hand-placed, not from the canvas port. Keep
+ * this file when re-porting. Plan: landing-review/build/00-shared-kit.md, sections 4 and 6.
+ *
+ * Tokens only: the page's palette (--ink, --line, --surface, --accent) and the motion kit's (--m-*).
+ */
+
+/* ---------- The stage ---------- */
+
+.ss .fs {
+  --fs-bar-h: 88px;
+  --stage-head: 0px;
+  /* What the screen leaves for the frame under the floating header, with the bar and the section's head. */
+  --fs-budget: calc(100svh - var(--hdr-h, 72px) - 24px - var(--fs-bar-h) - var(--stage-head));
+  --fs-max: max(520px, var(--fs-budget));
+  position: relative;
+}
+.ss .fs-frame {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  max-height: var(--fs-max);
+  margin-inline: auto;
+  overflow: hidden;
+  container-type: inline-size;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  scroll-margin-top: calc(var(--hdr-h, 72px) + 24px);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  /* The drawn pointer scales with the stage, never under 14px tall (pointer.css). */
+  --fp-h: clamp(14px, 1.5cqi, 24px);
+}
+/* A shape of its own: kept inside the budget by narrowing, never cut off. */
+.ss .fs.has-ar .fs-frame {
+  aspect-ratio: var(--stage-ar);
+  max-width: calc(var(--fs-max) * var(--stage-ar));
+}
+.ss .fs-scene { position: relative; height: 100%; }
+.ss .fs-frame [data-film-live] { cursor: auto; }
+
+/* On an ink ground the hairline is the deck's rule. */
+.ss .dk.g-ink .fs-frame { border-color: var(--dk-rule); }
+/* Dark page: the frame stays an object, with a faint white edge and a deep soft shadow. */
+.ss.dark .fs-frame { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 40px 80px -40px rgba(0, 0, 0, 0.85); }
+@media (prefers-color-scheme: dark) {
+  .ss:not(.light) .fs-frame { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 40px 80px -40px rgba(0, 0, 0, 0.85); }
+}
+
+/* Phones: no 520px floor; the budget alone. */
+@media (max-width: 760px) {
+  .ss .fs { --fs-max: var(--fs-budget); }
+}
+
+/* The pause badge: a tap's answer, and the standing Play where the visitor has to press it. */
+.ss .fs-badge {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 9;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--m-ink) 78%, transparent);
+  color: var(--m-on-ink);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--m-hover) var(--m-ease);
+}
+.ss .fs-badge svg { width: 12px; height: 12px; fill: currentColor; }
+.ss .fs-badge.is-flash,
+.ss .fs[data-autoplay="false"][data-film="waiting"] .fs-badge { opacity: 1; }
+
+/* ---------- The film bar ---------- */
+
+.ss .fb {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 16px;
+  padding-top: 12px;
+  color: var(--ink);
+}
+
+.ss .fb-btn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.ss .fb-ring {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  box-sizing: border-box;
+  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-radius: 50%;
+  transition: border-color var(--m-hover) var(--m-ease), background-color var(--m-hover) var(--m-ease), transform var(--m-press) var(--m-ease);
+}
+.ss .fb-ring svg { width: 10px; height: 10px; fill: currentColor; overflow: visible; }
+.ss .fb[data-film="ended"] .fb-ring svg { width: 12px; height: 12px; }
+@media (hover: hover) {
+  .ss .fb-btn:hover .fb-ring { border-color: color-mix(in srgb, currentColor 64%, transparent); background-color: color-mix(in srgb, currentColor 6%, transparent); }
+}
+.ss .fb-btn:active .fb-ring { transform: scale(0.96); }
+.ss .fb-btn:focus-visible { outline: none; }
+.ss .fb-btn:focus-visible .fb-ring { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* The caption: two lines kept, so nothing below moves. */
+.ss .fb-cap {
+  display: flex;
+  align-items: center;
+  min-height: 2lh;
+  margin: 0;
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+}
+.ss .fb-cap-t {
+  display: block;
+  transition: opacity var(--m-caption-in) var(--m-ease), transform var(--m-caption-in) var(--m-ease);
+}
+.ss .fb-cap.is-out .fb-cap-t { opacity: 0; transition: opacity var(--m-caption-out) var(--m-ease-in); }
+.ss .fb-cap.is-in .fb-cap-t { opacity: 0; transform: translateY(4px); transition: none; }
+@media (min-width: 1081px) {
+  .ss .fb-cap { font-size: 22px; line-height: 30px; }
+}
+@media (min-width: 1600px) {
+  .ss .fb-cap { font-size: 24px; line-height: 32px; }
+}
+
+/* The chapter rail. */
+.ss .fb-rail { display: flex; gap: 12px; }
+.ss .fb-ch {
+  display: grid;
+  align-content: center;
+  gap: 7px;
+  min-width: 104px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-3);
+  font: inherit;
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: color var(--m-hover) var(--m-ease);
+  -webkit-tap-highlight-color: transparent;
+}
+.ss .fb-ch.is-done { color: var(--dk-fg2, var(--ink-2)); }
+.ss .fb-ch.is-on { color: var(--ink); }
+@media (hover: hover) {
+  .ss .fb-ch:hover { color: var(--ink); }
+}
+.ss .fb-ch:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
+.ss .fb-track {
+  display: block;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: color-mix(in srgb, currentColor 18%, transparent);
+}
+.ss .fb-fill {
+  display: block;
+  height: 100%;
+  background: currentColor;
+  transform: scaleX(var(--fill, 0));
+  transform-origin: 0 50%;
+}
+.ss .fb-rail.is-seeking .fb-fill { transition: transform calc(280ms * var(--m-slow)) var(--m-reach); }
+
+/* Phones: the rail drops under the caption, full width. */
+@media (max-width: 760px) {
+  .ss .fb { grid-template-columns: 44px minmax(0, 1fr); column-gap: 12px; }
+  .ss .fb-rail { grid-column: 1 / -1; }
+  .ss .fb-ch { flex: 1 1 0; min-width: 0; }
+}
+
+/* Every caption, in order: the stage's text alternative. */
+.ss .fb-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ss .fb-cap-t, .ss .fb-cap.is-out .fb-cap-t, .ss .fb-ring, .ss .fs-badge { transition: none; }
+}

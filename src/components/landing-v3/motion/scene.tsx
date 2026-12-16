@@ -16,6 +16,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { readSwitches, restCtx, startBeat, stationAt, type Beat, type Ctx } from "./clock";
+import { setSlow } from "../film/slow";
 import "./motion.css";
 import "./deck.css";
 
@@ -110,7 +111,7 @@ export function useScene<T extends HTMLElement = HTMLElement>(hooks: SceneHooks,
     const el = ref.current;
     if (!el) return;
     const m = readMotion();
-    el.style.setProperty("--m-slow", String(m.slow));
+    setSlow(el, m.slow);
     const mark = (s: string) => el.setAttribute("data-scene", s);
     if (m.rest || m.reduced) {
       mark("rest");
@@ -224,7 +225,7 @@ export function useStations<T extends HTMLElement = HTMLElement>(
     const el = ref.current;
     if (!el) return;
     const m = readMotion();
-    el.style.setProperty("--m-slow", String(m.slow));
+    setSlow(el, m.slow);
     el.style.setProperty("--m-n", String(count));
     el.style.setProperty("--m-span", `${span * 100}svh`);
     const mq = window.matchMedia(STACK_QUERY);

@@ -771,20 +771,14 @@
   to { transform: none; opacity: 1; }
 }
 
-/* The pointer of whoever is using the board. */
+/* The pointer of whoever is using the board: the film kit's (film/pointer.css), with the board's own fade. */
 .ss .bv-ptr {
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 7;
-  opacity: 0;
-  pointer-events: none;
-  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.28));
-  transition: opacity 320ms var(--ease-out);
+  --fp-z: 7;
+  --fp-in: 320ms;
+  --fp-out: 320ms;
+  --fp-ease-in: var(--ease-out);
+  --fp-ease-out: var(--ease-out);
 }
-.ss .bv-ptr.is-on { opacity: 1; }
-.ss .bv-ptr svg { transform-origin: 4px 3px; }
-.ss .bv-ptr path { fill: var(--lv3-c-111114); stroke: var(--lv3-c-ffffff); stroke-width: 1.5; stroke-linejoin: round; }
 
 /* Carried: a copy of the card, above the board, in its window's pixels (board-life.ts). */
 .ss .win .bl-ghost {

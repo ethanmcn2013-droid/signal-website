@@ -1,0 +1,49 @@
+/*
+ * The drawn pointer (pointer.tsx): whoever is using the product in a film. Hand-placed, not from the canvas
+ * port. Keep this file when re-porting. Ported from the sample board's .bv-ptr (board-life.css).
+ *
+ * It sits at its stage's top left and moves by transform, in the stage's own pixels. Its size is --fp-h
+ * (24px; a film stage sets clamp(14px, ..., 24px) so it never covers what it presses on a phone). It fades
+ * in over --fp-in (220ms) and out over --fp-out (160ms); a section may set both, and their curves.
+ */
+.ss .fp {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: var(--fp-z, 7);
+  opacity: 0;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.28));
+  transition: opacity calc(var(--fp-out, 160ms) * var(--m-slow, 1)) var(--fp-ease-out, var(--m-ease-in));
+}
+.ss .fp.is-on {
+  opacity: 1;
+  transition-duration: calc(var(--fp-in, 220ms) * var(--m-slow, 1));
+  transition-timing-function: var(--fp-ease-in, var(--m-ease));
+}
+/* Yielding to the visitor's own pointer: out over 160ms, whatever the section's own fade. */
+.ss .fp.is-yield {
+  transition-duration: calc(160ms * var(--m-slow, 1));
+  transition-timing-function: var(--m-ease-in);
+}
+.ss .fp svg {
+  display: block;
+  width: calc(var(--fp-h, 24px) * 22 / 24);
+  height: var(--fp-h, 24px);
+  overflow: visible;
+  transform-origin: 18.18% 12.5%;
+}
+.ss .fp path { fill: var(--lv3-c-111114); stroke: var(--lv3-c-ffffff); stroke-width: 1.5; stroke-linejoin: round; }
+/* The press ring, centred on the pointer's tip. */
+.ss .fp-ring {
+  position: absolute;
+  left: calc(var(--fp-h, 24px) * 4 / 24);
+  top: calc(var(--fp-h, 24px) * 3 / 24);
+  width: calc(var(--fp-h, 24px) * 1.2);
+  height: calc(var(--fp-h, 24px) * 1.2);
+  translate: -50% -50%;
+  border: 1.5px solid var(--accent);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}

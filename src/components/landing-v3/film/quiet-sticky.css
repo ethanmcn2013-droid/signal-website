@@ -1,0 +1,18 @@
+/*
+ * The phone's sticky waitlist bar, quiet while a stage, the pricing cards or the waitlist form is in view
+ * (use-quiet-sticky.ts). Hand-placed, not from the canvas port. Keep this file when re-porting.
+ * It fades out over 140ms on --m-ease-in and back over 140ms on --m-ease; the slide in and out is the page's.
+ */
+@media (max-width: 760px) {
+  .ss .sticky-cta.on:not(.is-quiet) {
+    transition: transform var(--t-change) var(--ease-out), opacity var(--m-hover) var(--m-ease);
+  }
+  .ss .sticky-cta.on.is-quiet {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--m-hover) var(--m-ease-in);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ss .sticky-cta.on:not(.is-quiet), .ss .sticky-cta.on.is-quiet { transition: none; }
+}
