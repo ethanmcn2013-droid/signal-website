@@ -235,7 +235,7 @@
   .ss #reach .rc-ans-t { font-size: 18px; }
   .ss #reach .rc-join { width: 100%; }
   .ss #reach .rc-fig { margin-top: 40px; }
-  .ss #reach .rc-mapbox { padding-left: 96px; padding-right: 24px; }
+  .ss #reach .rc-mapbox { padding-left: 112px; padding-right: 20px; }
   .ss #reach .rc-mapwrap { --rc-p: 14px; }
   .ss #reach .rc-map { --r: 3px; --rc-ring: 1px; }
   .ss #reach .rc-keyrow { margin-top: 16px; }

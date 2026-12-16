@@ -352,7 +352,19 @@ class LandingV3 extends React.Component<any, any> {
     if (!col) return;
     clearTimeout(this.lockT);
     if (this.lockA) { this.lockA.cancel(); this.lockA = null; }
+    // the grid centres the column: pin its top where it is now, so a shorter confirmation shrinks from the bottom only
+    const grid = col.parentElement;
+    const top = grid ? col.getBoundingClientRect().top - grid.getBoundingClientRect().top - (parseFloat(getComputedStyle(grid).paddingTop) || 0) : 0;
+    col.style.alignSelf = 'start';
+    col.style.marginTop = Math.max(0, Math.round(top)) + 'px';
     col.style.minHeight = col.getBoundingClientRect().height + 'px';
+  }
+  unpinClose() {
+    const col = this.$('.cl-form');
+    if (!col) return;
+    clearTimeout(this.lockT);
+    if (this.lockA) { this.lockA.cancel(); this.lockA = null; }
+    col.style.minHeight = ''; col.style.alignSelf = ''; col.style.marginTop = '';
   }
   releaseClose(later) {
     const col = this.$('.cl-form');
@@ -367,7 +379,7 @@ class LandingV3 extends React.Component<any, any> {
     if (later) this.lockT = this.later(go, later); else go();
   }
   wlFail(from, msg, kind) {
-    if (from === 'close') this.releaseClose(0);
+    if (from === 'close') this.unpinClose();
     this.setState({ wl: 'error', wlKind: kind, wlFrom: from, wlMsg: msg });
     this.later(() => {
       const el = this.$(from === 'hero' ? '#hero-email' : '#wl-email');
@@ -443,7 +455,7 @@ class LandingV3 extends React.Component<any, any> {
       onEmail: (e) => this.setState({ email: e && e.target ? e.target.value : '', wl: err ? 'idle' : wl, wlKind: err ? null : wlKind, wlMsg: err ? '' : wlMsg }),
       submit: (e) => this.submitFrom('close', e),
       submitHero: (e) => this.submitFrom('hero', e),
-      reset: () => { this.setState({ wl: 'idle', wlKind: null, email: '', wlMsg: '', wlFrom: 'close' }); this.later(() => { const el = this.$('#wl-email'); if (el) el.focus(); }, 40); }
+      reset: () => { this.unpinClose(); this.setState({ wl: 'idle', wlKind: null, email: '', wlMsg: '', wlFrom: 'close' }); this.later(() => { const el = this.$('#wl-email'); if (el) el.focus(); }, 40); }
     };
   }
 
