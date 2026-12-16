@@ -5,8 +5,9 @@
  *
  * Plan: landing-review/build/02-wedding-tools.md. The three tools are drawn natively at the size they are
  * shown (guests-view.tsx, money-view.tsx, seating-view.tsx, caterer-sheet.tsx), from one list of households
- * (tools-data.ts). The film is the shared kit's (../../film): ten beats in three chapters, about 30 seconds,
- * played twice and then resting on the full room.
+ * (tools-data.ts). The film is the shared kit's (../../film): twelve beats in three chapters, about 39 seconds,
+ * played twice and then resting on the full room. Round 3, PR 4 added two beats to Seating: a table opens to show
+ * who sits where, one guest is carried round it to a new seat, and it closes (landing-review/build/round-3/pr4-table.md).
  *
  * The 80 chip. One element (.wt-chip) on its own layer (.wt-fly) above the stage and the film bar, so it
  * can cross between them. It is born out of the Guests headline, docks in the bar beside the caption (on
@@ -21,7 +22,8 @@
  *
  * For the visitor: a click on the stage pauses (kit); the three tabs in the stage's strip, like the
  * chapter rail, seek to their chapter while the film plays and switch between the three tools once it
- * has ended; rows and tables lift 1px under the pointer.
+ * has ended; rows and tables lift 1px under the pointer. Once the film has ended, is paused or rests, every
+ * table is a button that opens it (the same growth); outside it, its centre or Escape closes it.
  */
 import { useCallback, useLayoutEffect, useMemo, useRef, type CSSProperties } from "react";
 import { CURVE, FilmCanvas, FilmPointer, FilmStage, boxIn, canvasK, useFilm, usePointer, type Beat, type BeatCtx, type Pointer, type Pt } from "../../film";
@@ -30,7 +32,7 @@ import { CatererSheet } from "./caterer-sheet";
 import { GuestsView, guestsWords, replyWord } from "./guests-view";
 import { MoneyView, RING, moneyWords } from "./money-view";
 import { SeatingView, seatingWords } from "./seating-view";
-import { COUPLE, DATE_SHORT, LYNCH, VENUE, dinnerFor, euro, guestCounts, money, type Moment } from "./tools-data";
+import { COUPLE, DATE_SHORT, LYNCH, ROWAN_AFTER, ROWAN_BEFORE, TABLES, VENUE, dinnerFor, euro, guestCounts, money, seatLabels, seatOrder, seatedAs, type Moment, type TableKey } from "./tools-data";
 import "./wedding-tools.css";
 
 /* ── The film's words: exact copy from the plan ─────────────────────── */
@@ -52,6 +54,9 @@ export const SCRIPT = [
   { id: "seat", chapter: "seating", caption: "Now give everyone a seat.", hold: 2800, lead: 120 },
   { id: "drag", chapter: "seating", caption: "Drag a household. They sit together.", hold: 3200, lead: "none" },
   { id: "placed", chapter: "seating", caption: "Everyone has a place.", hold: 2600, lead: "none" },
+  // Round 3, PR 4: open a table, move one guest, close it.
+  { id: "open", chapter: "seating", caption: "Open any table to see who sits where.", hold: 3200, lead: "press" },
+  { id: "move", chapter: "seating", caption: "Move anyone with a drag.", hold: 3800, lead: "press" },
   { id: "caterer", chapter: "seating", caption: "And the caterer has the same 80.", hold: 4300, lead: "none" },
   {
     id: "close",
@@ -71,6 +76,7 @@ export const DESCRIPTION =
   "Money: the chip lands on the dinner and drinks row, which is priced for the same 80, 73 adults and 7 children, €7,215, about €605 under a €24,500 budget. " +
   "A €900 payment to the photographer is marked as paid and the share paid goes from 23% to 27%. " +
   "Seating: 76 of 80 are seated. The Lynches are dragged to the Rowan table and sit together, 80 of 80. " +
+  "The Rowan table opens to show the nine people round it by name. Saoirse Lynch, a child with a nut allergy, is moved to the seat beside her mother, Gráinne, and the table closes. " +
   "Then the caterer's sheet slides up, and the chip lands on its line: 80 for dinner, 73 adults and 7 children.";
 
 /* ── The picture ─────────────────────────────────────────────────────── */
@@ -94,9 +100,13 @@ type Pic = {
   sheet: boolean;
   chip: "none" | "dock";
   ptr: Ptr;
+  /** The table drawn open over the room (round 3, PR 4). */
+  open: TableKey | null;
+  /** Saoirse has been moved beside Gráinne: Rowan seats ROWAN_AFTER (before: ROWAN_BEFORE). */
+  moved: boolean;
 };
 
-const P0: Pic = { view: "guests", replied: false, guestsN: 76, priced: false, paid: false, seated: false, seatN: 76, tray: true, sheet: false, chip: "none", ptr: null };
+const P0: Pic = { view: "guests", replied: false, guestsN: 76, priced: false, paid: false, seated: false, seatN: 76, tray: true, sheet: false, chip: "none", ptr: null, open: null, moved: false };
 
 /** The finished picture of each beat, in order. */
 export const PICS: Pic[] = (() => {
@@ -109,6 +119,8 @@ export const PICS: Pic[] = (() => {
     { view: "seating" },
     { seated: true },
     { seatN: 80, tray: false },
+    { open: "rowan" },
+    { open: null, moved: true },
     {},
     // The closing line: back on Guests, the headline promise, at 80, with the chip in the bar.
     { view: "guests" },
@@ -206,6 +218,20 @@ function createScene(root: HTMLElement, film: HTMLElement, pointer: Pointer) {
     hhIn: q(".wt-hh-in"),
     rowan: q('[data-t="rowan"] .wt-t-o'),
     rowanSeats: [5, 6, 7, 8].map((i) => q(`[data-seat="rowan-${i}"]`)),
+    // An open table (round 3, PR 4)
+    open: q("[data-open]"),
+    openTable: q("[data-open-table]"),
+    openDisc: q("[data-open-disc]"),
+    openName: q("[data-open-name]"),
+    openCount: q("[data-open-count]"),
+    openSeats: q("[data-open-seats]"),
+    openLine: q("[data-open-line]"),
+    openM: q("[data-open-m]"),
+    seatHead: q('[data-view="seating"] > .wt-head'),
+    seatWork: q('[data-view="seating"] > .wt-work'),
+    room: q('[data-view="seating"] .wt-room'),
+    tables: Array.from(root.querySelectorAll<HTMLElement>('[data-view="seating"] [data-t]')),
+    ptrEl: () => root.querySelector<HTMLElement>(".fp"),
     // The sheet
     dim: q("[data-dim]"),
     sheet: q("[data-sheet]"),
@@ -425,6 +451,9 @@ function createScene(root: HTMLElement, film: HTMLElement, pointer: Pointer) {
       stopFades();
       const copy = el.views[was].cloneNode(true) as HTMLElement;
       copy.removeAttribute("data-view");
+      // A still copy: nothing in it is a control.
+      copy.setAttribute("aria-hidden", "true");
+      copy.querySelectorAll("[tabindex], [role], [data-film-live]").forEach((e) => ["tabindex", "role", "data-film-live", "aria-label"].forEach((a) => e.removeAttribute(a)));
       copy.dataset.on = "0";
       copy.classList.add("wt-leaving");
       el.views[was].parentElement!.appendChild(copy);
@@ -438,6 +467,7 @@ function createScene(root: HTMLElement, film: HTMLElement, pointer: Pointer) {
       el.views[k].dataset.on = k === v ? "1" : "0";
     }
     placeTabs(v);
+    refreshLive();
   };
 
   const placeChip = (p: Pic) => {
@@ -450,6 +480,398 @@ function createScene(root: HTMLElement, film: HTMLElement, pointer: Pointer) {
     el.chip.style.opacity = "1";
     el.chip.style.transform = tf(dockPlace());
   };
+
+  /* ── An open table (round 3, PR 4) ──────────────────────────────────
+   * The overlay (.wt-open, seating-view.tsx) sits over the working area. drawOpen() draws its still picture; grow()
+   * and shrink() play it opening out of the room's table and closing back into it, with any AnimFn: the film's
+   * tracked one, or the visitor's (vKit). Positions are layout boxes (offsetLeft and offsetTop, summed): canvas
+   * pixels inside the canvas, as boxIn gives, but untouched by the room's own 0.98 scale while it is dimmed, so a
+   * table closes onto its true place. The chips sit on a ring round the table's centre; their places are worked
+   * out here from the overlay's CSS (an unseen box carries the ring's radii, wedding-tools.css), so a phone's ellipse
+   * and the long top table are the same code.
+   */
+  type Later = (ms: number, fn: () => void) => void;
+  type OpenKit = { A: AnimFn; later: Later };
+  let openKey: TableKey | null = null;
+  /** Who opened the table drawn open: the film's picture, or the visitor (who may close it). */
+  let openBy: "film" | "visitor" | null = null;
+  let openOrder: string[] = [];
+  let tablesLive = false;
+  const reduced = () => readMotion().reduced;
+  const layout = (e: HTMLElement | null, host: HTMLElement) => {
+    let x = 0;
+    let y = 0;
+    for (let n: HTMLElement | null = e; n; n = n.offsetParent as HTMLElement | null) {
+      x += n.offsetLeft;
+      y += n.offsetTop;
+    }
+    let hx = 0;
+    let hy = 0;
+    for (let n: HTMLElement | null = host; n; n = n.offsetParent as HTMLElement | null) {
+      hx += n.offsetLeft;
+      hy += n.offsetTop;
+    }
+    return { x: x - hx, y: y - hy, w: e?.offsetWidth ?? 0, h: e?.offsetHeight ?? 0 };
+  };
+  const tableOf = (key: TableKey) => el.tables.find((t) => t.dataset.t === key) ?? null;
+  /** The room's own drawing of a table, hidden while it is open: never two of it. */
+  const ownOf = (key: TableKey) => (key === "top" ? tableOf(key) : (tableOf(key)?.querySelector<HTMLElement>(".wt-t-o") ?? null));
+  /** What the open table grows out of: the room table's surface. */
+  const surfaceOf = (key: TableKey) => tableOf(key)?.querySelector<HTMLElement>(key === "top" ? ".wt-top-bar" : ".wt-t-c") ?? null;
+  const nameOf = (key: TableKey) => TABLES.find((t) => t.key === key)!;
+  const orderOf = (key: TableKey) => (key === "rowan" ? (cur.moved ? ROWAN_AFTER : ROWAN_BEFORE) : seatOrder(key));
+  const chips = () => Array.from(el.openSeats.children) as HTMLElement[];
+  const chipOf = (name: string) => chips().find((c) => c.dataset.seatChip === name) ?? null;
+  const pillOf = (c: Element | null) => c?.querySelector<HTMLElement>(".wt-seat-chip-p") ?? null;
+  /** The ring's measures, in the overlay's own pixels (the unseen .wt-open-m, wedding-tools.css). */
+  const ring = () => {
+    const m = el.openM;
+    const cs = getComputedStyle(m);
+    const t = el.openTable;
+    return { rx: m.offsetWidth || 230, ry: m.offsetHeight || 230, gap: parseFloat(cs.marginLeft) || 22, ch: parseFloat(cs.marginTop) || 44, w: t.offsetWidth, h: t.offsetHeight };
+  };
+  type Spot = { x: number; y: number; side: "" | "l" | "r" };
+  /** A point on the ring at angle a (radians, clockwise from the top), pushed out by `out` px. */
+  const onRing = (a: number, out = 0): Spot => {
+    const r = ring();
+    return { x: (r.rx + out) * Math.sin(a), y: -(r.ry + out) * Math.cos(a), side: "" };
+  };
+  const seatAngle = (i: number, n: number) => (Math.PI * 2 * i) / n;
+  /** Where seat i of n is, from the table's centre. */
+  const seatSpot = (key: TableKey, i: number, n: number): Spot => {
+    if (key !== "top") return onRing(seatAngle(i, n));
+    const r = ring();
+    const per = n / 2;
+    const j = i < per ? i : i - per;
+    if (phone()) {
+      // Upright on a phone: four down its right side, then four back up its left.
+      const step = (r.h - r.ch) / Math.max(1, per - 1);
+      const y = i < per ? -r.h / 2 + r.ch / 2 + j * step : r.h / 2 - r.ch / 2 - j * step;
+      return i < per ? { x: r.w / 2 + r.gap, y, side: "r" } : { x: -(r.w / 2 + r.gap), y, side: "l" };
+    }
+    // Four along the far side, left to right, and four back along the near side.
+    const step = r.w / per;
+    const x = i < per ? (j - (per - 1) / 2) * step : ((per - 1) / 2 - j) * step;
+    const y = (i < per ? -1 : 1) * (r.h / 2 + r.gap + r.ch / 2);
+    return { x, y, side: "" };
+  };
+  const at = (p: Spot) => `translate(${p.x.toFixed(2)}px, ${p.y.toFixed(2)}px)`;
+  const placeChips = () => {
+    if (!openKey) return;
+    const n = openOrder.length;
+    chips().forEach((c) => {
+      const i = openOrder.indexOf(c.dataset.seatChip ?? "");
+      const p = seatSpot(openKey!, i, n);
+      c.style.transform = at(p);
+      c.dataset.side = p.side;
+    });
+  };
+  /** The chips' keyframes from seat `from` to seat `to` round the ring (the short way), bowed out by `out` px at the middle. */
+  const ringPath = (from: number, to: number, n: number, out = 0, steps = 16) => {
+    const a0 = seatAngle(from, n);
+    let d = seatAngle(to, n) - a0;
+    if (d > Math.PI) d -= Math.PI * 2;
+    if (d < -Math.PI) d += Math.PI * 2;
+    return Array.from({ length: steps + 1 }, (_, i) => {
+      const u = i / steps;
+      return onRing(a0 + d * u, out * Math.sin(Math.PI * u));
+    });
+  };
+  /** The table's centre in the scene's pixels (where the pointer and the carried chip are placed). */
+  const openCentre = () => {
+    const b = layout(el.openTable, root);
+    return { x: b.x + b.w / 2, y: b.y + b.h / 2 };
+  };
+  /** The drawn pointer's place for a press on a chip at p (from the table's centre): its tip towards the chip's lower right. */
+  const tipAtChip = (p: Spot, name: string): Pt => {
+    const c = openCentre();
+    const pill = pillOf(chipOf(name));
+    const w = pill?.offsetWidth ?? 100;
+    const h = fpH();
+    return { x: c.x + p.x + w / 2 - 22 - (h * 4) / 24, y: c.y + p.y + 6 - (h * 3) / 24 };
+  };
+
+  const buildChips = (key: TableKey, order: string[]) => {
+    const labels = seatLabels(key, order);
+    const n = order.length;
+    const ol = el.openSeats;
+    ol.textContent = "";
+    order.forEach((name, i) => {
+      const li = document.createElement("li");
+      li.className = "wt-seat-chip";
+      li.dataset.seatChip = name;
+      li.style.setProperty("--i", String(i));
+      li.style.setProperty("--n", String(n));
+      const pill = document.createElement("span");
+      pill.className = "wt-seat-chip-p";
+      const nm = document.createElement("span");
+      nm.className = "wt-seat-chip-n";
+      // On a phone's ring a long name would run into its neighbour: its first eight letters (the whole name is the
+      // chip's label, read out with its allergy; no hidden text in the scene, which the landing checks would read).
+      const short = phone() && root.offsetWidth < 520 && labels[i].length > 8 ? `${labels[i].slice(0, 8)}\u2026` : labels[i];
+      nm.textContent = short;
+      if (short !== labels[i]) nm.title = labels[i];
+      pill.appendChild(nm);
+      const nut = seatedAs(key, name)?.diet === "nut";
+      if (nut) {
+        const d = document.createElement("span");
+        d.className = "wt-seat-chip-d";
+        d.title = "Nut allergy";
+        pill.appendChild(d);
+      }
+      pill.setAttribute("aria-hidden", "true");
+      li.setAttribute("aria-label", nut ? `${labels[i]}, nut allergy` : labels[i]);
+      li.appendChild(pill);
+      ol.appendChild(li);
+    });
+  };
+  const restoreOwn = () => {
+    for (const t of el.tables) {
+      const own = ownOf(t.dataset.t as TableKey);
+      if (own) own.style.opacity = "";
+    }
+  };
+  /** The still picture: `key` open (or none), with no motion. */
+  function drawOpen(key: TableKey | null, by: "film" | "visitor" = "film") {
+    restoreOwn();
+    el.openLine.textContent = "";
+    el.openLine.classList.remove("is-on");
+    el.openTable.removeAttribute("data-film-focus");
+    delete root.dataset.filmLive;
+    const disc = el.openDisc;
+    ["role", "tabindex", "aria-label"].forEach((a) => disc.removeAttribute(a));
+    if (!key) {
+      document.removeEventListener("keydown", onDocKey);
+      openKey = null;
+      openBy = null;
+      openOrder = [];
+      el.open.hidden = true;
+      el.openSeats.textContent = "";
+      delete el.views.seating.dataset.open;
+      return;
+    }
+    const t = nameOf(key);
+    openKey = key;
+    openBy = by;
+    openOrder = orderOf(key);
+    el.openName.textContent = t.name;
+    el.openCount.textContent = `${t.seats} seats`;
+    el.openTable.dataset.shape = key === "top" ? "long" : "round";
+    buildChips(key, openOrder);
+    el.views.seating.dataset.open = reduced() ? "fade" : "";
+    el.open.hidden = false;
+    const own = ownOf(key);
+    if (own) own.style.opacity = "0";
+    const label = key === "top" ? "the top table" : `the ${t.name} table`;
+    if (by === "visitor") {
+      // The visitor's: a group of names, its centre the button that closes it, and every click on the stage its own.
+      el.open.removeAttribute("aria-hidden");
+      el.open.setAttribute("role", "group");
+      el.open.setAttribute("aria-label", `${label.charAt(0).toUpperCase()}${label.slice(1)}, ${t.seats} seats`);
+      disc.setAttribute("role", "button");
+      disc.setAttribute("tabindex", "0");
+      disc.setAttribute("aria-label", `Close ${label}`);
+      root.dataset.filmLive = "";
+    } else {
+      el.open.setAttribute("aria-hidden", "true");
+      el.open.removeAttribute("role");
+      el.open.removeAttribute("aria-label");
+    }
+    placeChips();
+  }
+  /** The open table's growth out of the room's table, from the still picture drawOpen(key) has just drawn. */
+  function grow({ A }: OpenKit, key: TableKey) {
+    const kids = [el.openName, el.openCount];
+    if (reduced()) {
+      A(el.open, [{ opacity: 0 }, { opacity: 1 }], { d: 160, e: CURVE.ease });
+      A(el.seatWork, [{ opacity: 1 }, { opacity: 0.25 }], { d: 160, e: CURVE.ease });
+      if (phone()) A(el.seatHead, [{ opacity: 1 }, { opacity: 0.25 }], { d: 160, e: CURVE.ease });
+      return 160;
+    }
+    const to = layout(el.openDisc, root);
+    const from = layout(surfaceOf(key), root);
+    const sx = from.w / Math.max(1, to.w);
+    const sy = from.h / Math.max(1, to.h);
+    A(el.openDisc, [{ transform: `translate(${(from.x - to.x).toFixed(2)}px, ${(from.y - to.y).toFixed(2)}px) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})` }, { transform: "none" }], { d: 520, e: CURVE.grow });
+    kids.forEach((e) => A(e, [{ opacity: 0 }, { opacity: 1 }], { d: 200, delay: 220, e: CURVE.ease }));
+    A(el.seatWork, [{ opacity: 1, transform: "scale(1)" }, { opacity: 0.25, transform: "scale(0.98)" }], { d: 360, e: CURVE.ease });
+    if (phone()) A(el.seatHead, [{ opacity: 1 }, { opacity: 0.25 }], { d: 360, e: CURVE.ease });
+    // The chips rise in from 300ms, 30ms apart, in their seats' order.
+    const order = openOrder;
+    chips().forEach((c) => {
+      const i = order.indexOf(c.dataset.seatChip ?? "");
+      A(pillOf(c), [{ opacity: 0, transform: "scale(0.8)" }, { opacity: 1, transform: "scale(1)" }], { d: 280, delay: 300 + i * 30, e: CURVE.spring });
+    });
+    return 300 + (order.length - 1) * 30 + 280;
+  }
+  /** The open table shrinking back into its place in the room; the still picture is drawn closed at the end. */
+  function shrink({ A, later }: OpenKit) {
+    const key = openKey;
+    if (!key) return 0;
+    const ms = reduced() ? 160 : 420;
+    const done = () => {
+      drawOpen(null);
+      const own = ownOf(key);
+      // The room's own table takes the open one's place in the same frame; its seats come back over 180ms.
+      if (!reduced()) own?.querySelectorAll(".wt-seat").forEach((st) => A(st, [{ opacity: 0 }, { opacity: 1 }], { d: 180, e: CURVE.ease }));
+    };
+    if (reduced()) {
+      A(el.open, [{ opacity: 1 }, { opacity: 0 }], { d: 160, e: CURVE.ease });
+      A(el.seatWork, [{ opacity: 0.25 }, { opacity: 1 }], { d: 160, e: CURVE.ease });
+      if (phone()) A(el.seatHead, [{ opacity: 0.25 }, { opacity: 1 }], { d: 160, e: CURVE.ease });
+      later(ms, done);
+      return ms;
+    }
+    const from = layout(el.openDisc, root);
+    const to = layout(surfaceOf(key), root);
+    const sx = to.w / Math.max(1, from.w);
+    const sy = to.h / Math.max(1, from.h);
+    A(el.openDisc, [{ transform: "none" }, { transform: `translate(${(to.x - from.x).toFixed(2)}px, ${(to.y - from.y).toFixed(2)}px) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})` }], { d: 420, e: CURVE.grow });
+    [el.openName, el.openCount].forEach((e) => A(e, [{ opacity: 1 }, { opacity: 0 }], { d: 120, e: CURVE.in }));
+    chips().forEach((c) => A(c, [{ opacity: 1 }, { opacity: 0 }], { d: 160, e: CURVE.in }));
+    A(el.openLine, [{ opacity: getComputedStyle(el.openLine).opacity }, { opacity: 0 }], { d: 160, e: CURVE.in });
+    A(el.seatWork, [{ opacity: 0.25, transform: "scale(0.98)" }, { opacity: 1, transform: "scale(1)" }], { d: 360, delay: 60, e: CURVE.ease });
+    if (phone()) A(el.seatHead, [{ opacity: 0.25 }, { opacity: 1 }], { d: 360, delay: 60, e: CURVE.ease });
+    later(ms, done);
+    return ms + 180;
+  }
+
+  /* The visitor's tables: its own animations (at ?slow, untracked), cancelled once each change has played. */
+  const vAnims: Animation[] = [];
+  const vTimers: number[] = [];
+  const vStop = () => {
+    vAnims.splice(0).forEach((a) => a.cancel());
+    vTimers.splice(0).forEach((t) => window.clearTimeout(t));
+  };
+  const vKit = (): OpenKit => {
+    const k = slowNow();
+    return {
+      A: (e, kf, o) => {
+        if (!e) return null;
+        const a = e.animate(kf, { duration: o.d * k, delay: (o.delay ?? 0) * k, easing: o.e ?? CURVE.ease, fill: o.fill ?? "both" });
+        vAnims.push(a);
+        return a;
+      },
+      later: (ms, fn) => {
+        vTimers.push(window.setTimeout(fn, ms * k));
+      },
+    };
+  };
+  /** The tables are buttons (film ended, paused or at rest) while Seating is on screen. */
+  function refreshLive() {
+    const can = tablesLive && shown === "seating";
+    for (const t of el.tables) {
+      const key = t.dataset.t as TableKey;
+      if (can) {
+        const tb = nameOf(key);
+        t.setAttribute("role", "button");
+        t.setAttribute("tabindex", "0");
+        t.setAttribute("aria-label", key === "top" ? `Open the top table, ${tb.seats} seats` : `Open the ${tb.name} table, ${tb.seats} seats`);
+        t.dataset.filmLive = "";
+      } else ["role", "tabindex", "aria-label", "data-film-live"].forEach((a) => t.removeAttribute(a));
+    }
+    if (can) el.room.removeAttribute("aria-hidden");
+    else el.room.setAttribute("aria-hidden", "true");
+    if (!can && openBy === "visitor") {
+      vStop();
+      drawOpen(cur.open);
+    }
+  }
+  function setLive(on: boolean) {
+    tablesLive = on;
+    refreshLive();
+  }
+  /*
+   * Opened from the keyboard, focus moves to the open table's centre (the button that closes it) and comes back to
+   * the table on close. Opened with a pointer, focus stays where it was: moving it would count as keyboard focus
+   * coming into the stage, which ends a paused film (the kit's rule 11). Escape closes either way (onKey, below).
+   */
+  let byKey = false;
+  const onDocKey = (e: KeyboardEvent) => {
+    if (e.key !== "Escape" || openBy !== "visitor") return;
+    e.preventDefault();
+    visitorClose();
+  };
+  function visitorOpen(key: TableKey, viaKey: boolean) {
+    if (openKey || !tablesLive) return;
+    vStop();
+    const kit = vKit();
+    drawOpen(key, "visitor");
+    const ms = grow(kit, key);
+    kit.later(ms + 40, () => vAnims.splice(0).forEach((a) => a.cancel()));
+    byKey = viaKey;
+    if (viaKey) el.openDisc.focus({ preventScroll: true });
+    document.addEventListener("keydown", onDocKey);
+  }
+  function visitorClose() {
+    if (openBy !== "visitor" || !openKey) return;
+    const key = openKey;
+    vStop();
+    const kit = vKit();
+    const ms = shrink(kit);
+    kit.later(ms + 40, () => vAnims.splice(0).forEach((a) => a.cancel()));
+    if (byKey || root.contains(document.activeElement)) tableOf(key)?.focus({ preventScroll: true });
+    byKey = false;
+  }
+  root.addEventListener("click", (e) => {
+    const t = e.target as Element | null;
+    if (!t) return;
+    if (openBy === "visitor") {
+      // Outside the table, or its centre: it closes. A chip is not a control; the tabs are their own.
+      if (t.closest(".wt-seat-chip, .wt-tabs")) return;
+      visitorClose();
+      return;
+    }
+    const tb = t.closest<HTMLElement>('[data-view="seating"] [data-t][data-film-live]');
+    if (tb) visitorOpen(tb.dataset.t as TableKey, false);
+  });
+  root.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    const t = e.target as HTMLElement;
+    if (openBy === "visitor" && t === el.openDisc) {
+      e.preventDefault();
+      visitorClose();
+      return;
+    }
+    if (t.matches?.('[data-view="seating"] [data-t][data-film-live]')) {
+      e.preventDefault();
+      visitorOpen(t.dataset.t as TableKey, true);
+    }
+  });
+
+  /**
+   * The visitor's pointer took over in the middle of the film's move (onYield): a carried chip lands in its seat
+   * over 200ms, the others finish their slide, and the table stays open for the visitor to close.
+   */
+  let carrying: { anims: Animation[]; land: Array<{ c: HTMLElement; to: Spot }> } | null = null;
+  function yieldLand() {
+    // After the film has paused its animations (it does so just after onYield): a paused animation that was
+    // cancelled first would come back to life at its start.
+    queueMicrotask(landNow);
+  }
+  function landNow() {
+    if (!carrying || !openKey) return;
+    const { anims, land } = carrying;
+    carrying = null;
+    const now = land.map(({ c }) => ({ c, t: getComputedStyle(c).transform, p: getComputedStyle(pillOf(c)!).transform }));
+    anims.forEach((a) => a.cancel());
+    // Everything else holding a moving chip (its lift, a slide): it lands as itself.
+    land.forEach(({ c }) => [c, pillOf(c)].forEach((e) => e?.getAnimations().forEach((a) => a.cancel())));
+    const k = slowNow();
+    land.forEach(({ c, to }, i) => {
+      const pill = pillOf(c)!;
+      c.style.transform = at(to);
+      c.animate([{ transform: now[i].t }, { transform: at(to) }], { duration: 200 * k, easing: CURVE.ease });
+      pill.animate([{ transform: now[i].p === "none" ? "none" : now[i].p }, { transform: "none" }], { duration: 200 * k, easing: CURVE.ease });
+    });
+    openBy = "visitor";
+    const t = nameOf(openKey);
+    el.openDisc.setAttribute("role", "button");
+    el.openDisc.setAttribute("tabindex", "0");
+    el.openDisc.setAttribute("aria-label", `Close the ${t.name} table`);
+    root.dataset.filmLive = "";
+    document.addEventListener("keydown", onDocKey);
+  }
 
   /** Draw a picture. quiet: at the end of a beat's own motion (no cross-fade). */
   function apply(p: Pic, quiet = false) {
@@ -473,6 +895,10 @@ function createScene(root: HTMLElement, film: HTMLElement, pointer: Pointer) {
     el.dim.style.opacity = p.sheet ? "1" : "0";
     el.sheet.style.transform = p.sheet ? "none" : "translateY(112%)";
     el.sheet.style.visibility = p.sheet ? "visible" : "hidden";
+    // An open table (round 3, PR 4): the picture's, never a visitor's left over.
+    vStop();
+    carrying = null;
+    drawOpen(p.open);
     for (const v of Object.values(el.views)) (v.querySelector(".wt-h") as HTMLElement).style.opacity = "";
     // What flies
     el.ring.style.opacity = "0";
@@ -493,6 +919,7 @@ function createScene(root: HTMLElement, film: HTMLElement, pointer: Pointer) {
     if (!drawn) return;
     placeTabs(cur.view);
     placeChip(cur);
+    placeChips();
     if (cur.ptr) pointer.place(ptrAt(cur.ptr));
   }
 
@@ -502,7 +929,7 @@ function createScene(root: HTMLElement, film: HTMLElement, pointer: Pointer) {
   /** What each beat acts on, marked data-film-focus for the fit check (it must be on screen on a phone). */
   let focused: Element | null = null;
   const focus = (i: number) => {
-    const e = [el.lynch, el.lynch, el.gN, el.dinnerRow, el.pay, el.seated, el.rowan, el.seated, el.sheetLine, el.gN][i] ?? null;
+    const e = [el.lynch, el.lynch, el.gN, el.dinnerRow, el.pay, el.seated, el.rowan, el.seated, el.openTable, el.openTable, el.sheetLine, el.gN][i] ?? null;
     focused?.removeAttribute("data-film-focus");
     e?.setAttribute("data-film-focus", "");
     focused = e;
@@ -528,6 +955,7 @@ function createScene(root: HTMLElement, film: HTMLElement, pointer: Pointer) {
     el.seated.textContent = "76";
     el.tray.style.opacity = "1";
     el.done.style.opacity = "0";
+    drawOpen(null);
   };
 
   return {
@@ -557,6 +985,25 @@ function createScene(root: HTMLElement, film: HTMLElement, pointer: Pointer) {
     tf,
     tok,
     chipSize,
+    // An open table (round 3, PR 4)
+    drawOpen,
+    grow,
+    shrink,
+    setLive,
+    yieldLand,
+    seatSpot,
+    ringPath,
+    tipAtChip,
+    chipOf,
+    pillOf,
+    layout,
+    at,
+    setCarrying: (c: typeof carrying) => {
+      carrying = c;
+    },
+    get openBy() {
+      return openBy;
+    },
     get cur() {
       return cur;
     },
@@ -1010,6 +1457,98 @@ export function WeddingTools() {
         A(s.el.tray, [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateX(-8px)" }], { d: 360, delay: 300, e: CURVE.in });
         A(s.el.done, [{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { d: 360, delay: 700 });
       },
+      // Round 3, PR 4. Open any table to see who sits where: the pointer presses Rowan, which grows from its place
+      // in the room into the open table while the room dims behind it; the nine rise in round it.
+      async (k) => {
+        const { s } = k;
+        const t = s.ptrAt("rowan");
+        k.ptr.show({ x: t.x + 90, y: t.y + 120 });
+        await k.at(40);
+        k.ptr.moveTo(t, { ms: 560 });
+        void press(k, 640);
+        await k.at(700);
+        // The room's Rowan goes in the frame the open one starts to grow: never two Rowans.
+        s.drawOpen("rowan");
+        s.grow({ A: k.A, later: (ms, fn) => k.ctx.at(700 + ms, fn) }, "rowan");
+        await k.at(1500);
+        k.ptr.hide();
+      },
+      // Move anyone with a drag: Saoirse is lifted and carried round the ring to the seat beside Gráinne while
+      // Tadhg, Rían and Ailish slide one seat on; then the pointer presses the dimmed room and the table closes.
+      async (k) => {
+        const { s, A } = k;
+        const n = ROWAN_BEFORE.length;
+        const from = ROWAN_BEFORE.indexOf("Saoirse");
+        const to = ROWAN_AFTER.indexOf("Saoirse");
+        const sa = s.chipOf("Saoirse")!;
+        const pill = s.pillOf(sa)!;
+        const start = s.tipAtChip(s.seatSpot("rowan", from, n), "Saoirse");
+        k.ptr.show({ x: start.x + 80, y: start.y + 110 });
+        await k.at(40);
+        k.ptr.moveTo(start, { ms: 520 });
+        // Pressed and lifted: the kit's carry (1.06, the lift shadow); the three slide on to open seat 2.
+        await k.at(600);
+        k.ptr.press();
+        const lift0 = s.tok("--wt-lift-0");
+        const lift1 = s.tok("--wt-lift-1");
+        A(pill, [{ transform: "scale(1) rotate(0deg)", boxShadow: lift0 }, { transform: "scale(1.06) rotate(0deg)", boxShadow: lift1 }], { d: 180 });
+        const slides: Animation[] = [];
+        const land: Array<{ c: HTMLElement; to: ReturnType<typeof s.seatSpot> }> = [];
+        ["Tadhg", "Rían", "Ailish"].forEach((nm, j) => {
+          const c = s.chipOf(nm)!;
+          const a = ROWAN_BEFORE.indexOf(nm);
+          const b = ROWAN_AFTER.indexOf(nm);
+          const a1 = A(c, s.ringPath(a, b, n, 0, 8).map((p) => ({ transform: s.at(p) })), { d: 260, delay: j * 40, e: CURVE.ease });
+          if (a1) slides.push(a1);
+          land.push({ c, to: s.seatSpot("rowan", b, n) });
+        });
+        land.push({ c: sa, to: s.seatSpot("rowan", to, n) });
+        // Carried round the ring (bowed out a little, over the others), the chip trailing the pointer by 50ms.
+        await k.at(800);
+        const path = s.ringPath(from, to, n, 30);
+        const p0 = s.seatSpot("rowan", from, n);
+        const p1 = s.seatSpot("rowan", to, n);
+        const lean = 2 * Math.sign(p1.x - p0.x || 1);
+        const carry = A(sa, path.map((p) => ({ transform: s.at(p) })), { d: 700, delay: 50, e: CURVE.carry });
+        const leanA = A(
+          pill,
+          [
+            { offset: 0, transform: "scale(1.06) rotate(0deg)", boxShadow: lift1 },
+            { offset: 0.3, transform: `scale(1.06) rotate(${lean}deg)`, boxShadow: lift1 },
+            { offset: 0.85, transform: "scale(1.06) rotate(0deg)", boxShadow: lift1 },
+            { offset: 1, transform: "scale(1.06) rotate(0deg)", boxShadow: lift1 },
+          ],
+          { d: 700, delay: 50, e: "linear" },
+        );
+        const ptrEl = s.el.ptrEl();
+        const tips = path.map((p) => s.tipAtChip(p, "Saoirse"));
+        A(ptrEl, tips.map((p) => ({ transform: `translate(${p.x}px,${p.y}px)` })), { d: 700, e: CURVE.carry });
+        k.ptr.place(tips[tips.length - 1]);
+        s.setCarrying({ anims: [...slides, carry, leanA].filter((a): a is Animation => !!a), land });
+        // Set down: the kit's settle through 1.02 and 0.995.
+        await k.at(800 + 750);
+        s.setCarrying(null);
+        k.ptr.release();
+        A(
+          pill,
+          [1.06, 1.02, 0.995, 1].map((sc, i) => ({ offset: i / 3, transform: `scale(${sc}) rotate(0deg)`, boxShadow: i === 3 ? lift0 : lift1 })),
+          { d: 260, e: CURVE.ease },
+        );
+        // The line under the table.
+        await k.at(1640);
+        s.el.openLine.textContent = "Saoirse sits beside Gráinne.";
+        A(s.el.openLine, [{ opacity: 0, transform: "translateY(4px)" }, { opacity: 1, transform: "none" }], { d: 240 });
+        // Hold 900ms; then the pointer presses the dimmed room, and the table closes back into Rowan's place.
+        await k.at(2540);
+        const work = s.layout(s.el.seatWork, s.el.seatWork.closest(".wt-sc") as HTMLElement);
+        const off = { x: work.x + work.w - 110, y: work.y + work.h - 70 };
+        k.ptr.moveTo(off, { ms: 420 });
+        void press(k, 2980);
+        await k.at(3020);
+        s.shrink({ A: k.A, later: (ms, fn) => k.ctx.at(3020 + ms, fn) });
+        await k.at(3480);
+        k.ptr.hide();
+      },
       // 9. And the caterer has the same 80: the sheet slides up; the chip lands on its line, which rings.
       async (k) => {
         const { s, A } = k;
@@ -1050,12 +1589,20 @@ export function WeddingTools() {
     beats,
     chapters: CHAPTERS,
     prime: () => sceneRef.current?.prime(),
-    onYield: () => ptr.pointer.yield(),
+    onYield: () => {
+      ptr.pointer.yield();
+      sceneRef.current?.yieldLand();
+    },
   });
 
   // The tabs: while the film plays, a chapter; once it has ended (or rests with Play), the tool itself.
   const st = film.snapshot.state;
   const live = st === "ended" || (st === "waiting" && !film.snapshot.autoplay);
+  // The room's tables are buttons once the film has ended, is paused, or rests (round 3, PR 4).
+  const tablesLive = live || st === "paused";
+  useLayoutEffect(() => {
+    sceneRef.current?.setLive(tablesLive);
+  }, [tablesLive]);
   const onTab = useCallback(
     (v: ViewKey) => {
       const s = sceneRef.current;
@@ -1115,7 +1662,8 @@ export function WeddingTools() {
                   ))}
                 </div>
               </div>
-              <div className="wt-body" aria-hidden="true">
+              {/* Each view is aria-hidden but Seating's tables, which are buttons once the film has ended (round 3, PR 4). */}
+              <div className="wt-body">
                 <GuestsView />
                 <MoneyView />
                 <SeatingView />

@@ -11,8 +11,8 @@ export function CatererSheet() {
   const c = FINAL.caterer;
   return (
     <>
-      <div className="wt-dim" data-dim="" data-film-cover="" />
-      <div className="wt-sheet" data-sheet="">
+      <div className="wt-dim" data-dim="" data-film-cover="" aria-hidden="true" />
+      <div className="wt-sheet" data-sheet="" aria-hidden="true">
         <p className="wt-sh-k">For the caterer</p>
         <p className="wt-sh-m">
           {COUPLE} · {DATE_LONG} · {VENUE}

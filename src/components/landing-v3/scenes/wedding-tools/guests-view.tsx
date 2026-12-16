@@ -31,7 +31,7 @@ export function GuestsView() {
   const lynch = household(LYNCH);
   const pct = (n: number) => `${((n / g.invited) * 100).toFixed(3)}%`;
   return (
-    <div className="wt-v wt-gv" data-view="guests" data-on="1">
+    <div className="wt-v wt-gv" data-view="guests" data-on="1" aria-hidden="true">
       <div className="wt-head">
         <p className="wt-h">
           <span className="wt-n" data-n="guests" data-eighty="guests">
