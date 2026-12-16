@@ -1,5 +1,8 @@
 // Legibility check: every visible text box in a stage is drawn at 10.5px or more (12px on phones), after the stage's
 // scale. Hand-placed, not from the canvas port. Plan: landing-review/build/round-3/pr2-canvas.md, section 7.
+// Round 3, PR 5b (pr5-laptop-polish.md, section 3): the wedding tools are held to 11px on a desktop (1081px and up).
+// The board and the Timeline still draw some text at 10.7 to 10.9px at 1280 wide, so they keep 10.5px until their own
+// type is raised; add a scene to DESKTOP_11 when it passes.
 //
 //   BASE=http://localhost:3242/ node scripts/landing/legible-check.mjs
 //
@@ -27,5 +30,8 @@ const PROBE = ([id, min]) => {
   return out;
 };
 
-const res = await walk("legible", (page, { scene, phone }) => page.evaluate(PROBE, [scene, phone ? 12 : 10.5]));
+/** Scenes held to 11px on a desktop. */
+const DESKTOP_11 = new Set(["tools"]);
+const floor = ({ scene, phone, w }) => (phone ? 12 : w >= 1081 && DESKTOP_11.has(scene) ? 11 : 10.5);
+const res = await walk("legible", (page, ctx) => page.evaluate(PROBE, [ctx.scene, floor(ctx)]));
 report("legible", res);

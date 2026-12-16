@@ -23,17 +23,28 @@
   --wt-lift-1: 0 18px 32px -14px rgba(17, 17, 20, 0.34), 0 3px 8px rgba(17, 17, 20, 0.08);
   --wt-sheet-sh: 0 -24px 60px -28px rgba(17, 17, 20, 0.35), 0 0 0 1px var(--line);
   --wt-seat: color-mix(in srgb, var(--ink) 72%, var(--surface));
+  /* An open table over the dimmed room (round 3, PR 5b): a soft shadow under its disc and its name chips. */
+  --wt-open-sh: 0 28px 56px -24px rgba(17, 17, 20, 0.28), 0 6px 16px -6px rgba(17, 17, 20, 0.1);
+  --wt-chip-lift: 0 1px 2px rgba(17, 17, 20, 0.06), 0 8px 18px -8px rgba(17, 17, 20, 0.22);
+  /* The paid ring's track (round 3, PR 5b). */
+  --wt-ring-track: var(--line);
 }
 .ss.dark #tools {
   --wt-lift-0: 0 1px 2px rgba(0, 0, 0, 0.4);
   --wt-lift-1: 0 18px 36px -12px rgba(0, 0, 0, 0.8), 0 3px 8px rgba(0, 0, 0, 0.4);
   --wt-sheet-sh: 0 -24px 60px -24px rgba(0, 0, 0, 0.85), 0 0 0 1px var(--line-2);
+  --wt-open-sh: 0 28px 64px -20px rgba(0, 0, 0, 0.8), 0 6px 16px -6px rgba(0, 0, 0, 0.5);
+  --wt-chip-lift: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 18px -8px rgba(0, 0, 0, 0.7);
+  --wt-ring-track: color-mix(in srgb, var(--ink) 14%, transparent);
 }
 @media (prefers-color-scheme: dark) {
   .ss:not(.light) #tools {
     --wt-lift-0: 0 1px 2px rgba(0, 0, 0, 0.4);
     --wt-lift-1: 0 18px 36px -12px rgba(0, 0, 0, 0.8), 0 3px 8px rgba(0, 0, 0, 0.4);
     --wt-sheet-sh: 0 -24px 60px -24px rgba(0, 0, 0, 0.85), 0 0 0 1px var(--line-2);
+    --wt-open-sh: 0 28px 64px -20px rgba(0, 0, 0, 0.8), 0 6px 16px -6px rgba(0, 0, 0, 0.5);
+    --wt-chip-lift: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 18px -8px rgba(0, 0, 0, 0.7);
+    --wt-ring-track: color-mix(in srgb, var(--ink) 14%, transparent);
   }
 }
 .ss #tools p { margin: 0; }
@@ -89,11 +100,13 @@
 .ss #tools .wt-pill { display: inline-flex; align-items: center; gap: 0.7cqi; min-width: 0; font-size: max(var(--wt-min), calc(1.2cqi * var(--wt-k))); line-height: 1.3; font-weight: 500; color: var(--ink-2); white-space: nowrap; }
 .ss #tools .wt-pill-n { color: var(--ink); font-weight: 600; }
 .ss #tools .wt-pill-d { width: max(8px, 0.7cqi); height: max(8px, 0.7cqi); border-radius: 50%; border: 2px solid var(--accent); flex: none; }
-.ss #tools .wt-dock-m { display: none; }
+/* The 80 chip's dock (round 3, PR 5b): in the strip, just left of the tabs, at every size. One fixed place, so the
+   film bar under the stage never makes room for it and every flight starts and ends in the same spot. The chip
+   (on .wt-fly, unscaled) sits right-aligned in it. */
+.ss #tools .wt-dock-m { display: block; flex: none; width: 260px; height: 100%; margin-left: auto; }
 .ss #tools .wt-tabs {
   position: relative;
   display: inline-flex;
-  margin-left: auto;
   padding: 3px;
   border-radius: 999px;
   background: var(--chip);
@@ -193,8 +206,8 @@
   border-radius: max(10px, 1.1cqi);
   background: var(--bg);
 }
-.ss #tools .wt-side-k { font-family: var(--font-geist-mono), "Geist Mono", ui-monospace, monospace; font-size: max(var(--wt-min), calc(1.12cqi * var(--wt-k))); line-height: 1.3; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--wt-mute); }
-.ss #tools .wt-side-s { display: flex; align-items: center; gap: 0.7cqi; font-size: max(var(--wt-min), calc(1.15cqi * var(--wt-k))); line-height: 1.35; color: var(--wt-mute); }
+.ss #tools .wt-side-k { font-family: var(--font-geist-mono), "Geist Mono", ui-monospace, monospace; font-size: max(var(--wt-min), calc(1.2cqi * var(--wt-k))); line-height: 1.3; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--wt-mute); }
+.ss #tools .wt-side-s { display: flex; align-items: center; gap: 0.7cqi; font-size: max(var(--wt-min), calc(1.2cqi * var(--wt-k))); line-height: 1.35; color: var(--wt-mute); }
 .ss #tools .wt-meter { position: relative; display: flex; height: max(8px, 0.9cqi); border-radius: 999px; background: var(--line); }
 .ss #tools .wt-seg { display: block; height: 100%; flex: none; }
 .ss #tools .wt-seg-c { border-radius: 999px 0 0 999px; background: var(--accent); }
@@ -231,12 +244,12 @@
   opacity: 0;
   visibility: hidden;
 }
-.ss #tools .wt-rp-k { font-size: max(var(--wt-min), calc(1.12cqi * var(--wt-k))); line-height: 1.3; color: var(--wt-mute); }
+.ss #tools .wt-rp-k { font-size: max(var(--wt-min), calc(1.2cqi * var(--wt-k))); line-height: 1.3; color: var(--wt-mute); }
 .ss #tools .wt-rp-t { margin-top: 0.8cqi; font-size: max(15px, calc(1.6cqi * var(--wt-k))); line-height: 1.2; font-weight: 600; letter-spacing: -0.015em; }
-.ss #tools .wt-rp-s { margin-top: 0.3cqi; font-size: max(var(--wt-min), calc(1.15cqi * var(--wt-k))); line-height: 1.35; color: var(--wt-mute); }
+.ss #tools .wt-rp-s { margin-top: 0.3cqi; font-size: max(var(--wt-min), calc(1.2cqi * var(--wt-k))); line-height: 1.35; color: var(--wt-mute); }
 .ss #tools .wt-rp-l { display: grid; margin: 1.2cqi 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
 .ss #tools .wt-rp-l li { display: flex; align-items: center; justify-content: space-between; min-height: max(30px, 2.9cqi); border-bottom: 1px solid var(--line); font-size: max(13px, calc(1.25cqi * var(--wt-k))); font-weight: 500; }
-.ss #tools .wt-rp-c { display: inline-flex; align-items: center; gap: 0.6cqi; color: var(--ink-2); font-size: max(var(--wt-min), calc(1.15cqi * var(--wt-k))); }
+.ss #tools .wt-rp-c { display: inline-flex; align-items: center; gap: 0.6cqi; color: var(--ink-2); font-size: max(var(--wt-min), calc(1.2cqi * var(--wt-k))); }
 .ss #tools .wt-rp-box { display: grid; place-items: center; width: max(16px, 1.45cqi); height: max(16px, 1.45cqi); box-sizing: border-box; border: 1.5px solid var(--accent); border-radius: 4px; background: var(--accent); color: var(--btn-fg); }
 .ss #tools .wt-rp-box svg, .ss #tools .wt-paid svg { width: 70%; height: 70%; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .ss #tools .wt-rp-box svg { color: var(--surface); stroke-dasharray: 1; }
@@ -254,9 +267,28 @@
   font-weight: 600;
 }
 
-/* Money. */
-.ss #tools .wt-mv .wt-work { grid-template-columns: minmax(0, 1fr) 24%; }
-.ss #tools .wt-cost-s { display: grid; justify-items: end; margin-left: auto; font-size: max(var(--wt-min), calc(1.15cqi * var(--wt-k))); line-height: 1.3; }
+/* Money. The paid ring (round 3, PR 5b, Ethan's request): no card; it stands on the view's own ground in the head,
+   right of the headline and top-aligned with its figures, 220px across on the 1440 canvas with a 14px stroke; the
+   amount it stands for under it, right-aligned. The cost rows take the full width under the head. */
+.ss #tools .wt-mv .wt-work { grid-template-columns: minmax(0, 1fr); }
+.ss #tools .wt-mhead { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr); align-items: start; column-gap: 48px; }
+.ss #tools .wt-mhead > .wt-h { grid-area: 1 / 1; }
+.ss #tools .wt-mhead > .wt-q { grid-area: 2 / 1; }
+.ss #tools .wt-ringbox { grid-area: 1 / 2 / 3 / 3; display: grid; justify-items: end; margin-top: 6px; }
+.ss #tools .wt-ring { position: relative; width: 220px; aspect-ratio: 1; }
+.ss #tools .wt-ring svg { display: block; width: 100%; height: 100%; overflow: visible; transform: rotate(-90deg); }
+.ss #tools .wt-ring circle { fill: none; stroke-width: 14; }
+.ss #tools .wt-ring-t { stroke: var(--wt-ring-track); }
+.ss #tools .wt-ring-f { stroke: var(--accent); stroke-linecap: round; }
+.ss #tools .wt-ring-g { stroke: var(--accent); stroke-linecap: round; opacity: 0; }
+.ss #tools .wt-ring .wt-ring-g { stroke-width: 30; }
+.ss #tools .wt-ring-n { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; row-gap: 2px; }
+.ss #tools .wt-ring-p { display: flex; align-items: baseline; font-size: 56px; line-height: 1; font-weight: 600; letter-spacing: -0.04em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.ss #tools .wt-ring-pc { margin-left: 0.06em; font-size: 0.5em; font-weight: 500; letter-spacing: 0; color: var(--ink-2); }
+.ss #tools .wt-ring-w { font-size: 17.5px; line-height: 1.25; color: var(--wt-mute); }
+.ss #tools .wt-ring-s { margin-top: 14px; font-size: 18px; line-height: 1.4; color: var(--wt-mute); white-space: nowrap; }
+.ss #tools .wt-ring-s [data-n="paid"] { font-weight: 600; color: var(--ink); }
+.ss #tools .wt-cost-s { display: grid; justify-items: end; margin-left: auto; font-size: max(var(--wt-min), calc(1.2cqi * var(--wt-k))); line-height: 1.3; }
 .ss #tools .wt-cost-s > * { grid-area: 1 / 1; }
 .ss #tools .wt-amt { flex: none; min-width: 7.4cqi; font-size: max(14px, calc(1.38cqi * var(--wt-k))); font-weight: 600; letter-spacing: -0.01em; text-align: right; }
 .ss #tools .wt-80 { color: var(--ink); font-weight: 600; }
@@ -275,13 +307,6 @@
 .ss #tools .wt-paid.is-on { opacity: 1; }
 .ss #tools .wt-paid svg { width: max(12px, 1.1cqi); height: max(12px, 1.1cqi); stroke-dasharray: 1; }
 .ss #tools .wt-part { color: var(--wt-mute); white-space: nowrap; }
-.ss #tools .wt-paidbox { justify-items: start; }
-.ss #tools .wt-ring { position: relative; width: max(84px, 8.4cqi); aspect-ratio: 1; }
-.ss #tools .wt-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
-.ss #tools .wt-ring circle { fill: none; stroke-width: 10; }
-.ss #tools .wt-ring-t { stroke: var(--line); }
-.ss #tools .wt-ring-f { stroke: var(--accent); stroke-linecap: round; }
-.ss #tools .wt-ring-n { position: absolute; inset: 0; display: grid; place-items: center; font-size: max(18px, calc(1.9cqi * var(--wt-k))); font-weight: 600; letter-spacing: -0.02em; }
 
 /* Seating: the tray, and the room. */
 .ss #tools .wt-sv .wt-work { grid-template-columns: 17% minmax(0, 1fr); column-gap: 3cqi; }
@@ -296,7 +321,7 @@
 .ss #tools .wt-sv .wt-tray, .ss #tools .wt-done { grid-column: 1; grid-row: 1; }
 .ss #tools .wt-done { opacity: 0; }
 .ss #tools .wt-done-n { font-size: max(15px, calc(1.6cqi * var(--wt-k))); line-height: 1.2; font-weight: 600; letter-spacing: -0.015em; }
-.ss #tools .wt-tray-s { font-size: max(var(--wt-min), calc(1.12cqi * var(--wt-k))); line-height: 1.35; color: var(--wt-mute); }
+.ss #tools .wt-tray-s { font-size: max(var(--wt-min), calc(1.2cqi * var(--wt-k))); line-height: 1.35; color: var(--wt-mute); }
 .ss #tools .wt-hh { position: relative; z-index: 4; justify-self: start; }
 .ss #tools .wt-hh-in {
   display: inline-flex;
@@ -311,7 +336,7 @@
   font-weight: 600;
   white-space: nowrap;
 }
-.ss #tools .wt-hh-c { display: grid; place-items: center; min-width: max(20px, 1.9cqi); height: max(20px, 1.9cqi); border-radius: 999px; background: var(--chip); font-size: max(var(--wt-min), calc(1.12cqi * var(--wt-k))); color: var(--ink-2); }
+.ss #tools .wt-hh-c { display: grid; place-items: center; min-width: max(20px, 1.9cqi); height: max(20px, 1.9cqi); border-radius: 999px; background: var(--chip); font-size: max(var(--wt-min), calc(1.2cqi * var(--wt-k))); color: var(--ink-2); }
 .ss #tools .wt-room { display: grid; grid-template-rows: auto minmax(0, 1fr); row-gap: 2cqi; min-height: 0; }
 .ss #tools .wt-top { display: grid; justify-items: center; row-gap: 0.7cqi; }
 .ss #tools .wt-top-bar {
@@ -325,7 +350,7 @@
   background: var(--bg-2);
   --sd: max(8px, 1cqi);
 }
-.ss #tools .wt-t-n { font-size: max(var(--wt-min), calc(1.12cqi * var(--wt-k))); line-height: 1.2; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
+.ss #tools .wt-t-n { font-size: max(var(--wt-min), calc(1.2cqi * var(--wt-k))); line-height: 1.2; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
 .ss #tools .wt-tables { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); align-items: center; justify-items: center; }
 .ss #tools .wt-t { display: grid; place-items: center; }
 .ss #tools .wt-t-o {
@@ -366,11 +391,11 @@
   .ss #tools .wt-sv .wt-tables { justify-items: center; }
 }
 
-/* A table, opened (round 3, PR 4). Over the working area, in the same grid cell; the room under it dims to 25% and
+/* A table, opened (round 3, PR 4). Over the working area, in the same grid cell; the room under it dims to 18% (round 3, PR 5b; 25% before) and
    scales to 0.98 (the film plays that; data-open on the view is the still picture). Every size is on the 1440 canvas. */
 .ss #tools .wt-sv > .wt-head { grid-row: 1; grid-column: 1; }
 .ss #tools .wt-sv > .wt-work { grid-row: 2; grid-column: 1; transform-origin: 50% 50%; }
-.ss #tools .wt-sv[data-open] > .wt-work { opacity: 0.25; transform: scale(0.98); }
+.ss #tools .wt-sv[data-open] > .wt-work { opacity: 0.18; transform: scale(0.98); }
 .ss #tools .wt-open {
   grid-row: 2;
   grid-column: 1;
@@ -413,13 +438,14 @@
   border: 1px solid var(--line-2);
   border-radius: 50%;
   background: var(--bg-2);
+  box-shadow: var(--wt-open-sh);
   transform-origin: 0 0;
   cursor: pointer;
 }
 .ss #tools .wt-open-table[data-shape="long"] .wt-open-disc { border-radius: 999px; }
 .ss #tools .wt-open-disc:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 .ss #tools .wt-open-name { font-size: 28px; line-height: 1.15; font-weight: 600; letter-spacing: -0.02em; color: var(--ink); white-space: nowrap; }
-.ss #tools .wt-open-count { font-size: 17px; line-height: 1.3; color: var(--wt-mute); white-space: nowrap; }
+.ss #tools .wt-open-count { font-size: 17.5px; line-height: 1.3; color: var(--wt-mute); white-space: nowrap; }
 .ss #tools .wt-open-seats { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; pointer-events: none; }
 /* The ring's measures, drawn by an unseen box so the scene can read them in pixels (cqi on a phone): its width and
    height are the ring's radii, its margins the gap to a long table and the chip's height. */
@@ -440,7 +466,7 @@
   border: 1px solid var(--line-2);
   border-radius: 999px;
   background: var(--surface);
-  box-shadow: var(--wt-lift-0);
+  box-shadow: var(--wt-chip-lift);
   white-space: nowrap;
 }
 .ss #tools .wt-seat-chip-n { font-size: 18px; line-height: 1.2; font-weight: 500; color: var(--ink); }
@@ -471,8 +497,8 @@
   transform: translateY(112%);
   visibility: hidden;
 }
-.ss #tools .wt-sh-f { padding-top: 2.2cqi; font-size: max(var(--wt-min), calc(1.12cqi * var(--wt-k))); line-height: 1.4; color: var(--wt-mute); }
-.ss #tools .wt-sh-k { font-family: var(--font-geist-mono), "Geist Mono", ui-monospace, monospace; font-size: max(var(--wt-min), calc(1.12cqi * var(--wt-k))); font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent-ink); }
+.ss #tools .wt-sh-f { padding-top: 2.2cqi; font-size: max(var(--wt-min), calc(1.2cqi * var(--wt-k))); line-height: 1.4; color: var(--wt-mute); }
+.ss #tools .wt-sh-k { font-family: var(--font-geist-mono), "Geist Mono", ui-monospace, monospace; font-size: max(var(--wt-min), calc(1.2cqi * var(--wt-k))); font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent-ink); }
 .ss #tools .wt-sh-m { margin-top: 0.9cqi; font-size: max(13px, calc(1.25cqi * var(--wt-k))); line-height: 1.4; color: var(--ink-2); }
 .ss #tools .wt-sh-big { margin-top: 2.6cqi; font-size: clamp(36px, calc(4.4cqi * var(--wt-k)), 72px); line-height: 1.04; font-weight: 600; letter-spacing: -0.035em; white-space: nowrap; }
 .ss #tools .wt-sh-s { margin-top: 0.7cqi; font-size: max(14px, calc(1.45cqi * var(--wt-k))); line-height: 1.35; color: var(--ink-2); }
@@ -508,12 +534,13 @@
 .ss #tools .wt-ringo svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .ss #tools .wt-ringo rect { fill: none; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 1; stroke-dashoffset: 0; }
 
-/* The bar: the chip docks beside the caption, which moves over for it as it arrives. On a stage under 1100px
-   (data-narrow, wedding-tools.tsx) the chip has a row of its own above the caption, kept free all the time so
-   nothing moves when it lands. */
+/* The bar (round 3, PR 5b): one row at every desktop size. The chip docks in the stage's strip, so the bar never
+   makes room for it; on the closing beat the link to the next section sits inline after the caption, in the room the
+   chapter rail gives up for that beat (the tabs in the stage's strip still switch tools). */
 @media (min-width: 1081px) {
-  .ss #tools .wt-film:not([data-narrow="1"])[data-chip="dock"] .fb-cap { padding-left: calc(var(--wt-chip-w, 140px) + 16px); }
-  .ss #tools .wt-film[data-narrow="1"] .fb { padding-top: 58px; }
+  .ss #tools .fb:has(.fb-cap-a) .fb-rail { display: none; }
+  .ss #tools .fb-cap-t:has(.fb-cap-a) { display: flex; align-items: center; gap: 16px; }
+  .ss #tools .fb-cap-t:has(.fb-cap-a) .fb-cap-a { margin-top: 0; }
 }
 /* Replay arrives once the room is at rest: outlined, over 200ms. */
 .ss #tools .fb[data-film="ended"] .fb-ring { animation: wt-in calc(200ms * var(--m-slow)) var(--m-ease) both; }
@@ -563,14 +590,20 @@
   .ss #tools .wt-rp-box { width: 16px; height: 16px; }
   .ss #tools .wt-rp-b { margin-top: 3.4cqi; min-height: 38px; font-size: 14px; }
 
-  /* Money: the share paid sits above the rows, small; the rows keep to one line. */
-  .ss #tools .wt-mv .wt-work { grid-template-rows: auto minmax(0, 1fr); row-gap: 3cqi; }
-  .ss #tools .wt-paidbox { order: -1; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 3.4cqi; row-gap: 0.4cqi; align-items: center; padding: 0; border: 0; background: none; }
-  .ss #tools .wt-paidbox .wt-ring { grid-row: 1 / 3; grid-column: 1; width: max(48px, 13.4cqi); }
-  .ss #tools .wt-paidbox .wt-side-k { grid-column: 2; align-self: end; }
-  .ss #tools .wt-paidbox .wt-side-s { grid-column: 2; align-self: start; font-size: max(13px, calc(3.6cqi * var(--wt-k))); }
-  .ss #tools .wt-ring circle { stroke-width: 11; }
-  .ss #tools .wt-ring-n { font-size: max(13px, calc(3.6cqi * var(--wt-k))); }
+  /* Money: the ring at the top right of the card's head, about 112px across at 390, the percentage inside it; the
+     amount line under the headline; the rows keep to one line. */
+  .ss #tools .wt-mv .wt-work { grid-template-rows: minmax(0, 1fr); }
+  .ss #tools .wt-mhead { grid-template-rows: auto auto auto; column-gap: 3cqi; }
+  .ss #tools .wt-ringbox { display: contents; }
+  .ss #tools .wt-mhead > .wt-q { grid-area: 2 / 1; }
+  .ss #tools .wt-ringbox > .wt-ring-s { grid-area: 3 / 1; justify-self: start; margin-top: 0.8cqi; }
+  .ss #tools .wt-ringbox > .wt-ring { grid-area: 1 / 2 / 4 / 3; width: clamp(96px, 31.3cqi, 140px); }
+  .ss #tools .wt-ring circle { stroke-width: 16; }
+  .ss #tools .wt-ring .wt-ring-g { stroke-width: 32; }
+  .ss #tools .wt-ring-n { row-gap: 0; }
+  .ss #tools .wt-ring-p { font-size: clamp(24px, 7.8cqi, 34px); letter-spacing: -0.03em; }
+  .ss #tools .wt-ring-w { font-size: 13px; }
+  .ss #tools .wt-ring-s { font-size: max(13px, calc(3.6cqi * var(--wt-k))); }
   .ss #tools .wt-cost .wt-row-p { display: none; }
   .ss #tools .wt-cost[data-cost="dinner"] .wt-row-p { display: block; }
   .ss #tools .wt-cost .wt-row-t { gap: 0.4cqi; }
@@ -599,7 +632,7 @@
   /* An open table on a phone: the card's full width, over the headline too (which dims with the room); the ring an
      ellipse that fits the card; the top table stands upright, four names either side. */
   .ss #tools .wt-sv > .wt-open { grid-row: 1 / 3; --wt-orx: 31cqi; --wt-ory: 39cqi; --wt-oc: clamp(32px, 6cqi, 40px); --wt-od: 30cqi; --wt-olw: max(90px, 16cqi); --wt-olh: max(178px, 36cqi); --wt-ogap: 8px; }
-  .ss #tools .wt-sv[data-open] > .wt-head { opacity: 0.25; }
+  .ss #tools .wt-sv[data-open] > .wt-head { opacity: 0.18; }
   .ss #tools .wt-open-table[data-shape="long"] { margin: 0; }
   .ss #tools .wt-open-name { font-size: clamp(20px, 4.4cqi, 28px); }
   .ss #tools .wt-open-table[data-shape="long"] .wt-open-name { font-size: clamp(15px, 2.8cqi, 20px); }
