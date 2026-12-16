@@ -13,7 +13,7 @@
  */
 import type { CSSProperties, ReactNode } from "react";
 import { GiftCard } from "./gift-card";
-import { GiftEmail, MailEnvelope, OrchardMark } from "./gift-email";
+import { GiftEmail, OrchardMark } from "./gift-email";
 import { GiftWelcome } from "./gift-welcome";
 import { LOCK_DATE, LOCK_TIME, NOTE_BODY, NOTE_TITLE, VENUE } from "./gift-data";
 
@@ -56,7 +56,11 @@ export function GiftNotification() {
           <span className="gi-nt-b">{NOTE_BODY}</span>
         </span>
         <span className="gi-nt-thumb">
-          <MailEnvelope />
+          <svg viewBox="0 0 44 32" aria-hidden="true" focusable="false">
+            <rect className="gi-th-paper" x="0.5" y="0.5" width="43" height="31" rx="3" />
+            <path className="gi-th-flap" d="M1.5 1.5 22 17 42.5 1.5" />
+            <circle className="gi-th-seal" cx="22" cy="17" r="6" />
+          </svg>
         </span>
       </div>
     </div>

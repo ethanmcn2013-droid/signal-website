@@ -15,6 +15,9 @@ export { COUPLE, COUPLE_EMAIL, COORDINATOR, VENUE, WEDDING_LONG, WEDDING_SHORT }
 export const NAMES = COUPLE;
 export const DATE = WEDDING_SHORT;
 
+/** The venue's name with a non-breaking space, so it never splits across lines. */
+export const VENUE_NB = VENUE.replace(/ /g, "\u00a0");
+
 /** The film's day is the day they book: the phone's lock screen that evening. */
 export const TODAY = BOOKED;
 export const LOCK_DATE = BOOKED_LONG.replace(/\s+\d{4}$/, "");
@@ -23,7 +26,7 @@ export const LOCK_TIME = "18:40";
 export const SUBJECT = "Your wedding plan is ready";
 /** The notification's title and body: the first time anyone says congratulations, and the countdown it pays off. */
 export const NOTE_TITLE = `Congratulations, ${COUPLE}`;
-export const NOTE_BODY = `${VENUE} made you something. ${DAYS_FROM_BOOKING} days to go.`;
+export const NOTE_BODY = `Your wedding plan is ready. ${DAYS_FROM_BOOKING} days to go.`;
 /** The lock screen's wallpaper: their own photo, the warmest touch the phone has. */
 export const WALLPAPER = "/landing/timeline/moments/engaged-480.webp";
 

@@ -8,7 +8,7 @@
  * sealed envelope, the greeting "Mara & Finn,", three lines, an indigo pill. The Orchard is named once
  * in the header and once in the letter. The envelope's place (data-slot="mail") is where the opening starts.
  */
-import { COUPLE, LOCK_TIME, SUBJECT, VENUE } from "./gift-data";
+import { COUPLE, LOCK_TIME, SUBJECT, VENUE, VENUE_NB, WEDDING_LONG } from "./gift-data";
 import { Names } from "./gift-welcome";
 
 /** The "&" seal: the card's indigo wax seal, flat. It belongs to the envelope alone. */
@@ -32,13 +32,18 @@ export function OrchardMark({ className, tile }: { className?: string; tile?: bo
   );
 }
 
-/** A still envelope, drawn: warm paper tilted a little, its flap, the seal pressed into the flap's point. */
+/** A still envelope, drawn level: warm paper with a soft shadow, the flap's edges in 1pt lines, a round wax seal. */
 export function MailEnvelope() {
   return (
     <span className="gi-menv">
       <span className="gi-menv-in">
         <i className="gi-menv-flap" />
-        <Seal className="gi-menv-seal" />
+        <svg className="gi-menv-lines" viewBox="0 0 240 160" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <path d="M1 1 120 93 239 1" />
+        </svg>
+        <span className="gi-menv-seal">
+          <span>&amp;</span>
+        </span>
       </span>
     </span>
   );
@@ -67,8 +72,9 @@ export function GiftEmail() {
         <p className="gi-mail-n">
           <Names text={COUPLE} />,
         </p>
+        <p className="gi-mail-d">{WEDDING_LONG}</p>
         <p className="gi-mail-p">
-          Congratulations from all of us at {VENUE}. We&rsquo;ve made you a private place to plan your wedding, together.
+          Congratulations from all of us at {VENUE_NB}. We&rsquo;ve made you a private place to plan your wedding, together.
         </p>
         <span className="gi-mail-btn" data-btn="open">
           Open your plan
