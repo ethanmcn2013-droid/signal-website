@@ -70,6 +70,8 @@ export const COMING_NOTES: Readonly<Record<string, string>> = {
 
 export const photoSmall = (m: Pick<Moment, "photo">) => `/landing/timeline/moments/${m.photo}-480.webp`;
 export const PHOTO_LARGE = "/landing/timeline/moments/wedding-day-1536.webp";
+/** The same photo for phones and tablets (to 1080px), where the page is a 390-wide screen. */
+export const PHOTO_MID = "/landing/timeline/moments/wedding-day-960.webp";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const MONTHS_LONG = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];

@@ -12,7 +12,7 @@
   --fy-bg: var(--surface);
   --fy-pop: var(--surface);
   --fy-acc: var(--accent);
-  --fs-shadow: 0 18px 44px -18px color-mix(in srgb, var(--m-ink) 32%, transparent), 0 2px 6px -2px color-mix(in srgb, var(--m-ink) 12%, transparent);
+  --fy-shadow: 0 18px 44px -18px color-mix(in srgb, var(--m-ink) 32%, transparent), 0 2px 6px -2px color-mix(in srgb, var(--m-ink) 12%, transparent);
   position: relative;
   width: 100%;
   max-width: 360px;
@@ -53,7 +53,7 @@
   border: 1px solid var(--fy-line);
   border-radius: 12px;
   background: var(--fy-pop);
-  box-shadow: var(--fs-shadow);
+  box-shadow: var(--fy-shadow);
   transform-origin: 50% 0;
   animation: fy-open calc(140ms * var(--m-slow)) var(--m-ease) both;
 }

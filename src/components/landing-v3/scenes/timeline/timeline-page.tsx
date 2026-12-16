@@ -36,6 +36,7 @@ import {
   NAMES,
   NEXT_INDEX,
   PHOTO_LARGE,
+  PHOTO_MID,
   PLACE,
   SHARE_LINK,
   VENUE,
@@ -142,6 +143,19 @@ export type TimelinePageProps = {
   onPick: (i: number) => void;
 };
 
+/**
+ * The wedding photo: the 1536px file in the window, the 960px one on a phone's or tablet's 390-wide screen.
+ * Hand-placed (round 3, PR 2): phones no longer load 172KB for a photo drawn 390px wide.
+ */
+function Photo() {
+  return (
+    <picture>
+      <source media="(max-width: 1080px)" srcSet={PHOTO_MID} width={960} height={640} />
+      <img src={PHOTO_LARGE} alt="" width={1536} height={1024} loading="lazy" decoding="async" />
+    </picture>
+  );
+}
+
 export function TimelinePage({ pick, pickInstant, onPick }: TimelinePageProps) {
   return (
     <div className="tg-win" data-pick={pick === null ? undefined : String(pick)}>
@@ -233,7 +247,7 @@ export function TimelinePage({ pick, pickInstant, onPick }: TimelinePageProps) {
                   </span>
                 </div>
                 <div className="tg-counter">
-                  <span className="tg-fig" data-fig="">
+                  <span className="tg-fig" data-fig="" data-clip="ok">
                     <span data-roll="a">429</span>
                     <span data-roll="b" />
                   </span>
@@ -292,8 +306,8 @@ export function TimelinePage({ pick, pickInstant, onPick }: TimelinePageProps) {
                 </div>
               </div>
               <div className="tg-slot" data-slot="">
-                {/* eslint-disable-next-line @next/next/no-img-element -- a drawn page: a plain image at the slot's own size */}
-                <img src={PHOTO_LARGE} alt="" width={1536} height={1024} loading="lazy" decoding="async" />
+                {/* The photo at the slot's own size. */}
+                <Photo />
                 {/* On a phone the toast sits on the photo, clear of the names. */}
                 <span className="tg-toast tg-toast-ph" data-toast="" aria-hidden="true">
                   <TickGlyph />
@@ -393,14 +407,12 @@ export function TimelinePage({ pick, pickInstant, onPick }: TimelinePageProps) {
             </div>
             <div className="tg-follow">
               <p className="tg-k">Follow along</p>
-              <p className="tg-follow-t">Get reminders before the wedding day, and any news from {NAMES}. This page always has the latest dates.</p>
-              <p className="tg-follow-lab">Email address</p>
+              <p className="tg-follow-t">Get reminders before the day, and any news from {NAMES}.</p>
               <span className="tg-email">
                 <span>you@example.com</span>
                 <span className="tg-email-btn">Email me updates</span>
               </span>
-              <p className="tg-follow-s">Emails come from Signal Studio. Unsubscribe in one click. Privacy</p>
-              <p className="tg-follow-s">Next email: Thu 19 Aug ’27 · One month to go</p>
+              <p className="tg-follow-s">Unsubscribe in one click.</p>
             </div>
           </div>
 
@@ -421,17 +433,17 @@ export function TimelinePage({ pick, pickInstant, onPick }: TimelinePageProps) {
           <div className="tg-dark" data-dark-ground="" aria-hidden="true" />
           <div className="tg-full" data-full="" aria-hidden="true">
             <span className="tg-full-box" data-full-box="">
-              {/* eslint-disable-next-line @next/next/no-img-element -- a drawn page: the photo at the viewer's size */}
-              <img src={PHOTO_LARGE} alt="" width={1536} height={1024} loading="lazy" decoding="async" />
+              {/* The photo at the viewer's size. */}
+              <Photo />
             </span>
           </div>
           <div className="tg-fly" data-fly="" aria-hidden="true">
-            {/* eslint-disable-next-line @next/next/no-img-element -- a drawn page: the photo in flight */}
-            <img src={PHOTO_LARGE} alt="" width={1536} height={1024} loading="lazy" decoding="async" />
+            {/* The photo in flight. */}
+            <Photo />
           </div>
 
           {/* The page's share sheet (app: components/share/share-sheet.tsx): a dialog on a laptop, from the bottom on a phone. */}
-          <div className="tg-shade" data-shade="" aria-hidden="true" />
+          <div className="tg-shade" data-shade="" data-film-cover="" aria-hidden="true" />
           <div className="tg-sheet" data-sheet="">
             <div className="tg-sheet-in" aria-hidden="true">
               <div className="tg-sheet-head">
@@ -478,7 +490,7 @@ export function TimelinePage({ pick, pickInstant, onPick }: TimelinePageProps) {
                 <span className="tg-ripple" data-ripple="" />
                 <span className="tg-ripple" data-ripple="" />
                 <span className="tg-go" data-go="">
-                  <span className="tg-go-t" data-go-t="">
+                  <span className="tg-go-t" data-clip="ok" data-go-t="">
                     Share with guests
                   </span>
                   <Done />

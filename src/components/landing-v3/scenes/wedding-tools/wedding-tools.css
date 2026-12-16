@@ -2,12 +2,14 @@
  * What your couples get: the wedding tools (wedding-tools.tsx and its four views). Hand-placed, not from
  * the canvas port. Keep this file when re-porting. Plan: landing-review/build/02-wedding-tools.md.
  *
- * One stage on the page's paper. Desktop (1081px and up): a 16:10 surface as wide as the height budget
- * allows, a slim strip on top (the couple's pill, three tabs), and each tool as a headline number over its
- * working area. Phones (to 1080px): a 4:5 card, one column per tool, the chapter rail as the tabs.
+ * One stage on the page's paper. Desktop (1081px and up): a 16:10 surface drawn on a 1440 x 900 FilmCanvas
+ * (film/canvas.tsx) and scaled whole to the stage, a slim strip on top (the couple's pill, three tabs), and each
+ * tool as a headline number over its working area. Phones (to 1080px): a 4:5 card, one column per tool, the
+ * chapter rail as the tabs.
  *
- * Everything inside is laid out at real size in cqi (a hundredth of the stage's width), with a floor under
- * every size of type: 12px on a desk, 13px on a phone. Nothing inside transitions except the visitor's own
+ * Everything inside is laid out in cqi. On a desktop that is the canvas's hundredth, always 14.4px, so the
+ * layout is always at its design size; nothing is set under 16px (1.12cqi). The max(13px, ...) floors only
+ * matter on a phone, where cqi is the card's width. Nothing inside transitions except the visitor's own
  * hover and the tab marker: every change of picture is played by the film, on its clock.
  *
  * Tokens only: the page's palette (--ink, --line, --surface, --accent...) and the motion kit's (--m-*).
@@ -40,22 +42,23 @@
 .ss #tools .wt-intro .sub { max-width: 46ch; margin-top: 14px; }
 .ss #tools .wt-film { position: relative; margin-top: 40px; }
 
-/* The stage keeps its shape inside the height budget by narrowing; the bar under it and the head above it
-   narrow with it, so all three line up. --wt-head is the head block, measured (wedding-tools.tsx). */
-.ss #tools .fs.has-ar { max-width: calc(var(--fs-max) * var(--stage-ar)); margin-inline: auto; }
+/* The stage's width is the film kit's rule (film/stage.css); the head above lines up with it (--wt-stage-w,
+   measured in wedding-tools.tsx; the CSS estimate of the same rule until then). */
 @media (min-width: 1081px) {
   .ss #tools > .wrap { max-width: 1440px; padding: 0 72px; }
-  .ss #tools .wt-intro { max-width: min(100%, calc(max(520px, 100svh - var(--hdr-h, 72px) - 24px - 80px - var(--wt-head, 150px)) * 1.6)); margin-inline: auto; }
+  .ss #tools .wt-intro { max-width: var(--wt-stage-w, min(100%, max(960px, calc((100svh - var(--hdr-h, 72px) - 24px - 100px) * 1.6)))); margin-inline: auto; }
   /* The head in one band: the heading on the left, the sub beside it, so the stage and its bar fit one
      screen under the header at 1440 x 900 as at 1920 x 1080. */
   .ss #tools .wt-intro .h2 { white-space: nowrap; }
   .ss #tools .wt-intro .sub { max-width: 64ch; margin-top: 12px; font-size: 17px; line-height: 1.5; }
   .ss #tools .wt-film { margin-top: 28px; }
 }
+/* The narrow desktop band: a little less side padding, so the column is never under 1017px. */
+@media (min-width: 1081px) and (max-width: 1279px) {
+  .ss #tools > .wrap { padding: 0 32px; }
+}
 @media (min-width: 1600px) {
   .ss #tools > .wrap { max-width: 1824px; }
-  /* A large screen: the tools' type a size up. */
-  .ss #tools .wt-sc { --wt-k: 1.15; }
 }
 
 /* ── The stage ───────────────────────────────────────────────────────── */
@@ -190,7 +193,7 @@
   border-radius: max(10px, 1.1cqi);
   background: var(--bg);
 }
-.ss #tools .wt-side-k { font-family: var(--font-geist-mono), "Geist Mono", ui-monospace, monospace; font-size: max(var(--wt-min), calc(1.02cqi * var(--wt-k))); line-height: 1.3; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--wt-mute); }
+.ss #tools .wt-side-k { font-family: var(--font-geist-mono), "Geist Mono", ui-monospace, monospace; font-size: max(var(--wt-min), calc(1.12cqi * var(--wt-k))); line-height: 1.3; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--wt-mute); }
 .ss #tools .wt-side-s { display: flex; align-items: center; gap: 0.7cqi; font-size: max(var(--wt-min), calc(1.15cqi * var(--wt-k))); line-height: 1.35; color: var(--wt-mute); }
 .ss #tools .wt-meter { position: relative; display: flex; height: max(8px, 0.9cqi); border-radius: 999px; background: var(--line); }
 .ss #tools .wt-seg { display: block; height: 100%; flex: none; }
@@ -228,7 +231,7 @@
   opacity: 0;
   visibility: hidden;
 }
-.ss #tools .wt-rp-k { font-size: max(var(--wt-min), calc(1.05cqi * var(--wt-k))); line-height: 1.3; color: var(--wt-mute); }
+.ss #tools .wt-rp-k { font-size: max(var(--wt-min), calc(1.12cqi * var(--wt-k))); line-height: 1.3; color: var(--wt-mute); }
 .ss #tools .wt-rp-t { margin-top: 0.8cqi; font-size: max(15px, calc(1.6cqi * var(--wt-k))); line-height: 1.2; font-weight: 600; letter-spacing: -0.015em; }
 .ss #tools .wt-rp-s { margin-top: 0.3cqi; font-size: max(var(--wt-min), calc(1.15cqi * var(--wt-k))); line-height: 1.35; color: var(--wt-mute); }
 .ss #tools .wt-rp-l { display: grid; margin: 1.2cqi 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
@@ -293,7 +296,7 @@
 .ss #tools .wt-sv .wt-tray, .ss #tools .wt-done { grid-column: 1; grid-row: 1; }
 .ss #tools .wt-done { opacity: 0; }
 .ss #tools .wt-done-n { font-size: max(15px, calc(1.6cqi * var(--wt-k))); line-height: 1.2; font-weight: 600; letter-spacing: -0.015em; }
-.ss #tools .wt-tray-s { font-size: max(var(--wt-min), calc(1.1cqi * var(--wt-k))); line-height: 1.35; color: var(--wt-mute); }
+.ss #tools .wt-tray-s { font-size: max(var(--wt-min), calc(1.12cqi * var(--wt-k))); line-height: 1.35; color: var(--wt-mute); }
 .ss #tools .wt-hh { position: relative; z-index: 4; justify-self: start; }
 .ss #tools .wt-hh-in {
   display: inline-flex;
@@ -308,7 +311,7 @@
   font-weight: 600;
   white-space: nowrap;
 }
-.ss #tools .wt-hh-c { display: grid; place-items: center; min-width: max(20px, 1.9cqi); height: max(20px, 1.9cqi); border-radius: 999px; background: var(--chip); font-size: max(var(--wt-min), calc(1.05cqi * var(--wt-k))); color: var(--ink-2); }
+.ss #tools .wt-hh-c { display: grid; place-items: center; min-width: max(20px, 1.9cqi); height: max(20px, 1.9cqi); border-radius: 999px; background: var(--chip); font-size: max(var(--wt-min), calc(1.12cqi * var(--wt-k))); color: var(--ink-2); }
 .ss #tools .wt-room { display: grid; grid-template-rows: auto minmax(0, 1fr); row-gap: 2cqi; min-height: 0; }
 .ss #tools .wt-top { display: grid; justify-items: center; row-gap: 0.7cqi; }
 .ss #tools .wt-top-bar {
@@ -372,7 +375,7 @@
   visibility: hidden;
 }
 .ss #tools .wt-sh-f { padding-top: 2.2cqi; font-size: max(var(--wt-min), calc(1.12cqi * var(--wt-k))); line-height: 1.4; color: var(--wt-mute); }
-.ss #tools .wt-sh-k { font-family: var(--font-geist-mono), "Geist Mono", ui-monospace, monospace; font-size: max(var(--wt-min), calc(1.05cqi * var(--wt-k))); font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent-ink); }
+.ss #tools .wt-sh-k { font-family: var(--font-geist-mono), "Geist Mono", ui-monospace, monospace; font-size: max(var(--wt-min), calc(1.12cqi * var(--wt-k))); font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent-ink); }
 .ss #tools .wt-sh-m { margin-top: 0.9cqi; font-size: max(13px, calc(1.25cqi * var(--wt-k))); line-height: 1.4; color: var(--ink-2); }
 .ss #tools .wt-sh-big { margin-top: 2.6cqi; font-size: clamp(36px, calc(4.4cqi * var(--wt-k)), 72px); line-height: 1.04; font-weight: 600; letter-spacing: -0.035em; white-space: nowrap; }
 .ss #tools .wt-sh-s { margin-top: 0.7cqi; font-size: max(14px, calc(1.45cqi * var(--wt-k))); line-height: 1.35; color: var(--ink-2); }
@@ -408,9 +411,12 @@
 .ss #tools .wt-ringo svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .ss #tools .wt-ringo rect { fill: none; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 1; stroke-dashoffset: 0; }
 
-/* The bar: the chip docks beside the caption, which moves over for it as it arrives. */
+/* The bar: the chip docks beside the caption, which moves over for it as it arrives. On a stage under 1100px
+   (data-narrow, wedding-tools.tsx) the chip has a row of its own above the caption, kept free all the time so
+   nothing moves when it lands. */
 @media (min-width: 1081px) {
-  .ss #tools .wt-film[data-chip="dock"] .fb-cap { padding-left: calc(var(--wt-chip-w, 140px) + 16px); }
+  .ss #tools .wt-film:not([data-narrow="1"])[data-chip="dock"] .fb-cap { padding-left: calc(var(--wt-chip-w, 140px) + 16px); }
+  .ss #tools .wt-film[data-narrow="1"] .fb { padding-top: 58px; }
 }
 /* Replay arrives once the room is at rest: outlined, over 200ms. */
 .ss #tools .fb[data-film="ended"] .fb-ring { animation: wt-in calc(200ms * var(--m-slow)) var(--m-ease) both; }
@@ -425,8 +431,14 @@
 
 /* ── Phones (to 1080px): a 4:5 card, one column per tool, the rail as the tabs ── */
 @media (max-width: 1080px) {
-  .ss #tools .fs { --stage-head: 0px !important; }
+  /* The 4:5 card: its own shape (the kit lets a phone scene set its height), the scene filling it. */
   .ss #tools .fs.has-ar { --stage-ar: 0.8 !important; }
+  .ss #tools .fs.has-ar .fs-frame { aspect-ratio: 0.8; }
+  /* Kept to the screen's height, as before round 3 (the kit's stage no longer narrows to a height budget): the
+     card and its bar fit under the header, narrowing rather than running off the screen; 520px tall at the least
+     on a tablet. */
+  .ss #tools .fs.has-ar { width: min(100%, calc(max(520px, 100svh - var(--hdr-h, 72px) - 24px - var(--fs-bar-h)) * 0.8)); margin-inline: auto; }
+  .ss #tools .fc { height: 100%; }
   .ss #tools .wt-sc { --wt-min: 13px; }
   .ss #tools .wt-strip { height: max(44px, 12cqi); padding: 0 3.4cqi 0 4.5cqi; gap: 8px; }
   .ss #tools .wt-pill { font-size: max(13px, calc(3.6cqi * var(--wt-k))); gap: 2cqi; }
@@ -498,6 +510,7 @@
   .ss #tools .wt-sh-l li { padding: 2.2cqi 0; font-size: 14px; }
 }
 @media (max-width: 760px) {
+  .ss #tools .fs.has-ar { width: min(100%, calc((100svh - var(--hdr-h, 72px) - 24px - var(--fs-bar-h)) * 0.8)); }
   .ss #tools { padding-bottom: 96px; }
   .ss #tools .wt-film { margin-top: 28px; }
 }
@@ -507,7 +520,9 @@
   .ss #tools .fb .fb-ring, .ss #tools .fb .fb-track { animation: none; }
 }
 
-/* The closing line's link: an indigo pill with an arrow, on a line of its own under the caption. */
+/* The closing line's link: an indigo pill with an arrow, on a line of its own under the caption. The caption's
+   one-line rule (film/stage.css) clips its text; with the pill under it, it must not clip the pill. */
+.ss #tools .fb-cap-t:has(.fb-cap-a) { overflow: visible; }
 .ss #tools .fb-cap-a {
   display: flex;
   width: fit-content;

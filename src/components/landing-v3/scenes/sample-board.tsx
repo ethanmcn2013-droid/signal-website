@@ -201,7 +201,7 @@ function CountUp({ v, ms }: { v: number; ms: number }) {
 
 function Face({ who, tone }: { who: string; tone: string }) {
   return (
-    <span className="bv-face" style={{ background: `var(--tone-${tone}-bg)`, color: `var(--tone-${tone}-fg)` } as CSSProperties}>
+    <span className="bv-face" data-artwork="" style={{ background: `var(--tone-${tone}-bg)`, color: `var(--tone-${tone}-fg)` } as CSSProperties}>
       {who}
     </span>
   );
@@ -1164,7 +1164,7 @@ export const SampleBoard = forwardRef<BoardHandle, BoardProps>(function SampleBo
                 <Icon name="chevron" size={12} w={2.4} />
               </span>
             </span>
-            <span className="bv-me">AW</span>
+            <span className="bv-me" data-artwork="">AW</span>
           </span>
         </div>
         <div className="bv-head" aria-hidden="true">
@@ -1235,7 +1235,8 @@ export const SampleBoard = forwardRef<BoardHandle, BoardProps>(function SampleBo
             </span>
           </div>
         </div>
-        <div className="bv-lanes" onKeyDown={onKey}>
+        {/* data-clip: the lanes scroll sideways under the window's edge on purpose (scripts/landing/fit-check.mjs). */}
+        <div className="bv-lanes" data-clip="ok" onKeyDown={onKey}>
           {LANES.map((lane) => {
             const n = lane.key === "done" ? pCount.done : counted[lane.key].length;
             return (

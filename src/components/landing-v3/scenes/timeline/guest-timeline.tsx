@@ -24,7 +24,7 @@
  * elsewhere on the window pauses (kit), the two chapter buttons seek, and the window lifts under a hover.
  */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { CURVE, FilmPointer, FilmStage, holdOf, useFilm, usePointer, type Beat, type BeatCtx, type Pointer, type Pt } from "../../film";
+import { CURVE, FilmCanvas, FilmPointer, FilmStage, boxIn, canvasK, holdOf, useFilm, usePointer, type Beat, type BeatCtx, type Pointer, type Pt } from "../../film";
 import { readMotion } from "../../motion/scene";
 import { CAPTION, DAYS_TODAY, GUESTS, MOMENTS, NAMES, VENUE, countAt, counterText } from "./timeline-data";
 import { TimelinePage } from "./timeline-page";
@@ -223,14 +223,11 @@ function createScene(root: HTMLElement, section: HTMLElement, pointer: Pointer) 
     });
   };
 
-  /* Where things are: in the scene's own pixels (the pointer), and in the page's (the photo in flight). */
-  const relTo = (base: Element, e: Element) => {
-    const o = base.getBoundingClientRect();
-    const r = e.getBoundingClientRect();
-    return { x: r.left - o.left, y: r.top - o.top, w: r.width, h: r.height };
-  };
-  const box = (e: Element) => relTo(root, e);
-  const inPage = (e: Element) => relTo(el.page, e);
+  /* Where things are: in the scene's own pixels (the pointer), and in the page's (the photo in flight). From 1081px
+     the window is drawn on a 1440 x 846 FilmCanvas and scaled whole, so both are canvas pixels (boxIn divides the
+     screen rect by the canvas's scale); on a phone there is no canvas and they are screen pixels. */
+  const box = (e: Element) => boxIn(e, root);
+  const inPage = (e: Element) => boxIn(e, el.page);
   const fpH = () => parseFloat(getComputedStyle(root).getPropertyValue("--fp-h")) || 20;
   /** A point for the pointer's tip on a control: towards its lower right, so it never covers the words. */
   const tipOn = (e: Element, inset = 0.22): Pt => {
@@ -376,8 +373,18 @@ function createScene(root: HTMLElement, section: HTMLElement, pointer: Pointer) 
     apply(P0);
   }
 
+  /** What each beat acts on, marked data-film-focus for the fit check (it must be on screen on a phone). */
+  let focused: Element | null = null;
+  const focus = (i: number) => {
+    const e = [el.dots[0], el.dots[5], el.fig, el.fullBox, el.given, el.go, el.page][i] ?? null;
+    focused?.removeAttribute("data-film-focus");
+    e?.setAttribute("data-film-focus", "");
+    focused = e;
+  };
+
   return {
     el,
+    focus,
     tok,
     apply,
     prime,
@@ -417,7 +424,6 @@ export function GuestTimeline() {
   const sceneRef = useRef<Scene | null>(null);
   const trackRef = useRef<(a: Animation) => Animation>((a) => a);
   const { ref: ptrRef, pointer } = usePointer({ track: (a) => trackRef.current(a) });
-  const [head, setHead] = useState("400px");
   const [pick, setPick] = useState<number | null>(null);
   const [pickInstant, setPickInstant] = useState(false);
 
@@ -452,8 +458,8 @@ export function GuestTimeline() {
     };
   }, []);
 
-  // The head block's height goes into the stage's height budget; the label outside the window finds the
-  // "Given by" line inside it.
+  // The label above the window and the line under it take the stage's width (--tg-stage-w); the label finds the
+  // "Given by" line inside the window, in screen pixels (the window is scaled, the label is not).
   useEffect(() => {
     const h = headRef.current;
     const section = sectionRef.current;
@@ -464,9 +470,7 @@ export function GuestTimeline() {
     const given = root.querySelector<HTMLElement>("[data-given] b");
     const fs = canvas.querySelector<HTMLElement>(".tg-fs");
     const measure = () => {
-      const top = h.getBoundingClientRect().top;
-      const gap = fs ? fs.getBoundingClientRect().top - top : h.getBoundingClientRect().height;
-      setHead(`${Math.ceil(gap)}px`);
+      if (fs) section.style.setProperty("--tg-stage-w", `${fs.getBoundingClientRect().width}px`);
       if (note && given) {
         const a = note.parentElement!.getBoundingClientRect();
         const g = given.getBoundingClientRect();
@@ -483,6 +487,7 @@ export function GuestTimeline() {
     const ro = new ResizeObserver(measure);
     ro.observe(h);
     ro.observe(root);
+    if (fs) ro.observe(fs);
     window.addEventListener("resize", measure);
     document.fonts?.ready.then(measure).catch(() => {});
     measure();
@@ -498,6 +503,7 @@ export function GuestTimeline() {
       (i: number, body: (k: Kit) => Promise<void>) =>
       async (ctx: BeatCtx): Promise<void> => {
         const loop = i === 0 && S().takeLoop();
+        S().focus(i);
         const from = i === 0 ? (loop ? S().cur : P0) : PICS[i - 1];
         S().cur = from;
         const list: Animation[] = [];
@@ -823,8 +829,10 @@ export function GuestTimeline() {
         const P = 3360;
         await press(k, P);
         const go = s.el.go;
-        const w = go.getBoundingClientRect().width;
-        const h = go.getBoundingClientRect().height;
+        // Canvas pixels: the button is inside the canvas.
+        const gk = canvasK(go);
+        const w = go.getBoundingClientRect().width / gk;
+        const h = go.getBoundingClientRect().height / gk;
         A(s.el.goT, [{ opacity: 1 }, { opacity: 0 }], { d: 100, delay: 20, e: CURVE.in, fill: "forwards" });
         A(go, [{ width: `${w}px` }, { width: `${h}px` }], { d: 260, delay: 20, e: CURVE.grow, fill: "forwards" });
         A(go, [{ backgroundColor: s.tok("--tg-ink") }, { backgroundColor: s.tok("--tg-done-bg") }], { d: 90, delay: 20, e: "linear", fill: "forwards" });
@@ -852,10 +860,10 @@ export function GuestTimeline() {
         });
         // The confetti, over the whole window.
         ctx.at(20, () => {
-          const box = s.el.confetti.getBoundingClientRect();
-          const g = go.getBoundingClientRect();
-          const ox = g.left + g.width / 2 - box.left;
-          const oy = g.top + g.height / 2 - box.top;
+          // In the confetti layer's own (canvas) pixels.
+          const g = boxIn(go, s.el.confetti);
+          const ox = g.x + g.w / 2;
+          const oy = g.y + g.h / 2;
           const up = Math.max(80, (oy - 30) * 0.62);
           s.el.bits.forEach((b, n) => {
             const [ang, spd, spin] = THROW[n % THROW.length];
@@ -889,10 +897,11 @@ export function GuestTimeline() {
           });
         });
         ctx.at(R, () => {
+          const fk = canvasK(s.el.facesBox);
           const before = s.el.faces.map((f) => f.getBoundingClientRect().left);
           s.mark("data-shared", true);
           s.el.faces.forEach((f, n) => {
-            const dx = before[n] - f.getBoundingClientRect().left;
+            const dx = (before[n] - f.getBoundingClientRect().left) / fk;
             A(f, [{ transform: `translateX(${dx.toFixed(1)}px)` }, { transform: "none" }], { d: 520, delay: n * 30, e: CURVE.spring, fill: "backwards" });
           });
           A(s.el.more, [{ opacity: 0, transform: "scale(0.8)" }, { opacity: 1, transform: "none" }], { d: 260, delay: 6 * 30 + 200, e: CURVE.spring, fill: "both" });
@@ -1012,15 +1021,19 @@ export function GuestTimeline() {
             <p className="tg-sr" id="tg-says">
               {DESCRIPTION}
             </p>
-            <FilmStage film={film} head={head} interactive className="tg-fs" frameClassName="tg-frame">
-              <div className="tg" ref={rootRef} style={{ "--tg-x": 0 } as CSSProperties}>
-                <TimelinePage pick={pick} pickInstant={pickInstant} onPick={onPick} />
-                <FilmPointer ref={ptrRef} />
-                <span className="tg-touch" aria-hidden="true" />
-                <span className="tg-mprog" aria-hidden="true">
-                  <i data-prog="" />
-                </span>
-              </div>
+            <FilmStage film={film} aspect={1440 / 846} interactive className="tg-fs" frameClassName="tg-frame">
+              {/* Hand-placed: the window drawn once at 1440 x 846 (a 36px title strip over a 1440 x 810 page) and scaled
+                  whole (film/canvas.tsx, round 3 PR 2). */}
+              <FilmCanvas width={1440} height={846}>
+                <div className="tg" ref={rootRef} style={{ "--tg-x": 0 } as CSSProperties}>
+                  <TimelinePage pick={pick} pickInstant={pickInstant} onPick={onPick} />
+                  <FilmPointer ref={ptrRef} />
+                  <span className="tg-touch" aria-hidden="true" />
+                  <span className="tg-mprog" aria-hidden="true">
+                    <i data-prog="" />
+                  </span>
+                </div>
+              </FilmCanvas>
             </FilmStage>
             <p className="d-foot d-small tg-foot">The Orchard and Mara &amp; Finn are the product’s own sample, not customers.</p>
           </div>

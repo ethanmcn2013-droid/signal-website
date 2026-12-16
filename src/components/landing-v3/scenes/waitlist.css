@@ -81,7 +81,7 @@
   --fy-bg: var(--wl-fill);
   --fy-pop: color-mix(in srgb, var(--m-on-ink) 9%, var(--m-ink));
   --fy-acc: var(--wl-acc);
-  --fs-shadow: 0 24px 48px -16px color-mix(in srgb, var(--m-ink) 80%, transparent);
+  --fy-shadow: 0 24px 48px -16px color-mix(in srgb, var(--m-ink) 80%, transparent);
 }
 
 /* The two answers: outlines on ink, filling with paper from where they are pressed. */
@@ -96,9 +96,12 @@
 /* The button, in the page's indigo, the same shape as the page's other primary buttons. */
 /* The field and the button: one row on a wide screen, the button under the field elsewhere. */
 .ss #waitlist .wl-line { display: flex; flex-direction: column; gap: 12px; }
-.ss #waitlist .wl-line .wl-input { flex: 1; min-width: 0; }
+/* In the column (phones and tablets) the field keeps its own 48px height: a flex basis of 0 in a column with no
+   height squeezed it to its text (about 21px) before round 3. */
+.ss #waitlist .wl-line .wl-input { flex: none; height: 48px; min-width: 0; }
 @media (min-width: 1081px) {
   .ss #waitlist .wl-line { flex-direction: row; align-items: stretch; }
+  .ss #waitlist .wl-line .wl-input { flex: 1; height: 52px; }
   .ss #waitlist .wl-line .wl-submit { flex: none; width: auto; min-width: 184px; padding: 0 24px; }
 }
 .ss #waitlist.wl-ink .wl-submit {

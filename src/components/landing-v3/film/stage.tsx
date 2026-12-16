@@ -1,22 +1,25 @@
 "use client";
 /**
- * The film stage: a frame that always fits the screen and is never covered, with the film bar under it.
+ * The film stage: a frame that is never small and never covered, with the film bar under it.
  * Hand-placed, not from the canvas port. Keep this file when re-porting.
  *
  * Plan: landing-review/build/00-shared-kit.md, section 6. Styles in stage.css (.fs).
  *
  *   const film = useFilm({ name: "gift", label: "the gift film", beats, prime, rest, onYield });
- *   <FilmStage film={film} head="132px" aspect={16 / 10}>
- *     <div className="my-scene">...</div>
- *     <FilmPointer ref={ptr.ref} />
+ *   <FilmStage film={film} aspect={1440 / 900}>
+ *     <FilmCanvas width={1440} height={900}>
+ *       <div className="my-scene">...</div>
+ *       <FilmPointer ref={ptr.ref} />
+ *     </FilmCanvas>
  *   </FilmStage>
  *
- * - Height budget: the frame is the smaller of its natural height and
- *   100svh - --hdr-h - 24px - the bar's height (measured) - `head` (the section's own head block above
- *   the stage, as a CSS length). Never under 520px on desktop. With `aspect` the frame keeps that shape
- *   inside the budget (narrower rather than cut off); without it, the scene sets its own height.
- * - The frame is a size container: lay the scene out in cqi units at real size, never transform: scale.
- *   Type inside never under 12px. It sets --fp-h so the drawn pointer scales with it, 14px at the least.
+ * - Width: with `aspect`, the stage (frame and bar) is as wide as its column, narrowed only so the frame and
+ *   its bar fit one screen under the floating header (100svh - --hdr-h - 24px - the bar's measured height),
+ *   and never under 960px on a desktop: a small scroll beats a small picture. Always centred. From 1080px
+ *   down it is the column's width and the scene sets its own height. Without `aspect`, the scene does.
+ * - Scenes are drawn in a FilmCanvas (canvas.tsx): laid out once at a fixed design size and scaled whole,
+ *   so nothing reflows and no type floor bites. Nothing on a 1440-wide canvas is set under 16px.
+ *   The frame sets --fp-h so the drawn pointer scales with it; the canvas sets it in canvas pixels.
  * - The scene is aria-hidden and inert (the bar's hidden caption list is its text alternative). Pass
  *   `interactive` where the plan makes a part of it something the visitor uses, and mark that part with
  *   data-film-live so a click on it is its own and not a pause.
@@ -37,8 +40,6 @@ const LIVE = "[data-film-live], a, button, input, select, textarea, label, summa
 export type FilmStageProps = {
   film: UseFilm<HTMLDivElement>;
   children: ReactNode;
-  /** The section's head block above the stage, as a CSS length, for the height budget. */
-  head?: string;
   /** The frame's shape, width over height. Leave out to let the scene set its own height. */
   aspect?: number;
   /** Some part of the scene is the visitor's to use (mark it data-film-live). */
@@ -61,13 +62,13 @@ function Badge({ playing }: { playing: boolean }) {
   );
 }
 
-export function FilmStage({ film: f, children, head, aspect, interactive, className, frameClassName }: FilmStageProps) {
+export function FilmStage({ film: f, children, aspect, interactive, className, frameClassName }: FilmStageProps) {
   const { film, snapshot: s, stageRef } = f;
   const rootRef = useRef<HTMLDivElement>(null);
   const badgeRef = useRef<HTMLSpanElement>(null);
   const flashT = useRef(0);
 
-  // The bar's real height goes into the budget.
+  // The bar's real height goes into the fit (--fs-fit, stage.css).
   useEffect(() => {
     const root = rootRef.current;
     const bar = root?.querySelector<HTMLElement>(".fb");
@@ -100,10 +101,7 @@ export function FilmStage({ film: f, children, head, aspect, interactive, classN
     flashT.current = window.setTimeout(() => b.classList.remove("is-flash"), 140 * film.slow + 360);
   };
 
-  const style = {
-    ...(head ? { "--stage-head": head } : {}),
-    ...(aspect ? { "--stage-ar": String(aspect) } : {}),
-  } as CSSProperties;
+  const style = (aspect ? { "--stage-ar": String(aspect) } : {}) as CSSProperties;
 
   return (
     <div

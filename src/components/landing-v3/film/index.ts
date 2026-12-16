@@ -4,7 +4,8 @@
  *
  *   film.ts              the state machine (no React): createFilm, FILM rule values, CURVE, chapterProgress
  *   use-film.ts          useFilm: the film bound to the page (view, scroll, tab, pointer, focus, storage)
- *   stage.tsx            FilmStage: the frame (height budget, tap to pause, quiet zone) with the bar under it
+ *   stage.tsx            FilmStage: the frame (width rule, tap to pause, quiet zone) with the bar under it
+ *   canvas.tsx           FilmCanvas, canvasK, boxIn: a scene drawn at a fixed size and scaled whole to its stage
  *   film-bar.tsx         FilmBar: pause/play/replay, caption hand-over, chapter rail, hidden caption list
  *   pointer.tsx          FilmPointer, usePointer, createPointer: the drawn pointer (paths in pointer-path.ts)
  *   registry.ts          pageRegistry (one film plays at a time), quietZones, visibleShare
@@ -14,6 +15,7 @@
 export * from "./film";
 export * from "./use-film";
 export * from "./stage";
+export * from "./canvas";
 export * from "./film-bar";
 export * from "./pointer";
 export * from "./pointer-path";

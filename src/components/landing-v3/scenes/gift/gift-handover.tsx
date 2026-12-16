@@ -851,7 +851,7 @@ export function GiftHandover() {
   };
 
   return (
-    <section className="gv gh-sec" id="venues" aria-labelledby="venue-title">
+    <section className="gv gh-sec" id="venues" aria-labelledby="venue-title" style={{ "--gh-stage-head": head } as CSSProperties}>
       <div className="m-stage dk g-ink">
         <div className="dk-fit">
           <div className="dk-canvas">
@@ -865,7 +865,7 @@ export function GiftHandover() {
             <p className="sr" id="gh-says">
               {DESCRIPTION}
             </p>
-            <FilmStage film={film} head={head} interactive={live} className="gh-fs" frameClassName="gh-frame">
+            <FilmStage film={film} interactive={live} className="gh-fs" frameClassName="gh-frame">
               <div className="gh" ref={rootRef} style={{ "--gh-x": 0 } as CSSProperties}>
                 <div className="gh-art" aria-hidden="true">
                   <p className="gh-n gh-n-a">

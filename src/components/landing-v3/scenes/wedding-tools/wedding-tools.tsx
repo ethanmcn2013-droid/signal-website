@@ -23,8 +23,8 @@
  * chapter rail, seek to their chapter while the film plays and switch between the three tools once it
  * has ended; rows and tables lift 1px under the pointer.
  */
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { CURVE, FilmPointer, FilmStage, useFilm, usePointer, type Beat, type BeatCtx, type Pointer, type Pt } from "../../film";
+import { useCallback, useLayoutEffect, useMemo, useRef, type CSSProperties } from "react";
+import { CURVE, FilmCanvas, FilmPointer, FilmStage, boxIn, canvasK, useFilm, usePointer, type Beat, type BeatCtx, type Pointer, type Pt } from "../../film";
 import { readMotion, useScene } from "../../motion/scene";
 import { CatererSheet } from "./caterer-sheet";
 import { GuestsView, guestsWords, replyWord } from "./guests-view";
@@ -158,6 +158,8 @@ type Place = { x: number; y: number; s: number };
 type Kind = "num" | "line";
 
 const PHONE = "(max-width: 1080px)";
+/** Under this stage width (screen px) on a desktop, the chip docks on its own row above the caption. */
+const NARROW = 1100;
 
 function createScene(root: HTMLElement, film: HTMLElement, pointer: Pointer) {
   const q = <T extends Element = HTMLElement>(sel: string, from: ParentNode = root) => from.querySelector<T>(sel)!;
@@ -240,15 +242,28 @@ function createScene(root: HTMLElement, film: HTMLElement, pointer: Pointer) {
     }
   };
 
-  /* Where things are. The pointer works in the scene's pixels; the chip and ring in the fly layer's. */
+  /*
+   * Where things are, and in which space (round 3, PR 2). The scene (.wt-sc) is drawn on a 1440 x 900 FilmCanvas
+   * and scaled whole, so there are two spaces:
+   *   canvas pixels: box(), tipOn(), mid(), ptrAt(), fpH() (--fp-h is set in canvas pixels on the canvas), and
+   *     every offsetWidth / offsetLeft read of an element inside the scene (the tab marker). The pointer, the
+   *     carried household and the reply card's clip are inside the canvas, so they take these.
+   *   screen pixels: fbox(), frel(), and the chip's own size (chipSize(), numIn(): the chip is on .wt-fly,
+   *     outside the canvas, unscaled). The chip and the ring are on .wt-fly, so they take these; onto() sizes the
+   *     chip to a target's screen box, so the scale is in s. A font size read inside the canvas is canvas pixels:
+   *     times canvasK() before it is used on .wt-fly (ringRound).
+   * On a phone there is no canvas and both spaces are screen pixels (canvasK is 1).
+   */
   const relTo = (o: Element, r: DOMRect): Box => {
     const b = o.getBoundingClientRect();
     return { x: r.left - b.left, y: r.top - b.top, w: r.width, h: r.height };
   };
-  const box = (e: Element) => relTo(root, e.getBoundingClientRect());
+  const box = (e: Element): Box => boxIn(e, root);
   const fbox = (e: Element) => relTo(fly, e.getBoundingClientRect());
   const frel = (r: DOMRect) => relTo(fly, r);
   const fpH = () => parseFloat(getComputedStyle(root).getPropertyValue("--fp-h")) || 20;
+  /** A desktop stage under NARROW px wide: the chip docks on its own row above the caption. */
+  const narrow = () => !phone() && film.dataset.narrow === "1";
   /** The pointer's tip on a control: towards its lower right, so the pointer hangs off it and never covers its words. */
   const tipOn = (e: Element): Pt => {
     const b = box(e);
@@ -290,8 +305,14 @@ function createScene(root: HTMLElement, film: HTMLElement, pointer: Pointer) {
     }
     const cap = film.querySelector(".fb-cap");
     const btn = film.querySelector(".fb-btn");
-    if (!cap || !btn) return { x: 0, y: 0, s: 1 };
+    const bar = film.querySelector(".fb");
+    if (!cap || !btn || !bar) return { x: 0, y: 0, s: 1 };
     const a = fbox(cap);
+    if (narrow()) {
+      // Its own row above the caption: the bar keeps the row free (wedding-tools.css, data-narrow).
+      const r = fbox(bar);
+      return { x: a.x, y: r.y + 12, s: 1 };
+    }
     const b = fbox(btn);
     return { x: a.x, y: b.y + b.h / 2 - c.h / 2, s: 1 };
   }
@@ -463,6 +484,12 @@ function createScene(root: HTMLElement, film: HTMLElement, pointer: Pointer) {
 
   /** Lay the picture out again after a resize: the chip, the tabs and the pointer follow their places. */
   function relayout() {
+    // A phone has no narrow desktop stage: no measuring at load there.
+    const fr = phone() ? null : film.querySelector<HTMLElement>(".fs-frame");
+    const fw = fr ? fr.getBoundingClientRect().width : 0;
+    film.dataset.narrow = fr && fw < NARROW ? "1" : "0";
+    // The head above lines up with the stage (wedding-tools.css .wt-intro).
+    if (fr) film.closest("section")?.style.setProperty("--wt-stage-w", `${Math.round(fw)}px`);
     if (!drawn) return;
     placeTabs(cur.view);
     placeChip(cur);
@@ -471,6 +498,15 @@ function createScene(root: HTMLElement, film: HTMLElement, pointer: Pointer) {
 
   /** A colour token, resolved, for an animation's keyframes. */
   const tok = (name: string) => getComputedStyle(root).getPropertyValue(name).trim() || "transparent";
+
+  /** What each beat acts on, marked data-film-focus for the fit check (it must be on screen on a phone). */
+  let focused: Element | null = null;
+  const focus = (i: number) => {
+    const e = [el.lynch, el.lynch, el.gN, el.dinnerRow, el.pay, el.seated, el.rowan, el.seated, el.sheetLine, el.gN][i] ?? null;
+    focused?.removeAttribute("data-film-focus");
+    e?.setAttribute("data-film-focus", "");
+    focused = e;
+  };
 
   /** The start of a pass. From the finished picture it is not drawn at once: beat 1 flies the chip home first. */
   function prime() {
@@ -503,6 +539,8 @@ function createScene(root: HTMLElement, film: HTMLElement, pointer: Pointer) {
     takeLoop,
     resetHidden,
     phone,
+    narrow,
+    focus,
     relayout,
     setView,
     setTally,
@@ -556,7 +594,7 @@ type FlightOpts = {
   glyphs: Element;
   /** The birth: the headline's figures stay away 300ms and come back over 200ms. */
   birth?: boolean;
-  /** On a phone, the tool's headline holds at 25% through the flight, so the chip is the only 80. */
+  /** On a phone, the tool's headline goes through the flight, so the chip is the only 80. */
   headline?: Element | null;
   ms?: number;
 };
@@ -604,7 +642,7 @@ function flight(k: Kit, o: FlightOpts) {
   })();
   const lsChip = "-0.02em";
   const num = o.kind === "num";
-  const cap = s.phone() ? null : s.el.cap();
+  const cap = s.phone() || s.narrow() ? null : s.el.cap();
   const capW = `${s.chipSize().w + 16}px`;
   if (o.mode === "lift") {
     A(s.el.chip, [{ opacity: 1 }, { opacity: 1 }], { d: ms, delay: o.at, e: "linear" });
@@ -631,7 +669,8 @@ function flight(k: Kit, o: FlightOpts) {
   }
   if (o.headline && s.phone()) {
     const total = ms + 160;
-    A(o.headline, [{ opacity: 1 }, { opacity: 0.25, offset: 120 / total }, { opacity: 0.25, offset: ms / total }, { opacity: 1 }], { d: total, delay: o.at, e: "linear" });
+    // Gone within the first 40ms (the chip crosses it on the way to the sheet), back once the chip has landed: never a second 80 by the chip.
+    A(o.headline, [{ opacity: 1 }, { opacity: 0, offset: 40 / total }, { opacity: 0, offset: ms / total }, { opacity: 1 }], { d: total, delay: o.at, e: "linear" });
   }
   return o.at + ms + (o.mode === "drop" ? 0 : 260);
 }
@@ -645,7 +684,8 @@ function ringRound(k: Kit, target: Element, at: number) {
   const range = document.createRange();
   range.selectNodeContents(target);
   const r = s.frel(range.getBoundingClientRect());
-  const fs = parseFloat(getComputedStyle(target).fontSize) || r.h;
+  // The target's font size is in canvas pixels; the ring is drawn on .wt-fly, in screen pixels.
+  const fs = (parseFloat(getComputedStyle(target).fontSize) || r.h / canvasK(target)) * canvasK(target);
   const padX = Math.max(7, fs * 0.2);
   const h = Math.max(fs * 0.7 + 12, fs * 1.02);
   const w = r.w + padX * 2;
@@ -673,13 +713,11 @@ export function WeddingTools() {
   const { ref: secRef } = useScene<HTMLElement>({});
   const rootRef = useRef<HTMLDivElement>(null);
   const filmRef = useRef<HTMLDivElement>(null);
-  const headRef = useRef<HTMLElement>(null);
   const liveRef = useRef<HTMLParagraphElement>(null);
   const sceneRef = useRef<Scene | null>(null);
   const trackRef = useRef<(a: Animation) => Animation>((a) => a);
   const { ref: ptrRef, pointer: ptrCtl } = usePointer({ track: (a) => trackRef.current(a) });
   const ptr = useMemo(() => ({ pointer: ptrCtl }), [ptrCtl]);
-  const [head, setHead] = useState("180px");
 
   // The scene is made before the film mounts (layout effects run before the film's effect).
   useLayoutEffect(() => {
@@ -687,6 +725,7 @@ export function WeddingTools() {
     const filmEl = filmRef.current;
     if (!root || !filmEl) return;
     sceneRef.current = createScene(root, filmEl, ptr.pointer);
+    sceneRef.current.relayout();
     const ro = new ResizeObserver(() => sceneRef.current?.relayout());
     ro.observe(filmEl);
     document.fonts?.ready.then(() => sceneRef.current?.relayout()).catch(() => {});
@@ -697,19 +736,6 @@ export function WeddingTools() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- made once; the pointer controller is stable
   }, []);
 
-  // The head block's height goes into the stage's height budget: from the head's top to the stage's top.
-  useEffect(() => {
-    const h = headRef.current;
-    const f = filmRef.current;
-    if (!h || !f) return;
-    const ro = new ResizeObserver(() => {
-      const gap = f.getBoundingClientRect().top - h.getBoundingClientRect().top;
-      setHead(`${Math.ceil(gap)}px`);
-    });
-    ro.observe(h);
-    return () => ro.disconnect();
-  }, []);
-
   const beats = useMemo<Beat[]>(() => {
     const S = () => sceneRef.current!;
     const run =
@@ -717,6 +743,7 @@ export function WeddingTools() {
       async (ctx: BeatCtx): Promise<void> => {
         // A beat plays from the previous beat's finished picture, and lands exactly on its own.
         S().cur = i === 0 ? P0 : PICS[i - 1];
+        S().focus(i);
         const list: Animation[] = [];
         const track = (a: Animation) => {
           list.push(a);
@@ -1051,9 +1078,9 @@ export function WeddingTools() {
   }, []);
 
   return (
-    <section ref={secRef} className="sec wt" id="tools" aria-labelledby="wt-title" style={{ "--wt-head": head } as CSSProperties}>
+    <section ref={secRef} className="sec wt" id="tools" aria-labelledby="wt-title">
       <div className="wrap">
-        <header className="wt-intro" ref={headRef}>
+        <header className="wt-intro">
           <div className="wt-intro-h">
             <p className="eyebrow" data-m="">
               What your couples get
@@ -1068,7 +1095,9 @@ export function WeddingTools() {
         </header>
         <p className="wt-sr">{DESCRIPTION}</p>
         <div className="wt-film" ref={filmRef} data-chip="none">
-          <FilmStage film={film} head={head} aspect={1.6} interactive className="wt-fs" frameClassName="wt-frame">
+          <FilmStage film={film} aspect={1440 / 900} interactive className="wt-fs" frameClassName="wt-frame">
+            {/* Hand-placed: the scene drawn once at 1440 x 900 and scaled whole (film/canvas.tsx, round 3 PR 2). */}
+            <FilmCanvas width={1440} height={900}>
             <div className="wt-sc" ref={rootRef}>
               <div className="wt-strip">
                 <span className="wt-pill" aria-hidden="true">
@@ -1094,6 +1123,7 @@ export function WeddingTools() {
               </div>
               <FilmPointer ref={ptrRef} />
             </div>
+            </FilmCanvas>
           </FilmStage>
           <div className="wt-fly" aria-hidden="true">
             <span className="wt-ringo">

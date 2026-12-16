@@ -72,3 +72,6 @@ dev-local.db*
 /output/
 /playwright-report/
 /test-results/
+
+# landing check reports (scripts/landing)
+/scripts/landing/out/

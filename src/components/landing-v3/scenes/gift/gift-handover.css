@@ -32,7 +32,8 @@
 @media (min-width: 1081px) {
   /* The lede as a two-line subhead under the headline, and the stage close under it. */
   .ss #venues .gh-lede { max-width: 580px; margin-top: 14px; font-size: 20px; line-height: 28px; text-wrap: balance; }
-  .ss #venues .gh-fs { --fs-max: max(440px, var(--fs-budget)); }
+  /* The gift keeps its own height budget until its rebuild (round 3, PR 3); the kit's stage no longer has one. */
+  .ss #venues .gh-fs { --gh-fs-max: max(440px, calc(100svh - var(--hdr-h, 72px) - 24px - var(--fs-bar-h) - var(--gh-stage-head, 0px))); }
 }
 .ss #venues .gh-fs { margin-top: 28px; }
 .ss #venues .sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
@@ -60,7 +61,7 @@
 /* ── The stage ───────────────────────────────────────────────────────── */
 .ss #venues .gh-frame { background: var(--gh-ground); }
 @media (min-width: 1081px) {
-  .ss #venues .gh-frame { height: min(var(--fs-max), 860px); }
+  .ss #venues .gh-frame { height: min(var(--gh-fs-max), 860px); }
 }
 .ss #venues .gh { position: absolute; inset: 0; }
 /* The film bar on the ink ground: the deck's foregrounds. */
