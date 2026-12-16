@@ -1,7 +1,30 @@
 // The wedding tools' numbers agree (landing-review/build/02-wedding-tools.md, section 7).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { BUDGET, FINAL, HOUSEHOLDS, PER_ADULT, PER_CHILD, PAYMENT, SHOWN, TABLES, VENUE_SEATS, caterer, costs, dinnerFor, euro, guestCounts, household, money, seating } from "./tools-data";
+import {
+  BUDGET,
+  FINAL,
+  HOUSEHOLDS,
+  PER_ADULT,
+  PER_CHILD,
+  PAYMENT,
+  ROWAN_AFTER,
+  ROWAN_BEFORE,
+  SHOWN,
+  TABLES,
+  VENUE_SEATS,
+  caterer,
+  costs,
+  dinnerFor,
+  euro,
+  guestCounts,
+  household,
+  money,
+  seatLabels,
+  seatOrder,
+  seatedAs,
+  seating,
+} from "./tools-data";
 
 test("the list is 34 households and 91 people", () => {
   const g = guestCounts("after");
@@ -70,6 +93,55 @@ test("the paid share before and after the payment matches the ring", () => {
   assert.equal(after.paidPct, 27);
   assert.equal(money("before", false).paidPct, 23);
   assert.equal(FINAL.money.paidPct, 27);
+});
+
+// Round 3, PR 4: an open table.
+test("Rowan seats nine: exactly the Lynches, the Dunnes and the Costellos, households side by side", () => {
+  const order = seatOrder("rowan");
+  assert.equal(order.length, 9);
+  const want = ["lynch", "dunne", "costello"].flatMap((id) => household(id).people.map((p) => p.name));
+  assert.deepEqual(order, want);
+  assert.deepEqual(order, ["Gráinne", "Tadhg", "Rían", "Saoirse", "Ailish", "Rory", "Eithne", "Tomás", "Nuala"]);
+});
+
+test("the film's move: before and after are the same nine, they differ, and Saoirse ends beside Gráinne", () => {
+  const sorted = (l: string[]) => [...l].sort();
+  assert.deepEqual(sorted(ROWAN_BEFORE), sorted(seatOrder("rowan")));
+  assert.deepEqual(sorted(ROWAN_AFTER), sorted(ROWAN_BEFORE));
+  assert.notDeepEqual(ROWAN_AFTER, ROWAN_BEFORE);
+  // Before: the derived order with exactly Saoirse and Ailish swapped.
+  const d = seatOrder("rowan");
+  const swapped = d.map((x) => (x === "Saoirse" ? "Ailish" : x === "Ailish" ? "Saoirse" : x));
+  assert.deepEqual(ROWAN_BEFORE, swapped);
+  const near = (l: string[], name: string) => {
+    const i = l.indexOf(name);
+    return [l[(i + l.length - 1) % l.length], l[(i + 1) % l.length]];
+  };
+  assert.ok(!near(ROWAN_BEFORE, "Saoirse").includes("Gráinne"));
+  assert.ok(near(ROWAN_AFTER, "Saoirse").includes("Gráinne"));
+  assert.equal(seatedAs("rowan", "Saoirse")?.diet, "nut");
+});
+
+test("every table has a seat order the size of the table; 80 seats in all, before and after the move", () => {
+  let all = 0;
+  for (const t of TABLES) {
+    const o = seatOrder(t.key);
+    assert.equal(o.length, t.seats, t.name);
+    all += o.length;
+  }
+  assert.equal(all, 80);
+  const after = TABLES.reduce((n, t) => n + (t.key === "rowan" ? ROWAN_AFTER.length : seatOrder(t.key).length), 0);
+  assert.equal(after, 80);
+  assert.equal(seatOrder("top").length, 8);
+});
+
+test("first names at one table are unique (two Gráinnes, at different tables)", () => {
+  for (const t of TABLES) {
+    const o = seatOrder(t.key);
+    assert.equal(new Set(o).size, o.length, t.name);
+    assert.deepEqual(seatLabels(t.key, o), o, t.name);
+  }
+  assert.ok(seatOrder("rowan").includes("Gráinne") && seatOrder("elm").includes("Gráinne"));
 });
 
 test("the Guests view lists eight households, the Lynches fifth", () => {

@@ -208,6 +208,42 @@ export function seating(m: Moment, lynchSeated: boolean) {
   return { filled, seated, seats, coming: guestCounts(m).coming, unseated };
 }
 
+/* ── An open table: who sits where (round 3, PR 4) ──────────────────── */
+
+/** Who sits where at a table, clockwise from the top seat (the top table: from its left end), by first name. Households sit side by side. */
+export function seatOrder(tableKey: TableKey): string[] {
+  return HOUSEHOLDS.filter((h) => h.table === tableKey).flatMap((h) => h.people.map((x) => x.name));
+}
+
+/**
+ * Rowan before and after the film's one move. Saoirse, a child with a nut allergy, has ended up with Ailish Dunne
+ * between her and her family (the derived order with Saoirse and Ailish swapped); the planner lifts her and sets her
+ * down beside her mother, Gráinne, and Tadhg, Rían and Ailish move one place on.
+ */
+export const ROWAN_BEFORE = ["Gráinne", "Tadhg", "Rían", "Ailish", "Saoirse", "Rory", "Eithne", "Tomás", "Nuala"];
+export const ROWAN_AFTER = ["Gráinne", "Saoirse", "Tadhg", "Rían", "Ailish", "Rory", "Eithne", "Tomás", "Nuala"];
+
+/** The person sitting at a table under a first name. */
+export function seatedAs(tableKey: TableKey, name: string): Person | undefined {
+  for (const h of HOUSEHOLDS) if (h.table === tableKey) for (const x of h.people) if (x.name === name) return x;
+  return undefined;
+}
+
+/** The chips' words for a table in an order: first names, with the household's initial where two share a name at one table. */
+export function seatLabels(tableKey: TableKey, order: string[]): string[] {
+  const n = new Map<string, number>();
+  for (const x of order) n.set(x, (n.get(x) ?? 0) + 1);
+  const seen = new Map<string, number>();
+  return order.map((x) => {
+    if ((n.get(x) ?? 0) < 2) return x;
+    const k = seen.get(x) ?? 0;
+    seen.set(x, k + 1);
+    const h = HOUSEHOLDS.filter((hh) => hh.table === tableKey && hh.people.some((p) => p.name === x))[k];
+    const initial = h ? h.name.replace(/^The /, "").charAt(0) : "";
+    return initial ? `${x} ${initial}.` : x;
+  });
+}
+
 /* ── The caterer's sheet ────────────────────────────────────────────── */
 
 export const DIETS: Array<{ key: Diet; label: string }> = [
