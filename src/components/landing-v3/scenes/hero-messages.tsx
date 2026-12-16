@@ -327,7 +327,7 @@ export const HeroMessages = forwardRef<PileHandle>(function HeroMessages(_props,
         bubbles.forEach((b, i) => {
           const t = stack ? ARRIVE.stack.first + Math.max(0, shown.indexOf(b)) * ARRIVE.stack.step : ARRIVE.land[i];
           if (!stack && i < ARRIVE.typed && fromOthers(MESSAGES[i])) {
-            const t0 = t - ARRIVE.typeLead;
+            const t0 = Math.max(0, t - ARRIVE.typeLead);
             ctx.at(t0, () => typeAt(i));
             marks.forEach((k, j) => ctx.at(t0 + ARRIVE.dot + j * ARRIVE.dot, () => k.classList.add("is-v")));
             ctx.at(t, () => typing?.classList.remove("is-on"));

@@ -486,15 +486,18 @@ export const SampleBoard = forwardRef<BoardHandle, BoardProps>(function SampleBo
       if (!todo || !done) return;
       // a column's own frame (header, padding, Add a task): its height less its cards'
       const frame = todo.offsetHeight - now.todo.reduce((n, id) => n + h(id), 0);
-      // every arrangement the film passes through, with a card set down at the top of its new column
+      // every arrangement the film passes through, with a card set down at the top of its new column (a phone's
+      // film ticks one card in place, so its window is sized to that, not to the computer's carries: round 3, PR 5)
+      const phone = window.matchMedia("(max-width: 760px)").matches;
+      // (a phone starts from the finished carries, FINAL, as prime() sets it)
       let stage = START;
-      const stages = [START];
-      for (const c of CARRIES) stages.push((stage = move(stage, c.id, c.to)));
+      const stages = phone ? [FINAL, move(FINAL, FINAL.todo[0], "done")] : [START];
+      if (!phone) for (const c of CARRIES) stages.push((stage = move(stage, c.id, c.to)));
       let tallest = done.offsetHeight;
       for (const st of stages) for (const key of ["todo", "doing", "check", "wait"] as const) tallest = Math.max(tallest, frame + st[key].reduce((n, id) => n + h(id), 0));
       const top = (todo.getBoundingClientRect().top - win.getBoundingClientRect().top) / k;
       // a phone keeps room under its columns for the toast, so it never sits over a card
-      const foot = window.matchMedia("(max-width: 760px)").matches ? 64 : 0;
+      const foot = phone ? 64 : 0;
       wrap.style.setProperty("--bv-h", `${Math.ceil(top + tallest + 24 + 8 + foot)}px`);
     };
     fit();

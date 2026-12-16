@@ -107,7 +107,7 @@ describe("the sample board's working moment", () => {
     const done = pile + beats(CARRIES.length - 1).land + 50;
     assert.ok(pile <= 6100, `the messages land by ${pile}ms`);
     assert.ok(done < 12_000, `the Done moment at ${done}ms`);
-    assert.equal(PHONE_LIFE.tap, 900);
+    assert.equal(PHONE_LIFE.tap, 400);
     assert.ok(done + LIFE.leave + LIFE.cue < 13_600, "the board is handed over by about 13.5s");
   });
 });

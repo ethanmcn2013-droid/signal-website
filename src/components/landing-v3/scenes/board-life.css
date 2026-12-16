@@ -139,6 +139,54 @@
   }
 }
 
+/*
+ * Round 3, PR 5: short desktop screens (a laptop at 1366x768 or 1280x720). The height leads, as the film stages'
+ * does (film/stage.css): with the window 12px under the header, the window and its compact bar always fit the
+ * screen, and the line above fits too wherever the type allows (down to 0.81, where the window's 13px type draws at
+ * 10.5px). Never wider than the column. The window's chrome is set closer here, so it gives up height, not type:
+ * the summary and the view tabs share one row, and the top bar, the columns' padding and the cards are tighter.
+ */
+@media (min-width: 1081px) and (max-height: 860px) {
+  .ss .hero-board .win-wrap { --bf-bar-h: 48px; }
+  .ss .bf .bf-bar { padding-top: 4px; padding-bottom: 0; }
+  .ss .hero-board .bv-top { height: 42px; }
+  .ss .hero-board .bv-head { flex-direction: row; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 20px 8px 24px; }
+  .ss .hero-board .bv-head .bv-sum { flex: 1 1 auto; min-width: 0; }
+  .ss .hero-board .bv-lanes { padding-top: 10px; padding-bottom: 12px; }
+  .ss .hero-board .bv-card { gap: 6px; padding-block: 8px; }
+}
+@media (min-width: 1248px) and (max-height: 860px) {
+  .ss .hero-board .win-wrap {
+    --bv-budget: calc(100svh - var(--hdr-h, 72px) - 12px - var(--bf-line-h, 58px) - var(--bf-bar-h));
+    --bv-k: clamp(
+      0.7,
+      min(
+        tan(atan2(100cqw, 1440px)),
+        tan(atan2(100svh - var(--hdr-h, 72px) - 12px - var(--bf-bar-h), var(--bv-h, 780px))),
+        max(0.81, tan(atan2(var(--bv-budget), var(--bv-h, 780px))))
+      ),
+      1.3
+    );
+  }
+}
+
+/*
+ * Round 3, PR 5: between 1081 and 1247px the window is drawn at its own size, as wide as the column; where the
+ * screen is too short for it and its bar under the header, it is scaled down by height (to 0.82 at most, so its
+ * 13px type still draws at 10.5px), and laid out that much wider, so it still fills the column.
+ */
+@media (min-width: 1081px) and (max-width: 1247px) {
+  .ss .hero-board .win-wrap {
+    --bv-k: clamp(0.82, tan(atan2(100svh - var(--hdr-h, 72px) - 12px - var(--bf-bar-h, 53px), var(--bv-h, 780px))), 1);
+  }
+  .ss .hero-board .win.bv {
+    width: calc(100% / var(--bv-k));
+    scale: var(--bv-k);
+    transform-origin: 0 0;
+    margin-bottom: calc(var(--bv-h, 780px) * (var(--bv-k) - 1));
+  }
+}
+
 /* ---------- The section: its line above, and the film bar under the window ---------- */
 
 .ss .bf-line {
@@ -986,6 +1034,11 @@
 @media (prefers-color-scheme: dark) {
   .ss:not(.light) .win.bv { --b-chrome: var(--surface); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 40px 80px -40px rgba(0, 0, 0, 0.85); }
 }
+/* Dark page: the sidebar's edge, so it never melts into the page (round 3, PR 5). */
+.ss.dark .bv-side { box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.12); }
+@media (prefers-color-scheme: dark) {
+  .ss:not(.light) .bv-side { box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.12); }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .ss .bv-w,
@@ -1021,7 +1074,7 @@
 }
 @media (max-width: 760px) {
   .ss .win.bv { height: var(--bv-h, 640px); border-right: 0; border-left: 0; border-radius: 0; }
-  .ss .bf { min-height: calc(100svh - var(--hdr-h, 64px)); }
+  /* Round 3, PR 5: the section is as tall as what it holds (a full screen left an empty column under the board). */
   /* the next column shows as an edge under a fade, never as clipped words */
   .ss .bv-lanes { -webkit-mask-image: linear-gradient(to right, var(--lv3-c-000000) calc(100% - 52px), transparent calc(100% - 22px)); mask-image: linear-gradient(to right, var(--lv3-c-000000) calc(100% - 52px), transparent calc(100% - 22px)); }
   /* Done's pill, in the header row beside the percentage */

@@ -64,7 +64,8 @@ export const LIFE = {
  * A phone: the board scrolls sideways, so the moves would be out of sight. There a card in view is ticked in place:
  * a tap ripple on it first, the tick, the card held, then the toast and Done's pill counting up.
  */
-export const PHONE_LIFE = { tap: 900, ripple: 300, hold: 700, toast: 2600 } as const;
+/* Round 3, PR 5: the tap 500ms sooner (from 900), so a phone's one card is finished by about 4s into the film. */
+export const PHONE_LIFE = { tap: 400, ripple: 300, hold: 700, toast: 2600 } as const;
 
 /** Where a move's beats fall, from its start. */
 export function beats(i: number) {
