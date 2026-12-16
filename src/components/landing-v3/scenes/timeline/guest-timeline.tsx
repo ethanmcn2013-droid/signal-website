@@ -788,7 +788,9 @@ export function GuestTimeline() {
         const w = go.getBoundingClientRect().width;
         const h = go.getBoundingClientRect().height;
         A(s.el.goT, [{ opacity: 1 }, { opacity: 0 }], { d: 100, delay: T, e: CURVE.in, fill: "forwards" });
-        A(go, [{ width: `${w}px`, backgroundColor: s.tok("--tg-ink") }, { width: `${h}px`, backgroundColor: s.tok("--tg-done-bg") }], { d: 260, delay: T + 40, e: CURVE.grow, fill: "forwards" });
+        // Its ink goes to the tick's pale ground in the first third of the close, so it never reads as a grey pill.
+        A(go, [{ width: `${w}px` }, { width: `${h}px` }], { d: 260, delay: T + 40, e: CURVE.grow, fill: "forwards" });
+        A(go, [{ backgroundColor: s.tok("--tg-ink") }, { backgroundColor: s.tok("--tg-done-bg") }], { d: 90, delay: T + 40, e: "linear", fill: "forwards" });
         A(s.el.done, [{ opacity: 0 }, { opacity: 1 }], { d: 80, delay: T + 140, fill: "both" });
         A(s.el.doneRing, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { d: 240, delay: T + 140, e: STANDARD, fill: "both" });
         A(s.el.doneTick, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { d: 200, delay: T + 380, e: CURVE.reach, fill: "both" });
@@ -797,9 +799,10 @@ export function GuestTimeline() {
         // The words change over: shared, with the count rolling up to 91.
         const R = T + 420;
         for (const e of s.el.before) A(e, [{ opacity: 1 }, { opacity: 0 }], { d: 140, delay: R, e: CURVE.in, fill: "forwards" });
-        for (const e of s.el.after) A(e, [{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { d: 260, delay: R + 100, e: CURVE.ease, fill: "both" });
+        // One after the other: the old words are gone before the new ones arrive.
+        for (const e of s.el.after) A(e, [{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { d: 260, delay: R + 180, e: CURVE.ease, fill: "both" });
         A(s.el.guestsT, [{ opacity: 1 }, { opacity: 0 }], { d: 160, delay: R, e: CURVE.in, fill: "forwards" });
-        ctx.at(R + 100, () => {
+        ctx.at(R + 180, () => {
           s.el.guestN.textContent = "0";
           ctx.clock(700, (p) => {
             const e = 1 - Math.pow(1 - p, 3);
@@ -841,8 +844,10 @@ export function GuestTimeline() {
           });
         });
         s.cur = { ...s.cur, sheet: 2, ptr: null };
-        await k.at(R + 1100);
+        // The pointer steps away once it has pressed.
+        await k.at(R);
         k.ptr.hide();
+        await k.at(R + 1100);
       },
     ];
 
