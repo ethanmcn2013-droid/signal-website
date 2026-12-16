@@ -244,6 +244,35 @@ export function seatLabels(tableKey: TableKey, order: string[]): string[] {
   });
 }
 
+/* ── The guest list beside the room (round 3, seating list) ─────────── */
+
+/** Who sits at a table, in seat order: Rowan by the film's move, every other table by seatOrder. */
+export const tableOrder = (tableKey: TableKey, moved: boolean): string[] =>
+  tableKey === "rowan" ? (moved ? ROWAN_AFTER : ROWAN_BEFORE) : seatOrder(tableKey);
+
+export type ListGuest = {
+  /** First name, as the table's chips show it. */
+  name: string;
+  table: TableKey;
+  /** 1 to the table's size, clockwise from the top seat (the top table: from its left end). */
+  seat: number;
+  household: string;
+  nut: boolean;
+};
+
+/** One table's guests for the list, in seat order. */
+export function listOf(tableKey: TableKey, moved: boolean): ListGuest[] {
+  return tableOrder(tableKey, moved).map((name, i) => {
+    const h = HOUSEHOLDS.find((hh) => hh.table === tableKey && hh.people.some((x) => x.name === name))!;
+    return { name, table: tableKey, seat: i + 1, household: h.id, nut: seatedAs(tableKey, name)?.diet === "nut" };
+  });
+}
+
+/** The seats a table has taken before the film's drag: Rowan's four for the Lynches are empty. */
+export function takenBefore(tableKey: TableKey): boolean[] {
+  return listOf(tableKey, false).map((g) => g.household !== LYNCH);
+}
+
 /* ── The caterer's sheet ────────────────────────────────────────────── */
 
 export const DIETS: Array<{ key: Diet; label: string }> = [
