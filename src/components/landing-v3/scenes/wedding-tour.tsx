@@ -111,7 +111,7 @@ const ASKED_AT = 0.25;
 const READY_WAIT = 8000;
 
 /** Bumped with each release of the live bundle (also on tour.js and tour.css in its index.html). */
-export const TOUR_VERSION = "2026-12-16b";
+export const TOUR_VERSION = "2026-12-16c";
 export const tourSrc = (origin: string, theme: Theme, slow: number) =>
   `${origin}/landing/wedding-tour/live/index.html?v=${TOUR_VERSION}&theme=${theme}${slow > 1 ? `&slow=${slow}` : ""}`;
 
