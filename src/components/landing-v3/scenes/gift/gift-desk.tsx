@@ -91,7 +91,7 @@ export function GiftDesk() {
             </span>
           </span>
         </div>
-        <div className="gi-slot" data-slot="desk">
+        <div className="gi-slot" data-slot="desk" data-artwork="">
           <i className="gi-pool" />
           <GiftCard className="gi-dcard" />
         </div>

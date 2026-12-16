@@ -163,7 +163,7 @@
 .ss #venues .gi-sheet { position: absolute; inset: 0; z-index: 4; background: var(--gi-paper); opacity: 0; }
 .ss #venues .gi-pcard { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
 .ss #venues .gi-wel { z-index: 6; }
-.ss #venues .gi-scrim { position: absolute; inset: 0; z-index: 7; background: color-mix(in srgb, var(--gi-paper) 76%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); opacity: 0; pointer-events: none; }
+.ss #venues .gi-scrim { position: absolute; inset: 0; z-index: 7; background: color-mix(in srgb, var(--gi-paper) 76%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-radius: 52px; opacity: 0; pointer-events: none; }
 .ss #venues .gi-scr[data-show] .gi-pcard { z-index: 8; }
 .ss #venues .gi-status { position: absolute; z-index: 9; left: 0; right: 0; top: 0; height: 54px; color: var(--gi-on-dark); pointer-events: none; }
 .ss #venues :is([data-screen="mail"], [data-screen="welcome"]) .gi-status { color: var(--gi-ink); }
@@ -247,7 +247,7 @@
 .ss #venues .gi-step-go { flex: none; width: 8px; height: 14px; fill: none; stroke: var(--gi-ink-3); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .ss #venues .gi-wel-priv { display: flex; align-items: flex-start; justify-content: center; gap: 8px; margin-top: 22px; font-size: 19px; line-height: 24px; letter-spacing: -0.01em; color: var(--gi-ink-2); }
 .ss #venues .gi-lock-g { flex: none; width: 14px; height: 16px; margin-top: 3px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
-.ss #venues .gi-wel-live { position: absolute; left: 0; right: 0; top: 724px; display: flex; justify-content: center; }
+.ss #venues .gi-wel-live { position: absolute; z-index: 10; left: 0; right: 0; top: 724px; display: flex; justify-content: center; }
 /* "See their card": a quiet text button, real once the film has ended. */
 .ss #venues .gi-live { display: inline-flex; align-items: center; justify-content: center; height: 44px; margin: 0; padding: 0 18px; border: 0; border-radius: 12px; background: transparent; color: var(--gi-ind); font: inherit; font-size: 19px; line-height: 1; font-weight: 600; letter-spacing: -0.01em; cursor: pointer; transition: background-color var(--m-hover) var(--m-ease), transform var(--m-press) var(--m-ease); }
 .ss #venues .gi-live[hidden] { display: none; }

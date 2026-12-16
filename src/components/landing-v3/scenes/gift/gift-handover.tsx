@@ -640,13 +640,15 @@ export function GiftHandover() {
         s.el.btn.dataset.label = "send";
         A(s.el.btn.querySelector('[data-l="make"]'), [{ opacity: 1 }, { opacity: 0 }], { d: 140, fill: "backwards" });
         A(s.el.btn.querySelector('[data-l="send"]'), [{ opacity: 0 }, { opacity: 1 }], { d: 200, delay: 120, fill: "backwards" });
-        await press(k, SEND_PRESS);
+        s.el.fields.style.opacity = "0";
+        s.el.to.style.opacity = "1";
+        void press(k, SEND_PRESS);
         give(k, s.el.btn, SEND_PRESS);
         // The envelope lifts (1.04, leaning 2 degrees), then flies out past the canvas's right edge on a slight arc.
         const from = s.deskPlace();
         const sb = s.box(s.el.slot);
         const rootW = s.el.desk.offsetWidth;
-        const dx = rootW - sb.x - from.x + 24;
+        const dx = rootW - sb.x - from.x + CARD.ew * from.s * 0.7;
         const L = 160;
         const F = 560;
         const t0 = SEND_PRESS + 120;

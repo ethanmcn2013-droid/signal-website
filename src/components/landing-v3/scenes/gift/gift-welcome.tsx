@@ -5,10 +5,9 @@
  *
  * On the phone's screen canvas (393 x 852 points), styles in gift-handover.css (.gi-wel). Their names and
  * date, the countdown ring at the centre, two first steps, and one line on privacy. The countdown is the
- * days from booking to the wedding (gift-data.ts COUNTDOWN), never typed. Every part is aria-hidden except
- * `live`: the real "See their card" button the section passes in once the film has ended.
+ * days from booking to the wedding (gift-data.ts COUNTDOWN), never typed. All of it is aria-hidden; the real
+ * "See their card" button sits over it on the phone's own layer (gift-phone.tsx).
  */
-import type { ReactNode } from "react";
 import { COUNTDOWN, COUPLE, VENUE, WEDDING_LONG } from "./gift-data";
 
 /** The ring's circumference at r = 97 (196 across, a 2pt stroke inside). */
@@ -63,7 +62,7 @@ export function LockGlyph({ className }: { className?: string }) {
   );
 }
 
-export function GiftWelcome({ live }: { live?: ReactNode }) {
+export function GiftWelcome() {
   return (
     <div className="gi-wel" data-layer="welcome">
       <div className="gi-wel-in" aria-hidden="true">
@@ -120,7 +119,6 @@ export function GiftWelcome({ live }: { live?: ReactNode }) {
           </span>
         </p>
       </div>
-      <div className="gi-wel-live">{live}</div>
     </div>
   );
 }

@@ -105,12 +105,13 @@ export function GiftPhone({ live }: { live?: ReactNode }) {
             <i className="gi-ground" data-layer="ground" />
             <GiftEmail />
             <i className="gi-sheet" data-layer="sheet" />
-            <div className="gi-pcard" data-layer="pcard">
+            <div className="gi-pcard" data-layer="pcard" data-artwork="">
               <GiftCard />
             </div>
           </div>
-          <GiftWelcome live={live} />
+          <GiftWelcome />
           <div className="gi-scrim" data-layer="scrim" aria-hidden="true" />
+          <div className="gi-wel-live">{live}</div>
           <div aria-hidden="true">
             <Status />
           </div>
