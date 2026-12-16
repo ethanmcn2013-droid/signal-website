@@ -816,9 +816,10 @@ export function GuestTimeline() {
         if (isPhone()) A(s.el.sheet, [{ transform: "translateY(100%)" }, { transform: "none" }], { d: 420, e: CURVE.grow, fill: "backwards" });
         else {
           A(s.el.sheet, [{ transform: "translateY(24px) scale(0.98)" }, { transform: "none" }], { d: 380, e: OUT_BACK, fill: "backwards" });
-          // Its contents settle in after it, 40ms apart from 120ms.
+          // Its contents settle in with it, 40ms apart from its first frame, on every pass (round 3, PR 5: from
+          // 120ms, the sheet showed as an empty card first).
           Array.from(s.el.sheetIn.children).forEach((c, n) => {
-            A(c, [{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { d: 240, delay: 120 + n * 40, e: CURVE.ease, fill: "backwards" });
+            A(c, [{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { d: 240, delay: n * 40, e: CURVE.ease, fill: "backwards" });
           });
         }
         s.cur = { ...s.cur, sheet: 1, ptr: null };
