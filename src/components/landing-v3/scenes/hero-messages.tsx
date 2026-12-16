@@ -21,6 +21,7 @@ import { useEffect, useRef, type CSSProperties } from "react";
 import { EASE, clamp, ease, lerp, startBeat, type Beat } from "../motion/clock";
 import { readMotion } from "../motion/scene";
 import { ARRIVE, CAPTION_RULE, FOLD, HERO_STYLE_ID, MESSAGES, PILE, WAIT, fromOthers, type Message } from "./hero-data";
+import { setSlow } from "../film/slow";
 import "./hero-messages.css";
 
 const PHONE = "(max-width: 760px)";
@@ -105,7 +106,7 @@ export function HeroMessages() {
     const cap = wrap?.parentElement?.querySelector<HTMLElement>(".win-cap") ?? null;
     if (!hm) return;
     const m = readMotion();
-    hm.style.setProperty("--m-slow", String(m.slow));
+    setSlow(hm, m.slow);
     const mark = (s: string) => {
       hm.setAttribute("data-scene", s);
       // The board is the page's from here: its own working moment may begin (board-life.ts).
