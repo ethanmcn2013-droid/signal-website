@@ -106,17 +106,13 @@ describe("product URL contract", () => {
         );
       }
     }
-    // The one link off the umbrella: the Timeline section's "Open the sample page", to the app's sample
-    // guest page. Its address is a configured value, never written into the page. It is also the one
-    // link that opens a new tab (landing-review/build/05-timeline.md), so the visitor keeps their place.
+    // Nothing opens a new tab, and no link leaves the umbrella: the Timeline section's sample link went when the
+    // app's demo page was switched off in production (it said "This link has reached its end.").
+    assert.doesNotMatch(homeSources, /target=["']_blank["']/);
     assert.deepEqual(
       [...homeSources.matchAll(/href=\{([^}]+)\}/g)].map((match) => match[1]).filter((value) => /URL|SRC|ORIGIN/.test(value)),
-      ["TIMELINE_DEMO_URL"],
+      [],
     );
-    const newTabs = [...homeSources.matchAll(/<a\b[^>]*target=["']_blank["'][^>]*>/g)].map((match) => match[0]);
-    assert.equal(newTabs.length, 1, "only the sample page opens a new tab");
-    assert.match(newTabs[0], /href=\{TIMELINE_DEMO_URL\}/);
-    assert.match(newTabs[0], /rel="noopener noreferrer"/);
     assert.doesNotMatch(homeSources, /app\.signalstudio\.ie/);
     assert.doesNotMatch(
       homeSources,

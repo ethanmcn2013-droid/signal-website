@@ -3,24 +3,48 @@
  * The guest Timeline page, drawn for the landing page at the size it is shown. Hand-placed, not from the
  * canvas port. Keep this file when re-porting.
  *
- * Plan: landing-review/build/05-timeline.md, section 3. One page in three states, all in this markup and
- * switched by guest-timeline.tsx (the film) through data attributes and a few inline styles:
- * - counting down: the names, the big counter (429 days until the wedding day), the wedding day and the
- *   seven moments, the fourth marked Next;
- * - today: the counter reads Today and the button reads Get directions;
- * - married: the names large, Married at The Orchard, the date, and the wedding photo at the right.
- * The header carries "Given by The Orchard" in every state: the venue's name on every guest's phone.
+ * Plans: landing-review/build/05-timeline.md, and the full-size brief of 16 December 2026 (Ethan: "the full-sized
+ * timeline artifact... a selling point and a marketing asset and an asset for the couple all in one").
  *
- * It is laid out twice in guest-timeline.css: in a browser window from 1081px (the page in --pu, a point of a
- * 1680 x 478 page, never under 12px), and on a CSS-drawn iPhone to 1080px (--pu is a point of the 390-wide
- * screen, never under 13px). Its frame (the title strip, or the phone's band, bezel, status bar and home
- * strip) is drawn here too, so the film can darken the phone's status bar with the photo.
+ * The page is the app's own shared Timeline (app repo: modules/timeline/app/audience/shared-timeline-artifact.tsx
+ * and components/m4/), region for region at its real proportions: the header with the mark, Play all and Share;
+ * the names; the big counter and the day; the moments rail with photos and its month axis; Coming up and Follow
+ * along; and the foot, "A gift from The Orchard". The header also carries "Given by The Orchard": the venue's
+ * name on every guest's phone. Reference: landing-review/v2/05-timeline-full/reference-real-page-1920.png.
  *
- * The seven dots are real buttons (the visitor's to press, during the film and after it). Everything else
+ * One page in four states, switched by guest-timeline.tsx (the film) through data attributes and a few inline
+ * styles: counting down (429 days), today (Today, Get directions), married (the names large, the wedding photo),
+ * and shared (the page's share sheet over it, then the shared moment).
+ *
+ * Laid out twice in guest-timeline.css: in a 16:9 browser window from 1081px (the page in --pu, a point of the
+ * real 1920 x 1080 page, type never under 12px), and on a CSS-drawn iPhone to 1080px (--pu a point of the
+ * 390-wide screen, type never under 13px).
+ *
+ * The seven dots, and the share sheet's close button once the film has ended, are real buttons. Everything else
  * is a picture, hidden from assistive tech; the film bar's caption list is its text alternative.
  */
 import type { CSSProperties } from "react";
-import { ADDRESS, CAPTION, CEREMONY, MOMENTS, NAMES, NEXT_INDEX, PHOTO_LARGE, PLACE, VENUE, WEDDING_LONG, WEDDING_WEEKDAY, longDate, photoSmall, shortDate } from "./timeline-data";
+import {
+  ADDRESS,
+  AXIS,
+  CAPTION,
+  CEREMONY,
+  COMING_UP,
+  GUESTS,
+  GUEST_FACES,
+  MOMENTS,
+  NAMES,
+  NEXT_INDEX,
+  PHOTO_LARGE,
+  PLACE,
+  SHARE_LINK,
+  VENUE,
+  WEDDING_LONG,
+  WEDDING_WEEKDAY,
+  dayMonth,
+  longDate,
+  photoSmall,
+} from "./timeline-data";
 
 function Mark() {
   return (
@@ -65,6 +89,51 @@ function PinGlyph() {
   );
 }
 
+function Chevron() {
+  return (
+    <svg className="tg-chev" viewBox="0 0 10 10" aria-hidden="true" focusable="false">
+      <path d="M2.5 4l2.5 2.5L7.5 4" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+/** The share button's finished state: a ring that strokes in, and a tick that draws after it. */
+function Done() {
+  return (
+    <svg className="tg-done" viewBox="0 0 52 52" aria-hidden="true" focusable="false" data-done="">
+      <circle cx="26" cy="26" r="24" pathLength="1" data-done-ring="" />
+      <path d="M16.5 26.8l6.2 6.2 13-13.6" pathLength="1" data-done-tick="" />
+    </svg>
+  );
+}
+
+/** The share sheet's confetti: sixteen pieces, placed and thrown by the film. */
+const CONFETTI = Array.from({ length: 36 }, (_, i) => i);
+
+function TickGlyph() {
+  return (
+    <svg viewBox="0 0 12 12" aria-hidden="true" focusable="false">
+      <path d="M2.6 6.3l2.2 2.2 4.6-4.8" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+/** The Share button, and what it says once the page is shared. Both labels hold the space, so nothing moves. */
+function ShareLabels({ long }: { long: boolean }) {
+  return (
+    <span className="tg-sh">
+      <span className="tg-sh-a">
+        <ShareGlyph />
+        {long ? "Share this timeline" : "Share"}
+      </span>
+      <span className="tg-sh-b">
+        <TickGlyph />
+        {long ? `Shared with ${GUESTS} guests` : "Shared"}
+      </span>
+    </span>
+  );
+}
+
 export type TimelinePageProps = {
   /** The moment the visitor has opened with its dot, or null. */
   pick: number | null;
@@ -76,7 +145,7 @@ export type TimelinePageProps = {
 export function TimelinePage({ pick, pickInstant, onPick }: TimelinePageProps) {
   return (
     <div className="tg-win" data-pick={pick === null ? undefined : String(pick)}>
-      {/* The browser window's title strip (from 1081px): its three controls and the caption, the address, the film's progress. */}
+      {/* The browser window's title strip (from 1081px): its controls and the caption, the address, the film's progress. */}
       <div className="tg-bar">
         <span className="tg-bar-l">
           <span className="tg-lights" aria-hidden="true">
@@ -132,9 +201,18 @@ export function TimelinePage({ pick, pickInstant, onPick }: TimelinePageProps) {
               <Mark />
               Timeline
             </span>
-            <span className="tg-given" data-given="">
-              <span className="tg-given-ring" data-ring="" />
-              <span className="tg-given-by">Given by</span> <b data-venue="">{VENUE}</b>
+            <span className="tg-head-r">
+              <span className="tg-given" data-given="">
+                <span className="tg-given-ring" data-ring="" />
+                <span className="tg-given-by">Given by</span> <b data-venue="">{VENUE}</b>
+              </span>
+              <span className="tg-btn tg-head-btn" data-btn="play">
+                <PlayGlyph />
+                Play all 7 moments
+              </span>
+              <span className="tg-btn tg-head-btn tg-btn-share" data-btn="share">
+                <ShareLabels long />
+              </span>
             </span>
           </header>
 
@@ -144,18 +222,17 @@ export function TimelinePage({ pick, pickInstant, onPick }: TimelinePageProps) {
               <div className="tg-left">
                 <p className="tg-k">A shared wedding timeline</p>
                 <p className="tg-names">{NAMES}</p>
+                {/* On a phone the header has no room for its buttons: they sit under the names, as the app's phone page has them. */}
                 <div className="tg-acts">
                   <span className="tg-btn" data-btn="play">
                     <PlayGlyph />
                     Play all 7 moments
                   </span>
-                  <span className="tg-btn tg-btn-share">
-                    <ShareGlyph />
-                    Share
+                  <span className="tg-btn tg-btn-share" data-btn="share">
+                    <ShareLabels long={false} />
                   </span>
                 </div>
-              </div>
-              <div className="tg-counter">
+                <div className="tg-counter">
                   <span className="tg-fig" data-fig="">
                     <span data-roll="a">429</span>
                     <span data-roll="b" />
@@ -163,6 +240,7 @@ export function TimelinePage({ pick, pickInstant, onPick }: TimelinePageProps) {
                   <span className="tg-fig-l" data-figl="">
                     <span>days until</span> <span>the wedding day</span>
                   </span>
+                </div>
               </div>
               <div className="tg-right">
                 <p className="tg-k">
@@ -177,6 +255,7 @@ export function TimelinePage({ pick, pickInstant, onPick }: TimelinePageProps) {
                   <span data-c="cal">
                     <CalGlyph />
                     Add to my calendar
+                    <Chevron />
                   </span>
                   <span data-c="dir">
                     <PinGlyph />
@@ -201,19 +280,30 @@ export function TimelinePage({ pick, pickInstant, onPick }: TimelinePageProps) {
                 <p className="tg-wed-date" data-rise="">
                   {WEDDING_WEEKDAY} {WEDDING_LONG}
                 </p>
-                <span className="tg-btn tg-wed-btn" data-rise="">
-                  <PlayGlyph />
-                  Play all 7 moments
-                </span>
+                {/* On a phone, the married page keeps its buttons under the names, as the app's phone page does. */}
+                <div className="tg-acts tg-wed-acts" data-rise="">
+                  <span className="tg-btn" data-btn="play">
+                    <PlayGlyph />
+                    Play all 7 moments
+                  </span>
+                  <span className="tg-btn tg-btn-share" data-btn="share">
+                    <ShareLabels long={false} />
+                  </span>
+                </div>
               </div>
               <div className="tg-slot" data-slot="">
                 {/* eslint-disable-next-line @next/next/no-img-element -- a drawn page: a plain image at the slot's own size */}
                 <img src={PHOTO_LARGE} alt="" width={1536} height={1024} loading="lazy" decoding="async" />
+                {/* On a phone the toast sits on the photo, clear of the names. */}
+                <span className="tg-toast tg-toast-ph" data-toast="" aria-hidden="true">
+                  <TickGlyph />
+                  Shared with all {GUESTS} guests
+                </span>
               </div>
             </div>
           </div>
 
-          {/* The seven moments: a dot each (a real button), its title and its date; its card lifts off the line. */}
+          {/* The seven moments: a dot each (a real button), its title and its date; its card opens under it. */}
           <div className="tg-line">
             <span className="tg-rule" aria-hidden="true">
               <i />
@@ -236,7 +326,7 @@ export function TimelinePage({ pick, pickInstant, onPick }: TimelinePageProps) {
                   <span className="tg-mt" aria-hidden="true">
                     <span className="tg-next">Next</span>
                     <b>{m.title}</b>
-                    <span className="tg-md">{shortDate(m.date)}</span>
+                    <span className="tg-md">{dayMonth(m.date)}</span>
                   </span>
                   <span className="tg-card" data-card={i} aria-hidden="true">
                     {/* eslint-disable-next-line @next/next/no-img-element -- a drawn page: a plain photo */}
@@ -249,9 +339,85 @@ export function TimelinePage({ pick, pickInstant, onPick }: TimelinePageProps) {
                 </li>
               ))}
             </ol>
+            {/* The month axis, as the page draws it under the rail. */}
+            <span className="tg-axis" aria-hidden="true">
+              <span className="tg-axis-rule" />
+              {AXIS.map((a, i) => (
+                <span key={a} className="tg-axis-m" style={{ "--k": i } as CSSProperties}>
+                  {a}
+                </span>
+              ))}
+              {/* A break where months are skipped (every gap but May to June). */}
+              {[0, 1, 2, 4].map((k) => (
+                <span key={k} className="tg-axis-x" style={{ "--k": k + 0.5 } as CSSProperties}>
+                  {"//"}
+                </span>
+              ))}
+            </span>
           </div>
 
-          {/* The photo viewer: a dark ground, the photo as big as the screen, and the photo in flight. */}
+          {/* Coming up and Follow along; on the married page, the seven moments' photos in place of Coming up. */}
+          <div className="tg-low" aria-hidden="true">
+            <div className="tg-low-l">
+              <div className="tg-coming" data-layer="coming">
+                <p className="tg-k">Coming up</p>
+                <ul className="tg-rows">
+                  {COMING_UP.map((m, i) => (
+                    <li key={m.id} className="tg-row">
+                      <span className="tg-row-n">
+                        <b>{m.days}</b> days
+                      </span>
+                      <span className="tg-row-t">
+                        <span className="tg-row-title">
+                          {m.title}
+                          {i === 0 ? <span className="tg-chip">Next</span> : null}
+                        </span>
+                        <span className="tg-row-note">{m.note}</span>
+                      </span>
+                      <span className="tg-row-when">{m.when}</span>
+                      {/* eslint-disable-next-line @next/next/no-img-element -- a drawn page: a plain thumbnail */}
+                      <img className="tg-row-img" src={photoSmall(m)} alt="" width={480} height={320} loading="lazy" decoding="async" />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="tg-all" data-layer="all">
+                <p className="tg-k">All 7 moments</p>
+                <span className="tg-all-row">
+                  {MOMENTS.map((m) => (
+                    // eslint-disable-next-line @next/next/no-img-element -- a drawn page: a plain thumbnail
+                    <img key={m.id} src={photoSmall(m)} alt="" width={480} height={320} loading="lazy" decoding="async" />
+                  ))}
+                </span>
+              </div>
+            </div>
+            <div className="tg-follow">
+              <p className="tg-k">Follow along</p>
+              <p className="tg-follow-t">Get reminders before the wedding day, and any news from {NAMES}. This page always has the latest dates.</p>
+              <p className="tg-follow-lab">Email address</p>
+              <span className="tg-email">
+                <span>you@example.com</span>
+                <span className="tg-email-btn">Email me updates</span>
+              </span>
+              <p className="tg-follow-s">Emails come from Signal Studio. Unsubscribe in one click. Privacy</p>
+              <p className="tg-follow-s">Next email: Thu 19 Aug ’27 · One month to go</p>
+            </div>
+          </div>
+
+          <footer className="tg-pfoot" aria-hidden="true">
+            <span>
+              A gift from <b>{VENUE}</b>
+            </span>
+            <span className="tg-foot-r">
+              <span className="tg-foot-u">Updated 15 July</span>
+              <span className="tg-brand tg-foot-b">
+                <Mark />
+                Signal Studio
+              </span>
+            </span>
+          </footer>
+
+          {/* The photo viewer: a dark ground, the photo as big as the window, and the photo in flight. */}
           <div className="tg-dark" data-dark-ground="" aria-hidden="true" />
           <div className="tg-full" data-full="" aria-hidden="true">
             <span className="tg-full-box" data-full-box="">
@@ -263,6 +429,74 @@ export function TimelinePage({ pick, pickInstant, onPick }: TimelinePageProps) {
             {/* eslint-disable-next-line @next/next/no-img-element -- a drawn page: the photo in flight */}
             <img src={PHOTO_LARGE} alt="" width={1536} height={1024} loading="lazy" decoding="async" />
           </div>
+
+          {/* The page's share sheet (app: components/share/share-sheet.tsx): a dialog on a laptop, from the bottom on a phone. */}
+          <div className="tg-shade" data-shade="" aria-hidden="true" />
+          <div className="tg-sheet" data-sheet="">
+            <div className="tg-sheet-in" aria-hidden="true">
+              <div className="tg-sheet-head">
+                <p className="tg-sheet-t">Share this timeline</p>
+                <span className="tg-x-ghost" />
+              </div>
+              <div className="tg-sheet-lead">
+                <p className="tg-lead" data-say="before">
+                  Share view access with all your guests
+                </p>
+                <p className="tg-lead" data-say="after">
+                  Shared with all <span data-count="">{GUESTS}</span> guests
+                </p>
+              </div>
+              <div className="tg-sheet-under">
+                <p className="tg-under" data-say="before">
+                  Anyone with the link can open the page. No sign-in.
+                </p>
+                <p className="tg-under" data-say="after">
+                  Guests see changes as soon as you save.
+                </p>
+              </div>
+              <div className="tg-guests">
+                <span className="tg-faces" data-faces="">
+                  {GUEST_FACES.map((f, i) => (
+                    <span key={f} className="tg-face" data-face={i} style={{ "--f": i } as CSSProperties}>
+                      {f}
+                    </span>
+                  ))}
+                  <span className="tg-more" data-more="">
+                    +{GUESTS - GUEST_FACES.length}
+                  </span>
+                </span>
+                <span className="tg-guests-t" data-guests="">
+                  <b>{GUESTS} guests</b>
+                  <span>From your guest list</span>
+                </span>
+              </div>
+              <span className="tg-link">
+                <span className="tg-link-url">{SHARE_LINK}</span>
+                <span className="tg-link-copy">Copy link</span>
+              </span>
+              <span className="tg-go-wrap">
+                <span className="tg-ripple" data-ripple="" />
+                <span className="tg-ripple" data-ripple="" />
+                <span className="tg-go" data-go="">
+                  <span className="tg-go-t" data-go-t="">
+                    Share with guests
+                  </span>
+                  <Done />
+                </span>
+              </span>
+            </div>
+          </div>
+
+          {/* The reward, over the whole window: the confetti, and the toast that stays. */}
+          <span className="tg-confetti" data-confetti="" aria-hidden="true">
+            {CONFETTI.map((i) => (
+              <i key={i} data-bit={i} />
+            ))}
+          </span>
+          <span className="tg-toast" data-toast="" aria-hidden="true">
+            <TickGlyph />
+            Shared with all {GUESTS} guests
+          </span>
         </div>
         <span className="tg-home" aria-hidden="true">
           <i />
