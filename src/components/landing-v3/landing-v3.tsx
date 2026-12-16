@@ -25,6 +25,9 @@ import { HeroWordmark } from "./scenes/hero-wordmark";
 import { SampleBoard } from "./scenes/sample-board";
 // Hand-placed: the header's island and the ground it floats over. Keep this import, and <HeaderGround /> in the header, when re-porting.
 import { HeaderGround } from "./scenes/site-header";
+// Hand-placed: the film kit's quiet sticky bar (film/use-quiet-sticky.ts). Keep this import, <QuietSticky> before the
+// sticky bar, and the quiet state below, when re-porting.
+import { QuietSticky } from "./film/use-quiet-sticky";
 
 const USE_CASE = { Venue: "venues", "Something else": "other" };
 // What each choice reads as on the page. The stored values above are unchanged.
@@ -45,12 +48,14 @@ class LandingV3 extends React.Component<any, any> {
     this.state = {
       run: null, flashRun: false,
       email: '', wl: 'idle', wlKind: null, wlMsg: '', wlFrom: 'close',
-      sticky: false, vp: false, vpWide: false
+      sticky: false, quiet: false, vp: false, vpWide: false
     };
     this.timers = [];
     this.root = null;
     this.played = {};
     this.setRoot = (el) => { if (el) this.root = el; };
+    // Hand-placed: the sticky bar goes quiet while a film stage, the pricing cards or the waitlist form is in view.
+    this.onQuiet = (q) => { if (q !== this.state.quiet) this.setState({ quiet: q }); };
     this.state.theme = null;
   }
 
@@ -418,7 +423,9 @@ class LandingV3 extends React.Component<any, any> {
       hiOrg: run === 'Venue' ? 'is-hi' : '',
       hiPro: run && run !== 'Venue' ? 'is-hi' : '',
       venueCta: () => { this.setState({ run: 'Venue', flashRun: true }); this.later(() => this.setState({ flashRun: false }), 1400); },
-      stickyCls: sticky ? 'on' : '', stickyHidden: sticky ? 'false' : 'true', stickyTab: sticky ? '0' : '-1',
+      // Hand-placed: quiet keeps the bar's place but fades it and takes it out of the tab order (film/quiet-sticky.css).
+      stickyCls: sticky ? (this.state.quiet ? 'on is-quiet' : 'on') : '', stickyHidden: sticky && !this.state.quiet ? 'false' : 'true', stickyTab: sticky && !this.state.quiet ? '0' : '-1',
+      onQuiet: this.onQuiet,
       runs: labels.map((l, i) => ({
         label: RUN_LABEL[l] || l, cls: this.state.flashRun && l === 'Venue' ? 'flash' : '',
         checked: run === l ? 'true' : 'false',
@@ -598,6 +605,7 @@ class LandingV3 extends React.Component<any, any> {
 </div>
 </div>
 </footer>
+<QuietSticky selector="#pricing .plan, #waitlist .wl-form" onChange={v.onQuiet} />
 <div className={`sticky-cta ${v.stickyCls}`} aria-hidden={v.stickyHidden}><a href="#waitlist" className="btn btn-solid" tabIndex={v.stickyTab}>Join the waitlist</a></div>
 </div>
     );

@@ -5,7 +5,7 @@
  *
  * Plan: landing-review/build/00-shared-kit.md, section 5. Paths and timings are in pointer-path.ts (tested).
  *
- *   const ptr = usePointer({ track: ctx.track });        // inside a film: the film pauses and slows it
+ *   const ptr = usePointer({ track: (a) => trackRef.current(a) }); // inside a film: hand animations to ctx.track
  *   <FilmPointer ref={ptr.ref} />                         // inside the stage, which is position: relative
  *   ptr.pointer.show({ x: 40, y: 300 });                  // fade in at a point, in the stage's pixels
  *   await ptr.pointer.moveTo({ x: 420, y: 180 }).finished // 450 to 700ms by distance, on --m-reach, a 10px bow
@@ -18,7 +18,7 @@
  * the animations so you can cancel them); inside one, pass `track: ctx.track` and leave `slow` alone (the
  * film slows what it tracks). Positions are in the stage's own pixels (board-life.ts boxIn works them out).
  */
-import { forwardRef, useEffect, useLayoutEffect, useMemo, useRef, type CSSProperties } from "react";
+import { forwardRef, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { CURVE } from "./film";
 import { CARRY, PRESS, arcFrames, carryFrames, dist, travelMs, type Pt } from "./pointer-path";
 import "./pointer.css";
@@ -26,6 +26,8 @@ import "./pointer.css";
 export type { Pt } from "./pointer-path";
 
 export type PointerOptions = {
+  /** Where the pointer's element is (a ref's current, read when each move starts). Or use attach(). */
+  element?: () => HTMLElement | null;
   /** The page's ?slow, read when each move starts. Leave out inside a film. */
   slow?: () => number;
   /** Every animation the pointer starts is handed here: a film's ctx.track, or a list to cancel. */
@@ -47,15 +49,29 @@ const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayout
 
 const translate = (p: Pt) => `translate(${p.x}px,${p.y}px)`;
 
-/** The pointer's moves, on the element `get` returns. */
-export function createPointer(get: () => HTMLElement | null, opts: PointerOptions = {}) {
+/**
+ * The pointer's moves. Give it its element and options with `configure` (from an effect, where refs may
+ * be read): configure({ element: () => ref.current, slow, track }). `attach` is a callback ref for code
+ * outside React.
+ */
+export function createPointer(initial: PointerOptions = {}) {
   let pos: Pt = { x: 0, y: 0 };
+  let node: HTMLElement | null = null;
+  let opts = initial;
+  const get = () => opts.element?.() ?? node;
   const k = () => (opts.slow ? opts.slow() : 1);
   const keep = (a: Animation) => (opts.track ? opts.track(a) : a);
   const svg = () => get()?.querySelector<SVGElement>("svg") ?? null;
   const ring = () => get()?.querySelector<HTMLElement>(".fp-ring") ?? null;
 
   return {
+    /** The callback ref for <FilmPointer>. */
+    attach: (el: HTMLElement | null) => {
+      node = el;
+    },
+    configure(next: PointerOptions) {
+      opts = next;
+    },
     /** Where the pointer is (or is going: a move sets it at once), in the stage's pixels. */
     get pos() {
       return pos;
@@ -154,21 +170,13 @@ export function createPointer(get: () => HTMLElement | null, opts: PointerOption
 
 export type Pointer = ReturnType<typeof createPointer>;
 
-/** A ref for <FilmPointer> and its controller, made once. */
-export function usePointer(opts: PointerOptions = {}) {
+/** A pointer controller, made once, and the ref for its <FilmPointer>. Options are taken after each render. */
+export function usePointer(opts: Omit<PointerOptions, "element"> = {}) {
   const ref = useRef<HTMLSpanElement>(null);
-  const latest = useRef(opts);
+  const [pointer] = useState(() => createPointer());
   useIsoLayoutEffect(() => {
-    latest.current = opts;
+    pointer.configure({ ...opts, element: () => ref.current });
   });
-  const pointer = useMemo(
-    () =>
-      createPointer(() => ref.current, {
-        slow: () => latest.current.slow?.() ?? 1,
-        track: (a) => latest.current.track?.(a) ?? a,
-      }),
-    [],
-  );
   return { ref, pointer };
 }
 

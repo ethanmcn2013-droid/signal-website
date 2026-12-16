@@ -10,7 +10,7 @@
  * its working moment once (board-life.ts). It is a working sample: a press on any card, or its circle, ticks it
  * done; it goes to the top of Done and the numbers move; Undo puts it back. Nothing is saved or sent.
  */
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { FilmPointer, createPointer } from "../film/pointer";
 import { readMotion } from "../motion/scene";
@@ -327,17 +327,17 @@ export function SampleBoard() {
   const state = useRef({ armed: false, played: false, touched: false, playing: false, dead: false, rest: false, seen: false, whole: true, slow: 1 });
   // The pointer of whoever is using the board: the film kit's drawn pointer (film/pointer.tsx), with the board's own timings.
   const ptrEl = useRef<HTMLSpanElement>(null);
-  const pointer = useMemo(
-    () =>
-      createPointer(() => ptrEl.current, {
-        slow: () => state.current.slow,
-        track: (a) => {
-          anims.current.push(a);
-          return a;
-        },
-      }),
-    [],
-  );
+  const [pointer] = useState(() => createPointer());
+  useEffect(() => {
+    pointer.configure({
+      element: () => ptrEl.current,
+      slow: () => state.current.slow,
+      track: (a) => {
+        anims.current.push(a);
+        return a;
+      },
+    });
+  }, [pointer]);
   const undoFrom = useRef<Record<string, { lane: LaneKey; index: number }>>({});
   const tickT = useRef<Record<string, number>>({});
   const toastT = useRef(0);
@@ -479,7 +479,7 @@ export function SampleBoard() {
 
     at(LIFE.pointer, () => {
       const lane = $('[data-lane="todo"]');
-      if (!lane || !ptrEl.current) return;
+      if (!lane) return;
       const b = boxIn(lane, win);
       pointer.show({ x: b.x + b.w * 0.78, y: b.y + b.h * 0.7 });
     });
