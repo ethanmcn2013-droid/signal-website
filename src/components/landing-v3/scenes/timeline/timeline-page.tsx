@@ -108,7 +108,31 @@ function Done() {
 }
 
 /** The share sheet's confetti: sixteen pieces, placed and thrown by the film. */
-const CONFETTI = Array.from({ length: 16 }, (_, i) => i);
+const CONFETTI = Array.from({ length: 36 }, (_, i) => i);
+
+function TickGlyph() {
+  return (
+    <svg viewBox="0 0 12 12" aria-hidden="true" focusable="false">
+      <path d="M2.6 6.3l2.2 2.2 4.6-4.8" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+/** The Share button, and what it says once the page is shared. Both labels hold the space, so nothing moves. */
+function ShareLabels({ long }: { long: boolean }) {
+  return (
+    <span className="tg-sh">
+      <span className="tg-sh-a">
+        <ShareGlyph />
+        {long ? "Share this timeline" : "Share"}
+      </span>
+      <span className="tg-sh-b">
+        <TickGlyph />
+        {long ? `Shared with ${GUESTS} guests` : "Shared"}
+      </span>
+    </span>
+  );
+}
 
 export type TimelinePageProps = {
   /** The moment the visitor has opened with its dot, or null. */
@@ -116,16 +140,11 @@ export type TimelinePageProps = {
   /** The picked card is the one the film already had open: it takes over without moving. */
   pickInstant: boolean;
   onPick: (i: number) => void;
-  /** The film has ended (or rests) on the shared sheet: its close button is the visitor's. */
-  sheetLive: boolean;
-  /** The visitor closed the sheet. */
-  sheetClosed: boolean;
-  onCloseSheet: () => void;
 };
 
-export function TimelinePage({ pick, pickInstant, onPick, sheetLive, sheetClosed, onCloseSheet }: TimelinePageProps) {
+export function TimelinePage({ pick, pickInstant, onPick }: TimelinePageProps) {
   return (
-    <div className="tg-win" data-pick={pick === null ? undefined : String(pick)} data-sheet-closed={sheetClosed ? "" : undefined}>
+    <div className="tg-win" data-pick={pick === null ? undefined : String(pick)}>
       {/* The browser window's title strip (from 1081px): its controls and the caption, the address, the film's progress. */}
       <div className="tg-bar">
         <span className="tg-bar-l">
@@ -192,8 +211,7 @@ export function TimelinePage({ pick, pickInstant, onPick, sheetLive, sheetClosed
                 Play all 7 moments
               </span>
               <span className="tg-btn tg-head-btn tg-btn-share" data-btn="share">
-                <ShareGlyph />
-                Share this timeline
+                <ShareLabels long />
               </span>
             </span>
           </header>
@@ -211,8 +229,7 @@ export function TimelinePage({ pick, pickInstant, onPick, sheetLive, sheetClosed
                     Play all 7 moments
                   </span>
                   <span className="tg-btn tg-btn-share" data-btn="share">
-                    <ShareGlyph />
-                    Share
+                    <ShareLabels long={false} />
                   </span>
                 </div>
                 <div className="tg-counter">
@@ -263,10 +280,25 @@ export function TimelinePage({ pick, pickInstant, onPick, sheetLive, sheetClosed
                 <p className="tg-wed-date" data-rise="">
                   {WEDDING_WEEKDAY} {WEDDING_LONG}
                 </p>
+                {/* On a phone, the married page keeps its buttons under the names, as the app's phone page does. */}
+                <div className="tg-acts tg-wed-acts" data-rise="">
+                  <span className="tg-btn" data-btn="play">
+                    <PlayGlyph />
+                    Play all 7 moments
+                  </span>
+                  <span className="tg-btn tg-btn-share" data-btn="share">
+                    <ShareLabels long={false} />
+                  </span>
+                </div>
               </div>
               <div className="tg-slot" data-slot="">
                 {/* eslint-disable-next-line @next/next/no-img-element -- a drawn page: a plain image at the slot's own size */}
                 <img src={PHOTO_LARGE} alt="" width={1536} height={1024} loading="lazy" decoding="async" />
+                {/* On a phone the toast sits on the photo, clear of the names. */}
+                <span className="tg-toast tg-toast-ph" data-toast="" aria-hidden="true">
+                  <TickGlyph />
+                  Shared with all {GUESTS} guests
+                </span>
               </div>
             </div>
           </div>
@@ -429,6 +461,9 @@ export function TimelinePage({ pick, pickInstant, onPick, sheetLive, sheetClosed
                       {f}
                     </span>
                   ))}
+                  <span className="tg-more" data-more="">
+                    +{GUESTS - GUEST_FACES.length}
+                  </span>
                 </span>
                 <span className="tg-guests-t" data-guests="">
                   <b>{GUESTS} guests</b>
@@ -441,6 +476,7 @@ export function TimelinePage({ pick, pickInstant, onPick, sheetLive, sheetClosed
               </span>
               <span className="tg-go-wrap">
                 <span className="tg-ripple" data-ripple="" />
+                <span className="tg-ripple" data-ripple="" />
                 <span className="tg-go" data-go="">
                   <span className="tg-go-t" data-go-t="">
                     Share with guests
@@ -448,20 +484,19 @@ export function TimelinePage({ pick, pickInstant, onPick, sheetLive, sheetClosed
                   <Done />
                 </span>
               </span>
-              <span className="tg-confetti" data-confetti="">
-                {CONFETTI.map((i) => (
-                  <i key={i} data-bit={i} />
-                ))}
-              </span>
             </div>
-            {sheetLive ? (
-              <button type="button" className="tg-x" data-film-live="" aria-label="Close the share sheet" onClick={onCloseSheet}>
-                <svg viewBox="0 0 12 12" aria-hidden="true" focusable="false">
-                  <path d="M3 3l6 6M9 3l-6 6" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-                </svg>
-              </button>
-            ) : null}
           </div>
+
+          {/* The reward, over the whole window: the confetti, and the toast that stays. */}
+          <span className="tg-confetti" data-confetti="" aria-hidden="true">
+            {CONFETTI.map((i) => (
+              <i key={i} data-bit={i} />
+            ))}
+          </span>
+          <span className="tg-toast" data-toast="" aria-hidden="true">
+            <TickGlyph />
+            Shared with all {GUESTS} guests
+          </span>
         </div>
         <span className="tg-home" aria-hidden="true">
           <i />
