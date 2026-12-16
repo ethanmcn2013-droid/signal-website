@@ -17,6 +17,9 @@
   color: var(--wl-fg);
 }
 .ss #waitlist .cl-grid { align-items: center; }
+/* The form swaps for its confirmation in place: never let the browser's scroll anchoring pick a node in it
+   and move the page when that node goes. */
+.ss #waitlist .cl-form, .ss #waitlist .cl-form * { overflow-anchor: none; }
 @media (min-width: 1081px) {
   .ss #waitlist .cl-grid { grid-template-columns: minmax(0, 580px) auto; justify-content: space-between; }
 }

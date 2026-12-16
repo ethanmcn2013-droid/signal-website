@@ -30,12 +30,12 @@
  * square names itself under the pointer and a press chooses it, and the three rows dim the map to their
  * reach (a press replays that row's wave). The chosen area is area.ts, shared with the waitlist.
  */
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { readMotion } from "../motion/scene";
 import { setSlow } from "../film/slow";
 import { answerParts, areaOf, captionOf, setArea, tagOf } from "./area";
 import { FindSquare, useArea } from "./find-your-square";
-import { REACH, REACH_TILES } from "./reach-tiles";
+import { GRID, REACH, REACH_TILES } from "./reach-tiles";
 import { glideTo } from "./glide";
 import { FIRST_UK, MapKey, mapHandle, TileMap, type Lit } from "./tile-map";
 import { countAt, ieDelay, phoneShift, ukDelay, VM_BEAT as BEAT } from "./venue-map-beat";
@@ -348,7 +348,7 @@ export function VenueMap({ onJoin }: { onJoin?: () => void }) {
               <p className="rc-live">Limerick 24</p>
             </div>
             <div className="rc-mapbox">
-              <div className="rc-mapwrap" data-row={rowReach ?? undefined}>
+              <div className="rc-mapwrap" data-row={rowReach ?? undefined} style={{ "--cols": GRID.cols, "--rows": GRID.rows } as CSSProperties}>
                 <TileMap className="rc-map" label={MAP_LABEL} pick={area} reach={reach} homeTag="Limerick · 24" onPick={choose} onHover={setHover} idBase="rc-sq" />
                 <span className="rc-brk rc-brk-ie" aria-hidden="true">
                   <i />

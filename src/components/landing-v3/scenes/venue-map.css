@@ -164,7 +164,7 @@
 .ss #reach .rc-brk-ie { left: 0; top: calc(16 * var(--rc-p) - var(--rc-g) + 6px); width: calc(6 * var(--rc-p) - var(--rc-g)); flex-direction: column; gap: 6px; }
 .ss #reach .rc-brk-ie > i { height: 5px; border-top: 0; }
 /* The UK: down the right of the map, Shetland to Cornwall. */
-.ss #reach .rc-brk-uk { left: calc(15 * var(--rc-p) - var(--rc-g) + 8px); top: 0; height: calc(26 * var(--rc-p) - var(--rc-g)); align-items: center; gap: 6px; }
+.ss #reach .rc-brk-uk { left: calc(var(--cols) * var(--rc-p) - var(--rc-g) + 8px); top: 0; height: calc(var(--rows) * var(--rc-p) - var(--rc-g)); align-items: center; gap: 6px; }
 .ss #reach .rc-brk-uk > i { width: 5px; align-self: stretch; border-left: 0; }
 .ss #reach .rc-mapwrap[data-row="1"] .rc-brk-ie,
 .ss #reach .rc-mapwrap[data-row="2"] .rc-brk-uk { opacity: 1; }
@@ -235,7 +235,7 @@
   .ss #reach .rc-ans-t { font-size: 18px; }
   .ss #reach .rc-join { width: 100%; }
   .ss #reach .rc-fig { margin-top: 40px; }
-  .ss #reach .rc-mapbox { padding-left: 112px; padding-right: 20px; }
+  .ss #reach .rc-mapbox { padding-left: 108px; padding-right: 14px; }
   .ss #reach .rc-mapwrap { --rc-p: 14px; }
   .ss #reach .rc-map { --r: 3px; --rc-ring: 1px; }
   .ss #reach .rc-keyrow { margin-top: 16px; }
@@ -243,7 +243,8 @@
 @media (max-width: 599px) {
   .ss #reach.rc-playing .rc-cap { display: none; }
   .ss #reach.rc-playing .rc-live { display: block; }
-  .ss #reach .rc-brk-uk { gap: 4px; }
+  /* No room right of the map for a name: the bracket alone marks the UK; the row beside it names it. */
+  .ss #reach .rc-brk-uk { font-size: 0; gap: 0; left: calc(var(--cols) * var(--rc-p) - var(--rc-g) + 6px); }
 }
 
 /* ---------- The phone's sticky waitlist bar keeps off this section ----------

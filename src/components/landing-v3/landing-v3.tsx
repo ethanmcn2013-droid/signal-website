@@ -413,7 +413,7 @@ class LandingV3 extends React.Component<any, any> {
       this.setState({ wl: 'done', wlKind: null, wlMsg: '', email: v });
       // the confirmation settles by about 700ms; the column lets go 600ms after that
       if (from === 'close') this.releaseClose(this.reduced() ? 0 : 1300 * this.slowness());
-      this.later(() => { const el = this.$(from === 'hero' ? '#hero-done' : '#close-done'); if (el) el.focus(); }, 40);
+      this.later(() => { const el = this.$(from === 'hero' ? '#hero-done' : '#close-done'); if (el) el.focus({ preventScroll: true }); }, 40);
     };
     // a request that never answers is a failure the visitor can act on, not a spinner
     const timer = this.later(() => { if (seq !== this.wlSeq || this.state.wl !== 'busy') return; slow = true; this.wlFail(from, WL_SLOW, 'fault'); }, WL_WAIT);
