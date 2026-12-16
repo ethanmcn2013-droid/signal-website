@@ -17,8 +17,11 @@
  * it is given (gift-handover.tsx hands it ctx.track), so pause holds it and ?slow stretches it.
  */
 import { forwardRef, type CSSProperties } from "react";
-import { CODE, VENUE, monogram } from "./gift-data";
+import { VENUE, monogram } from "./gift-data";
 import "./gift-card.css";
+
+/** The spare key printed on the card's cover. The film no longer shows a code anywhere else. */
+const CODE = "VENUE-RCNW6-GFTH8";
 
 /* ── The native size, one table (the prototype's OBJ.m) ─────────────── */
 export const CARD = { cw: 296, ch: 418, ew: 320, eh: 452, fd: 186, sl: 56, pi: 10, pp: 16, thr: 34, li: 5, tip: 13 } as const;
