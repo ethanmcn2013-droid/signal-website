@@ -1,0 +1,217 @@
+/*
+ * The sealed plan card (gift-card.tsx). Hand-placed, not from the canvas port. Keep this file when re-porting.
+ *
+ * Ported from the gift prototype's object (public/landing/gift/gift-film.html, "THE OBJECT", size m):
+ * its proportions (the A series, 1.41), its card, envelope, liner, seal, cover and edges, its light from
+ * high on the left, its 3D turn and its two curves. Colours are the page's tokens: the paper's greys are
+ * white mixed with ink, and the light indigo is the page indigo lifted toward white. Every rgba is the
+ * prototype's own, at its own alpha.
+ */
+
+.ss .gc {
+  --gc-white: var(--lv3-c-ffffff);
+  --gc-ink: var(--m-ink);
+  --gc-ind: var(--m-indigo);
+  --gc-ind-d: var(--lv3-c-4338ca);
+  --gc-ind-l: color-mix(in srgb, var(--m-indigo) 84%, var(--lv3-c-ffffff));
+  --gc-acc: color-mix(in srgb, var(--m-indigo) 82%, var(--lv3-c-ffffff));
+  --gc-50: color-mix(in srgb, var(--lv3-c-ffffff) 98%, var(--m-ink));
+  --gc-100: color-mix(in srgb, var(--lv3-c-ffffff) 95.5%, var(--m-ink));
+  --gc-300: color-mix(in srgb, var(--lv3-c-ffffff) 84%, var(--m-ink));
+  --sans: var(--font-geist-sans), "Geist", ui-sans-serif, system-ui, sans-serif;
+  --mono: var(--font-geist-mono), "Geist Mono", ui-monospace, monospace;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 320px;
+  height: 452px;
+  transform-origin: 0 0;
+  font-family: var(--sans);
+  font-weight: 400;
+  text-align: left;
+  -webkit-font-smoothing: antialiased;
+  pointer-events: none;
+}
+.ss .gc *, .ss .gc *::before, .ss .gc *::after { box-sizing: border-box; }
+.ss .gc i, .ss .gc em { font-style: normal; }
+.ss .gc p, .ss .gc div { margin: 0; }
+.ss .gc svg { display: block; }
+.ss .gc-in { position: absolute; inset: 0; transform-origin: 50% 50%; }
+
+/* ── The object: its box, its light, its floor ─────────────────────── */
+.ss .gc .obj {
+  --cw: 296px; --ch: 418px; --th: 3px; --te: 5px; --ew: 320px; --eh: 452px; --fd: 186px; --sl: 56px; --slr: 12px; --sli: 6px; --sir: 6px;
+  --pi: 10px; --pp: 16px; --ci: 26px; --nb: 24px; --cp: 24px; --er: 2px; --thr: 34px; --sm: 12px;
+  --ci-t: 64px; --ci-r: 12px; --ci-i: 6px; --ci-ir: 6px;
+  position: relative;
+  width: var(--ew);
+  height: var(--eh);
+}
+/* The light pool is drawn by the place the card rests in (the desk, the phone), so it never spills past a screen. */
+.ss .gc .obj-light { display: none; }
+.ss .gc .obj-glow { position: absolute; left: 6%; right: 6%; bottom: -44px; height: 96px; pointer-events: none; background-image: radial-gradient(closest-side, rgba(79, 70, 229, 0.4), rgba(79, 70, 229, 0)); }
+.ss .gc .obj.env-sealed .obj-glow, .ss .gc .obj.env-off .obj-glow { opacity: 0; }
+.ss .gc .obj-room { position: absolute; height: 0; pointer-events: none; }
+.ss .gc .obj-room.is-env { left: 0; right: 0; top: 100%; }
+.ss .gc .obj-room.is-card { left: calc((var(--ew) - var(--cw)) / 2); right: calc((var(--ew) - var(--cw)) / 2); top: calc(100% - ((var(--eh) - var(--ch)) / 2 - var(--th))); }
+.ss .gc .obj-floor { position: absolute; left: -30%; right: -30%; top: -30px; height: 60px; background-image: radial-gradient(closest-side, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.05) 60%, rgba(255, 255, 255, 0)); }
+.ss .gc .obj-contact { position: absolute; left: 3%; right: 3%; top: -3px; height: 12px; background-image: radial-gradient(closest-side, rgba(15, 15, 16, 0.85), rgba(15, 15, 16, 0.4) 60%, rgba(15, 15, 16, 0)); }
+.ss .gc .env-out .obj-room.is-env, .ss .gc .env-off .obj-room.is-env { opacity: 0; }
+.ss .gc .env-sealed .obj-room.is-card { opacity: 0; }
+.ss .gc .o-arr, .ss .gc .o-cam, .ss .gc .o-stage { position: relative; width: 100%; height: 100%; }
+.ss .gc .o-cam { transform-origin: 50% 50%; }
+.ss .gc .obj.is-clip .o-cam { clip-path: inset(-640px -640px 0 -640px); }
+
+/* ── The card ─────────────────────────────────────────────────────── */
+.ss .gc .o-card { position: absolute; z-index: 2; left: calc((var(--ew) - var(--cw)) / 2); top: calc((var(--eh) - var(--ch)) / 2); width: var(--cw); height: var(--ch); }
+.ss .gc .arrive, .ss .gc .lift { position: absolute; left: 0; top: 0; width: var(--cw); height: var(--ch); }
+.ss .gc .lift { perspective: 1600px; }
+.ss .gc .rest-edge { position: absolute; left: 0; right: 0; top: var(--th); height: var(--ch); border-radius: 8px; background-color: var(--gc-ind-d); }
+.ss .gc .turn { position: absolute; inset: 0; transform-style: preserve-3d; transform: translateZ(calc(var(--te) / -2)); }
+.ss .gc .obj[data-face="back"] .turn { transform: translateZ(calc(var(--te) / -2)) rotateY(180deg); }
+.ss .gc .face { position: absolute; inset: 0; border-radius: 8px; overflow: hidden; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.ss .gc .face-front { transform: translateZ(calc(var(--te) / 2)); color: var(--gc-ink); background-color: var(--gc-white); background-image: linear-gradient(158deg, var(--gc-white) 0%, var(--gc-white) 46%, var(--gc-50) 72%, var(--gc-100) 100%); box-shadow: inset 0 0 0 1px rgba(17, 17, 17, 0.05); }
+.ss .gc .face-back {
+  transform: rotateY(180deg) translateZ(calc(var(--te) / 2));
+  color: var(--gc-white);
+  background-color: var(--gc-ind);
+  background-image: radial-gradient(120% 80% at 0% 0%, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.04) 40%, rgba(255, 255, 255, 0) 68%), linear-gradient(158deg, rgba(17, 17, 17, 0) 50%, rgba(17, 17, 17, 0.14) 100%);
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.24), inset -1px -1px 0 rgba(17, 17, 17, 0.26);
+}
+.ss .gc .edge { position: absolute; background-color: var(--gc-ind); background-image: linear-gradient(180deg, var(--gc-ind-l), var(--gc-ind) 40%, var(--gc-ind-d)); }
+.ss .gc .e-l, .ss .gc .e-r { top: 8px; bottom: 8px; width: var(--te); left: calc(50% - var(--te) / 2); }
+.ss .gc .e-l { transform: rotateY(-90deg) translateZ(calc(var(--cw) / 2)); }
+.ss .gc .e-r { transform: rotateY(90deg) translateZ(calc(var(--cw) / 2)); }
+.ss .gc .e-t, .ss .gc .e-b { left: 8px; right: 8px; height: var(--te); top: calc(50% - var(--te) / 2); }
+.ss .gc .e-t { transform: rotateX(90deg) translateZ(calc(var(--ch) / 2)); }
+.ss .gc .e-b { transform: rotateX(-90deg) translateZ(calc(var(--ch) / 2)); }
+/* Crisp at rest: 3D only while turning (.is-turning is the turn's own class). */
+.ss .gc .obj:not(.is-turning) .lift { perspective: none; }
+.ss .gc .obj:not(.is-turning) .turn { transform: none; transform-style: flat; }
+.ss .gc .obj:not(.is-turning) .face { transform: none; -webkit-backface-visibility: visible; backface-visibility: visible; }
+.ss .gc .obj:not(.is-turning) .edge { display: none; }
+.ss .gc .obj:not(.is-turning)[data-face="front"] .face-back,
+.ss .gc .obj:not(.is-turning)[data-face="back"] .face-front { opacity: 0; }
+/* Reduced motion: no 3D at all; the faces exchange in place. */
+.ss .gc.is-still .turn, .ss .gc.is-still .face { transform: none; -webkit-backface-visibility: visible; backface-visibility: visible; }
+.ss .gc.is-still .edge { display: none; }
+.ss .gc.is-still .obj[data-face="front"] .face-back, .ss .gc.is-still .obj[data-face="back"] .face-front { opacity: 0; }
+
+/* The front: paper. A blind plate inset from the edge, as fine stationery has. */
+.ss .gc .plate { position: absolute; inset: var(--pi); border-radius: 4px; display: flex; flex-direction: column; padding: var(--pp); box-shadow: inset 0 1px 0 rgba(17, 17, 17, 0.06), inset 1px 0 0 rgba(17, 17, 17, 0.04), inset 0 -1px 0 var(--gc-white), inset -1px 0 0 var(--gc-white); }
+/* The seat: a blind square at the plate's top right, kept for the seal. */
+.ss .gc .seat-sq { position: absolute; top: var(--pp); right: var(--pp); width: var(--sl); height: var(--sl); }
+.ss .gc .sq-blind { border-radius: var(--slr); background-color: rgba(17, 17, 17, 0.02); box-shadow: inset 0 1px 0 rgba(17, 17, 17, 0.08), inset 1px 0 0 rgba(17, 17, 17, 0.06), inset 0 -1px 0 var(--gc-white), inset -1px 0 0 var(--gc-white); }
+.ss .gc .seat-sq .seal { left: 0; top: 0; margin: 0; width: 100%; height: 100%; }
+.ss .gc .obj:not(.has-seal) .seat-sq .seal { opacity: 0; }
+.ss .gc .f-from { padding-right: calc(var(--sl) + 12px); }
+.ss .gc .f-k { display: block; font-family: var(--mono); font-size: 11px; line-height: 16px; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(17, 17, 17, 0.62); }
+.ss .gc .f-v { display: block; margin-top: 2px; font-weight: 600; font-size: 15px; line-height: 20px; letter-spacing: -0.015em; color: var(--gc-ink); }
+.ss .gc .f-mid { margin-top: auto; }
+.ss .gc .gram { display: flex; align-items: baseline; min-height: 96px; white-space: nowrap; }
+.ss .gc .gram .ini { display: inline-block; font-weight: 600; font-size: 96px; line-height: 96px; letter-spacing: 0; color: var(--gc-ink); }
+.ss .gc .gram .ini:empty { display: none; }
+.ss .gc .gram .amp { display: inline-block; font-weight: 400; font-size: 64px; line-height: 96px; letter-spacing: 0; color: var(--gc-ind); }
+.ss .gc .gram.is-empty { min-height: 96px; }
+.ss .gc .gram.is-empty .amp { font-size: 96px; line-height: 96px; }
+.ss .gc .f-names { margin-top: 10px; font-weight: 600; font-size: 17px; line-height: 24px; letter-spacing: -0.015em; color: var(--gc-ink); overflow-wrap: anywhere; text-wrap: balance; }
+.ss .gc .f-names.is-empty { font-weight: 400; color: rgba(17, 17, 17, 0.62); }
+.ss .gc .f-date { margin-top: 4px; font-family: var(--mono); font-size: 11px; line-height: 16px; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(17, 17, 17, 0.72); }
+.ss .gc .f-date.is-empty { color: rgba(17, 17, 17, 0.62); }
+.ss .gc .f-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; padding-top: 10px; box-shadow: inset 0 1px 0 rgba(17, 17, 17, 0.12); }
+.ss .gc .s13 { font-size: 13px; line-height: 18px; color: rgba(17, 17, 17, 0.72); }
+/* The imprint: the name, as the card prints it. */
+.ss .gc .lk { display: inline-flex; align-items: center; height: 18px; font-weight: 600; font-size: 13px; line-height: 18px; letter-spacing: -0.01em; color: var(--gc-ink); white-space: nowrap; }
+
+/* The back: the cover of their plan. Their names as its title, the whole seal pressed into the indigo at its
+   centre with its ampersand, and the code set small at the foot, as a spare key. */
+.ss .gc .gc-cover { position: absolute; inset: 0; display: flex; flex-direction: column; padding: var(--ci); color: var(--gc-white); }
+.ss .gc .cv-title, .ss .gc .cv-from, .ss .gc .cv-told, .ss .gc .cv-key, .ss .gc .cv-print { position: relative; }
+.ss .gc .cv-well { display: flex; flex: 1 0 auto; align-items: center; justify-content: center; min-height: calc(var(--ci-t) + 24px); }
+.ss .gc .cv-imp { position: relative; display: block; flex: none; width: var(--ci-t); height: var(--ci-t); border-radius: var(--ci-r); background-color: rgba(17, 17, 17, 0.06); box-shadow: inset 1px 1px 0 rgba(17, 17, 17, 0.3), inset 2px 2px 4px rgba(17, 17, 17, 0.16), inset -1px -1px 0 rgba(255, 255, 255, 0.26); }
+.ss .gc .cv-imp::before { content: ""; position: absolute; inset: var(--ci-i); border-radius: var(--ci-ir); background-color: rgba(17, 17, 17, 0.06); box-shadow: inset 1px 1px 0 rgba(17, 17, 17, 0.26), inset 2px 2px 3px rgba(17, 17, 17, 0.12), inset -1px -1px 0 rgba(255, 255, 255, 0.2); }
+.ss .gc .cv-imp::after { content: "&"; position: absolute; left: 20px; top: 13px; font-family: var(--sans); font-weight: 400; font-size: 38px; line-height: 38px; letter-spacing: 0; color: rgba(255, 255, 255, 0.62); }
+.ss .gc .cv-title { font-weight: 600; font-size: 28px; line-height: 36px; letter-spacing: -0.02em; color: var(--gc-white); text-wrap: balance; overflow-wrap: anywhere; }
+.ss .gc .cv-title.is-empty { font-weight: 400; }
+.ss .gc .cv-from { margin-top: 6px; font-size: 15px; line-height: 20px; color: var(--gc-white); }
+.ss .gc .cv-told { margin-bottom: 10px; font-size: 13px; line-height: 18px; color: var(--gc-white); text-wrap: pretty; }
+.ss .gc .cv-print { margin-top: 18px; margin-bottom: -4px; }
+.ss .gc .cv-wm { color: var(--gc-white); }
+.ss .gc .cv-key { flex: none; }
+.ss .gc .b-lab { display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 11px; line-height: 16px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gc-white); }
+.ss .gc .b-lab::after { content: ""; flex: 1 1 auto; height: 1px; background-color: rgba(255, 255, 255, 0.32); }
+.ss .gc .b-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 12px; row-gap: 6px; margin-top: 6px; }
+.ss .gc .b-code { position: relative; display: block; flex: 0 1 auto; min-width: 0; min-height: 20px; font-family: var(--mono); font-size: 13px; line-height: 18px; letter-spacing: 0; color: var(--gc-white); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ss .gc .b-note { margin-top: 6px; font-size: 12px; line-height: 16px; color: var(--gc-white); text-wrap: pretty; }
+.ss .gc .gc-key { position: relative; display: inline-flex; align-items: center; flex: none; min-height: 28px; padding: 0 10px; border-radius: 6px; background-color: rgba(255, 255, 255, 0.16); font-size: 13px; line-height: 18px; font-weight: 600; color: var(--gc-white); white-space: nowrap; }
+
+/* ── The envelope: one construction. A side-seam envelope folded from one sheet, with a pointed flap, a
+   lined flap and a lined throat. 2px corners. ─────────────────────── */
+.ss .gc .o-liner { position: absolute; z-index: 1; left: 0; top: calc(var(--fd) * -1); width: var(--ew); height: var(--fd); pointer-events: none; }
+.ss .gc .ol-hinge { position: absolute; inset: 0; transform-origin: 50% 100%; transform: perspective(1100px) rotateX(-180deg); -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.ss .gc .ol-paper { position: absolute; inset: 0; clip-path: var(--flap-in); background-color: var(--gc-100); background-image: linear-gradient(0deg, var(--gc-100), var(--gc-50)); }
+.ss .gc .ol-shape { position: absolute; left: var(--lx); right: var(--lx); top: var(--ly); bottom: 0; clip-path: polygon(0 100%, 100% 100%, 50% 0); background-color: var(--gc-ind); background-image: linear-gradient(0deg, var(--gc-ind), var(--gc-ind) 45%, var(--gc-ind-l)); }
+.ss .gc .ol-shape svg { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--gc-ind-d); }
+.ss .gc .ol-shape rect { fill: currentColor; }
+.ss .gc .ol-shape rect.is-this { fill: var(--gc-white); }
+.ss .gc .ol-edge, .ss .gc .of-edge { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.ss .gc .ol-edge path, .ss .gc .of-edge path { fill: none; stroke: rgba(17, 17, 17, 0.14); stroke-width: 1; }
+/* The throat: the lined inside of the far panel, seen in the V of the pocket. */
+.ss .gc .ol-back { position: absolute; left: 0; top: 100%; width: 100%; height: calc(var(--thr) + 4px); pointer-events: none; background-color: var(--gc-ind-d); background-image: linear-gradient(180deg, var(--gc-ind-d), var(--gc-ind)); }
+.ss .gc .o-body {
+  position: absolute; z-index: 3; inset: 0; display: flex; flex-direction: column; align-items: center;
+  padding: calc(var(--fd) + var(--sl) / 2 + var(--nb)) var(--cp) var(--cp); border-radius: var(--er); text-align: center;
+  background-color: var(--gc-50);
+  clip-path: polygon(0 0, 50% var(--thr), 100% 0, 100% 100%, 0 100%);
+  background-image:
+    linear-gradient(90deg, var(--gc-white) 0, var(--gc-white) var(--sm), rgba(255, 255, 255, 0) var(--sm), rgba(255, 255, 255, 0) calc(100% - var(--sm)), var(--gc-white) calc(100% - var(--sm))),
+    linear-gradient(158deg, var(--gc-50) 0%, var(--gc-100) 100%);
+}
+.ss .gc .o-body::after { content: ""; position: absolute; inset: 0; border-radius: var(--er); pointer-events: none; box-shadow: inset 1px 1px 0 var(--gc-white), inset -1px 0 0 rgba(17, 17, 17, 0.08), inset 0 -1px 0 rgba(17, 17, 17, 0.12); }
+/* The two side seams, --sm in from each edge. */
+.ss .gc .ob-seams { position: absolute; inset: 0; pointer-events: none; background-repeat: no-repeat; background-size: 1px 100%, 1px 100%; background-position: left var(--sm) top, right var(--sm) top; background-image: linear-gradient(rgba(17, 17, 17, 0.09), rgba(17, 17, 17, 0.09)), linear-gradient(rgba(17, 17, 17, 0.09), rgba(17, 17, 17, 0.09)); }
+/* The throat's edge: two hairlines along the V (160 across, 34 deep: 163.57 long at 11.99 degrees). */
+.ss .gc .ob-thr { position: absolute; top: 0; height: 1px; width: 163.57px; background-color: rgba(17, 17, 17, 0.14); pointer-events: none; }
+.ss .gc .ob-thr.is-l { left: 0; transform-origin: 0 0; transform: rotate(11.99deg); }
+.ss .gc .ob-thr.is-r { right: 0; transform-origin: 100% 0; transform: rotate(-11.99deg); }
+/* Where the seal sat: its bed, the part on the body and the part on the flap. */
+.ss .gc .seal-bed { position: absolute; left: 50%; width: var(--sl); height: var(--sl); margin: calc(var(--sl) / -2) 0 0 calc(var(--sl) / -2); pointer-events: none; }
+.ss .gc .seal-bed.is-body { top: var(--fd); clip-path: polygon(0 0, 7% 0, 50% 50%, 93% 0, 100% 0, 100% 100%, 0 100%); }
+.ss .gc .seal-bed.is-flap { top: 100%; }
+.ss .gc .ob-for { font-family: var(--mono); font-size: 11px; line-height: 16px; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(17, 17, 17, 0.62); }
+.ss .gc .ob-names { margin-top: 6px; font-weight: 600; font-size: 28px; line-height: 36px; letter-spacing: -0.02em; color: var(--gc-ink); text-wrap: balance; overflow-wrap: anywhere; }
+.ss .gc .ob-from { margin-top: 8px; font-weight: 600; font-size: 15px; line-height: 20px; color: var(--gc-ink); }
+.ss .gc .ob-what { margin-top: 10px; font-size: 13px; line-height: 18px; color: rgba(17, 17, 17, 0.72); }
+.ss .gc .ob-wm { margin-top: auto; }
+.ss .gc .o-flap { position: absolute; z-index: 4; left: 0; top: 0; width: var(--ew); height: var(--fd); }
+.ss .gc .of-hinge { position: absolute; inset: 0; transform-origin: 50% 0; transform: none; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.ss .gc .of-print { position: absolute; left: 0; right: 0; top: var(--cp); text-align: center; font-family: var(--mono); font-size: 11px; line-height: 16px; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(17, 17, 17, 0.62); white-space: nowrap; }
+.ss .gc .of-shape { position: absolute; inset: 0; clip-path: var(--flap); background-color: var(--gc-white); background-image: linear-gradient(158deg, var(--gc-white) 0%, var(--gc-white) 40%, var(--gc-50) 100%); }
+/* The flap's shadow on the pocket: the light is high on the left, so the right edge casts and the left barely does
+   (each band runs the flap's edge: 245.35 long at 49.30 degrees). */
+.ss .gc .of-bands { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.ss .gc .of-band { position: absolute; left: 0; top: 0; width: 245.35px; height: 6px; transform-origin: 0 0; transform: rotate(49.30deg); background-image: linear-gradient(180deg, rgba(17, 17, 17, 0.04), rgba(17, 17, 17, 0)); }
+.ss .gc .of-band.is-r { left: calc(var(--ew) / 2); top: var(--fd); height: 14px; transform: rotate(-49.30deg); background-image: linear-gradient(180deg, rgba(17, 17, 17, 0.14), rgba(17, 17, 17, 0.04) 55%, rgba(17, 17, 17, 0)); }
+/* The seal: the shelf's square at seal size, whole. Two shadow layers under its face, so it lifts and presses by
+   opacity alone. */
+.ss .gc .o-sealb { position: absolute; z-index: 5; left: 0; top: 0; width: var(--ew); height: var(--fd); pointer-events: none; }
+.ss .gc .os-x { position: absolute; inset: 0; }
+.ss .gc .os-s { position: absolute; left: 50%; top: 100%; width: var(--sl); height: var(--sl); margin: calc(var(--sl) / -2) 0 0 calc(var(--sl) / -2); transform-origin: 50% 50%; }
+.ss .gc .os-s .seal { left: 0; top: 0; margin: 0; width: 100%; height: 100%; }
+.ss .gc .seal { position: absolute; left: 50%; top: 100%; width: var(--sl); height: var(--sl); margin: calc(var(--sl) / -2) 0 0 calc(var(--sl) / -2); }
+.ss .gc .seal-face { position: absolute; inset: 0; border-radius: var(--slr); background-color: var(--gc-ind); background-image: linear-gradient(135deg, var(--gc-ind-l) 0%, var(--gc-ind) 42%, var(--gc-ind-d) 100%); box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.34), inset -1px -1px 0 rgba(17, 17, 17, 0.3); }
+.ss .gc .seal-face::before { content: ""; position: absolute; inset: var(--sli); border-radius: var(--sir); background-color: rgba(67, 56, 202, 0.7); background-image: linear-gradient(135deg, rgba(17, 17, 17, 0.16), rgba(17, 17, 17, 0) 60%); box-shadow: inset 1px 1px 0 rgba(17, 17, 17, 0.34), inset 2px 2px 3px rgba(17, 17, 17, 0.18), inset -1px -1px 0 rgba(255, 255, 255, 0.22); }
+/* Its ampersand: the monogram's own glyph at seal size, its ink centred in the pressed inner square. */
+.ss .gc .seal-face::after { content: "&"; position: absolute; left: 19px; top: 14px; font-family: var(--sans); font-weight: 400; font-size: 28px; line-height: 28px; letter-spacing: 0; color: var(--gc-white); }
+.ss .gc .seal-sh { position: absolute; inset: 0; border-radius: var(--slr); pointer-events: none; }
+.ss .gc .seal-sh.is-rest { box-shadow: 0 0 0 1px rgba(17, 17, 17, 0.07), 1px 2px 2px rgba(17, 17, 17, 0.22), 2px 4px 8px rgba(17, 17, 17, 0.1); }
+.ss .gc .seal-sh.is-up { box-shadow: 4px 8px 12px rgba(17, 17, 17, 0.12), 8px 16px 28px rgba(17, 17, 17, 0.14); opacity: 0; }
+.ss .gc .ping { position: absolute; left: 50%; top: 100%; width: var(--sl); height: var(--sl); margin: calc(var(--sl) / -2) 0 0 calc(var(--sl) / -2); border-radius: var(--slr); box-shadow: 0 0 0 2px var(--gc-acc); opacity: 0; }
+
+/* ── The envelope's states ───────────────────────────────────────── */
+/* Not yet made: the card alone, its envelope not drawn. */
+.ss .gc .env-off :is(.o-liner, .o-body, .o-flap, .o-sealb) { visibility: hidden; }
+.ss .gc .env-out :is(.o-body, .o-flap, .o-liner, .o-sealb) { opacity: 0; }
+.ss .gc .env-out .of-hinge { transform: perspective(1100px) rotateX(180deg); }
+.ss .gc .env-out .ol-hinge { transform: perspective(1100px) rotateX(0deg); opacity: 0; }
+.ss .gc .env-out .of-bands { opacity: 0; }
