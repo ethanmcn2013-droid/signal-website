@@ -1,345 +1,377 @@
 "use client";
 /**
- * The venues we are for: the market entry deck's cover and its slide 5 (December 2026), on the weddings
- * page. Hand-placed, not from the canvas port. Keep this file when re-porting.
+ * The venues we are for: 12,452 wedding venues, and where the visitor's own venue is among them.
+ * Hand-placed, not from the canvas port. Keep this file when re-porting.
  *
- * One square per Irish county and UK postcode area (reach-tiles.ts, the deck's own map data), at the
- * deck's own place on the slide. Three stations, as the cover and the slide's three presses:
+ * Plan: landing-review/build/06-venue-map.md. Drawn for the page (no scaled slide): the words and the
+ * three counts on the left, the map on the right; on a phone one column, the map after the field.
  *
- *   0  On ink, the cover. The outlines draw out from Limerick 4ms a square (from 40ms), the indigo 24
- *      lands with them, Limerick lights alone at 760ms and a ring leaves it (900ms).
- *   1  The ground turns white (560ms). The 24 settles into the first row as the rows land under the
- *      headline, which holds its place; Ireland lights out from Limerick from 600ms, each county 18ms after
- *      the one nearer to it: 919.
- *   2  The UK follows, 4ms a square: 11,533.
+ * The sequence, about 3.6 seconds, plays once, when Limerick's own square is wholly in view with room
+ * under it (18% of the screen, 120px on a phone, clear of the waitlist bar) and scrolling has stopped
+ * for 120ms. Every time is multiplied by ?slow.
  *
- * Moving back draws the earlier station at rest. Phones get the slide in one column, the map lighting
- * from Limerick outwards once it is in view; reduced motion and ?rest show it lit. The rest picture,
- * station 2, is what the server sends. The counts are the size of who we are for, nothing else: no
- * dates, no list.
+ *      0   Limerick's square lands (0.6 to 1, 360ms). Its row's bar is already indigo and wide.
+ *    120   Its ring goes out once.
+ *    480   The 919 row's bar thickens, leading its wave.
+ *    600   Ireland lands out from Limerick, 14ms a square; 919 counts up from 24 with it.
+ *   1480   The 11,533 row's bar thickens.
+ *   1600   The UK lands, over 1100ms on eased delays (1100 * (i / n) ^ 1.3); 11,533 counts up with it.
+ *   2900   The 919 and 11,533 bars ease back to 4px grey (280ms) while Limerick holds its 6px indigo;
+ *   3000   Limerick's ring goes out once more; 3400 the Replay control fades in; 3600 rest. The film
+ *          ends on the 24, where the headline began.
+ *
+ * Below 600px the counts sit far above the map, so one live figure in the caption slot ticks with the
+ * wave ("Ireland 919", then "The UK 11,533"), and the UK runs 1400ms; the close moves with it.
+ *
+ * That last picture is the rest picture: what the server sends, what reduced motion and ?rest show,
+ * and what a sequence cut short (the visitor scrolls away, or the keyboard arrives) jumps to.
+ *
+ * The visitor can use it: the field finds their county or postcode area (find-your-square.tsx), a
+ * square names itself under the pointer and a press chooses it, and the three rows dim the map to their
+ * reach (a press replays that row's wave). The chosen area is area.ts, shared with the waitlist.
  */
-import { useEffect, useRef, type CSSProperties } from "react";
-import { clamp, ease, lerp, startBeat, type Beat, type Ctx } from "../motion/clock";
-import { readMotion, useFit, useStations } from "../motion/scene";
-import { FIRST_UK, MapKey, mapHandle, TileMap } from "./tile-map";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { readMotion } from "../motion/scene";
+import { setSlow } from "../film/slow";
+import { answerParts, areaOf, captionOf, setArea, tagOf } from "./area";
+import { FindSquare, useArea } from "./find-your-square";
+import { GRID, REACH, REACH_TILES } from "./reach-tiles";
+import { glideTo } from "./glide";
+import { FIRST_UK, MapKey, mapHandle, TileMap, type Lit } from "./tile-map";
+import { countAt, ieDelay, phoneShift, ukDelay, VM_BEAT as BEAT } from "./venue-map-beat";
 import "./venue-map.css";
 
-/** The move to station 1, in ms from its first frame. */
-const MOVE = { total: 1300, glide: [0, 800], fade: [0, 220], hero: [560, 800], num: [560, 800], rows: [240, 600], stagger: 40, rise: 12, side: [600, 960], ripple: 600 } as const;
-/** The cover's beat (the deck's own). */
-const COVER = { drawn: 40, gap: 4, lit: 760, out: 900, clear: 1500 } as const;
-/** The ripples: ms between one square and the next, Ireland then the UK. */
-const STEP = { ireland: 18, uk: 4 } as const;
-/** Phones: Limerick alone, then Ireland, then the UK, as the market deck's close lights its map. */
-const PHONE = { ireland: 700, uk: 1300, done: 2100 } as const;
+/** How long a choice dims everything outside its reach (it returns over 480ms, venue-map.css). */
+const DIM_MS = 2400;
+/** Where the counts sit too far above the map to be read while it plays: the live figure takes the caption slot. */
+const NARROW = "(max-width: 599px)";
+/** The most venues any one square holds: the key's top end. */
+const TOP = Math.max(...REACH_TILES.map((t) => t.v));
 
-const LIT = [
-  "Map of Ireland and the UK, one square for each county or postcode area. Only Limerick is lit, in colour.",
-  "Map of wedding venues in Ireland and the UK, one square for each county or postcode area, shaded by how many each holds. The Republic of Ireland is lit, Limerick in colour.",
-  "Map of wedding venues in Ireland and the UK, one square for each county or postcode area, shaded by how many each holds. The Republic of Ireland and the UK are lit, Limerick in colour.",
-];
+const fmt = (n: number) => n.toLocaleString("en-IE");
 
-/** The scene's own logic, over the section's DOM. Every style it sets is inline and it takes them all off again. */
-function makeMap(root: HTMLElement) {
-  const q = <E extends HTMLElement>(sel: string) => root.querySelector(sel) as E;
-  const stageEl = q(".m-stage");
-  const canvas = q(".dk-canvas");
-  const map = q(".rc-map");
-  const hero = q(".rc-hero");
-  const heroN = q(".rc-hero-n");
-  const dot = q(".rc-hero-dot");
-  const unit = q(".rc-unit");
-  const lede = q(".rc-lede");
-  const steps = q(".rc-steps");
-  const rows = Array.from(root.querySelectorAll<HTMLElement>(".rc-st"));
-  const num0 = q(".rc-st .rc-n");
-  const side = [q(".rc-note"), q(".rc-cap"), q(".rc-key")];
-  const { wave, calm, lit: light } = mapHandle(map);
-  const MOVED = [hero, dot, unit, lede, num0, ...rows, ...side];
-  const BEAT = ["rc-beat", "rc-drawn", "rc-lit", "rc-out", "rc-turn"];
-
-  let gen = 0;
-  let waits: Array<() => void> = [];
-
-  const look = (at: number, lit = at) => {
-    root.setAttribute("data-at", String(at));
-    root.setAttribute("data-lit", String(lit));
-    light(lit as 0 | 1 | 2);
-    stageEl.classList.toggle("g-ink", at === 0);
-    stageEl.classList.toggle("g-white", at !== 0);
-    const hide = (n: HTMLElement, h: boolean) => (h ? n.setAttribute("aria-hidden", "true") : n.removeAttribute("aria-hidden"));
-    for (const n of [unit, lede]) hide(n, at !== 0);
-    for (const n of [steps, side[0]]) hide(n, at === 0);
-    map.setAttribute("aria-label", LIT[lit]);
-  };
-  const bare = () => {
-    for (const n of MOVED) for (const p of ["transform", "opacity", "transform-origin", "will-change"]) n.style.removeProperty(p);
-  };
-  /** Change the map with nothing in it moving (the scene's own parts keep their transitions). */
-  const quiet = (fn: () => void) => {
-    for (const n of [map, hero]) n.classList.add("m-still");
-    fn();
-    void map.offsetWidth;
-    for (const n of [map, hero]) n.classList.remove("m-still");
-  };
-
-  /** Everything at rest, now. Safe at any time, any number of times. */
-  const still = () => {
-    gen += 1;
-    for (const w of waits) w();
-    waits = [];
-    bare();
-    calm();
-    root.classList.remove(...BEAT);
-  };
-  /**
-   * Hold the beat until el is almost wholly in view: a pinned scene arrives before its middle can be seen,
-   * and at 0.4 the draw-out from Limerick played while only the headline showed (blind review, December 2026).
-   */
-  const whenSeen = (ctx: Ctx, el: HTMLElement, fn: () => void) => {
-    const g = gen;
-    const done = ctx.hold();
-    const io = new IntersectionObserver(
-      (es) => {
-        if (!es.some((e) => e.isIntersecting)) return;
-        io.disconnect();
-        if (g === gen) fn();
-        done();
-      },
-      { threshold: 0.8 },
-    );
-    io.observe(el);
-    waits.push(() => {
-      io.disconnect();
-      done();
-    });
-  };
-
-  /** The cover: outlines out from Limerick, the 24 with them, then Limerick alone. */
-  const cover = (ctx: Ctx) => {
-    const g = gen;
-    const at = (ms: number, fn: () => void) => ctx.at(ms, () => g === gen && fn());
-    wave((o) => o * COVER.gap);
-    void map.offsetWidth;
-    at(COVER.drawn, () => root.classList.add("rc-drawn"));
-    at(COVER.lit, () => {
-      root.classList.add("rc-lit");
-      calm();
-    });
-    at(COVER.out, () => root.classList.add("rc-out"));
-    at(COVER.clear, () => root.classList.remove("rc-beat", "rc-drawn", "rc-lit", "rc-out"));
-  };
-
-  /** The move to station 1, one clock. The parts go to station 1 by class; a transform takes the 24 from where it was into its row. */
-  const move = (ctx: Ctx) => {
-    const g = gen;
-    const k = canvas.getBoundingClientRect().width / canvas.offsetWidth || 1;
-    const from = { box: hero.getBoundingClientRect(), n: heroN.getBoundingClientRect() };
-    wave((o, st) => (st === 1 ? MOVE.ripple + (o - 1) * STEP.ireland : 0));
-    root.classList.add("rc-turn");
-    look(1);
-    const to = num0.getBoundingClientRect();
-    const s = to.height / (from.n.height || 1);
-    const tx = (to.left - from.box.left) / k - (s * (from.n.left - from.box.left)) / k;
-    const ty = (to.top - from.box.top) / k - (s * (from.n.top - from.box.top)) / k;
-    hero.style.transformOrigin = "0 0";
-    hero.style.willChange = "transform";
-    const e = (ms: number, w: readonly [number, number]) => ease(clamp((ms - w[0]) / (w[1] - w[0]), 0, 1));
-    const draw = (ms: number) => {
-      const p = e(ms, MOVE.glide);
-      hero.style.transform = `translate(${(tx * p).toFixed(2)}px, ${(ty * p).toFixed(2)}px) scale(${lerp(1, s, p).toFixed(4)})`;
-      hero.style.opacity = (1 - e(ms, MOVE.hero)).toFixed(3);
-      num0.style.opacity = e(ms, MOVE.num).toFixed(3);
-      const out = (1 - e(ms, MOVE.fade)).toFixed(3);
-      unit.style.opacity = out;
-      dot.style.opacity = out;
-      lede.style.opacity = out;
-      rows.forEach((r, i) => {
-        const q = e(ms, [MOVE.rows[0] + i * MOVE.stagger, MOVE.rows[1] + i * MOVE.stagger]);
-        r.style.opacity = q.toFixed(3);
-        r.style.transform = `translateY(${lerp(MOVE.rise, 0, q).toFixed(2)}px)`;
-      });
-      const sp = e(ms, MOVE.side).toFixed(3);
-      for (const n of side) n.style.opacity = sp;
-    };
-    draw(0);
-    ctx.clock(MOVE.total, (_p, ms) => {
-      if (g !== gen) return;
-      if (ms < MOVE.total) return draw(ms);
-      bare();
-      calm();
-      root.classList.remove("rc-turn");
-    });
-  };
-
-  return {
-    prime() {
-      still();
-      look(0);
-      root.classList.add("rc-beat");
-    },
-    step(i: number, ctx: Ctx) {
-      if (!ctx.animate) {
-        still();
-        look(i);
-        return;
-      }
-      if (i === 0) {
-        quiet(() => {
-          still();
-          look(0);
-          root.classList.add("rc-beat");
-        });
-        whenSeen(ctx, map, () => cover(ctx));
-        return;
-      }
-      if (i === 1) {
-        still();
-        look(0);
-        move(ctx);
-        return;
-      }
-      still();
-      const g = gen;
-      wave((o, st) => (st === 2 ? (o - FIRST_UK) * STEP.uk : 0));
-      look(2);
-      ctx.at(900, () => g === gen && calm());
-    },
-    /** The stack: the slide lit, in one column; the map lights from Limerick outwards once, in view. */
-    stack() {
-      still();
-      look(2);
-      const m = readMotion();
-      if (m.rest || m.reduced) return () => {};
-      const r = map.getBoundingClientRect();
-      if (r.top < window.innerHeight && r.bottom > 0) return () => {};
-      quiet(() => look(2, 0));
-      let beat: Beat | null = null;
-      const io = new IntersectionObserver(
-        (es) => {
-          if (!es.some((e) => e.isIntersecting)) return;
-          io.disconnect();
-          beat = startBeat(
-            (ctx) => {
-              ctx.at(PHONE.ireland, () => {
-                wave((o, st) => (st === 1 ? (o - 1) * STEP.ireland : 0));
-                look(2, 1);
-              });
-              ctx.at(PHONE.uk, () => {
-                wave((o, st) => (st === 2 ? (o - FIRST_UK) * STEP.uk : 0));
-                look(2, 2);
-              });
-              ctx.at(PHONE.done, calm);
-            },
-            { slow: m.slow },
-          );
-        },
-        { threshold: 0.3 },
-      );
-      io.observe(map);
-      return () => {
-        io.disconnect();
-        beat?.cancel();
-        still();
-        look(2);
-      };
-    },
-    destroy() {
-      still();
-    },
-  };
+/** Each stage's land times (ms from the sequence's start) and the venues each square adds. */
+function schedule(map: ReturnType<typeof mapHandle>, span: number) {
+  const ie: Array<[number, number]> = [];
+  const uk: Array<[number, number]> = [];
+  const v = new Map(REACH_TILES.map((t) => [t.name, t.v]));
+  for (const { o, st, name } of map.tiles) {
+    if (st === 1) ie.push([BEAT.ireland + ieDelay(o) + BEAT.count, v.get(name) ?? 0]);
+    if (st === 2) uk.push([BEAT.uk + ukDelay(o - FIRST_UK, span) + BEAT.count, v.get(name) ?? 0]);
+  }
+  return { ie, uk };
 }
 
-type MapScene = ReturnType<typeof makeMap>;
+const MAP_LABEL =
+  "Map of wedding venues in Ireland and the UK, one square for each Irish county or UK postcode area, shaded by how many each holds. Limerick is in colour. Use the arrow keys to move between areas and Enter to choose one.";
 
-export function VenueMap() {
-  const scene = useRef<MapScene | null>(null);
-  const get = () => {
-    const el = ref.current;
-    if (!scene.current && el) scene.current = makeMap(el);
-    return scene.current;
-  };
-  const { ref, stacked } = useStations<HTMLElement>(
-    {
-      count: 3,
-      prime: () => get()?.prime(),
-      step: (i, ctx) => get()?.step(i, ctx),
-    },
-    { span: 0.7, lead: 0.5 },
-  );
-  const fitRef = useFit<HTMLDivElement>();
+const ROWS = [
+  { label: "First", n: REACH.limerick, place: "Limerick" },
+  { label: "Next · Limerick included", n: REACH.ireland, place: "Republic of Ireland" },
+  { label: "After that", n: REACH.uk, place: "The UK" },
+] as const;
 
+export function VenueMap({ onJoin }: { onJoin?: () => void }) {
+  const ref = useRef<HTMLElement>(null);
+  const area = useArea();
+  const picked = areaOf(area);
+  const [hover, setHover] = useState<string | null>(null);
+  const [rowReach, setRowReach] = useState<Lit | null>(null);
+  const [pickReach, setPickReach] = useState<Lit | null>(null);
+  const live = useRef<{ replay: (st: Lit) => void; again: () => void } | null>(null);
+
+  // ---------- the sequence ----------
   useEffect(() => {
-    if (!stacked) return;
-    return get()?.stack();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stacked]);
+    const el = ref.current;
+    const mapEl = el?.querySelector<HTMLElement>(".rc-map");
+    const home = mapEl?.querySelector<HTMLElement>(".d-mt.is-home");
+    if (!el || !mapEl || !home) return;
+    const m = readMotion();
+    setSlow(el, m.slow);
+    const map = mapHandle(mapEl);
+    const narrow = () => window.matchMedia(NARROW).matches;
+    let sched = schedule(map, BEAT.ukSpan);
+    const rows = Array.from(el.querySelectorAll<HTMLElement>(".rc-st"));
+    const nIe = rows[1]?.querySelector<HTMLElement>(".rc-n");
+    const nUk = rows[2]?.querySelector<HTMLElement>(".rc-n");
+    const liveFig = el.querySelector<HTMLElement>(".rc-live");
+    const mark = (s: string) => el.setAttribute("data-scene", s);
+    const timers: number[] = [];
+    let raf = 0;
+    let state: "waiting" | "playing" | "rest" = "rest";
+    const PLAY = ["rc-prime", "rc-playing", "rc-closing", "rc-replayable"];
 
-  useEffect(
-    () => () => {
-      scene.current?.destroy();
-      scene.current = null;
-    },
-    [],
-  );
+    const clear = () => {
+      timers.forEach((t) => window.clearTimeout(t));
+      timers.length = 0;
+      cancelAnimationFrame(raf);
+      raf = 0;
+    };
+    const at = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms * m.slow));
+    const settle = () => {
+      clear();
+      el.classList.add("m-still");
+      el.classList.remove(...PLAY);
+      rows.forEach((r) => r.classList.remove("is-lit"));
+      map.calm();
+      map.lit(2);
+      if (nIe) nIe.textContent = fmt(REACH.ireland);
+      if (nUk) nUk.textContent = fmt(REACH.uk);
+      void el.offsetWidth;
+      el.classList.remove("m-still");
+      state = "rest";
+      mark("rest");
+    };
+    const prime = () => {
+      el.classList.add("m-still", "rc-prime");
+      map.calm();
+      map.lit(0);
+      if (nIe) nIe.textContent = fmt(REACH.limerick);
+      if (nUk) nUk.textContent = "0";
+      void el.offsetWidth;
+      el.classList.remove("m-still");
+      state = "waiting";
+      mark("waiting");
+    };
+    const play = () => {
+      clear();
+      const span = narrow() ? BEAT.ukSpanPhone : BEAT.ukSpan;
+      const shift = narrow() ? phoneShift() : 0;
+      sched = schedule(map, span);
+      state = "playing";
+      mark("playing");
+      el.classList.add("rc-playing");
+      el.classList.remove("rc-prime");
+      map.wave((o, st) => (st === 0 ? 0 : null));
+      map.play(0);
+      at(BEAT.ring, map.pulse);
+      at(BEAT.bar1, () => rows[1]?.classList.add("is-lit"));
+      at(BEAT.ireland, () => {
+        map.wave((o, st) => (st === 1 ? ieDelay(o) : null));
+        map.play(1);
+        map.lit(1);
+      });
+      at(BEAT.bar2, () => rows[2]?.classList.add("is-lit"));
+      at(BEAT.uk, () => {
+        map.wave((o, st) => (st === 2 ? ukDelay(o - FIRST_UK, span) : st === 1 ? ieDelay(o) - (BEAT.uk - BEAT.ireland) : null));
+        map.play(2);
+        map.lit(2);
+      });
+      at(BEAT.close + shift, () => {
+        el.classList.add("rc-closing");
+        rows.forEach((r) => r.classList.remove("is-lit"));
+      });
+      at(BEAT.home2 + shift, map.pulse);
+      at(BEAT.replay + shift, () => el.classList.add("rc-replayable"));
+      at(BEAT.end + shift, settle);
+      const t0 = performance.now();
+      const tick = () => {
+        const ms = (performance.now() - t0) / m.slow;
+        const ie = countAt(sched.ie, ms, REACH.limerick, REACH.ireland);
+        const uk = countAt(sched.uk, ms, 0, REACH.uk);
+        if (nIe) nIe.textContent = fmt(ie);
+        if (nUk) nUk.textContent = fmt(uk);
+        if (liveFig) liveFig.textContent = ms < BEAT.ireland ? `Limerick ${fmt(REACH.limerick)}` : ms < BEAT.uk ? `Ireland ${fmt(ie)}` : `The UK ${fmt(uk)}`;
+        raf = ms < BEAT.close + shift ? requestAnimationFrame(tick) : 0;
+      };
+      raf = requestAnimationFrame(tick);
+    };
+    /** A row pressed at rest: its wave lands again. Played even under reduced motion: the visitor asked. */
+    const replay = (st: Lit) => {
+      if (state !== "rest") return;
+      clear();
+      if (st === 0) {
+        map.wave((o, s) => (s === 0 ? 0 : null));
+        map.pulse();
+      } else map.wave((o, s) => (s === st ? (st === 1 ? ieDelay(o) : ukDelay(o - FIRST_UK, narrow() ? BEAT.ukSpanPhone : BEAT.ukSpan)) : null));
+      map.play(st);
+      at(st === 2 ? BEAT.ukSpanPhone + 700 : 1000, () => map.calm());
+    };
+    /** The whole sequence again, from Limerick alone: the Play button. Plays under reduced motion too: the visitor asked. */
+    const again = () => {
+      if (state === "playing") return;
+      prime();
+      raf = requestAnimationFrame(() => (raf = requestAnimationFrame(play)));
+    };
+    live.current = { replay, again };
+
+    const r = el.getBoundingClientRect();
+    if (m.rest || m.reduced || (r.top < window.innerHeight && r.bottom > 0)) {
+      settle();
+      return () => {
+        clear();
+        live.current = null;
+      };
+    }
+    prime();
+
+    // Start when Limerick is wholly in view with room under it, and scrolling has stopped for 120ms.
+    let still = 0;
+    const header = el.closest(".ss")?.querySelector<HTMLElement>(":scope > header");
+    const ready = () => {
+      const b = home.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const room = window.innerWidth <= 760 ? 120 : vh * 0.18;
+      const top = header ? Math.max(0, header.getBoundingClientRect().bottom) : 0;
+      return b.top >= top && b.bottom <= vh - room;
+    };
+    const check = () => {
+      if (state === "waiting" && ready() && !document.hidden) play();
+    };
+    const onScroll = () => {
+      window.clearTimeout(still);
+      still = window.setTimeout(check, 120 * m.slow);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    document.addEventListener("visibilitychange", onScroll);
+    onScroll();
+    // Leaving mid-sequence, or the keyboard arriving, shows the rest picture at once.
+    const io = new IntersectionObserver((es) => {
+      for (const e of es) if (!e.isIntersecting && state === "playing") settle();
+    });
+    io.observe(el);
+    const onFocus = () => state !== "rest" && settle();
+    el.addEventListener("focusin", onFocus);
+    return () => {
+      clear();
+      window.clearTimeout(still);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      document.removeEventListener("visibilitychange", onScroll);
+      io.disconnect();
+      el.removeEventListener("focusin", onFocus);
+      live.current = null;
+    };
+  }, []);
+
+  // ---------- the phone's sticky waitlist bar keeps off the section ----------
+  useEffect(() => {
+    const el = ref.current;
+    const page = el?.closest<HTMLElement>(".ss");
+    if (!el || !page || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver((es) => {
+      for (const e of es) page.toggleAttribute("data-rc-quiet", e.isIntersecting);
+    });
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      page.removeAttribute("data-rc-quiet");
+    };
+  }, []);
+
+  // ---------- a choice ----------
+  const dimTimer = useRef(0);
+  const choose = useCallback((name: string) => {
+    const a = areaOf(name);
+    if (!a) return;
+    setArea(a.name);
+    window.clearTimeout(dimTimer.current);
+    setPickReach(a.group);
+    dimTimer.current = window.setTimeout(() => setPickReach(null), DIM_MS * readMotion().slow);
+  }, []);
+  useEffect(() => () => window.clearTimeout(dimTimer.current), []);
+  const chooseFromField = (name: string) => {
+    setHover(null);
+    choose(name);
+    // On a phone the map is under the field: bring it into view to show the answer on it.
+    if (window.matchMedia("(max-width: 760px)").matches) {
+      (document.activeElement as HTMLElement | null)?.blur?.();
+      const fig = ref.current?.querySelector<HTMLElement>(".rc-fig");
+      if (fig) {
+        const r = fig.getBoundingClientRect();
+        const y = window.scrollY + r.top - Math.max(72, (window.innerHeight - r.height) / 2);
+        glideTo(y, 360 * readMotion().slow, readMotion().reduced);
+      }
+    }
+  };
+
+  const reach = rowReach ?? pickReach;
+  const hovered = areaOf(hover);
+  const cap = hovered ? captionOf(hovered) : picked ? tagOf(picked) : "Wedding venues by area";
+  const parts = picked ? answerParts(picked) : null;
 
   return (
-    <section ref={ref} className="rc m-stations" id="reach" aria-labelledby="reach-title" data-at="2" data-lit="2">
-      <div className="m-stage dk g-white">
-        <div className="dk-fit" ref={fitRef}>
-          <div className="dk-canvas">
-            <p className="d-kicker d-label" data-m="">
-              The venues we are for
-            </p>
-            <p className="d-hero rc-hero" aria-hidden="true">
-              <span className="rc-hero-n">24</span>
-              <span className="rc-hero-dot">.</span>
-            </p>
-            <p className="d-label rc-unit" data-m="" style={{ "--d": "120ms" } as CSSProperties}>
-              <span className="sr">24 </span>Wedding venues in Limerick
-            </p>
-            <h2 className="d-head d-headline d-hang-stem rc-head" id="reach-title" data-m="" style={{ "--d": "40ms" } as CSSProperties}>
-              <span className="rc-hl">12,452 wedding venues.</span> <span className="rc-hl">We start with 24.</span>
-            </h2>
-            <p className="d-body rc-lede" data-m="" style={{ "--d": "160ms" } as CSSProperties}>
-              One square for each Irish county and UK postcode area. Limerick first, then the Republic of Ireland, then the UK.
-            </p>
-
-            <ol className="rc-steps">
-              <li className="rc-st">
-                <span className="d-label">First</span>
-                <span className="rc-line">
-                  <b className="rc-n">24</b> <span className="rc-place">Limerick</span>
-                </span>
+    <section ref={ref} className="rc" id="reach" aria-labelledby="reach-title" data-scene="rest">
+      <div className="dk g-white rc-ground">
+        <div className="rc-grid">
+          <p className="eyebrow rc-eye">The venues we are for</p>
+          <h2 className="h2 rc-head" id="reach-title">
+            <span className="rc-hl">12,452 wedding venues.</span> <span className="rc-hl">We start with Limerick’s 24.</span>
+          </h2>
+          <ol className="rc-steps">
+            {ROWS.map((row, i) => (
+              <li className="rc-st" key={row.place}>
+                <button
+                  type="button"
+                  className="rc-row"
+                  onPointerEnter={(e) => e.pointerType === "mouse" && setRowReach(i as Lit)}
+                  onPointerLeave={(e) => e.pointerType === "mouse" && setRowReach(null)}
+                  onFocus={() => setRowReach(i as Lit)}
+                  onBlur={() => setRowReach(null)}
+                  onClick={() => {
+                    setRowReach(i as Lit);
+                    live.current?.replay(i as Lit);
+                  }}
+                >
+                  <span className="rc-lab">{row.label}</span>
+                  <span className="rc-line">
+                    <b className="rc-n">{fmt(row.n)}</b> <span className="rc-place">{row.place}</span>
+                  </span>
+                </button>
               </li>
-              <li className="rc-st">
-                <span className="d-label">Next · Limerick included</span>
-                <span className="rc-line">
-                  <b className="rc-n">919</b> <span className="rc-place">Republic of Ireland</span>
-                </span>
-              </li>
-              <li className="rc-st">
-                <span className="d-label">After that</span>
-                <span className="rc-line">
-                  <b className="rc-n">11,533</b> <span className="rc-place">The UK</span>
-                </span>
-              </li>
-            </ol>
+            ))}
+          </ol>
+          <p className="rc-why">We are based in Limerick, so we are building with the venues nearest us first.</p>
 
-            <p className="d-label rc-cap" aria-hidden="true">
-              Wedding venues by area
-            </p>
-            <TileMap className="rc-map" label={LIT[2]} />
-            <p className="d-label rc-home" aria-hidden="true">
-              Limerick · 24
-            </p>
-            <i className="rc-ring" aria-hidden="true" />
-            <MapKey />
-
-            <p className="d-small rc-note">
-              Each square is an Irish county or a UK postcode area, shaded by how many wedding venues it holds. Northern Ireland’s 383 count with the UK. 919 and 11,533 make 12,452.
-            </p>
+          <div className="rc-find">
+            <FindSquare id="rc-find" label="Find your venue’s county or postcode area" value={area} onChoose={chooseFromField} />
+            <div className="rc-answer" aria-live="polite">
+              {picked ? (
+                <div className="rc-ans" key={picked.name}>
+                  <p className="rc-ans-t">
+                    {parts!.name}: <b className="rc-ans-n">{parts!.count}</b>. {parts!.where}
+                  </p>
+                  <a href="#waitlist" className="btn btn-solid rc-join" onClick={() => onJoin?.()}>
+                    Join the waitlist from {picked.name}
+                  </a>
+                </div>
+              ) : null}
+            </div>
           </div>
+
+          <figure className="rc-fig">
+            <div className="rc-caprow" aria-hidden="true">
+              <p className="rc-cap" key={cap}>
+                {cap}
+              </p>
+              <p className="rc-live">Limerick 24</p>
+            </div>
+            <div className="rc-mapbox">
+              <div className="rc-mapwrap" data-row={rowReach ?? undefined} style={{ "--cols": GRID.cols, "--rows": GRID.rows } as CSSProperties}>
+                <TileMap className="rc-map" label={MAP_LABEL} pick={area} reach={reach} homeTag="Limerick · 24" onPick={choose} onHover={setHover} idBase="rc-sq" />
+                <span className="rc-brk rc-brk-ie" aria-hidden="true">
+                  <i />
+                  Republic of Ireland
+                </span>
+                <span className="rc-brk rc-brk-uk" aria-hidden="true">
+                  <i />
+                  UK
+                </span>
+                <div className="rc-keyrow">
+                  <button type="button" className="rc-replay" onClick={() => live.current?.again()} aria-label="Replay the venue map from Limerick">
+                    <svg viewBox="0 0 12 12" aria-hidden="true" focusable="false">
+                      <path d="M3.5 2.2v7.6L9.6 6z" />
+                    </svg>
+                    Replay
+                  </button>
+                  <MapKey className="rc-mapkey" from="1" to={fmt(TOP)} />
+                </div>
+              </div>
+            </div>
+          </figure>
+
+          <p className="rc-note">One square for each Irish county or UK postcode area, shaded by how many wedding venues it holds. Northern Ireland counts with the UK.</p>
         </div>
       </div>
     </section>

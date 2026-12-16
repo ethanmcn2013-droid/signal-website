@@ -1,7 +1,7 @@
 /*
- * Join the waitlist, on ink, as the market entry deck's close: the form on the left, the map on the right.
- * Hand-placed, not from the canvas port. The form keeps its markup and behaviour; this gives it the deck's
- * ink ground. Colours come from the page's ink, its paper and its indigo, mixed: nothing new.
+ * Opening 1 March 2027: the waitlist, on ink, form left and map right. Hand-placed, not from the canvas
+ * port. Plan: landing-review/build/08-waitlist.md. Colours come from the page's ink, its paper and its
+ * indigo, mixed: nothing new. The form column is the brightest thing in the section.
  */
 
 .ss #waitlist.wl-ink {
@@ -16,22 +16,30 @@
   background: var(--m-ink);
   color: var(--wl-fg);
 }
+.ss #waitlist .cl-grid { align-items: center; }
+/* The form swaps for its confirmation in place: never let the browser's scroll anchoring pick a node in it
+   and move the page when that node goes. */
+.ss #waitlist .cl-form, .ss #waitlist .cl-form * { overflow-anchor: none; }
+@media (min-width: 1081px) {
+  .ss #waitlist .cl-grid { grid-template-columns: minmax(0, 580px) auto; justify-content: space-between; }
+}
+/* The entrance keeps the kit's timing on the button too (its own transition list would otherwise win). */
+.ss #waitlist.wl-ink .m-landing [data-m] { transition: opacity var(--m-land) var(--m-ease) calc(var(--d, 0ms) * var(--m-slow)), transform var(--m-land) var(--m-ease) calc(var(--d, 0ms) * var(--m-slow)); }
 
 /* Words. */
 .ss #waitlist.wl-ink .h2 { color: var(--wl-fg); }
-.ss #waitlist.wl-ink .sub { color: var(--wl-fg2); }
-.ss #waitlist.wl-ink .field-l,
-.ss #waitlist.wl-ink .runs legend { color: var(--wl-fg); }
-.ss #waitlist.wl-ink .runs legend span,
+.ss #waitlist.wl-ink .sub { color: var(--wl-fg2); max-width: 44ch; }
+.ss #waitlist.wl-ink .field-l { display: block; margin-bottom: 8px; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--wl-fg); }
 .ss #waitlist.wl-ink .field-msg,
-.ss #waitlist.wl-ink .wl-privacy,
 .ss #waitlist.wl-ink .wl-nojs { color: var(--wl-fg3); }
-/* The facts the hero used to carry, as one quiet line under the form. */
-.ss #waitlist .wl-facts { list-style: none; padding: 0; margin-bottom: 0; }
-.ss #waitlist .wl-facts li { display: inline; white-space: nowrap; }
-.ss #waitlist .wl-facts li:not(:last-child)::after { content: "\a0\b7\20"; white-space: normal; opacity: .7; }
 .ss #waitlist.wl-ink .field-msg.is-error { color: var(--wl-late); }
-.ss #waitlist.wl-ink :is(.wl-privacy, .wl-nojs, .wl-done-s) a { color: var(--wl-fg); text-decoration: underline; text-decoration-color: var(--wl-rule2); text-underline-offset: 3px; }
+/* The message row is always there, so an error never pushes the form down; an error carries an icon. */
+.ss #waitlist .field-msg { display: flex; align-items: flex-start; gap: 8px; min-height: 24px; margin-top: 8px; font-size: 14px; line-height: 20px; }
+.ss #waitlist .field-ic { flex: none; width: 16px; height: 16px; margin-top: 2px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+.ss #waitlist.wl-ink :is(.wl-privacy, .wl-nojs, .wl-done-s) a { color: var(--wl-fg); text-decoration: underline; text-decoration-color: var(--wl-rule2); text-underline-offset: 3px; transition: text-decoration-color var(--m-hover) var(--m-ease); }
+@media (hover: hover) and (pointer: fine) {
+  .ss #waitlist.wl-ink :is(.wl-privacy, .wl-nojs, .wl-done-s) a:hover { text-decoration-color: var(--wl-fg); }
+}
 
 /* The field. */
 .ss #waitlist.wl-ink .wl-input { background: var(--wl-fill); border-color: var(--wl-rule); color: var(--wl-fg); }
@@ -41,45 +49,171 @@
 .ss #waitlist.wl-ink .wl-input:focus-visible { outline-color: var(--wl-acc); }
 .ss #waitlist.wl-ink .wl-input[aria-invalid="true"] { border-color: var(--wl-late); box-shadow: 0 0 0 3px color-mix(in srgb, var(--wl-late) 28%, transparent); }
 
+/* The question: a readable label, its hint described, two toggle buttons. */
+.ss #waitlist .runs { margin-top: 8px; }
+.ss #waitlist .runs-q { margin: 0; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--wl-fg); }
+.ss #waitlist .runs-hint { margin: 2px 0 0; font-size: 14px; line-height: 20px; color: var(--wl-fg3); }
+.ss #waitlist .runs .chips { justify-content: flex-start; margin-top: 12px; }
+/* What a venue sees opens over 200ms (a 0fr to 1fr row), so the form never jumps. */
+.ss #waitlist .runs-more { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows calc(200ms * var(--m-slow)) var(--m-ease), opacity calc(200ms * var(--m-slow)) var(--m-ease); }
+.ss #waitlist .runs-more[data-open] { grid-template-rows: 1fr; opacity: 1; }
+.ss #waitlist .runs-more-in { min-height: 0; overflow: hidden; padding: 0 4px; margin: 0 -4px; }
+.ss #waitlist .runs-more .wl-area { padding-bottom: 4px; }
+.ss #waitlist .runs-yes { margin: 12px 0 0; display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 20px; color: var(--wl-fg); }
+.ss #waitlist .runs-yes::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--wl-acc); }
+.ss #waitlist .wl-area { margin-top: 16px; }
+.ss #waitlist .wl-from { margin: 20px 0 0; font-size: 15px; line-height: 22px; color: var(--wl-fg2); animation: wl-rise var(--m-land) var(--m-ease) both; }
+.ss #waitlist .wl-from b { color: var(--wl-fg); font-weight: 600; }
+.ss #waitlist .wl-change { margin: 0 0 0 6px; padding: 0 2px; min-height: 24px; border: 0; background: none; font: inherit; color: var(--wl-fg); text-decoration: underline; text-decoration-color: var(--wl-rule2); text-underline-offset: 3px; cursor: pointer; transition: text-decoration-color var(--m-hover) var(--m-ease); }
+.ss #waitlist .wl-change::after { content: ""; position: absolute; inset: -10px -6px; }
+.ss #waitlist .wl-change { position: relative; }
+@media (hover: hover) and (pointer: fine) {
+  .ss #waitlist .wl-change:hover { text-decoration-color: var(--wl-fg); }
+}
+.ss #waitlist .wl-change:focus-visible { outline: 2px solid var(--wl-acc); outline-offset: 2px; border-radius: 4px; }
+/* The field from the venue map, on ink. */
+.ss #waitlist .fs {
+  --fs-fg: var(--wl-fg);
+  --fs-fg2: var(--wl-fg2);
+  --fs-fg3: var(--wl-fg3);
+  --fs-line: var(--wl-rule);
+  --fs-line2: var(--wl-rule2);
+  --fs-bg: var(--wl-fill);
+  --fs-pop: color-mix(in srgb, var(--m-on-ink) 9%, var(--m-ink));
+  --fs-acc: var(--wl-acc);
+  --fs-shadow: 0 24px 48px -16px color-mix(in srgb, var(--m-ink) 80%, transparent);
+}
+
 /* The two answers: outlines on ink, filling with paper from where they are pressed. */
 .ss #waitlist.wl-ink .chip { background: transparent; border-color: var(--wl-rule); color: var(--wl-fg); }
 .ss #waitlist.wl-ink .chip::before { background: var(--m-on-ink); }
-.ss #waitlist.wl-ink .chip[aria-pressed="true"] { color: var(--m-ink); border-color: var(--m-on-ink); }
+.ss #waitlist.wl-ink .chip[aria-pressed="true"] { color: var(--m-ink); border-color: var(--wl-acc); box-shadow: 0 0 0 1px var(--wl-acc); }
 @media (hover: hover) and (pointer: fine) {
-  .ss #waitlist.wl-ink .chip:hover { background: var(--wl-fill); border-color: var(--wl-rule2); }
+  .ss #waitlist.wl-ink .chip:hover { background: color-mix(in srgb, var(--m-on-ink) 12%, transparent); border-color: var(--wl-rule2); }
+  .ss #waitlist.wl-ink .chip[aria-pressed="true"]:hover { border-color: var(--wl-acc); }
 }
 
-/* The button, in the page's indigo. */
-.ss #waitlist.wl-ink .wl-submit { background: var(--m-indigo); border-color: var(--m-indigo); color: var(--m-on-ink); }
-@media (hover: hover) and (pointer: fine) {
-  .ss #waitlist.wl-ink .wl-submit:hover { background: color-mix(in srgb, var(--m-indigo) 86%, var(--m-on-ink)); border-color: color-mix(in srgb, var(--m-indigo) 86%, var(--m-on-ink)); }
+/* The button, in the page's indigo, the same shape as the page's other primary buttons. */
+/* The field and the button: one row on a wide screen, the button under the field elsewhere. */
+.ss #waitlist .wl-line { display: flex; flex-direction: column; gap: 12px; }
+.ss #waitlist .wl-line .wl-input { flex: 1; min-width: 0; }
+@media (min-width: 1081px) {
+  .ss #waitlist .wl-line { flex-direction: row; align-items: stretch; }
+  .ss #waitlist .wl-line .wl-submit { flex: none; width: auto; min-width: 184px; padding: 0 24px; }
 }
+.ss #waitlist.wl-ink .wl-submit {
+  margin-top: 0;
+  border-radius: 10px;
+  background: var(--m-indigo);
+  border-color: var(--m-indigo);
+  color: var(--m-on-ink);
+  transition: background-color var(--m-hover) var(--m-ease), border-color var(--m-hover) var(--m-ease), box-shadow var(--m-hover) var(--m-ease), transform var(--m-hover) var(--m-ease), opacity 150ms var(--m-ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ss #waitlist.wl-ink .wl-submit:hover { transform: translateY(-1px); background: color-mix(in srgb, var(--m-indigo) 86%, var(--m-on-ink)); border-color: color-mix(in srgb, var(--m-indigo) 86%, var(--m-on-ink)); }
+}
+.ss #waitlist.wl-ink .wl-submit:active { transform: scale(0.98); transition-duration: calc(100ms * var(--m-slow)); }
 .ss #waitlist.wl-ink :is(.wl-submit, .chip, .btn):focus-visible { outline-color: var(--wl-acc); }
+/* The last thing to move on arrival: the button's border brightens once and settles. */
+.ss #waitlist.wl-ink .wl-submit.wl-cue { animation: wl-cue calc(560ms * var(--m-slow)) var(--m-ease); }
+@keyframes wl-cue {
+  35% { box-shadow: 0 0 0 2px color-mix(in srgb, var(--m-on-ink) 70%, transparent), 0 0 0 6px color-mix(in srgb, var(--m-indigo) 30%, transparent); }
+}
 
-/* Joined: the deck's draw, a line from the left over the land time, then the confirmation. */
-.ss #waitlist.wl-ink .wl-done::before { content: ""; align-self: stretch; height: 2px; margin-bottom: 4px; border-radius: 1px; background: var(--wl-acc); transform-origin: 0 50%; animation: wl-draw var(--m-land) var(--m-ease) both; }
-.ss #waitlist.wl-ink .wl-check { background: var(--m-on-ink); color: var(--m-ink); }
-.ss #waitlist.wl-ink .wl-done-t { color: var(--wl-fg); }
-.ss #waitlist.wl-ink .wl-done-s { color: var(--wl-fg2); }
+/* The three facts, a short list under the button, then a hairline and the privacy line. */
+.ss #waitlist .wl-facts { display: grid; gap: 6px; margin: 24px 0 0; padding: 0; list-style: none; }
+.ss #waitlist .wl-facts li { display: flex; align-items: baseline; gap: 10px; font-size: 14px; line-height: 1.5; color: var(--wl-fg2); }
+.ss #waitlist .wl-facts li::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--wl-acc); transform: translateY(-1px); }
+.ss #waitlist .wl-privacy { margin: 16px 0 0; padding-top: 16px; border-top: 1px solid var(--wl-rule); font-size: 13px; line-height: 1.5; color: color-mix(in srgb, var(--m-on-ink) 70%, transparent); }
+
+/* Joined: the heading becomes the answer, the date sits under it; a line draws, the ring strokes round, the
+   tick draws, the words rise; the map answers with the UK (waitlist-map.tsx). Never a filled blank disc. */
+.ss #waitlist .wl-done-h { display: inline-block; animation: wl-rise var(--m-land) var(--m-ease) both; }
+.ss #waitlist .wl-done-h:focus { outline: none; }
+.ss #waitlist .wl-date { margin: 14px 0 0; font-size: 28px; line-height: 1.2; font-weight: 500; letter-spacing: -0.02em; color: var(--wl-fg2); animation: wl-rise var(--m-land) var(--m-ease) calc(80ms * var(--m-slow)) both; }
+.ss #waitlist.wl-ink .wl-done { margin-top: 32px; animation: none; }
+.ss #waitlist.wl-ink .wl-done::before { content: ""; align-self: stretch; height: 2px; margin-bottom: 20px; border-radius: 1px; background: var(--wl-acc); transform-origin: 0 50%; animation: wl-draw var(--m-land) var(--m-ease) both; }
+.ss #waitlist.wl-ink .wl-check { width: 44px; height: 44px; background: none; color: var(--m-on-ink); animation: none; }
+.ss #waitlist.wl-ink .wl-check::after { content: none; }
+.ss #waitlist.wl-ink .wl-check svg { display: block; width: 44px; height: 44px; }
+.ss #waitlist.wl-ink .wl-check .ring { stroke: var(--wl-acc); stroke-width: 2; stroke-dasharray: 129; stroke-dashoffset: 129; transform: rotate(-90deg); transform-origin: 50% 50%; animation: wl-stroke calc(240ms * var(--m-slow)) cubic-bezier(0.65, 0, 0.35, 1) both; }
+.ss #waitlist.wl-ink .wl-check .draw { stroke: var(--m-on-ink); stroke-width: 2.6; stroke-dasharray: 24; stroke-dashoffset: 24; animation: wl-stroke calc(280ms * var(--m-slow)) cubic-bezier(0.65, 0, 0.35, 1) calc(160ms * var(--m-slow)) both; }
+.ss #waitlist.wl-ink .wl-done > * { animation: none; }
+.ss #waitlist.wl-ink .wl-done > :nth-child(2) { margin-top: 16px; animation: wl-rise var(--m-land) var(--m-ease) calc(260ms * var(--m-slow)) both; }
+.ss #waitlist.wl-ink .wl-done > :nth-child(n + 3) { animation: wl-rise var(--m-land) var(--m-ease) calc(320ms * var(--m-slow)) both; }
+.ss #waitlist.wl-ink .wl-done-s { max-width: 46ch; font-size: 16px; line-height: 1.5; color: var(--wl-fg2); }
 .ss #waitlist.wl-ink .wl-done-s b { color: var(--wl-fg); }
-.ss #waitlist.wl-ink .wl-done .btn-line { background: transparent; border-color: var(--wl-rule); color: var(--wl-fg); }
+.ss #waitlist.wl-ink .wl-done-map { display: flex; align-items: center; gap: 10px; margin-top: 14px; font-size: 16px; line-height: 22px; font-weight: 600; color: var(--wl-fg); }
+/* The swatch is the map square: indigo, with its ring. */
+.ss #waitlist.wl-ink .wl-sw { flex: none; width: 12px; height: 12px; border-radius: 3px; background: var(--dk-acc, var(--wl-acc)); outline: 1.5px solid var(--wl-acc); outline-offset: 2px; margin: 0 3px; }
+.ss #waitlist.wl-ink .wl-done .btn-line { margin-top: 24px; background: transparent; border-color: var(--wl-rule); color: var(--wl-fg); }
 @media (hover: hover) and (pointer: fine) {
   .ss #waitlist.wl-ink .wl-done .btn-line:hover { background: var(--wl-fill); }
 }
 @keyframes wl-draw { from { transform: scaleX(0); } }
+@keyframes wl-stroke { to { stroke-dashoffset: 0; } }
+@keyframes wl-rise { from { opacity: 0; transform: translateY(8px); } }
 
-/* The map, as the close slide has it: its caption, the squares, the key. */
-.ss #waitlist .wl-side { justify-self: end; display: flex; flex-direction: column; align-items: flex-start; background: transparent; }
-.ss #waitlist .wl-map { --p: 22px; margin-top: 16px; }
-.ss #waitlist .wl-key { margin-top: 24px; }
-
+/* The map: the reward, capped at 55% of on-ink so nothing in it out-shines the Join button. The cap is
+   scoped here; the venue map's own shade (tile-map.css) is untouched. */
+.ss #waitlist .wl-side { justify-self: end; display: flex; flex-direction: column; align-items: flex-end; background: transparent; }
+.ss #waitlist .wl-map { --p: 20px; --r: 4px; --rc-cap: 0.55; --rc-line: color-mix(in srgb, var(--m-on-ink) 30%, transparent); margin-left: 96px; }
+/* At rest the UK waits: its outline reads as waiting, and one line says when it lights. */
+.ss #waitlist .wl-wait { align-self: stretch; margin: 16px 0 0; text-align: right; font-size: 13px; line-height: 18px; color: var(--wl-fg2); transition: opacity var(--m-land) var(--m-ease); }
+.ss #waitlist .wl-wait:not([data-on]) { opacity: 0; }
+.ss #waitlist .wl-cap { align-self: stretch; margin: 12px 0 0; max-width: 30ch; margin-left: auto; text-align: right; font-size: 14px; line-height: 1.5; color: var(--wl-fg2); text-wrap: balance; }
+@media (min-width: 1600px) {
+  .ss #waitlist .wl-map { --p: 24px; --r: 5px; }
+}
 @media (max-width: 1080px) {
-  .ss #waitlist .wl-side { justify-self: start; }
+  .ss #waitlist .wl-side { justify-self: start; align-items: flex-start; }
+  .ss #waitlist :is(.wl-cap, .wl-wait) { text-align: left; margin-left: 0; }
+}
+/* Phones: a short strip after the form, already lit. */
+@media (max-width: 760px) {
+  .ss #waitlist .wl-side { justify-self: stretch; align-items: center; margin-top: -16px; }
+  .ss #waitlist .wl-map { --p: 11.5px; --g: 2.5px; --r: 2.5px; --rc-ring: 1.5px; margin: 24px 0 0 88px; }
+  .ss #waitlist .wl-map .d-mt.is-home,
+  .ss #waitlist .wl-map .d-mt.is-pick { outline-width: 1.5px; }
+  .ss #waitlist .wl-map .rc-tag { right: calc(100% + 10px); font-size: 12px; }
+  .ss #waitlist .wl-cap { margin: 8px 0 0; text-align: center; max-width: none; }
+  .ss #waitlist .wl-wait { margin-top: 16px; text-align: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ss #waitlist.wl-ink .wl-done::before,
+  .ss #waitlist.wl-ink .wl-check .draw,
+  .ss #waitlist.wl-ink .wl-check .ring,
+  .ss #waitlist .wl-done-h,
+  .ss #waitlist .wl-date,
+  .ss #waitlist.wl-ink .wl-done > *,
+  .ss #waitlist .wl-from,
+  .ss #waitlist.wl-ink .wl-submit.wl-cue { animation: none; }
+  .ss #waitlist.wl-ink .wl-check :is(.draw, .ring) { stroke-dashoffset: 0; }
+  .ss #waitlist .runs-more { transition: none; }
+  .ss #waitlist.wl-ink .wl-submit:hover,
+  .ss #waitlist.wl-ink .wl-submit:active { transform: none; }
+}
+
+/* ---------- While the visitor is at the waitlist, the header's button goes quiet: one primary on screen ---------- */
+/* The pill's own colour becomes its label and outline, so it reads on the light header and the dark one alike. */
+.ss[data-at-wl] > .hdr .nav-join { background: transparent; color: var(--hd-cta); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hd-cta) 45%, transparent); }
+@media (hover: hover) and (pointer: fine) {
+  .ss[data-at-wl] > .hdr .nav-join:hover { background: color-mix(in srgb, var(--hd-cta) 10%, transparent); color: var(--hd-cta); }
+}
+
+/* ---------- The footer ---------- */
+.ss .foot4 { border-top: 1px solid var(--line); }
+.ss .f4-h { font-size: 13px; }
+.ss .f4-col li a { text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 4px; transition: color var(--m-hover) var(--m-ease), text-decoration-color var(--m-hover) var(--m-ease); }
+@media (hover: hover) and (pointer: fine) {
+  .ss .f4-col li a:hover { text-decoration-color: var(--line-2); }
 }
 @media (max-width: 760px) {
-  .ss #waitlist .wl-side { justify-self: center; align-items: center; }
-  .ss #waitlist .wl-map { --p: 16px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .ss #waitlist.wl-ink .wl-done::before { animation: none; }
+  /* Product and Legal side by side, Company (the long address) a full row under them: no half-empty row. */
+  .ss .f4-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "prod legal" "co co"; }
+  .ss .f4-cols .f4-col:nth-child(1) { grid-area: prod; }
+  .ss .f4-cols .f4-col:nth-child(2) { grid-area: co; }
+  .ss .f4-cols .f4-col:nth-child(3) { grid-area: legal; }
 }

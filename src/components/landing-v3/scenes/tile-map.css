@@ -1,26 +1,155 @@
 /*
  * The market entry deck's tile map, on a deck ground (.dk): its own squares, shades and key.
- * Hand-placed, not from the canvas port. Scenes place the map and set its pitch (--p).
+ * Hand-placed, not from the canvas port. Scenes place the map and set its pitch (--p) and radius (--r).
+ * Shared by the venue map (section 6) and the waitlist (section 8): a section's own override (the
+ * waitlist's 55% cap, --rc-cap) is scoped to that section, never written here.
  */
 
-.ss .rc-tiles { --p: 24px; position: relative; width: calc(var(--cols) * var(--p) - 4px); height: calc(var(--rows) * var(--p) - 4px); }
-.ss .rc-tiles .d-mt { position: absolute; left: calc(var(--x) * var(--p)); top: calc(var(--y) * var(--p)); width: calc(var(--p) - 4px); height: calc(var(--p) - 4px); border-radius: 4px; box-shadow: inset 0 0 0 1px var(--dk-rule); transition: box-shadow var(--m-move) var(--m-ease); }
-.ss .rc-tiles .d-mt > b { position: absolute; inset: 0; border-radius: 4px; background: var(--dk-fg); opacity: calc(var(--o, 0) * 0.62); transition: opacity var(--m-select) var(--m-ease) calc(var(--w, 0ms) * var(--m-slow)), background-color var(--m-move) var(--m-ease); }
-.ss .rc-tiles .d-mt.is-z { box-shadow: inset 0 0 0 1px var(--dk-rule2); }
-.ss .rc-tiles .d-mt.is-home { box-shadow: 0 0 0 2px var(--dk-bg), 0 0 0 4px var(--dk-acc); }
-.ss .rc-tiles .d-mt.is-home > b { background: var(--dk-acc); opacity: 1; }
+.ss .rc-tiles {
+  --p: 24px;
+  --g: max(4px, calc(var(--p) * 0.2));
+  --r: 4px;
+  /* The shade: a lit square is its step times the multiplier, never under the floor, never over the cap. */
+  --rc-mul: 0.88;
+  --rc-floor: 0.16;
+  --rc-cap: 1;
+  /* The leading edge's peak: the square's own shade plus two steps, never above this cap. */
+  --rc-peak-cap: 0.7;
+  /* The outline of a square not lit yet. */
+  --rc-line: var(--dk-rule);
+  position: relative;
+  width: calc(var(--cols) * var(--p) - var(--g));
+  height: calc(var(--rows) * var(--p) - var(--g));
+}
+.ss .rc-tiles .d-mt {
+  --lit: clamp(var(--rc-floor), calc(var(--o, 0) * var(--rc-mul)), var(--rc-cap));
+  --pk: max(var(--lit), min(calc(var(--o2, 1) * var(--rc-mul)), var(--rc-peak-cap)));
+  position: absolute;
+  left: calc(var(--x) * var(--p));
+  top: calc(var(--y) * var(--p));
+  width: calc(var(--p) - var(--g));
+  height: calc(var(--p) - var(--g));
+  border-radius: var(--r);
+  box-shadow: inset 0 0 0 1px transparent;
+  transition:
+    box-shadow var(--m-select) var(--m-ease),
+    opacity var(--m-hover) var(--m-ease),
+    transform var(--m-hover) var(--m-ease),
+    outline-color var(--m-hover) var(--m-ease);
+}
+.ss .rc-tiles .d-mt > b { position: absolute; inset: 0; border-radius: inherit; background: var(--dk-fg); opacity: var(--lit); transition: opacity var(--m-select) var(--m-ease), background-color var(--m-select) var(--m-ease); }
+
+/* An area with no venues: a quiet flat fill, no outline, so it never reads as not loaded yet. */
+.ss .rc-tiles .d-mt.is-z > b { background: var(--dk-rule); opacity: 0.5; }
 
 /* Not yet lit: an outline only. */
+.ss .rc-tiles[data-lit="0"] .d-mt:not([data-s="0"]),
+.ss .rc-tiles[data-lit="1"] .d-mt[data-s="2"] { box-shadow: inset 0 0 0 1px var(--rc-line); }
 .ss .rc-tiles[data-lit="0"] .d-mt:not([data-s="0"]) > b,
 .ss .rc-tiles[data-lit="1"] .d-mt[data-s="2"] > b { opacity: 0; }
-.ss .rc-tiles[data-lit="0"] .d-mt.is-z:not([data-s="0"]),
-.ss .rc-tiles[data-lit="1"] .d-mt.is-z[data-s="2"] { box-shadow: inset 0 0 0 1px var(--dk-rule); }
 
-/* The key. */
+/* Limerick: the only indigo, with a ring that stays and its tag attached. */
+.ss .rc-tiles .d-mt.is-home { z-index: 2; outline: 2px solid var(--dk-acc); outline-offset: var(--rc-ring, 2px); }
+.ss .rc-tiles .d-mt.is-home > b { background: var(--dk-acc); opacity: 1; }
+.ss .rc-tiles .rc-tag {
+  position: absolute;
+  right: calc(100% + 8px);
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: var(--dk-mono);
+  font-style: normal;
+  font-size: 13px;
+  line-height: 16px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--dk-fg);
+  pointer-events: none;
+}
+.ss .rc-tiles .rc-pulse { position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 1.5px var(--dk-acc); opacity: 0; pointer-events: none; }
+.ss .rc-tiles .rc-pulse.go { animation: rc-ring calc(560ms * var(--m-slow)) var(--m-ease) both; }
+@keyframes rc-ring {
+  from { transform: scale(1); opacity: 1; }
+  to { transform: scale(3.2); opacity: 0; }
+}
+
+/* The visitor's own square: indigo with a ring, wherever it is; it lands with a small overshoot. */
+.ss .rc-tiles .d-mt.is-pick { z-index: 3; outline: 2px solid var(--dk-acc); outline-offset: var(--rc-ring, 2px); animation: rc-bump var(--m-land) var(--m-spring); }
+.ss .rc-tiles .d-mt.is-pick > b { background: var(--dk-acc); opacity: 1; }
+/* As a wave reaches the visitor's square, already lit, it rings once more. */
+.ss .rc-tiles .d-mt.is-pick::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 1.5px var(--dk-acc); opacity: 0; pointer-events: none; }
+.ss .rc-tiles.w2 .d-mt.is-pick::after { animation: rc-ring calc(560ms * var(--m-slow)) var(--m-ease) calc(var(--w, 0ms) * var(--m-slow)) both; }
+/* Lit from the moment it is known, wherever it is, even where its part of the map is not lit yet. */
+.ss .rc-tiles[data-lit] .d-mt.is-pick > b { background: var(--dk-acc); opacity: 1; }
+@keyframes rc-bump {
+  40% { transform: scale(1.25); }
+}
+
+/* The waves. A square lands after its --w: it scales up with a small overshoot while its fill glows in,
+   showing at full shade for 120ms on the leading edge before it settles to its own shade. */
+.ss .rc-tiles.w0 .d-mt.is-home > b,
+.ss .rc-tiles.w1 .d-mt[data-s="1"]:not(.is-pick) > b,
+.ss .rc-tiles.w2 .d-mt[data-s="2"]:not(.is-pick) > b {
+  animation:
+    rc-pop calc(280ms * var(--m-slow)) var(--m-spring) calc(var(--w, 0ms) * var(--m-slow)) backwards,
+    rc-glow calc(400ms * var(--m-slow)) linear calc(var(--w, 0ms) * var(--m-slow)) backwards;
+}
+.ss .rc-tiles.w0 .d-mt.is-home > b { animation-name: rc-home, rc-fade; animation-duration: var(--m-land), var(--m-land); animation-timing-function: var(--m-ease), var(--m-ease); }
+.ss .rc-tiles.w1 .d-mt.is-z[data-s="1"] > b,
+.ss .rc-tiles.w2 .d-mt.is-z[data-s="2"] > b { animation-name: rc-pop, rc-fade; }
+@keyframes rc-pop {
+  from { transform: scale(0.72); }
+  to { transform: none; }
+}
+@keyframes rc-home {
+  from { transform: scale(0.6); }
+  to { transform: none; }
+}
+/* Rise 0 to 80ms, hold to 160ms, settle 160 to 400ms: a front of light, not a flash. */
+@keyframes rc-glow {
+  0% { opacity: 0; animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  20% { opacity: var(--pk); }
+  40% { opacity: var(--pk); animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  100% { opacity: var(--lit); }
+}
+@keyframes rc-fade {
+  from { opacity: 0; }
+}
+/* Mid-wave, a square keeps its outline until it has landed, so a part of the map being lit is never blank. */
+.ss .rc-tiles.w1 .d-mt[data-s="1"],
+.ss .rc-tiles.w2 .d-mt[data-s="2"] { box-shadow: inset 0 0 0 1px var(--rc-line); }
+/* A softer wave, for the waitlist: each square only glows in, so it glows, not blinks. */
+.ss .rc-tiles.rc-soft.w1 .d-mt[data-s="1"]:not(.is-pick) > b,
+.ss .rc-tiles.rc-soft.w2 .d-mt[data-s="2"]:not(.is-pick) > b { animation: rc-fade var(--m-glow) cubic-bezier(0.33, 0, 0.2, 1) calc(var(--w, 0ms) * var(--m-slow)) backwards; }
+
+/* One reach at a time: everything outside it dims to 25%. The visitor's own square never dims. */
+.ss .rc-tiles[data-reach="0"] .d-mt:not([data-s="0"]):not(.is-pick),
+.ss .rc-tiles[data-reach="1"] .d-mt[data-s="2"]:not(.is-pick),
+.ss .rc-tiles[data-reach="2"] .d-mt:not([data-s="2"]):not(.is-pick) { opacity: 0.25; transition-duration: calc(160ms * var(--m-slow)); }
+
+/* A map the visitor can use: a square lifts 2px with a 2px outline under the pointer or the keyboard. */
+.ss .rc-tiles.is-live { cursor: pointer; border-radius: 8px; }
+.ss .rc-tiles.is-live:focus { outline: none; }
+.ss .rc-tiles.is-live:focus-visible { outline: 2px solid var(--dk-acc); outline-offset: 10px; }
+.ss .rc-tiles.is-live:focus-visible .d-mt.is-active,
+.ss .rc-tiles.is-live .d-mt:hover { z-index: 4; transform: translateY(-2px); outline: 2px solid var(--dk-fg); outline-offset: 1px; transition-duration: calc(160ms * var(--m-slow)); }
+@media (hover: none) {
+  .ss .rc-tiles.is-live .d-mt:hover { transform: none; outline: none; }
+  .ss .rc-tiles.is-live .d-mt.is-home:hover,
+  .ss .rc-tiles.is-live .d-mt.is-pick:hover { outline: 2px solid var(--dk-acc); }
+}
+
+/* The key: its five steps, shaded exactly as the squares are. */
 .ss .rc-key { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
 .ss .rc-key > .d-label { margin: 0 4px; }
-.ss .rc-key > i { position: relative; display: block; flex: none; width: 16px; height: 16px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--dk-rule2); }
-.ss .rc-key > i > b { position: absolute; inset: 0; border-radius: 4px; background: var(--dk-fg); opacity: calc(var(--o, 0) * 0.62); }
+.ss .rc-key > i { --rc-mul: 0.88; --rc-floor: 0.16; position: relative; display: block; flex: none; width: 16px; height: 16px; border-radius: 4px; }
+.ss .rc-key > i > b { position: absolute; inset: 0; border-radius: 4px; background: var(--dk-fg); opacity: clamp(var(--rc-floor), calc(var(--o, 0) * var(--rc-mul)), 1); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ss .rc-tiles .d-mt.is-pick { animation: none; }
+  .ss .rc-tiles.is-live .d-mt:hover,
+  .ss .rc-tiles.is-live:focus-visible .d-mt.is-active { transform: none; }
+}
 
 /* Forced colours: the map is a picture, so it keeps its own shades, on its own ground. */
 @media (forced-colors: active) {

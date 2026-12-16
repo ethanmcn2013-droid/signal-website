@@ -1,87 +1,268 @@
 /*
- * The venues we are for: the market entry deck's cover and slide 5, on the weddings page.
- * Positions are the slides' own, on their 1440 x 900 canvas: the map stays where both slides put it.
- * Hand-placed, not from the canvas port.
+ * The venues we are for: drawn for the page, the words and counts on the left, the map on the right.
+ * Hand-placed, not from the canvas port. Plan: landing-review/build/06-venue-map.md.
+ * Colours are the deck ground's tokens (.dk.g-white, motion/deck.css), so light and dark both hold.
  */
 
-.ss #reach { position: relative; }
-
-/* The cover's parts (station 0): the deck's cover, its 24 under the headline so it can settle into its row. */
-.ss #reach .rc-hero { position: absolute; left: 72px; top: 250px; margin-left: -0.04em; color: var(--dk-acc); }
-.ss #reach .rc-unit { position: absolute; left: 72px; top: 486px; white-space: nowrap; }
-.ss #reach .rc-head { white-space: nowrap; }
+.ss #reach { position: relative; padding: 136px 0 128px; }
+.ss #reach .rc-ground { background: var(--dk-bg); }
+.ss #reach .rc-grid {
+  box-sizing: border-box;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 72px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "eye fig" "head fig" "steps fig" "why fig" "find fig" "note fig";
+  grid-template-rows: auto auto auto auto auto 1fr;
+  column-gap: 64px;
+}
+.ss #reach .rc-eye { grid-area: eye; margin: 0; }
+.ss #reach .rc-head { grid-area: head; margin: 14px 0 0; font-size: 48px; line-height: 1.04; font-weight: 600; letter-spacing: -0.04em; color: var(--dk-fg); text-wrap: balance; }
 .ss #reach .rc-hl { display: block; }
-.ss #reach .rc-lede { position: absolute; left: 72px; top: 540px; width: 640px; max-width: 640px; }
-.ss #reach .rc-ring { position: absolute; left: 984px; top: 448px; width: 20px; height: 20px; border-radius: 4px; box-shadow: 0 0 0 1px var(--dk-acc); opacity: 0; pointer-events: none; }
+.ss #reach .rc-steps { grid-area: steps; margin: 36px 0 0; padding: 0; list-style: none; }
+.ss #reach .rc-why { grid-area: why; margin: 20px 0 0; max-width: 46ch; font-size: 17px; line-height: 1.5; color: var(--dk-fg2); }
+.ss #reach .rc-find { grid-area: find; margin-top: 32px; }
+.ss #reach .rc-note { grid-area: note; align-self: start; margin: 24px 0 0; max-width: 56ch; font-size: 13px; line-height: 1.5; color: var(--dk-fg2); }
+.ss #reach .rc-fig { grid-area: fig; margin: 0; padding-left: 112px; display: flex; flex-direction: column; align-items: flex-start; }
 
-/* Slide 5's parts (stations 1 and 2): the counts to the left, the bar on Limerick in indigo. */
-.ss #reach .rc-steps { position: absolute; left: 72px; top: 280px; width: 636px; }
-.ss #reach .rc-st { position: relative; padding: 14px 0 14px 28px; }
-.ss #reach .rc-st::before { content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 4px; border-radius: 2px; background: var(--dk-rule); transition: background-color var(--m-select) var(--m-ease), width var(--m-select) var(--m-ease), left var(--m-select) var(--m-ease); }
-.ss #reach .rc-st > .d-label { display: block; transition: color var(--m-select) var(--m-ease); }
-.ss #reach .rc-line { display: block; margin-top: 4px; white-space: nowrap; color: var(--dk-fg3); transition: color var(--m-select) var(--m-ease); }
+/* ---------- The three rows: counts, bars, and controls ---------- */
+.ss #reach .rc-row {
+  position: relative;
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 12px 0 12px 28px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.ss #reach .rc-row::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 12px;
+  bottom: 12px;
+  width: 4px;
+  border-radius: 3px;
+  background: var(--dk-rule2);
+  transition: width var(--m-land) var(--m-ease), left var(--m-land) var(--m-ease), background-color var(--m-land) var(--m-ease);
+}
+.ss #reach .rc-row:focus { outline: none; }
+.ss #reach .rc-row:focus-visible { outline: 2px solid var(--dk-acc); outline-offset: 2px; }
+.ss #reach .rc-st:not(:first-child) .rc-row:focus-visible::before { background: var(--dk-fg); }
+.ss #reach .rc-lab { display: block; font-family: var(--dk-mono); font-size: 13px; line-height: 18px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dk-fg3); transition: color var(--m-select) var(--m-ease); }
+.ss #reach .rc-line { display: block; margin-top: 2px; white-space: nowrap; color: var(--dk-fg); transition: color var(--m-select) var(--m-ease); }
 .ss #reach .rc-n { font-weight: 600; font-size: 38px; line-height: 44px; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
-.ss #reach .rc-place { font-size: 28px; line-height: 36px; letter-spacing: -0.015em; margin-left: 8px; }
+.ss #reach .rc-place { margin-left: 8px; font-size: 24px; line-height: 32px; letter-spacing: -0.015em; }
+
+/* At rest: the heaviest bar and the only indigo are on Limerick's 24. */
 .ss #reach .rc-st:first-child .rc-n { color: var(--dk-acc); }
-.ss #reach .rc-note { position: absolute; left: 72px; top: 616px; width: 636px; }
-.ss #reach .rc-cap { position: absolute; left: 960px; top: 56px; white-space: nowrap; }
+.ss #reach .rc-st:first-child .rc-row::before { left: -1px; width: 6px; background: var(--dk-acc); }
+.ss #reach .rc-st:first-child .rc-lab { color: var(--dk-fg); }
+@media (hover: hover) and (pointer: fine) {
+  .ss #reach .rc-row:hover .rc-lab { color: var(--dk-fg); }
+  .ss #reach .rc-st:not(:first-child) .rc-row:hover::before { background: var(--dk-fg); }
+}
 
-/* Lit rows: every row up to the map's stage; the current one carries the wider bar. */
-.ss #reach .rc-st:first-child .rc-line,
-.ss #reach:is([data-lit="1"], [data-lit="2"]) .rc-st:nth-child(2) .rc-line,
-.ss #reach[data-lit="2"] .rc-st:nth-child(3) .rc-line { color: var(--dk-fg); }
-.ss #reach:is([data-lit="1"], [data-lit="2"]) .rc-st:nth-child(2)::before,
-.ss #reach[data-lit="2"] .rc-st:nth-child(3)::before { background: var(--dk-fg3); }
-.ss #reach[data-lit="0"] .rc-st:nth-child(1)::before,
-.ss #reach[data-lit="1"] .rc-st:nth-child(2)::before,
-.ss #reach[data-lit="2"] .rc-st:nth-child(3)::before { left: -1px; width: 6px; background: var(--dk-fg); }
-.ss #reach[data-lit] .rc-st:first-child::before { background: var(--dk-acc); }
-.ss #reach[data-lit="0"] .rc-st:nth-child(1) > .d-label,
-.ss #reach[data-lit="1"] .rc-st:nth-child(2) > .d-label,
-.ss #reach[data-lit="2"] .rc-st:nth-child(3) > .d-label { color: var(--dk-fg); }
+/* Playing: a row not yet reached holds at 60% ink; reached, its bar thickens and its words come to full ink. */
+.ss #reach:is(.rc-prime, .rc-playing) .rc-st:not(:first-child) .rc-line { color: var(--dk-fg3); }
+.ss #reach.rc-playing .rc-st.is-lit .rc-line { color: var(--dk-fg); }
+.ss #reach.rc-playing .rc-st.is-lit .rc-lab { color: var(--dk-fg); }
+.ss #reach.rc-playing .rc-st.is-lit .rc-row::before { left: -1px; width: 6px; background: var(--dk-fg); }
+/* The close: the 919 and 11,533 bars ease back to 4px grey while Limerick holds its 6px indigo. */
+.ss #reach.rc-closing .rc-row::before { transition-duration: calc(280ms * var(--m-slow)); transition-timing-function: var(--m-ease); }
+.ss #reach.rc-playing.rc-closing .rc-st .rc-line { color: var(--dk-fg); }
+/* Primed, out of view: Limerick waits small, the rest of the map as outlines (tile-map.css). */
+.ss #reach.rc-prime .d-mt.is-home > b { opacity: 0; transform: scale(0.6); }
+.ss #reach.rc-prime .d-mt.is-home { outline-color: transparent; }
+.ss #reach .d-mt.is-home { transition: outline-color var(--m-land) var(--m-ease) calc(120ms * var(--m-slow)); }
 
-/* The map, where both slides put it. On the cover Limerick has no ring yet. */
-.ss #reach .rc-map { position: absolute; left: 960px; top: 112px; }
-.ss #reach[data-at="0"] .d-mt.is-home { box-shadow: inset 0 0 0 1px var(--dk-rule); }
-.ss #reach .rc-home { position: absolute; right: 476px; top: 448px; white-space: nowrap; }
-.ss #reach .rc-key { position: absolute; left: 960px; top: 748px; }
+/* ---------- The answer ---------- */
+.ss #reach .rc-answer:empty { display: none; }
+.ss #reach .rc-ans { margin-top: 16px; animation: rc-rise var(--m-land) var(--m-ease) both; }
+.ss #reach .rc-ans-t { margin: 0; max-width: 34ch; font-size: 20px; line-height: 1.35; font-weight: 600; letter-spacing: -0.01em; color: var(--dk-fg); text-wrap: pretty; }
+.ss #reach .rc-ans-n { color: var(--dk-acc); font-weight: 600; }
+.ss #reach .rc-join { margin-top: 16px; min-height: 48px; }
+@keyframes rc-rise {
+  from { opacity: 0; transform: translateY(12px); }
+}
 
-/* Stations. 0 is the cover, its 24 under the headline; from 1 slide 5's parts show. */
-.ss #reach[data-at="0"] :is(.rc-steps, .rc-note, .rc-cap, .rc-key),
-.ss #reach:not([data-at="0"]) :is(.rc-hero, .rc-unit, .rc-lede) { opacity: 0; pointer-events: none; }
+/* ---------- The map ---------- */
+.ss #reach .rc-caprow { position: relative; display: flex; align-items: center; min-height: 20px; }
+.ss #reach :is(.rc-cap, .rc-live) {
+  margin: 0;
+  font-family: var(--dk-mono);
+  font-size: 13px;
+  line-height: 18px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--dk-fg2);
+}
+/* A new caption (a hovered square, the chosen area) fades in over 160ms. */
+.ss #reach .rc-cap { animation: rc-capin calc(160ms * var(--m-slow)) var(--m-ease) both; }
+@keyframes rc-capin {
+  from { opacity: 0; }
+}
+/* The live figure: only below 600px, only while the map plays, in the caption's place. */
+.ss #reach .rc-live { display: none; color: var(--dk-fg); font-variant-numeric: tabular-nums; }
 
-/* The cover's beat: outlines out from Limerick with the 24, then Limerick alone, and its ring. */
-.ss #reach.rc-beat .d-mt { opacity: 0; transition: opacity var(--m-land) var(--m-ease) calc(var(--w, 0ms) * var(--m-slow)); }
-.ss #reach.rc-beat.rc-drawn .d-mt { opacity: 1; }
-.ss #reach.rc-beat:not(.rc-lit) .d-mt.is-home > b,
-.ss #reach.rc-beat:not(.rc-lit) .rc-home { opacity: 0; }
-.ss #reach.rc-beat .rc-home { transition: opacity var(--m-select) var(--m-ease); }
-.ss #reach.rc-beat:not(.rc-drawn) .rc-hero { opacity: 0; transform: translateY(12px); }
-.ss #reach.rc-beat .rc-hero { transition: opacity var(--m-land) var(--m-ease), transform var(--m-land) var(--m-ease); }
-.ss #reach.rc-beat.rc-lit .rc-ring { opacity: 1; }
-.ss #reach.rc-beat.rc-out .rc-ring { opacity: 0; transform: scale(3.2); transition: opacity var(--m-move) var(--m-ease), transform var(--m-move) var(--m-ease); }
+.ss #reach .rc-mapbox { display: flex; flex-direction: column; align-items: flex-end; margin-top: 18px; }
+.ss #reach .rc-mapwrap {
+  /* The pitch, here so the brackets share it with the squares: 30px at 1080 tall, following the height. */
+  --rc-p: clamp(18px, calc((100svh - 300px) / 26), 30px);
+  --rc-g: max(4px, calc(var(--rc-p) * 0.2));
+  position: relative;
+}
+.ss #reach .rc-map { --p: var(--rc-p); --r: 4px; }
+/* Light: the leading edge peaks at 70% ink. Dark: the top shade is 85% white and the edge peaks at 60%. */
+.ss #reach .rc-map { --rc-peak-cap: 0.7; }
+.ss.dark #reach .rc-map { --rc-cap: 0.85; --rc-peak-cap: 0.6; }
+@media (prefers-color-scheme: dark) {
+  .ss:not(.light) #reach .rc-map { --rc-cap: 0.85; --rc-peak-cap: 0.6; }
+}
+.ss.dark #reach .rc-key > i > b { opacity: min(0.85, clamp(var(--rc-floor), calc(var(--o, 0) * var(--rc-mul)), 1)); }
+@media (prefers-color-scheme: dark) {
+  .ss:not(.light) #reach .rc-key > i > b { opacity: min(0.85, clamp(var(--rc-floor), calc(var(--o, 0) * var(--rc-mul)), 1)); }
+}
 
-/* The turn to white: the ground and every colour cross-fade over the move time. */
-.ss #reach.rc-turn .m-stage { transition: background-color var(--m-move) var(--m-ease); }
-.ss #reach.rc-turn :is(.d-label, .d-headline, .d-body, .d-small, .rc-line, .rc-hero) { transition: color var(--m-move) var(--m-ease); }
-.ss #reach.rc-turn .rc-st::before { transition: background-color var(--m-move) var(--m-ease); }
-.ss #reach.rc-turn .rc-key > i { transition: box-shadow var(--m-move) var(--m-ease); }
-.ss #reach.rc-turn .rc-key > i > b { transition: background-color var(--m-move) var(--m-ease); }
+/* A choice is shown: the chosen square is the indigo; Limerick steps back to ink with a 1px indigo ring. */
+.ss #reach .rc-map:has(.d-mt.is-pick:not(.is-home)) .d-mt.is-home { outline-width: 1px; }
+.ss #reach .rc-map:has(.d-mt.is-pick:not(.is-home)) .d-mt.is-home > b { background: var(--dk-fg); }
+/* The dim holds, then returns over 480ms (it arrives over 160ms, tile-map.css). */
+.ss #reach .rc-map:not([data-reach]) .d-mt {
+  transition:
+    box-shadow var(--m-select) var(--m-ease),
+    opacity calc(480ms * var(--m-slow)) var(--m-ease),
+    transform var(--m-hover) var(--m-ease),
+    outline-color var(--m-hover) var(--m-ease);
+}
 
-/* Phones and tablets: slide 5 in one column, the map under its counts. The cover's parts are the headline's. */
+/* A row's reach, drawn on the map while the row is hovered or focused: a 1px bracket and its name. */
+.ss #reach .rc-brk {
+  position: absolute;
+  display: flex;
+  font-family: var(--dk-mono);
+  font-size: 11px;
+  line-height: 14px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--dk-fg2);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--m-hover) var(--m-ease);
+}
+.ss #reach .rc-brk > i { display: block; flex: none; border: 1px solid var(--dk-fg3); }
+/* The Republic: under Ireland, from Mayo to Dublin. */
+.ss #reach .rc-brk-ie { left: 0; top: calc(16 * var(--rc-p) - var(--rc-g) + 6px); width: calc(6 * var(--rc-p) - var(--rc-g)); flex-direction: column; gap: 6px; }
+.ss #reach .rc-brk-ie > i { height: 5px; border-top: 0; }
+/* The UK: down the right of the map, Shetland to Cornwall. */
+.ss #reach .rc-brk-uk { left: calc(var(--cols) * var(--rc-p) - var(--rc-g) + 8px); top: 0; height: calc(var(--rows) * var(--rc-p) - var(--rc-g)); align-items: center; gap: 6px; }
+.ss #reach .rc-brk-uk > i { width: 5px; align-self: stretch; border-left: 0; }
+.ss #reach .rc-mapwrap[data-row="1"] .rc-brk-ie,
+.ss #reach .rc-mapwrap[data-row="2"] .rc-brk-uk { opacity: 1; }
+
+/* The key, its ends the real counts, and Replay beside it once the film has played. */
+.ss #reach .rc-keyrow { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 20px; }
+.ss #reach .rc-mapkey { gap: 6px; }
+.ss #reach .rc-mapkey .d-label { margin: 0 4px; font-size: 12px; line-height: 16px; letter-spacing: 0.02em; color: var(--dk-fg2); font-variant-numeric: tabular-nums; }
+.ss #reach .rc-replay {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 0 10px 0 8px;
+  border: 1px solid var(--dk-rule);
+  border-radius: 999px;
+  background: transparent;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--dk-fg2);
+  cursor: pointer;
+  transition: color var(--m-hover) var(--m-ease), border-color var(--m-hover) var(--m-ease), transform var(--m-press) var(--m-ease), opacity calc(200ms * var(--m-slow)) var(--m-ease);
+}
+.ss #reach .rc-replay::after { content: ""; position: absolute; inset: -8px -4px; }
+.ss #reach .rc-replay svg { width: 9px; height: 9px; fill: currentColor; }
+@media (hover: hover) and (pointer: fine) {
+  .ss #reach .rc-replay:hover { color: var(--dk-fg); border-color: var(--dk-rule2); }
+}
+.ss #reach .rc-replay:active { transform: scale(0.96); }
+.ss #reach .rc-replay:focus-visible { outline: 2px solid var(--dk-acc); outline-offset: 2px; }
+/* While it plays there is nothing to press; Replay fades in at 3400ms. */
+.ss #reach:is(.rc-prime, .rc-playing):not(.rc-replayable) .rc-replay { opacity: 0; pointer-events: none; }
+
+@media (min-width: 1600px) {
+  .ss #reach .rc-map { --r: 5px; }
+}
+
+/* ---------- Tablets and phones: one column, the map after the field ---------- */
 @media (max-width: 1080px) {
-  .ss #reach :is(.rc-hero, .rc-unit, .rc-lede, .rc-ring) { display: none; }
-  .ss #reach :is(.rc-steps, .rc-note, .rc-cap, .rc-home, .rc-key) { position: static; }
-  .ss #reach .rc-head { white-space: normal; }
-  .ss #reach .rc-steps { width: auto; margin-top: 20px; }
-  .ss #reach .rc-st { padding: 8px 0 8px 20px; }
-  .ss #reach .rc-st::before { top: 8px; bottom: 8px; }
-  .ss #reach .rc-line { white-space: normal; }
+  .ss #reach { padding: 104px 0 96px; }
+  .ss #reach .rc-grid {
+    max-width: 720px;
+    padding: 0 40px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "eye" "head" "steps" "why" "find" "fig" "note";
+    grid-template-rows: none;
+  }
+  .ss #reach .rc-head { font-size: 40px; }
+  .ss #reach .rc-fig { margin-top: 48px; padding-left: 0; align-items: center; }
+  .ss #reach .rc-mapbox { padding-left: 112px; padding-right: 32px; }
+  .ss #reach .rc-mapwrap { --rc-p: 20px; }
+  .ss #reach .rc-caprow { align-self: center; }
+  .ss #reach .rc-note { margin-top: 32px; }
+}
+@media (max-width: 760px) {
+  .ss #reach { padding: 80px 0 96px; }
+  .ss #reach .rc-grid { padding: 0 16px; }
+  .ss #reach .rc-head { font-size: 30px; line-height: 34px; }
+  .ss #reach .rc-steps { margin-top: 24px; }
+  .ss #reach .rc-row { padding: 8px 0 8px 20px; }
+  .ss #reach .rc-row::before { top: 8px; bottom: 8px; }
   .ss #reach .rc-n { font-size: 28px; line-height: 34px; }
-  .ss #reach .rc-place { font-size: 20px; line-height: 30px; }
-  .ss #reach .rc-cap { margin-top: 32px; text-align: center; white-space: normal; }
-  .ss #reach .rc-map { position: relative; left: auto; top: auto; margin: 12px auto 0; --p: 16px; }
-  .ss #reach .rc-home { margin-top: 8px; text-align: center; }
-  .ss #reach .rc-key { justify-content: center; margin-top: 12px; }
-  .ss #reach .rc-note { width: auto; margin-top: 24px; }
+  .ss #reach .rc-place { font-size: 18px; line-height: 26px; }
+  .ss #reach .rc-why { margin-top: 16px; font-size: 16px; }
+  .ss #reach .rc-find { margin-top: 24px; }
+  .ss #reach .rc-ans-t { font-size: 18px; }
+  .ss #reach .rc-join { width: 100%; }
+  .ss #reach .rc-fig { margin-top: 40px; }
+  .ss #reach .rc-mapbox { padding-left: 108px; padding-right: 14px; }
+  .ss #reach .rc-mapwrap { --rc-p: 14px; }
+  .ss #reach .rc-map { --r: 3px; --rc-ring: 1px; }
+  .ss #reach .rc-keyrow { margin-top: 16px; }
+}
+@media (max-width: 599px) {
+  .ss #reach.rc-playing .rc-cap { display: none; }
+  .ss #reach.rc-playing .rc-live { display: block; }
+  /* No room right of the map for a name: the bracket alone marks the UK; the row beside it names it. */
+  .ss #reach .rc-brk-uk { font-size: 0; gap: 0; left: calc(var(--cols) * var(--rc-p) - var(--rc-g) + 6px); }
+}
+
+/* ---------- The phone's sticky waitlist bar keeps off this section ----------
+   venue-map.tsx sets data-rc-quiet on the page while any of the section is on screen (an
+   IntersectionObserver, so it holds through layout shifts with no scroll). Gone, not faded. */
+@media (max-width: 760px) {
+  .ss[data-rc-quiet] .sticky-cta.on.on {
+    opacity: 0;
+    transform: translateY(8px);
+    pointer-events: none;
+    visibility: hidden;
+    transition: opacity calc(160ms * var(--m-slow)) var(--m-ease), transform calc(160ms * var(--m-slow)) var(--m-ease), visibility 0s linear calc(160ms * var(--m-slow));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ss #reach .rc-ans,
+  .ss #reach .rc-cap { animation: none; }
+  .ss #reach .rc-row::before { transition: none; }
+  .ss[data-rc-quiet] .sticky-cta.on.on { transition: none; }
 }
