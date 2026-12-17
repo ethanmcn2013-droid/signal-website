@@ -5,7 +5,8 @@
  *
  * Act one fills the stage: The Orchard's desk (gift-desk.tsx). The coordinator types Mara & Finn's names
  * and date, the card takes them, the plan is sealed and "Send invite" sends it: the envelope flies off the
- * canvas. The hand-over: the desk slides away and the couple's phone rises to the centre (gift-phone.tsx).
+ * canvas and the receipt lands in its place, so the venue chapter ends on a whole picture. The hand-over opens
+ * the couple's chapter: the desk slides away and the couple's phone comes in (gift-phone.tsx).
  * Act two, on the phone: a notification, an email made like wedding stationery (gift-email.tsx), the seal
  * lifted, and the card's paper grown into their welcome screen (gift-welcome.tsx). Last, the venue's
  * register card (gift-register.tsx) slides in beside the phone and shows that they started.
@@ -20,9 +21,11 @@
  * from 1080px down. Inside the phone, the card is placed in screen points (393 x 852).
  *
  * For the visitor: a click on the stage pauses (kit), the two chapter buttons seek, and once the film has
- * ended "See their card" brings the couple's card up over their welcome screen and turns it.
+ * ended "See Mara & Finn's card", under the film bar, brings the couple's card up over their welcome screen
+ * and turns it. It sits outside the phone: it is the visitor's control, not the couple's.
  */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { CURVE, FilmCanvas, FilmPointer, FilmStage, boxIn, useFilm, usePointer, type Beat, type BeatCtx, type Pointer, type Pt } from "../../film";
 import { readMotion } from "../../motion/scene";
 import { CARD, EASE, TRAVEL, cardParts, openIt, sampled, sealIt, setCard, turnCard, turnCardReduced, writeCard, bezier, OPEN, type AnimFn, type CardParts, type Face } from "./gift-card";
@@ -41,9 +44,9 @@ export const CHAPTERS = [
 
 export const SCRIPT = [
   { id: "desk", chapter: "venue", caption: "At the desk, the day they book.", hold: 2200, lead: "none" },
-  { id: "names", chapter: "venue", caption: "Their names and their date.", hold: 3000, lead: "type" },
+  { id: "names", chapter: "venue", caption: "Their names and their date.", hold: 2200, lead: "type" },
   { id: "seal", chapter: "venue", caption: "Sealed in their names.", hold: 2800, lead: "press" },
-  { id: "send", chapter: "venue", caption: "One tap sends it to them.", hold: 2200, lead: "press" },
+  { id: "send", chapter: "venue", caption: "One tap sends it to them.", hold: 2600, lead: "press" },
   { id: "arrive", chapter: "couple", caption: "That evening, it arrives.", hold: 2400, lead: "none" },
   { id: "email", chapter: "couple", caption: "It opens like an invitation.", hold: 3000, lead: "press" },
   { id: "open", chapter: "couple", caption: "Sealed, until they open it.", hold: 3000, lead: "press" },
@@ -78,10 +81,8 @@ type Pic = {
   date: string;
   form: "fields" | "to";
   btn: "make" | "send" | "sent";
-  /** The desk's envelope: still in its slot, or flown. */
+  /** The desk's envelope: still in its slot, or flown (and the receipt in its place). */
   dcard: boolean;
-  /** The desk has left (the end of the send beat): the hand-over has begun. */
-  deskGone: boolean;
   denv: "off" | "sealed";
   stage: YearStage;
   screen: Screen;
@@ -101,7 +102,6 @@ const P0: Pic = {
   form: "fields",
   btn: "make",
   dcard: true,
-  deskGone: false,
   denv: "off",
   stage: "before",
   screen: "lock",
@@ -115,10 +115,11 @@ const P0: Pic = {
 /** The finished picture of each beat, in order. */
 export const PICS: Pic[] = (() => {
   const steps: Array<Partial<Pic>> = [
-    { clock: startOf(1), ptr: "names" },
-    { clock: startOf(2), names: NAMES, date: DATE, ptr: "btn" },
+    { clock: startOf(1), names: NAMES, ptr: "date" },
+    { clock: startOf(2), date: DATE, ptr: "btn" },
     { clock: startOf(3), denv: "sealed", stage: "given", ptr: "btn" },
-    { clock: CLOCK_STOP, form: "to", btn: "sent", dcard: false, deskGone: true, ptr: null },
+    // The venue chapter's last picture: the desk whole, Invite sent, the receipt where the envelope was.
+    { clock: CLOCK_STOP, form: "to", btn: "sent", dcard: false, ptr: null },
     { act: "phone", notif: true, reg: "wait" },
     { screen: "mail", notif: false },
     { screen: "open", pcard: "centre", penv: "out" },
@@ -157,6 +158,11 @@ function createScene(root: HTMLElement, pointer: Pointer) {
     tick: q(".gi-tick path"),
     slot: q('[data-slot="desk"]'),
     pool: q(".gi-pool"),
+    rcpt: q("[data-rcpt]"),
+    rcptEnv: q("[data-rcpt-env]"),
+    rcptT: q("[data-rcpt-t]"),
+    rcptS: q("[data-rcpt-s]"),
+    rcptTick: q(".gi-rcpt-tick path"),
     dbox: q(".gi-dcard"),
     fig: q("[data-fig]"),
     sq: q('[data-sq="plan"]'),
@@ -318,7 +324,7 @@ function createScene(root: HTMLElement, pointer: Pointer) {
     writeCard(dcard, p.names, p.date);
     writeCard(pcard, NAMES, DATE);
     setYear(p.stage);
-    setOp(el.desk, desk && !p.deskGone ? 1 : 0, quiet);
+    setOp(el.desk, desk ? 1 : 0, quiet);
     el.desk.style.transform = "";
     el.form.style.opacity = "";
     setOp(el.fields, p.form === "fields" ? 1 : 0, quiet);
@@ -329,6 +335,8 @@ function createScene(root: HTMLElement, pointer: Pointer) {
     el.dbox.style.transform = tf(deskPlace());
     setOp(el.dbox, p.dcard ? 1 : 0, quiet);
     setOp(el.pool, p.dcard ? 1 : 0, quiet);
+    setOp(el.rcpt, p.dcard ? 0 : 1, quiet);
+    el.rcptTick.style.strokeDashoffset = "0";
     // Act two.
     setOp(el.phone, desk ? 0 : 1, quiet);
     el.phone.style.transform = "";
@@ -542,8 +550,10 @@ export function GiftHandover() {
     const rise = (k: Kit, e: Element, at: number, d = 320, y = 10) => k.A(e, [{ opacity: 0, transform: `translateY(${y}px)` }, { opacity: 1, transform: "none" }], { d, delay: at, fill: "backwards" });
 
     const scripts: Array<(k: Kit) => Promise<void>> = [
-      // 1. At the desk, the day they book: the clock starts; the pointer comes in and rests by the first field.
-      //    After a finished pass the old picture fades out (480), 200ms of ground, and the desk fades in (420).
+      // 1. At the desk, the day they book: the clock starts and the pointer is there at once; it goes to the first
+      //    field, presses, and their names are typed from about 0.65s (55ms a character, 60ms more after a space or "&"),
+      //    the card taking them. Then it moves on to the date field. After a finished pass the old picture fades out
+      //    (480), 200ms of ground, and the desk fades in (420) first.
       async (k) => {
         const { s, A } = k;
         let t = 0;
@@ -557,49 +567,57 @@ export function GiftHandover() {
           t = 480 + 620;
         }
         clockRun(k, 0, 2200 - leadOf(SCRIPT[0].lead));
-        await k.at(Math.max(500, t));
+        await k.at(t);
         const f = s.box(s.el.form);
         k.ptr.show({ x: f.x + f.w * 0.7, y: f.y + f.h * 0.82 });
-        await k.at(Math.max(620, t + 120));
-        k.ptr.moveTo(s.ptrAt("names"), { ms: 560 });
-        s.cur = { ...s.cur, ptr: "names" };
+        await k.at(t + 40);
+        k.ptr.moveTo(s.ptrAt("names"), { ms: 420 });
+        await press(k, t + 480);
+        s.setField(s.el.names, "", true);
+        const p = { ...s.cur };
+        const { at, end } = typeTimes(NAMES);
+        const t0 = t + 640;
+        for (let c = 1; c <= NAMES.length; c++) {
+          await k.at(t0 + at[c - 1]);
+          const v = NAMES.slice(0, c);
+          s.setField(s.el.names, v, true);
+          p.names = v;
+          writeCard(s.dcard, p.names, p.date);
+        }
+        await k.at(t0 + end + 40);
+        s.setField(s.el.names, NAMES, false);
+        k.ptr.moveTo(s.ptrAt("date"), { ms: 420 });
+        s.cur = { ...s.cur, names: NAMES, ptr: "date" };
+        await k.at(t0 + end + 40 + 420);
       },
-      // 2. Their names and their date: typed at 55ms a character, 60ms more after a space or "&"; the card takes them.
+      // 2. Their names and their date: a press in the date field and the date typed; the card takes it.
       async (k) => {
         const { s } = k;
-        clockRun(k, 1, 3000 - leadOf(SCRIPT[1].lead));
+        clockRun(k, 1, 2200 - leadOf(SCRIPT[1].lead));
         const p = { ...s.cur };
         void press(k, 0);
         await k.at(80);
-        s.setField(s.el.names, "", true);
-        const type = async (field: HTMLElement, text: string, t0: number, key: "names" | "date") => {
-          const { at } = typeTimes(text);
-          for (let c = 1; c <= text.length; c++) {
-            await k.at(t0 + at[c - 1]);
-            const v = text.slice(0, c);
-            s.setField(field, v, true);
-            p[key] = v;
-            writeCard(s.dcard, p.names, p.date);
-          }
-          return t0 + typeTimes(text).end;
-        };
-        const nEnd = await type(s.el.names, NAMES, 160, "names");
-        k.ptr.moveTo(s.ptrAt("date"), { ms: 420 });
-        await press(k, nEnd + 420);
-        s.setField(s.el.names, NAMES, false);
         s.setField(s.el.date, "", true);
-        const t0 = nEnd + 540;
+        const t0 = 160;
         // The pointer starts for the button while the date is still being typed.
         void (async () => {
           await k.at(t0 + 520);
           k.ptr.moveTo(s.ptrAt("btn"), { ms: 520 });
         })();
-        const dEnd = await type(s.el.date, DATE, t0, "date");
-        await k.at(dEnd + 40);
+        const { at, end } = typeTimes(DATE);
+        for (let c = 1; c <= DATE.length; c++) {
+          await k.at(t0 + at[c - 1]);
+          const v = DATE.slice(0, c);
+          s.setField(s.el.date, v, true);
+          p.date = v;
+          writeCard(s.dcard, p.names, p.date);
+        }
+        await k.at(t0 + end + 40);
         s.setField(s.el.date, DATE, false);
-        await k.at(Math.max(dEnd + 40, t0 + 520 + 520));
+        await k.at(Math.max(t0 + end + 40, t0 + 520 + 520));
       },
-      // 3. Sealed in their names: the seal first; the card grows to 1.04 and the form dims; then the count and the square.
+      // 3. Sealed in their names: the seal first; the card grows to 1.04; then the count and the square. The form stays
+      //    as it is (no dim and return), so nothing on the desk flickers.
       async (k) => {
         const { s, A } = k;
         clockRun(k, 2, 2800 - leadOf(SCRIPT[2].lead));
@@ -609,8 +627,6 @@ export function GiftHandover() {
         const hit = 80 + sealIt(s.dcard, A);
         A(s.dcard.inner, [{ transform: "scale(1)" }, { transform: "scale(1.04)" }], { d: 360 });
         A(s.dcard.inner, [{ transform: "scale(1.04)" }, { transform: "scale(1)" }], { d: 420, delay: hit - 80 + 140, fill: "forwards" });
-        A(s.el.form, [{ opacity: 1 }, { opacity: 0.4 }], { d: 220, fill: "forwards" });
-        A(s.el.form, [{ opacity: 0.4 }, { opacity: 1 }], { d: 360, delay: hit - 80 + 300, fill: "forwards" });
         // 150ms after the seal lands, and not before: 57 rolls to 56, and this plan's square takes its outline.
         const roll = hit - 80 + 150;
         await k.at(roll);
@@ -621,15 +637,22 @@ export function GiftHandover() {
         A(s.el.sq, [{ opacity: 0, transform: "scale(0.7)" }, { opacity: 1, transform: "scale(1)" }], { d: 220, fill: "backwards" });
         A(s.el.ring, [{ opacity: 0, transform: "scale(1.4)" }, { opacity: 1, transform: "scale(1)", offset: 0.3 }, { opacity: 1, transform: "scale(1)", offset: 0.55 }, { opacity: 0, transform: "scale(1)" }], { d: 600, delay: 0, fill: "none" });
       },
-      // 4. One tap sends it to them: the fields give way to their address; Send invite; the envelope lifts and flies off.
+      // 4. One tap sends it to them: the fields give way to their address; Send invite; the envelope lifts and flies off,
+      //    and the receipt lands where it was: the same envelope, small, "Sent to Mara & Finn", a tick drawn in. The
+      //    beat ends on that whole picture (the venue chapter's last); the desk leaves at the start of the next beat.
       async (k) => {
         const { s, A } = k;
         clockRun(k, 3, SEND_PRESS);
         A(s.el.fields, [{ opacity: 1 }, { opacity: 0 }], { d: 180, e: CURVE.in, fill: "forwards" });
         A(s.el.to, [{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { d: 260, delay: 160, fill: "backwards" });
-        s.el.btn.dataset.label = "send";
-        A(s.el.btn.querySelector('[data-l="make"]'), [{ opacity: 1 }, { opacity: 0 }], { d: 140, fill: "backwards" });
-        A(s.el.btn.querySelector('[data-l="send"]'), [{ opacity: 0 }, { opacity: 1 }], { d: 200, delay: 120, fill: "backwards" });
+        // A label never leaves the button empty and never sits on top of the next: inside the button's clip the old one
+        // rolls up and out as the new one rolls up from below, together, like a counter.
+        const roll = (from: string, to: string) => {
+          s.el.btn.dataset.label = to;
+          A(s.el.btn.querySelector(`[data-l="${from}"]`), [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(-2.2em)" }], { d: 280, e: CURVE.ease, fill: "backwards" });
+          A(s.el.btn.querySelector(`[data-l="${to}"]`), [{ opacity: 0, transform: "translateY(2.2em)" }, { opacity: 1, transform: "none" }], { d: 280, e: CURVE.ease, fill: "backwards" });
+        };
+        roll("make", "send");
         s.el.fields.style.opacity = "0";
         s.el.to.style.opacity = "1";
         void press(k, SEND_PRESS);
@@ -661,32 +684,36 @@ export function GiftHandover() {
         );
         // The pool of light under the envelope goes with it, in step with the lift.
         A(s.el.pool, [{ opacity: 1 }, { opacity: 0 }], { d: 200, delay: t0, e: CURVE.in, fill: "forwards" });
+        // The receipt: once the envelope is well on its way, the small envelope settles into the empty slot, then its words.
+        const rAt = t0 + L + 420;
+        A(s.el.rcpt, [{ opacity: 1 }, { opacity: 1 }], { d: 1, delay: 0, fill: "both" });
+        A(s.el.rcptEnv, [{ opacity: 0, transform: "translateY(-14px) scale(0.92)" }, { opacity: 1, transform: "none" }], { d: 460, delay: rAt, e: CURVE.spring, fill: "backwards" });
+        rise(k, s.el.rcptT, rAt + 140, 360, 8);
+        rise(k, s.el.rcptS, rAt + 200, 360, 8);
+        A(s.el.rcptTick, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { d: 320, delay: rAt + 300, e: CURVE.ease, fill: "backwards" });
         // The button: Invite sent, a tick drawn in.
         const sent = t0 + 200;
         await k.at(sent);
-        s.el.btn.dataset.label = "sent";
-        A(s.el.btn.querySelector('[data-l="send"]'), [{ opacity: 1 }, { opacity: 0 }], { d: 140, fill: "backwards" });
-        A(s.el.btn.querySelector('[data-l="sent"]'), [{ opacity: 0 }, { opacity: 1 }], { d: 200, delay: 100, fill: "backwards" });
-        A(s.el.btn, [{ backgroundColor: s.tok("--gi-ind") }, { backgroundColor: "rgba(255, 255, 255, 0.08)" }], { d: 240, fill: "backwards" });
+        roll("send", "sent");
+        A(s.el.btn, [{ backgroundColor: s.tok("--gi-ind") }, { backgroundColor: s.tok("--dk-fill") }], { d: 240, fill: "backwards" });
         A(s.el.tick, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { d: 320, delay: 160, e: CURVE.ease, fill: "backwards" });
         k.ptr.hide();
-        // "Invite sent" holds 520ms, then the hand-over begins: the desk leaves to the left, as the envelope left to the
-        // right (x 0 to -160px, 0.94, faded over 420ms). The phone comes in as the next beat starts.
-        const exitAt = sent + 520;
-        A(s.el.desk, [{ transform: "none" }, { transform: "translateX(-160px) scale(0.94)" }], { d: 420, delay: exitAt - sent, e: "cubic-bezier(0.4, 0, 0.7, 0.2)", fill: "backwards" });
-        A(s.el.desk, [{ opacity: 1 }, { opacity: 0 }], { d: 420, delay: exitAt - sent, e: "cubic-bezier(0.4, 0, 0.7, 0.2)", fill: "forwards" });
-        await k.at(Math.max(L + F + t0, exitAt + 420));
+        await k.at(Math.max(L + F + t0, rAt + 300 + 320));
       },
-      // 5. That evening, it arrives: the desk has gone left (the send beat's end), and the phone comes in from the right,
-      //    so the two are never both on screen. The register card waits beside it at 60%. At 760ms the notification
-      //    drops in, carrying the same envelope.
+      // 5. That evening, it arrives: first the desk leaves to the left, as the envelope left to the right (x 0 to -160px,
+      //    0.94, faded over 420ms); then the phone comes in from the right, so the two are never both on screen. The
+      //    register card waits beside it at 60%. The notification drops in, carrying the same envelope.
       async (k) => {
         const { s, A } = k;
+        const X = 420;
+        const ease = "cubic-bezier(0.4, 0, 0.7, 0.2)";
+        A(s.el.desk, [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateX(-160px) scale(0.94)" }], { d: X, e: ease, fill: "both" });
         s.apply({ ...s.cur, act: "phone", notif: true, reg: "wait" }, true);
-        A(s.el.phone, [{ transform: "translateX(200px) scale(0.96)" }, { transform: "none" }], { d: 640, e: "cubic-bezier(0.2, 0.8, 0.2, 1)", fill: "backwards" });
-        A(s.el.phone, [{ opacity: 0 }, { opacity: 1 }], { d: 420, e: CURVE.ease, fill: "backwards" });
-        A(s.el.reg, [{ opacity: 0, transform: "translateX(-24px)" }, { opacity: 0.6, transform: "none" }], { d: 520, delay: 160, e: CURVE.ease, fill: "backwards" });
-        A(s.el.notif, [{ opacity: 0, transform: "translateY(-18px) scale(0.96)" }, { opacity: 1, transform: "none" }], { d: 380, delay: 760, e: CURVE.spring, fill: "backwards" });
+        const P = X;
+        A(s.el.phone, [{ transform: "translateX(200px) scale(0.96)" }, { transform: "none" }], { d: 640, delay: P, e: "cubic-bezier(0.2, 0.8, 0.2, 1)", fill: "backwards" });
+        A(s.el.phone, [{ opacity: 0 }, { opacity: 1 }], { d: 420, delay: P, e: CURVE.ease, fill: "backwards" });
+        A(s.el.reg, [{ opacity: 0, transform: "translateX(-24px)" }, { opacity: 0.6, transform: "none" }], { d: 520, delay: P + 160, e: CURVE.ease, fill: "backwards" });
+        A(s.el.notif, [{ opacity: 0, transform: "translateY(-18px) scale(0.96)" }, { opacity: 1, transform: "none" }], { d: 380, delay: P + 760, e: CURVE.spring, fill: "backwards" });
       },
       // 6. It opens like an invitation: a tap on the notification; the lock screen cross-fades to the email.
       async (k) => {
@@ -754,19 +781,20 @@ export function GiftHandover() {
         });
         await k.at(ringAt + 720);
       },
-      // 9. The Orchard sees that they started: a tap on Set your budget; the waiting register card comes to full strength,
-      //    and its state changes first: an indigo pill, a hairline drawn under it, the square filled indigo, the count.
+      // 9. The Orchard sees that they started: a tap on Set your budget; the waiting register card comes to full strength
+      //    as the finger presses, and its state changes as the finger lifts (about 0.3s after the tap), so cause and
+      //    effect read together: an indigo pill, a hairline drawn under it, the square filled indigo, the count.
       async (k) => {
         const { s, A, hand } = k;
         hand.show(s.fingerOn(s.el.budget, 0.58, 0.5));
         hand.tap(0);
         give(k, s.el.budget, 140);
-        const upAt = 300;
-        A(s.el.reg, [{ opacity: 0.6, transform: "scale(0.985)" }, { opacity: 1, transform: "none" }], { d: 360, delay: upAt, e: CURVE.ease, fill: "backwards" });
+        const upAt = 140;
+        A(s.el.reg, [{ opacity: 0.6, transform: "scale(0.985)" }, { opacity: 1, transform: "none" }], { d: 240, delay: upAt, e: CURVE.ease, fill: "backwards" });
         await k.at(upAt);
         s.apply({ ...s.cur, reg: "started" }, true);
         s.el.reg.dataset.state = "not";
-        const flip = upAt + 360 + 160;
+        const flip = 280;
         await k.at(flip);
         s.el.reg.dataset.state = "started";
         s.el.reg.querySelectorAll('[data-s="not"]').forEach((e) => A(e, [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(-6px)" }], { d: 160, e: CURVE.in, fill: "backwards" }));
@@ -882,10 +910,22 @@ export function GiftHandover() {
     if (!live) putAway(false);
   }, [live, putAway]);
 
+  // The visitor's control, under the film bar at the stage's right edge (not in the couple's phone). It is drawn
+  // into the stage's own box (.fs), so it lines up with the bar at every width; it takes no room in the flow.
+  const [fsHost, setFsHost] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    setFsHost(rootRef.current?.closest<HTMLElement>(".fs") ?? null);
+  }, []);
   const liveBtn = (
-    <button type="button" className="gi-live" data-film-live="" aria-expanded={shown} tabIndex={live ? 0 : -1} hidden={!live} onClick={toggleCard}>
-      {shown ? "Put their card away" : "See their card"}
-    </button>
+    <div className="gi-after">
+      <button type="button" className="gi-live" aria-expanded={shown} tabIndex={live ? 0 : -1} hidden={!live} onClick={toggleCard}>
+        <svg className="gi-live-g" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+          <rect x="4.25" y="2.75" width="11.5" height="14.5" rx="1.75" />
+          <path d="M7.5 7.25h5M7.5 10.25h5" />
+        </svg>
+        {shown ? "Put the card away" : `See ${NAMES}\u2019s card`}
+      </button>
+    </div>
   );
 
   return (
@@ -903,17 +943,18 @@ export function GiftHandover() {
             <p className="sr" id="gi-says">
               {DESCRIPTION}
             </p>
-            <FilmStage film={film} aspect={16 / 9} interactive={live} className="gi-fs" frameClassName="gi-frame">
+            <FilmStage film={film} aspect={16 / 9} className="gi-fs" frameClassName="gi-frame">
               <FilmCanvas width={1440} height={810}>
                 <div className="gi-sc" ref={rootRef}>
                   <GiftDesk />
-                  <GiftPhone live={liveBtn} />
+                  <GiftPhone />
                   <GiftRegister />
                   <i className="gi-touch" aria-hidden="true" />
                   <FilmPointer ref={ptrRef} />
                 </div>
               </FilmCanvas>
             </FilmStage>
+            {fsHost ? createPortal(liveBtn, fsHost) : null}
             <div className="gv-ask">
               <a href="mailto:hello@signalstudio.ie?subject=Venues" className="gv-ask-btn">
                 Ask us a question

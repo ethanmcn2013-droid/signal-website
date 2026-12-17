@@ -6,8 +6,8 @@
  * On the phone's screen canvas (393 x 852 points), styles in gift-handover.css (.gi-wel). Their two monograms
  * and "A gift from The Orchard", their names and date, the countdown ring at the centre, two first steps, and
  * one line on privacy. No ornament crosses the type. The countdown is the days from booking to the wedding
- * (gift-data.ts COUNTDOWN), never typed. All of it is aria-hidden; the real
- * "See their card" button sits over it on the phone's own layer (gift-phone.tsx).
+ * (gift-data.ts COUNTDOWN), never typed. All of it is aria-hidden; the visitor's real
+ * "See Mara & Finn's card" button sits under the film bar, outside the phone (gift-handover.tsx).
  */
 import { COUNTDOWN, COUPLE, VENUE, WEDDING_LONG, monogram } from "./gift-data";
 

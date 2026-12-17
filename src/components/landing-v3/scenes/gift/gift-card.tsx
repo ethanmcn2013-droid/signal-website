@@ -129,6 +129,14 @@ export const GiftCard = forwardRef<HTMLDivElement, { className?: string; style?:
                         <div className="face face-front">
                           <div className="plate">
                             <i className="seat-sq sq-blind">
+                              {/* The Orchard's own mark, while the seat is empty (the desk's card shows it; gift-handover.css). */}
+                              <i className="seat-om">
+                                <svg viewBox="0 0 56 56" focusable="false" aria-hidden="true">
+                                  <circle className="seat-om-c" cx="28" cy="28" r="21.5" />
+                                  <circle className="seat-om-o" cx="28" cy="28" r="9.25" />
+                                  <path className="seat-om-l" d="M28 18.75c1.6-3.4 4.6-5.2 8.2-5.1-0.9 3.4-3.8 5.6-8.2 5.1z" />
+                                </svg>
+                              </i>
                               <Seal kind="k" />
                             </i>
                             <div className="f-from">

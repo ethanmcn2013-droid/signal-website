@@ -6,9 +6,12 @@
  * the same markup takes the compact layout. The film (gift-handover.tsx) writes every state on the data-*
  * hooks. One button whose label changes: Make their plan, Send invite, Invite sent. The card is the desk's
  * own GiftCard, in its slot; the film scales it to the slot (1.35 on the stage) and flies it off the canvas.
+ * Where it was, the receipt lands: the same sealed envelope, small, with "Sent to Mara & Finn" under it, so
+ * the send has a payoff and the venue chapter's last picture is whole.
  */
 import { GiftCard } from "./gift-card";
-import { COUPLE_EMAIL, PLAN_INDEX, PLAN_NO, VENUE, YEAR, squares, tally } from "./gift-data";
+import { MailEnvelope } from "./gift-email";
+import { COUPLE_EMAIL, NAMES, PLAN_INDEX, PLAN_NO, VENUE, YEAR, squares, tally } from "./gift-data";
 
 /** An envelope, drawn in two strokes. */
 export function EnvelopeGlyph({ className }: { className?: string }) {
@@ -78,7 +81,7 @@ export function GiftDesk() {
               <span>{COUPLE_EMAIL}</span>
             </span>
           </div>
-          <span className="gi-btn" data-btn="" data-label="make">
+          <span className="gi-btn" data-btn="" data-label="make" data-clip="ok">
             <span className="gi-btn-l" data-l="make">
               Make their plan
             </span>
@@ -94,6 +97,18 @@ export function GiftDesk() {
         <div className="gi-slot" data-slot="desk" data-artwork="">
           <i className="gi-pool" />
           <GiftCard className="gi-dcard" />
+          <div className="gi-rcpt" data-rcpt="">
+            <span className="gi-rcpt-env" data-rcpt-env="">
+              <MailEnvelope />
+            </span>
+            <span className="gi-rcpt-t" data-rcpt-t="">
+              <TickGlyph className="gi-rcpt-tick" />
+              Sent to {NAMES}
+            </span>
+            <span className="gi-rcpt-s" data-rcpt-s="">
+              From {VENUE}, just now
+            </span>
+          </div>
         </div>
         <div className="gi-year">
           <div className="gi-year-top">

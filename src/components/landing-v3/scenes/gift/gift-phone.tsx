@@ -11,7 +11,7 @@
  * paper the card grows into, the card's own layer (the couple's GiftCard: small in the email, then opened in
  * the middle), the welcome screen (gift-welcome.tsx), and the status bar over all of them.
  */
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties } from "react";
 import { GiftCard } from "./gift-card";
 import { GiftEmail, Seal, StudioMark } from "./gift-email";
 import { GiftWelcome } from "./gift-welcome";
@@ -104,8 +104,8 @@ function LockScreen() {
   );
 }
 
-/** The device and its screens. `live` is the welcome screen's real button, passed through. */
-export function GiftPhone({ live }: { live?: ReactNode }) {
+/** The device and its screens. The visitor's "See Mara & Finn's card" button sits under the film bar (gift-handover.tsx). */
+export function GiftPhone() {
   return (
     <div className="gi-phone" data-phone="">
       <div className="gi-dev fc-in" style={DEV}>
@@ -127,7 +127,6 @@ export function GiftPhone({ live }: { live?: ReactNode }) {
           </div>
           <GiftWelcome />
           <div className="gi-scrim" data-layer="scrim" aria-hidden="true" />
-          <div className="gi-wel-live">{live}</div>
           <div aria-hidden="true" data-artwork="">
             <Status />
           </div>
