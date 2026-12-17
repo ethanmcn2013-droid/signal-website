@@ -64,6 +64,17 @@
   .ss #tools .wt-intro .sub { max-width: 64ch; margin-top: 12px; font-size: 17px; line-height: 1.5; }
   .ss #tools .wt-film { margin-top: 28px; }
 }
+/* A short laptop screen (eval run 1: 1366 x 768 at 125% zoom is 1093 x 614): the stage narrows past the kit's 900px
+   floor until it and its bar fit under the header, so the bar is never below the fold. Its smallest words then draw at
+   about 8.4 CSS px, 10.5 device pixels on that zoomed screen. Section CSS, not the film kit's (film/stage.css). */
+@media (min-width: 1081px) and (max-height: 702px) {
+  .ss #tools .fs.has-ar { width: min(100%, max(720px, var(--fs-fit))); }
+  /* The bar under the narrower stage: a slimmer chapter rail and the caption a step smaller, so the longest caption
+     ("Each household replies together, on their own link.") is whole on one line. */
+  .ss #tools .fb-rail { gap: 10px; }
+  .ss #tools .fb-ch { min-width: 76px; }
+  .ss #tools .fb-cap { font-size: 17px; line-height: 24px; }
+}
 /* The narrow desktop band: a little less side padding, so the column is never under 1017px. */
 @media (min-width: 1081px) and (max-width: 1279px) {
   .ss #tools > .wrap { padding: 0 32px; }
@@ -162,6 +173,7 @@
   white-space: nowrap;
 }
 .ss #tools .wt-of { margin-left: 0.15em; font-size: 0.36em; font-weight: 500; letter-spacing: -0.01em; color: var(--wt-mute); }
+.ss #tools .wt-of-u { display: none; }
 .ss #tools .wt-q { margin-top: 0.9cqi; font-size: max(13px, calc(1.3cqi * var(--wt-k))); line-height: 1.4; color: var(--wt-mute); }
 .ss #tools .wt-work { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 29%; column-gap: 3.4cqi; min-height: 0; }
 
@@ -355,12 +367,33 @@
   --sd: max(8px, 1.02cqi);
   --r: calc(var(--td) / 2 - var(--sd) / 2);
 }
-@media (hover: hover) {
-  .ss #tools .wt-v[data-on="1"] .wt-t:hover .wt-t-o,
-  .ss #tools .wt-v[data-on="1"] .wt-top:hover .wt-top-bar { transform: translateY(-1px); }
-  .ss #tools .wt-top-bar { transition: transform var(--m-hover) var(--m-ease); }
+.ss #tools .wt-t-c { position: absolute; inset: calc(var(--sd) * 1.75); border: 1px solid var(--line-2); border-radius: 50%; background: var(--bg-2); transition: transform var(--m-hover) var(--m-ease), border-color var(--m-hover) var(--m-ease), background-color var(--m-hover) var(--m-ease), box-shadow var(--m-hover) var(--m-ease); }
+.ss #tools .wt-top-bar { transition: transform var(--m-hover) var(--m-ease), border-color var(--m-hover) var(--m-ease), background-color var(--m-hover) var(--m-ease), box-shadow var(--m-hover) var(--m-ease); }
+.ss #tools .wt-t-n { transition: color var(--m-hover) var(--m-ease); }
+/* A table the visitor can open (eval run 1: the 1px lift was not seen). Pointed at or focused, it takes the list's
+   indigo: a tinted top and rim with a soft halo, its name in the accent, its top a little larger. Only once
+   the tables are buttons (film ended, paused or at rest); while the film plays a click pauses it. */
+.ss #tools .wt-sv .wt-t[role="button"]:focus-visible .wt-t-c,
+.ss #tools .wt-sv .wt-top[role="button"]:focus-visible .wt-top-bar {
+  border-color: color-mix(in srgb, var(--accent) 60%, var(--line-2));
+  background-color: color-mix(in srgb, var(--accent) 9%, var(--bg-2));
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 12%, transparent);
 }
-.ss #tools .wt-t-c { position: absolute; inset: calc(var(--sd) * 1.75); border: 1px solid var(--line-2); border-radius: 50%; background: var(--bg-2); }
+.ss #tools .wt-sv .wt-t[role="button"]:focus-visible .wt-t-c { transform: scale(1.06); }
+.ss #tools .wt-sv .wt-top[role="button"]:focus-visible .wt-top-bar { transform: scale(1.02); }
+.ss #tools .wt-sv :is(.wt-t, .wt-top)[role="button"]:focus-visible .wt-t-n { color: var(--accent-ink); }
+@media (hover: hover) {
+  .ss #tools .wt-sv .wt-t[role="button"]:hover .wt-t-c,
+  .ss #tools .wt-sv .wt-top[role="button"]:hover .wt-top-bar {
+    border-color: color-mix(in srgb, var(--accent) 60%, var(--line-2));
+    background-color: color-mix(in srgb, var(--accent) 9%, var(--bg-2));
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 12%, transparent);
+  }
+  .ss #tools .wt-sv .wt-t[role="button"]:hover .wt-t-c { transform: scale(1.06); }
+  .ss #tools .wt-sv .wt-top[role="button"]:hover .wt-top-bar { transform: scale(1.02); }
+  .ss #tools .wt-sv :is(.wt-t, .wt-top)[role="button"]:hover .wt-t-n { color: var(--accent-ink); }
+}
+
 .ss #tools .wt-t-o .wt-t-n { position: relative; }
 .ss #tools .wt-seat { display: block; width: var(--sd); height: var(--sd); box-sizing: border-box; border-radius: 50%; border: 1.5px solid var(--line-2); background: transparent; }
 .ss #tools .wt-t-o .wt-seat {
@@ -569,7 +602,7 @@
 /* The visitor's tables: buttons once the film has ended, is paused or rests (wedding-tools.tsx setLive). */
 .ss #tools .wt-sv [data-t][role="button"] { cursor: pointer; border-radius: 999px; }
 .ss #tools .wt-sv [data-t][role="button"]:focus { outline: none; }
-.ss #tools .wt-sv .wt-t[role="button"]:focus-visible .wt-t-o { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 50%; }
+.ss #tools .wt-sv .wt-t[role="button"]:focus-visible .wt-t-o { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 50%; }
 .ss #tools .wt-sv .wt-top[role="button"]:focus-visible .wt-top-bar { outline: 2px solid var(--accent); outline-offset: 4px; }
 
 /* The caterer's sheet, and the plain colour layer that dims the room behind it: no blur, no backdrop filter. */
@@ -600,7 +633,9 @@
 .ss #tools .wt-sh-l b { font-weight: 600; color: var(--ink); }
 
 /* ── The flying layer: the 80 chip and its ring, above the stage and the bar ── */
-.ss #tools .wt-fly { position: absolute; inset: 0; z-index: 20; pointer-events: none; }
+.ss #tools .wt-fly { position: absolute; inset: 0; z-index: 20; pointer-events: none; transition: opacity calc(160ms * var(--m-slow)) var(--m-ease); }
+/* A visitor's open table on a phone covers the card: what flies (a chip held by a pause) steps out of its way. */
+.ss #tools .wt-film[data-open-v] .wt-fly { opacity: 0; }
 .ss #tools .wt-chip {
   position: absolute;
   top: 0;
@@ -663,9 +698,12 @@
   .ss #tools .wt-pill-dt, .ss #tools .wt-tabs { display: none; }
   .ss #tools .wt-dock-m { display: block; width: 136px; height: 100%; margin-left: auto; }
   .ss #tools .wt-v { padding: 4.5cqi 4.5cqi 4.5cqi; row-gap: 4cqi; }
-  .ss #tools .wt-h { font-size: max(40px, calc(12.4cqi * var(--wt-k))); white-space: normal; }
+  /* A little more room between a headline's words, so the ring round its 80 never touches them (eval run 1). */
+  .ss #tools .wt-h { font-size: max(40px, calc(12.4cqi * var(--wt-k))); white-space: normal; word-spacing: 0.06em; }
   .ss #tools .wt-hw { font-size: 0.46em; letter-spacing: -0.02em; }
   .ss #tools .wt-of { display: block; margin: 1cqi 0 0; font-size: max(13px, calc(3.8cqi * var(--wt-k))); letter-spacing: 0; }
+  .ss #tools .wt-hw-u { display: none; }
+  .ss #tools .wt-of-u { display: inline; }
   .ss #tools .wt-q { margin-top: 0.8cqi; font-size: max(13px, calc(3.6cqi * var(--wt-k))); }
   .ss #tools .wt-work, .ss #tools .wt-mv .wt-work { grid-template-columns: minmax(0, 1fr); }
   .ss #tools .wt-row { gap: 3cqi; padding: 0 2cqi; }
@@ -700,6 +738,11 @@
   .ss #tools .wt-cost .wt-row-p { display: none; }
   .ss #tools .wt-cost[data-cost="dinner"] .wt-row-p { display: block; }
   .ss #tools .wt-cost .wt-row-t { gap: 0.4cqi; }
+  /* The 80 chip comes to rest on the dinner row's words as a pill (eval run 1): the rows sit a little further in, and
+     the pill's dot a little closer to its words, so the pill is whole inside the card at 390. */
+  .ss #tools .wt-mv .wt-row { padding: 0 3.6cqi; }
+  .ss #tools .wt-chip { padding-left: 26px; }
+  .ss #tools .wt-chip-dot { left: 11px; }
   .ss #tools .wt-amt { min-width: 0; font-size: max(14px, calc(3.9cqi * var(--wt-k))); }
   .ss #tools .wt-cost-s { font-size: 13px; }
   .ss #tools .wt-pay { min-height: 26px; padding: 0 9px; }
@@ -727,10 +770,12 @@
   .ss #tools .wt-t::after { content: attr(data-name); }
   .ss #tools .wt-t-c { inset: calc(var(--sd) * 1.6); }
 
-  /* An open table on a phone: the card's full width, over the headline too (which dims with the room); the ring an
+  /* An open table on a phone: the card's full width, over the headline's place too (which clears for it); the ring an
      ellipse that fits the card; the top table stands upright, four names either side. */
   .ss #tools .wt-sv > .wt-open { grid-row: 1 / 3; --wt-orx: 31cqi; --wt-ory: 39cqi; --wt-oc: clamp(32px, 6cqi, 40px); --wt-od: 30cqi; --wt-olw: max(90px, 16cqi); --wt-olh: max(178px, 36cqi); --wt-ogap: 8px; }
-  .ss #tools .wt-sv[data-open] > .wt-head, .ss #tools .wt-sv[data-open] > .wt-work { opacity: 0.18; }
+  /* The headline goes altogether under an open table (eval run 1): the names round it never sit on its words. */
+  .ss #tools .wt-sv[data-open] > .wt-head { opacity: 0; }
+  .ss #tools .wt-sv[data-open] > .wt-work { opacity: 0.1; }
   .ss #tools .wt-sv[data-open] > .wt-work { transform: scale(0.98); }
   .ss #tools .wt-open-table[data-shape="long"] { margin: 0; }
   .ss #tools .wt-open-name { font-size: clamp(20px, 4.4cqi, 28px); }
@@ -760,7 +805,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ss #tools .wt-row, .ss #tools .wt-t-o, .ss #tools .wt-tab, .ss #tools .wt-tab-i, .ss #tools .fb-cap, .ss #tools .wt-top-bar, .ss #tools .wt-gl-ft, .ss #tools .wt-gl-r, .ss #tools .wt-seat { transition: none; }
+  .ss #tools .wt-row, .ss #tools .wt-t-o, .ss #tools .wt-tab, .ss #tools .wt-tab-i, .ss #tools .fb-cap, .ss #tools .wt-top-bar, .ss #tools .wt-t-c, .ss #tools .wt-t-n, .ss #tools .wt-gl-ft, .ss #tools .wt-gl-r, .ss #tools .wt-seat { transition: none; }
   .ss #tools .fb .fb-ring, .ss #tools .fb .fb-track { animation: none; }
 }
 
