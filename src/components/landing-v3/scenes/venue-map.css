@@ -68,6 +68,9 @@
 .ss #reach .rc-st:first-child .rc-row::before { left: -1px; width: 6px; background: var(--dk-acc); }
 .ss #reach .rc-st:first-child .rc-lab { color: var(--dk-fg); }
 @media (hover: hover) and (pointer: fine) {
+  /* Eval run 2: a light tint under the pointer, so the row reads as something to press. */
+  .ss #reach .rc-row { transition: background-color var(--m-hover) var(--m-ease); }
+  .ss #reach .rc-row:hover { background: color-mix(in srgb, var(--dk-fg) 4%, transparent); }
   .ss #reach .rc-row:hover .rc-lab { color: var(--dk-fg); }
   .ss #reach .rc-st:not(:first-child) .rc-row:hover::before { background: var(--dk-fg); }
 }
@@ -169,16 +172,22 @@
 /* Ireland: under the island, from Mayo to Dublin. */
 .ss #reach .rc-brk-ie { left: 0; top: calc(16 * var(--rc-p) - var(--rc-g) + 6px); width: calc(6 * var(--rc-p) - var(--rc-g)); flex-direction: column; gap: 6px; }
 .ss #reach .rc-brk-ie > i { height: 5px; border-top: 0; }
-/* The United Kingdom: down the right of the map, Shetland to Cornwall. */
-.ss #reach .rc-brk-britain { left: calc(var(--cols) * var(--rc-p) - var(--rc-g) + 8px); top: 0; height: calc(var(--rows) * var(--rc-p) - var(--rc-g)); align-items: center; gap: 6px; }
-.ss #reach .rc-brk-britain > i { width: 5px; align-self: stretch; border-left: 0; }
-/* "The United Kingdom" runs down the bracket, so the name takes 14px beside the map, not 130px. */
-.ss #reach .rc-brk-t { display: block; writing-mode: vertical-rl; }
+/* The United Kingdom: level, like Ireland's, under its south-east squares, in the open corner the coast leaves
+   below row 23 (columns 11 to 16), its name set to the map's right edge. Eval run 2: it ran down the right edge,
+   rotated, and on a phone it had no name at all. */
+.ss #reach .rc-brk-britain { left: calc(11 * var(--rc-p)); top: calc(24 * var(--rc-p) - var(--rc-g) + 6px); width: calc(6 * var(--rc-p) - var(--rc-g)); flex-direction: column; align-items: flex-end; gap: 6px; }
+.ss #reach .rc-brk-britain > i { align-self: stretch; height: 5px; border-top: 0; }
+.ss #reach .rc-brk-t { display: block; }
 .ss #reach .rc-mapwrap[data-row="1"] .rc-brk-ie,
 .ss #reach .rc-mapwrap[data-row="2"] .rc-brk-britain { opacity: 1; }
 /* Hand-placed (eval run 1): at rest the two names are always there, quietly, without their brackets; a row's
-   hover or focus draws its bracket and brightens its name. While the map plays they wait. */
-.ss #reach:not(.rc-prime):not(.rc-playing) .rc-brk { opacity: 1; color: var(--dk-fg3); }
+   hover or focus draws its bracket and brightens its name. Eval run 2: while the map plays, each name arrives as
+   its region lands (venue-map.tsx adds rc-ie-in and rc-uk-in), inside the film, not after Replay shows. */
+.ss #reach:not(.rc-prime):not(.rc-playing) .rc-brk,
+.ss #reach.rc-playing.rc-ie-in .rc-brk-ie,
+.ss #reach.rc-playing.rc-uk-in .rc-brk-britain { opacity: 1; color: var(--dk-fg3); }
+.ss #reach.rc-playing .rc-brk { transition-duration: calc(320ms * var(--m-slow)); }
+.ss #reach.rc-playing .rc-mapwrap .rc-brk > i { opacity: 0; }
 .ss #reach .rc-brk > i { transition: opacity var(--m-hover) var(--m-ease); }
 .ss #reach:not(.rc-prime):not(.rc-playing) .rc-mapwrap:not([data-row]) .rc-brk > i,
 .ss #reach .rc-mapwrap[data-row="0"] .rc-brk > i,
@@ -186,6 +195,30 @@
 .ss #reach .rc-mapwrap[data-row="2"] .rc-brk-ie > i { opacity: 0; }
 .ss #reach .rc-mapwrap[data-row="1"] .rc-brk-ie,
 .ss #reach .rc-mapwrap[data-row="2"] .rc-brk-britain { color: var(--dk-fg2); }
+
+/* Eval run 2: the hovered square's name and count, beside it (right of it, or left in the map's right half), on a
+   small chip of the ground so it reads over the squares it crosses. It fades in with the title above. */
+.ss #reach .rc-tip {
+  position: absolute;
+  z-index: 5;
+  top: calc(var(--y) * var(--rc-p) + (var(--rc-p) - var(--rc-g)) / 2);
+  left: calc((var(--x) + 1) * var(--rc-p) + 4px);
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: var(--dk-bg);
+  box-shadow: 0 0 0 1px var(--dk-rule), 0 8px 20px -10px color-mix(in srgb, var(--dk-fg) 40%, transparent);
+  font-family: var(--dk-mono);
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--dk-fg);
+  pointer-events: none;
+  transform: translateY(-50%);
+  animation: rc-capin calc(160ms * var(--m-slow)) var(--m-ease) both;
+}
+.ss #reach .rc-tip[data-side="l"] { left: calc(var(--x) * var(--rc-p) - 4px); transform: translate(-100%, -50%); }
 
 /* The key, its ends the real counts, and Replay beside it once the film has played. */
 .ss #reach .rc-keyrow { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 20px; }
@@ -262,7 +295,8 @@
   .ss #reach .rc-ans-t { font-size: 18px; }
   .ss #reach .rc-join { width: 100%; }
   .ss #reach .rc-fig { margin-top: 40px; }
-  .ss #reach .rc-mapbox { padding-left: 108px; padding-right: 14px; }
+  /* Hand-placed (eval run 2): 6px further right, so "Limerick · 24" starts on the page's 16px gutter. */
+  .ss #reach .rc-mapbox { padding-left: 114px; padding-right: 8px; }
   .ss #reach .rc-mapwrap { --rc-p: 14px; }
   .ss #reach .rc-map { --r: 3px; --rc-ring: 1px; }
   .ss #reach .rc-keyrow { margin-top: 16px; }
@@ -270,8 +304,6 @@
 @media (max-width: 599px) {
   .ss #reach.rc-playing .rc-cap { display: none; }
   .ss #reach.rc-playing .rc-live { display: block; }
-  /* No room right of the map for a name: the bracket alone marks the United Kingdom; the row beside it names it. */
-  .ss #reach .rc-brk-britain { font-size: 0; gap: 0; left: calc(var(--cols) * var(--rc-p) - var(--rc-g) + 6px); }
 }
 
 /* ---------- The phone's sticky waitlist bar keeps off this section ----------
@@ -289,7 +321,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .ss #reach .rc-ans,
-  .ss #reach .rc-cap { animation: none; }
+  .ss #reach .rc-cap,
+  .ss #reach .rc-tip { animation: none; }
   .ss #reach .rc-row::before { transition: none; }
   .ss[data-rc-quiet] .sticky-cta.on.on { transition: none; }
 }
