@@ -140,7 +140,7 @@
 /* The receipt: the same sealed envelope, small, then the words. */
 .ss #venues .gi-rcpt { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; opacity: 0; pointer-events: none; }
 /* Eval run 2: the box only keeps the place; the desk's own envelope comes to rest in it (gift-handover.tsx rcptPlace). */
-.ss #venues .gi-rcpt-env { position: relative; display: block; width: 128px; height: 180px; }
+.ss #venues .gi-rcpt-env { position: relative; display: block; width: 150px; height: 211px; }
 .ss #venues .gi-rcpt-t { display: inline-flex; align-items: center; gap: 10px; margin-top: 34px; font-size: 26px; line-height: 32px; font-weight: 600; letter-spacing: -0.02em; color: var(--dk-fg); white-space: nowrap; }
 .ss #venues .gi-rcpt-tick { flex: none; width: 24px; height: 24px; fill: none; stroke: var(--gi-acc); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
 .ss #venues .gi-rcpt-s { margin-top: 8px; font-size: 19px; line-height: 24px; letter-spacing: -0.01em; color: var(--dk-fg2); white-space: nowrap; }
@@ -313,7 +313,7 @@
 .ss #venues .gi-ring-svg { position: absolute; inset: 0; width: 216px; height: 216px; overflow: visible; }
 .ss #venues .gi-ring-track { fill: none; stroke: color-mix(in srgb, var(--m-indigo) 26%, transparent); stroke-width: 3; stroke-dasharray: 1; stroke-dashoffset: 0; transform: rotate(-90deg); transform-origin: 108px 108px; }
 .ss #venues .gi-ring-dot { fill: var(--gi-ind); stroke: var(--gi-paper); stroke-width: 2; transform-box: fill-box; transform-origin: center; }
-.ss #venues .gi-ring-today { position: absolute; left: calc(50% + 12px); top: -14px; font-size: 18.5px; line-height: 23px; font-weight: 500; letter-spacing: -0.01em; color: var(--gi-ind); white-space: nowrap; }
+.ss #venues .gi-ring-today { position: absolute; left: calc(50% + 12px); top: -18px; font-size: 18.5px; line-height: 23px; font-weight: 500; letter-spacing: -0.01em; color: var(--gi-ind); white-space: nowrap; }
 .ss #venues .gi-ring-x { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .ss #venues .gi-ring-x b { margin-top: 6px; font-size: 76px; line-height: 76px; font-weight: 600; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; }
 .ss #venues .gi-ring-x span { margin-top: 4px; font-size: 19px; line-height: 24px; letter-spacing: -0.005em; color: var(--gi-ink-2); }
@@ -387,7 +387,7 @@
   .ss #venues .gi-env-g { width: 18px; height: 15px; }
   .ss #venues .gi-btn { height: 46px; padding: 0 20px; font-size: 15px; border-radius: 9px; }
   .ss #venues .gi-tick { width: 16px; height: 16px; }
-  .ss #venues .gi-rcpt-env { width: 68px; height: 96px; }
+  .ss #venues .gi-rcpt-env { width: 100px; height: 141px; }
   .ss #venues .gi-rcpt-t { gap: 7px; margin-top: 18px; font-size: 17px; line-height: 22px; }
   .ss #venues .gi-rcpt-tick { width: 17px; height: 17px; }
   .ss #venues .gi-rcpt-s { margin-top: 4px; font-size: 13px; line-height: 18px; }

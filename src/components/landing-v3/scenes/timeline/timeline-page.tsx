@@ -169,7 +169,7 @@ function Photo() {
   return (
     <picture>
       <source media="(max-width: 1080px)" srcSet={PHOTO_MID} width={960} height={640} />
-      <img src={PHOTO_LARGE} alt="" width={1536} height={1024} loading="lazy" decoding="async" />
+      <img src={PHOTO_LARGE} alt="" width={1536} height={1024} loading="eager" decoding="async" />
     </picture>
   );
 }
@@ -355,7 +355,7 @@ export function TimelinePage({ pick, pickInstant, onPick }: TimelinePageProps) {
                     onClick={() => onPick(i)}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element -- a drawn page: a plain thumbnail */}
-                    <img src={photoSmall(m)} alt="" width={480} height={320} loading="lazy" decoding="async" />
+                    <img src={photoSmall(m)} alt="" width={480} height={320} loading="eager" decoding="async" />
                   </button>
                   <span className="tg-mt" aria-hidden="true">
                     <span className="tg-next">Next</span>
@@ -364,12 +364,12 @@ export function TimelinePage({ pick, pickInstant, onPick }: TimelinePageProps) {
                   </span>
                   <span className="tg-card" data-card={i} aria-hidden="true">
                     {/* eslint-disable-next-line @next/next/no-img-element -- a drawn page: a plain photo */}
-                    <img data-photo="" src={photoSmall(m)} alt="" width={480} height={320} loading="lazy" decoding="async" />
+                    <img data-photo="" src={photoSmall(m)} alt="" width={480} height={320} loading="eager" decoding="async" />
                     <span className="tg-card-t">{m.title}</span>
                   </span>
                   <span className={`tg-card tg-pcard${pick === i ? " is-on" : ""}${pick === i && pickInstant ? " is-instant" : ""}`} aria-hidden="true">
                     {/* eslint-disable-next-line @next/next/no-img-element -- a drawn page: a plain photo */}
-                    <img src={photoSmall(m)} alt="" width={480} height={320} loading="lazy" decoding="async" />
+                    <img src={photoSmall(m)} alt="" width={480} height={320} loading="eager" decoding="async" />
                     <span className="tg-card-t">{m.title}</span>
                   </span>
                 </li>
@@ -415,7 +415,7 @@ export function TimelinePage({ pick, pickInstant, onPick }: TimelinePageProps) {
                       </span>
                       <span className="tg-row-when">{m.when}</span>
                       {/* eslint-disable-next-line @next/next/no-img-element -- a drawn page: a plain thumbnail */}
-                      <img className="tg-row-img" src={photoSmall(m)} alt="" width={480} height={320} loading="lazy" decoding="async" />
+                      <img className="tg-row-img" src={photoSmall(m)} alt="" width={480} height={320} loading="eager" decoding="async" />
                     </li>
                     );
                   })}
@@ -426,14 +426,18 @@ export function TimelinePage({ pick, pickInstant, onPick }: TimelinePageProps) {
                 <span className="tg-all-row">
                   {MOMENTS.map((m) => (
                     // eslint-disable-next-line @next/next/no-img-element -- a drawn page: a plain thumbnail
-                    <img key={m.id} src={photoSmall(m)} alt="" width={480} height={320} loading="lazy" decoding="async" />
+                    <img key={m.id} src={photoSmall(m)} alt="" width={480} height={320} loading="eager" decoding="async" />
                   ))}
                 </span>
               </div>
             </div>
             <div className="tg-follow">
               <p className="tg-k">Follow along</p>
-              <p className="tg-follow-t">Get reminders before the day, and any news from {NAMES}.</p>
+              {/* Eval run 3: after the wedding there is nothing to remind anyone of; the line follows the page (data-wed). */}
+              <p className="tg-follow-t tg-sw-in">
+                <span className="tg-sw" data-when="before">Get reminders before the day, and any news from {NAMES}.</span>
+                <span className="tg-sw" data-when="wed">Get any news from {NAMES}.</span>
+              </p>
               <span className="tg-email">
                 <span>you@example.com</span>
                 <span className="tg-email-btn">Email me updates</span>
@@ -447,7 +451,10 @@ export function TimelinePage({ pick, pickInstant, onPick }: TimelinePageProps) {
               A gift from <b>{VENUE}</b>
             </span>
             <span className="tg-foot-r">
-              <span className="tg-foot-u">Updated 15 July</span>
+              <span className="tg-foot-u tg-sw-in">
+                <span className="tg-sw" data-when="before">Updated 15 July</span>
+                <span className="tg-sw" data-when="wed">Updated 19 September</span>
+              </span>
               <span className="tg-brand tg-foot-b">
                 <Mark />
                 Signal Studio
