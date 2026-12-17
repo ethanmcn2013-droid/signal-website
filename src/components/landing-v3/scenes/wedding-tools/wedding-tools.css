@@ -64,6 +64,18 @@
   .ss #tools .wt-intro .sub { max-width: 64ch; margin-top: 12px; font-size: 17px; line-height: 1.5; }
   .ss #tools .wt-film { margin-top: 28px; }
 }
+/* Eval run 2: when the stage is scrolled into place under the floating header, the head above it has faded, so no
+   half-sentence of the sub shows beside the nav pill. Tied to scroll: it fades as its lines pass under the header's
+   line (72px), and is whole again on the way back. Only where scroll timelines exist (else it simply stays). */
+@supports (animation-timeline: view()) {
+  @media (min-width: 1081px) {
+    .ss #tools .wt-intro { animation: wt-intro-out linear both; animation-timeline: view(block var(--hdr-h, 72px) 0px); animation-range: exit 0% exit 100%; }
+  }
+}
+@keyframes wt-intro-out {
+  0%, 35% { opacity: 1; }
+  100% { opacity: 0; }
+}
 /* A short laptop screen (eval run 1: 1366 x 768 at 125% zoom is 1093 x 614): the stage narrows past the kit's 900px
    floor until it and its bar fit under the header, so the bar is never below the fold. Its smallest words then draw at
    about 8.4 CSS px, 10.5 device pixels on that zoomed screen. Section CSS, not the film kit's (film/stage.css). */
@@ -519,6 +531,9 @@
 .ss #tools .wt-sv .wt-room { transform-origin: 50% 50%; }
 @media (min-width: 1081px) {
   .ss #tools .wt-sv[data-open] .wt-room { opacity: 0.18; transform: scale(0.98); }
+  /* Eval run 2: with a table open, the room's other name labels go, so no chip sits on a faint "Top table" or "Oak". */
+  .ss #tools .wt-sv .wt-room .wt-t-n { transition: color var(--m-hover) var(--m-ease), opacity calc(200ms * var(--m-slow)) var(--m-ease); }
+  .ss #tools .wt-sv[data-open] .wt-room .wt-t-n { opacity: 0; }
   .ss #tools .wt-sv > .wt-open { padding-left: calc(23.5% + 3cqi); }
   .ss #tools .wt-sv .wt-done { display: none; }
 }

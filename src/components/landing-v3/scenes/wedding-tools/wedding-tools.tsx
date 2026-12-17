@@ -1465,13 +1465,15 @@ const CHIP_LS = "-0.02em";
  * The pill closing round its words (open: false) or opening out to its own shape (open: true) between two offsets of
  * a flight's clock: its dot goes or comes, and its ground and shadow draw in to 7px either side of the words.
  */
-function tighten(k: Kit, at: number, [a, b]: readonly [number, number], open: boolean) {
+function tighten(k: Kit, at: number, [a, b]: readonly [number, number], open: boolean, to?: { l: number; r: number; t: number; b: number }) {
   const { A, s } = k;
   const cs = getComputedStyle(s.el.chip);
-  const l = `${Math.max(0, (parseFloat(cs.paddingLeft) || 31) - 7).toFixed(1)}px`;
-  const r = `${Math.max(0, (parseFloat(cs.paddingRight) || 15) - 7).toFixed(1)}px`;
-  const shut = { left: l, right: r };
-  const wide = { left: "0px", right: "0px" };
+  const px = (v: number) => `${Math.max(0, v).toFixed(1)}px`;
+  const l = px(to ? to.l : (parseFloat(cs.paddingLeft) || 31) - 7);
+  const r = px(to ? to.r : (parseFloat(cs.paddingRight) || 15) - 7);
+  // A big landing hugs the figures' box top and bottom too (eval run 2), so the pill grows to their size.
+  const shut = { left: l, right: r, top: px(to ? to.t : 0), bottom: px(to ? to.b : 0) };
+  const wide = { left: "0px", right: "0px", top: "0px", bottom: "0px" };
   const [x, y] = open ? [shut, wide] : [wide, shut];
   const kf = (p: Keyframe, q: Keyframe) => [{ ...p, offset: 0 }, { ...p, offset: a }, { ...q, offset: Math.max(a, b) }, { ...q }];
   const d = TRAVEL_MS + BECOME_MS + (open ? HANDOFF : 0);
@@ -1503,10 +1505,12 @@ function flight(k: Kit, o: FlightOpts) {
   const total = hold + T + B;
   const c = s.chipSize();
   const num = o.kind === "num";
-  const inner = num ? s.numIn() : s.textIn();
   const slot = lift ? o.from : o.to;
   const home = lift ? o.to : o.from;
   const big = slot.s > BIG;
+  // A big drop comes to rest centred on the tool's figures, whatever its kind (eval run 2: it closes round its own
+  // figures as it arrives, so it lands inside the tool's 80, never over the words beside it).
+  const inner = num || (big && !lift) ? s.numIn() : s.textIn();
   // Where the pill rests by the slot: at its own size, figures centred on the tool's (big); or the slot itself.
   const cx = slot.x + slot.s * (inner.x + inner.w / 2);
   const cy = slot.y + slot.s * (inner.y + inner.h / 2);
@@ -1547,8 +1551,9 @@ function flight(k: Kit, o: FlightOpts) {
     return { x: a.x + (b.x - a.x) * e, y: a.y + (b.y - a.y) * e, s: a.s + (b.s - a.s) * e };
   };
   // The size changes over this part of the in-place window (after "for dinner" and the pill have gone, on a drop).
-  const g0 = lift ? 0 : 0.36;
-  const g1 = lift ? 0.62 : 1;
+  // A big drop grows from the start of the in-place part, its pill dissolving as it does (eval run 2).
+  const g0 = lift || big ? 0 : 0.36;
+  const g1 = lift ? 0.62 : big ? 0.8 : 1;
   const travel = (u: number): Place => {
     const pt = path(FLY_EASE(u));
     // A small change of size (onto a row's words) settles in the first part of the travel.
@@ -1594,6 +1599,12 @@ function flight(k: Kit, o: FlightOpts) {
   if (lift) {
     A(s.el.chip, [{ opacity: 1 }, { opacity: 1 }], { d: total, delay: o.at, e: "linear" });
     if (big) {
+      // A big drop leaves the pill closed round its figures (eval run 2): it forms here at its own shape, dot and all.
+      const wide = { left: "0px", right: "0px", top: "0px", bottom: "0px" };
+      A(s.el.chipBg, [wide, wide], { d: total, delay: o.at, e: "linear" });
+      A(s.el.chipSh, [wide, wide], { d: total, delay: o.at, e: "linear" });
+      A(s.el.chipDot, [{ opacity: 1 }, { opacity: 1 }], { d: total, delay: o.at, e: "linear" });
+      if (!num) A(s.el.chipL, [{ opacity: 1 }, { opacity: 1 }], { d: total, delay: o.at, e: "linear" });
       // The pill forms once the figures are back at the chip's size; "for dinner" once it has.
       const [f0, f1] = ms(0.62, 0.88);
       A(s.el.chipFace, [{ opacity: 0, offset: 0 }, { opacity: 0, offset: f0 }, { opacity: 1, offset: f1 }, { opacity: 1 }], { d: total, delay: o.at, e: "linear" });
@@ -1625,17 +1636,30 @@ function flight(k: Kit, o: FlightOpts) {
     A(s.el.chip, [{ opacity: 1 }, { opacity: 1, offset: 0.9999 }, { opacity: 0 }], { d: total, delay: o.at, e: "linear" });
     const arrive = off(T);
     if (big) {
-      // "For dinner" goes first, then the pill, then the figures grow into the tool's own, which dim and give way.
-      const [l0, l1] = ms(0, 0.12);
-      const [f0, f1] = ms(0.12, 0.36);
-      if (num) A(s.el.chipL, [{ opacity: 1, offset: 0 }, { opacity: 1, offset: l0 }, { opacity: 0, offset: l1 }, { opacity: 0 }], { d: total, delay: o.at, e: "linear" });
+      // Eval run 2: the pill never rests over live words. As it comes down it closes round its own figures ("for
+      // dinner" and the dot go), so it arrives as a small pill inside the tool's 80, which dims under it; then it grows
+      // to the figures' box while the pill dissolves, and the figures are the tool's own.
+      const n = s.numIn();
+      const pad = 4;
+      // Early in the travel (its ease puts the pill almost over the slot by half way): "for dinner" goes, the pill
+      // closes round the figures, and the tool's own dim, before the pill is near any words.
+      tighten(k, o.at, [off(T * 0.12), off(T * 0.45)], false, { l: n.x - pad, r: c.w - (n.x + n.w) - pad, t: n.y + 1, b: c.h - (n.y + n.h) + 1 });
+      A(s.el.chipL, [{ opacity: 1, offset: 0 }, { opacity: 1, offset: off(T * 0.08) }, { opacity: 0, offset: off(T * 0.36) }, { opacity: 0 }], { d: total, delay: o.at, e: "linear" });
+      const [f0, f1] = ms(0.12, 0.5);
       A(s.el.chipFace, [{ opacity: 1, offset: 0 }, { opacity: 1, offset: f0 }, { opacity: 0, offset: f1 }, { opacity: 0 }], { d: total, delay: o.at, e: "linear" });
-      const [s0, s1] = ms(0.36, 1);
+      const [s0, s1] = ms(0, 0.8);
       A(s.el.chipT, [{ letterSpacing: lsChip, offset: 0 }, { letterSpacing: lsChip, offset: s0 }, { letterSpacing: lsTool, offset: s1 }, { letterSpacing: lsTool }], { d: total, delay: o.at, e: "linear" });
-      const [d0, d1] = ms(0, 0.3);
-      const [x0, x1] = ms(0.55, 0.92);
-      // Held whole at the end by this same animation, in the frame the chip's own ends: never a frame between the two.
-      A(o.glyphs, [{ opacity: 1, offset: 0 }, { opacity: 1, offset: d0 }, { opacity: 0.28, offset: d1 }, { opacity: 0.28, offset: x0 }, { opacity: 0, offset: x1 }, { opacity: 0, offset: 0.9999 }, { opacity: 1 }], { d: total, delay: o.at, e: "linear" });
+      const dim = [{ opacity: 1, offset: 0 }, { opacity: 1, offset: off(T * 0.25) }, { opacity: 0.28, offset: off(T * 0.6) }];
+      if (num) {
+        const [x0, x1] = ms(0.5, 0.85);
+        // Held whole at the end by this same animation, in the frame the chip's own ends: never a frame between the two.
+        A(o.glyphs, [...dim, { opacity: 0.28, offset: x0 }, { opacity: 0, offset: x1 }, { opacity: 0, offset: 0.9999 }, { opacity: 1 }], { d: total, delay: o.at, e: "linear" });
+      } else {
+        // On the sheet's line the tool's own words come back up round the chip's figures, which lie exactly on its
+        // "80" by then, so "for dinner" is never a second copy beside the first.
+        const [u0, u1] = ms(0.5, 0.95);
+        A(o.glyphs, [...dim, { opacity: 0.28, offset: u0 }, { opacity: 1, offset: u1 }, { opacity: 1 }], { d: total, delay: o.at, e: "linear" });
+      }
     } else {
       // On a row: the pill comes to rest with its words on the row's (the row's own go under it as it arrives, and turn
       // to the new figures there); the pill dissolves off them; the hand-over.
