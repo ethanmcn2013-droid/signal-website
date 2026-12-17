@@ -25,19 +25,6 @@
      sat 30px inside the footer's edges); the form starts on the footer's left edge and the map ends on its right. */
   .ss #waitlist .cl-grid { width: 100%; box-sizing: border-box; grid-template-columns: minmax(0, 580px) auto; justify-content: space-between; }
 }
-/* Hand-placed (eval run 1): the whole form, privacy line included, fits a laptop once the section is in place:
-   at 1366x768, and at 1093x614 (a 1366 laptop at 125% zoom). The space above the heading follows the screen's
-   height (68px at 768 tall, 28px at 614, the full 128px from 828), the form starts at the top of its column
-   rather than centred on the map, and the gaps inside it close a little. */
-@media (min-width: 1081px) and (max-height: 900px) {
-  .ss #waitlist.cl-sec { padding-top: clamp(28px, calc(100svh - 700px), 128px); }
-  .ss #waitlist .cl-grid { align-items: start; }
-  .ss #waitlist.wl-ink .sub { margin-top: 12px; }
-  .ss #waitlist .wl-form { margin-top: 20px; }
-  .ss #waitlist .field-msg { margin-top: 6px; min-height: 20px; }
-  .ss #waitlist .wl-facts { gap: 4px; margin-top: 16px; }
-  .ss #waitlist .wl-privacy { margin-top: 12px; padding-top: 12px; }
-}
 /* The entrance keeps the kit's timing on the button too (its own transition list would otherwise win). */
 .ss #waitlist.wl-ink .m-landing [data-m] { transition: opacity var(--m-land) var(--m-ease) calc(var(--d, 0ms) * var(--m-slow)), transform var(--m-land) var(--m-ease) calc(var(--d, 0ms) * var(--m-slow)); }
 
@@ -117,7 +104,11 @@
 @media (min-width: 1081px) {
   .ss #waitlist .wl-line { flex-direction: row; align-items: stretch; }
   .ss #waitlist .wl-line .wl-input { flex: 1; height: 52px; }
-  .ss #waitlist .wl-line .wl-submit { flex: none; width: auto; min-width: 184px; padding: 0 24px; }
+}
+/* The button, after the optional question (eval run 3): full width on a phone, its own width from 1081px. */
+.ss #waitlist .wl-go { margin-top: 20px; }
+@media (min-width: 1081px) {
+  .ss #waitlist .wl-go .wl-submit { width: auto; min-width: 184px; min-height: 52px; padding: 0 24px; }
 }
 .ss #waitlist.wl-ink .wl-submit {
   margin-top: 0;
@@ -151,6 +142,12 @@
 .ss #waitlist .wl-facts li { display: flex; align-items: baseline; gap: 10px; font-size: 14px; line-height: 1.5; color: var(--wl-fg2); }
 .ss #waitlist .wl-facts li::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--wl-acc); transform: translateY(-1px); }
 .ss #waitlist .wl-privacy { margin: 16px 0 0; padding-top: 16px; border-top: 1px solid var(--wl-rule); font-size: 13px; line-height: 1.5; color: color-mix(in srgb, var(--m-on-ink) 70%, transparent); }
+/* From 1081px the privacy link sits at the foot of the facts, on their last line, so the form fits a 614px-tall
+   screen with the question before the button (eval run 3). */
+@media (min-width: 1081px) {
+  .ss #waitlist .wl-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
+  .ss #waitlist .wl-foot .wl-privacy { margin: 0; padding: 0; border: 0; font-size: 14px; line-height: 1.5; }
+}
 
 /* Joined: the heading becomes the answer, the date sits under it; a line draws, the ring strokes round, the
    tick draws, the words rise; the map answers with Britain (waitlist-map.tsx). Never a filled blank disc. */
@@ -248,4 +245,19 @@
   .ss .f4-cols .f4-col:nth-child(1) { grid-area: prod; }
   .ss .f4-cols .f4-col:nth-child(2) { grid-area: co; }
   .ss .f4-cols .f4-col:nth-child(3) { grid-area: legal; }
+}
+
+/* Hand-placed (eval run 1): the whole form, privacy line included, fits a laptop once the section is in place:
+   at 1366x768, and at 1093x614 (a 1366 laptop at 125% zoom). The space above the heading follows the screen's
+   height (68px at 768 tall, 28px at 614, the full 128px from 828), the form starts at the top of its column
+   rather than centred on the map, and the gaps inside it close a little. These blocks sit at the end of the file so they
+   win over the rules above (eval run 3: earlier in the file, the gap rules lost to them).*/
+@media (min-width: 1081px) and (max-height: 900px) {
+  .ss #waitlist.cl-sec { padding-top: clamp(28px, calc(100svh - 700px), 128px); }
+  .ss #waitlist .cl-grid { align-items: start; }
+  .ss #waitlist.wl-ink .sub { margin-top: 12px; }
+  .ss #waitlist .wl-form { margin-top: 20px; }
+  .ss #waitlist .field-msg { margin-top: 6px; min-height: 20px; }
+  .ss #waitlist .wl-facts { gap: 4px; margin-top: 16px; }
+  .ss #waitlist .wl-go { margin-top: 16px; }
 }

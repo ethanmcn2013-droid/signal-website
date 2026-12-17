@@ -29,7 +29,7 @@ import { QuietSticky } from "./film/use-quiet-sticky";
 import { getArea, setArea, subscribeArea } from "./scenes/area";
 import { FindSquare } from "./scenes/find-your-square";
 // Hand-placed: the launch date, written once (sample-wedding.ts).
-import { LAUNCH, LAUNCH_SHORT } from "./sample-wedding";
+import { LAUNCH } from "./sample-wedding";
 // Hand-placed (round 3, PR 2): the scenes below the first screen, split out (see the note at their imports above).
 const GiftHandover = dynamic(() => import("./scenes/gift/gift-handover").then((m) => m.GiftHandover), { ssr: true });
 // Hand-placed: the couple's three tools, drawn for the page, under the hero (scenes/wedding-tools/). Keep when re-porting.
@@ -587,7 +587,8 @@ class LandingV3 extends React.Component<any, any> {
 {/* Venues comes first for the keyboard and screen readers, and first on a phone; on a wide screen it sits on the right. */}
 <div className="plans" data-run={v.prRun}>
 {/* Hand-placed (eval run 1): both cards share one row grid (subgrid, scenes/pricing.css), so the name, price,
-    terms line, description, reasons and button sit level across the two. Venues' terms are the founder's
+    terms line, description, reasons and button sit level across the two. Each card's first note under its button
+    answers what is charged first (founder, 17 Dec 2026: Pro has two weeks free; Venues has no trial). Venues' terms are the founder's
     (17 Dec 2026): month to month, EUR 125 a month excluding VAT, 80 couples a year, EUR 5 for each extra couple. */}
 <article className={`plan plan-feature ${v.hiOrg}`} aria-labelledby="plan-org" data-pe="card" style={{'--d': '160ms'}}>
 <div className="plan-top"><h3 className="plan-name" id="plan-org">Venues</h3><span className="plan-tag">For wedding venues</span></div>
@@ -602,13 +603,14 @@ class LandingV3 extends React.Component<any, any> {
 </ul>
 <div className="plan-cta" data-pe="cta" style={{'--d': '330ms'}}>
 <a href="#waitlist" className="btn plan-btn" onClick={v.venueCta}>Join as a venue</a>
-<p className="plan-mail">or write to <a href="mailto:hello@signalstudio.ie?subject=Venues">hello@signalstudio.ie</a></p>
+<p className="plan-mail">No trial. Billed monthly from the day you start.</p>
+<p className="plan-mail plan-mail-2">or write to <a href="mailto:hello@signalstudio.ie?subject=Venues">hello@signalstudio.ie</a></p>
 </div>
 </article>
 <article className={`plan plan-pro ${v.hiPro}`} aria-labelledby="plan-pro" data-pe="card" style={{'--d': '80ms'}}>
 <div className="plan-top"><h3 className="plan-name" id="plan-pro">Pro</h3><span className="plan-tag">Two weeks free</span></div>
 <p className="plan-price"><b>€12</b><span>/month</span></p>
-<p className="plan-terms">or €120 a year</p>
+<p className="plan-terms">or €120 a year, two months free</p>
 <p className="plan-desc">For planners, suppliers and anyone working alone.</p>
 <ul className="plan-list">
 <li data-pe="row" style={{'--d': '200ms'}}>One account, every tool</li>
@@ -618,7 +620,7 @@ class LandingV3 extends React.Component<any, any> {
 </ul>
 <div className="plan-cta" data-pe="cta" style={{'--d': '340ms'}}>
 <a href="#waitlist" className="btn plan-btn">Join the waitlist</a>
-<p className="plan-mail">Two weeks free, then €12 a month</p>
+<p className="plan-mail">Two weeks free, then €12 a month. Prices exclude VAT.</p>
 </div>
 </article>
 </div>
@@ -631,14 +633,13 @@ class LandingV3 extends React.Component<any, any> {
 {/* Hand-placed: the close (landing-review/build/08-waitlist.md). A date, the form, three facts; the map beside it is the reward.
     The entrance (data-m) and the map's motion are scenes/waitlist-map.tsx; the rules are scenes/waitlist.css. Keep when re-porting. */}
 <h2 className="h2" id="wl-title" data-m="">{(v.wl.done) ? (<span className="wl-done-h" id="close-done" tabIndex={-1}>You are on the list.</span>) : (<>Opening <span className="nw">{LAUNCH}.</span></>)}</h2>
-{(v.wl.done) ? (<p className="wl-date">We open on {LAUNCH}.</p>) : (<p className="sub" data-m="" style={{'--d': '40ms'}}>Everyone on the list gets access that day. Joining means one email from us, on {LAUNCH_SHORT}.</p>)}
+{(v.wl.done) ? (<p className="wl-date">We open on {LAUNCH}.</p>) : (<p className="sub" data-m="" style={{'--d': '40ms'}}>Signal Studio opens that day to everyone on the list, with one email from us. Joining is free.</p>)}
 {(v.wl.showForm) ? (<>
 <form className="wl-form" method="post" noValidate={true} onSubmit={v.wl.submit} aria-busy={v.wl.busy}>
 <div className="wl-field" data-m="" style={{'--d': '100ms'}}>
 <label htmlFor="wl-email" className="field-l">Email address</label>
 <div className="wl-line">
 <input id="wl-email" name="email" className="wl-input" type="email" placeholder="you@example.ie" autoComplete="email" value={v.wl.email} onChange={v.wl.onEmail} aria-invalid={v.wl.invalid} aria-describedby="wl-msg" />
-<button type="submit" className={`btn btn-solid wl-btn wl-submit ${v.wl.btnCls}`} aria-disabled={v.wl.busy}><span className="wl-spin" aria-hidden="true" /><span>{v.wl.btnLabel}</span></button>
 </div>
 <input className="hp" type="text" name="company" tabIndex={-1} autoComplete="off" aria-hidden="true" data-1p-ignore="true" data-lpignore="true" defaultValue="" />
 <div id="wl-msg" className={`field-msg ${v.wl.msgCls}`} aria-live="polite">{(v.wl.msgCls) ? (<svg className="field-ic" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="7" /><path d="M8 4.6v4.2M8 11.1v.2" /></svg>) : null}<span>{v.wl.msg}</span></div>
@@ -662,12 +663,18 @@ class LandingV3 extends React.Component<any, any> {
 </div>
 {(v.area && v.areaEdit) ? (<FindSquare id="wl-area-change" className="wl-area" compact={true} label="Where is your venue?" value={v.area} onChoose={v.areaChoose} focusOnMount={true} />) : null}
 {(v.area && !v.areaEdit) ? (<p className="wl-from" aria-live="polite">Joining from <b>{v.area}</b>. <button type="button" className="wl-change" onClick={v.areaChange} aria-label={`Change where you are joining from, now ${v.area}`}>Change</button></p>) : null}
+{/* Hand-placed (eval run 3): the optional question sits before the button, so nobody submits before seeing it. */}
+<div className="wl-go" data-m="" style={{'--d': '200ms'}}>
+<button type="submit" className={`btn btn-solid wl-btn wl-submit ${v.wl.btnCls}`} aria-disabled={v.wl.busy}><span className="wl-spin" aria-hidden="true" /><span>{v.wl.btnLabel}</span></button>
+</div>
+<div className="wl-foot">
 <ul className="wl-facts" aria-label="About Signal Studio" data-m="" style={{'--d': '220ms'}}>
 <li>Workspace data stored in the EU</li>
 <li>No advertising trackers</li>
 <li>Your work is never used to train a model</li>
 </ul>
-<p className="wl-privacy" data-m="" style={{'--d': '260ms'}}>We use your email only to tell you your access is ready, on {LAUNCH_SHORT}. <a href="/privacy">Privacy notice</a></p>
+<p className="wl-privacy" data-m="" style={{'--d': '260ms'}}><a href="/privacy">Privacy notice</a></p>
+</div>
 </form>
 </>) : null}
 {(v.wl.done) ? (<>

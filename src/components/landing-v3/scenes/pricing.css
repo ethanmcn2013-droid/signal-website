@@ -30,6 +30,12 @@
 
 /* Pro's note under its button, in the place of Venues' email line. */
 .ss .plan-pro .plan-mail { color: var(--ink-3); }
+/* Venues carries a second line (the email). The two buttons and the two first notes stay level: the button rows
+   start at the top of their shared row rather than its foot, and the second line sits close under the first. */
+.ss .plan-mail.plan-mail-2 { margin-top: 2px; }
+@media (min-width: 761px) {
+  .ss #pricing .plan-cta { align-self: start; }
+}
 
 /* ---------- At rest ---------- */
 /* A part still moving when its entrance class comes off finishes on these, never jumps. */
