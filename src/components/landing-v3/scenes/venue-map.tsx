@@ -119,6 +119,9 @@ export function VenueMap({ onJoin }: { onJoin?: () => void }) {
       rows.forEach((r) => r.classList.remove("is-lit"));
       map.calm();
       map.lit(2);
+      // Eval run 3: the ring's class goes too, or lifting m-still below starts its animation again and Limerick
+      // pulses a second time after Replay has come in. One pulse, before Replay.
+      mapEl.querySelector(".rc-pulse")?.classList.remove("go");
       if (nIe) nIe.textContent = fmt(REACH.ireland);
       if (nBritain) nBritain.textContent = fmt(REACH.britain);
       void el.offsetWidth;

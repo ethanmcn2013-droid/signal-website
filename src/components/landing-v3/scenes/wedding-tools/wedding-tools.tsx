@@ -1888,6 +1888,16 @@ export function WeddingTools() {
         A(s.el.segs.none, [{ width: pct(8) }, { width: pct(4) }], { d: 360, e: "linear" });
         steps(k, s.el.tally.coming, 76, 80, 0);
         for (let n = 1; n <= 4; n++) k.ctx.at(n * 90, () => (s.el.tally.none.textContent = String(8 - n)));
+        // Eval run 3: the replies panel moves with the headline, not a beat later. As the count reaches 80 the
+        // Lynches leave "Still to reply" and dinner reads 73 adults and 7 children.
+        A(s.el.waitLynch, [{ opacity: 1 }, { opacity: 0 }], { d: 200, delay: 160, e: CURVE.in, fill: "none" });
+        k.ctx.at(360, () => {
+          const g1 = guestCounts("after");
+          s.el.adults.textContent = `${g1.adults} adults and ${g1.children} children`;
+          s.el.waitLynch.style.display = "none";
+          s.el.waitN.textContent = "3 households";
+        });
+        A(s.el.adults, [{ opacity: 0.4 }, { opacity: 1 }], { d: 240, delay: 360, fill: "none" });
         const target = s.el.eighty.guests;
         await k.at(460);
         ringRound(k, target, 0);

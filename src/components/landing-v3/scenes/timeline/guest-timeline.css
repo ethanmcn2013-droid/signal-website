@@ -268,6 +268,13 @@
 .ss #timeline .tg-pfoot b { font-weight: 500; }
 .ss #timeline .tg-foot-r { display: inline-flex; align-items: center; gap: calc(var(--pu) * 20); }
 .ss #timeline .tg-foot-u { color: var(--tg-ink2); }
+/* Eval run 3: words that change on the married page (data-wed). The one showing sets the height; the other sits over it, hidden, and they cross-fade. */
+.ss #timeline .tg-sw-in { position: relative; }
+.ss #timeline .tg-follow-t.tg-sw-in { display: block; }
+.ss #timeline .tg-sw { transition: opacity calc(240ms * var(--m-slow, 1)) var(--m-ease), visibility 0s linear 0s; }
+.ss #timeline .tg:not([data-wed]) .tg-sw[data-when="wed"], .ss #timeline .tg[data-wed] .tg-sw[data-when="before"] { position: absolute; left: 0; top: 0; width: 100%; opacity: 0; visibility: hidden; transition: opacity calc(240ms * var(--m-slow, 1)) var(--m-ease), visibility 0s linear calc(240ms * var(--m-slow, 1)); }
+.ss #timeline .tg-foot-u .tg-sw { white-space: nowrap; }
+.ss #timeline .tg:not([data-wed]) .tg-foot-u .tg-sw[data-when="wed"], .ss #timeline .tg[data-wed] .tg-foot-u .tg-sw[data-when="before"] { left: auto; right: 0; width: auto; }
 .ss #timeline .tg-foot-b { font-size: var(--t15); gap: calc(var(--pu) * 7); }
 .ss #timeline .tg-foot-b .tg-mark { width: max(12px, calc(var(--pu) * 17)); height: max(12px, calc(var(--pu) * 17)); }
 
