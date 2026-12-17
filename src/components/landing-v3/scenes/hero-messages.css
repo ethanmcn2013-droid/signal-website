@@ -68,9 +68,15 @@
   box-shadow: var(--hm-lift);
   opacity: 0;
   transform: rotate(var(--r)) translateY(8px) scale(0.3);
-  transition: transform var(--m-land) var(--m-ease), opacity var(--m-hover) var(--m-ease);
+  transition: transform var(--m-land) var(--m-ease), opacity var(--m-hover) var(--m-ease), filter var(--m-move) var(--m-ease), scale var(--m-move) var(--m-ease);
 }
 .ss .hm-b.is-in { opacity: 1; transform: rotate(var(--r)); }
+/*
+ * The hinge (eval run 1: the question was small, in a corner, readable for about 0.6s): once it lands, the rest of
+ * the pile steps back and the question grows a little from its own tail, and both hold until the pile folds.
+ */
+.ss .hm.is-hinge .hm-b:not(:last-child) { filter: opacity(0.3); }
+.ss .hm.is-hinge .hm-b:last-child { scale: 1.14; }
 
 /* A phone's own messages: sent in a blue bubble, received in a grey one, each with its tail. */
 .ss .hm-im.hm-in { background: var(--hm-grey); }
@@ -199,7 +205,7 @@
  * message keeps 70% of its fill (--shed, 0 to 1, set by script), so nothing of the board reads through it, while its
  * sender, time and marks fade: its words are what lands on the card.
  */
-.ss .hm.is-fold .hm-b { box-shadow: 0 0 0 1px var(--hm-rule); transition: box-shadow var(--m-move) var(--m-ease); }
+.ss .hm.is-fold .hm-b { box-shadow: 0 0 0 1px var(--hm-rule); transition: box-shadow var(--m-move) var(--m-ease), filter var(--m-move) var(--m-ease), scale var(--m-move) var(--m-ease); }
 .ss .hm.is-fold .hm-b.is-shed {
   --keep: calc((1 - 0.3 * var(--shed, 0)) * 100%);
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--hm-rule) var(--keep), transparent);

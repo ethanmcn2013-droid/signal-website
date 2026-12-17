@@ -495,9 +495,13 @@ export const SampleBoard = forwardRef<BoardHandle, BoardProps>(function SampleBo
       if (!phone) for (const c of CARRIES) stages.push((stage = move(stage, c.id, c.to)));
       let tallest = done.offsetHeight;
       for (const st of stages) for (const key of ["todo", "doing", "check", "wait"] as const) tallest = Math.max(tallest, frame + st[key].reduce((n, id) => n + h(id), 0));
+      // A phone shows one column, To do: the window is sized to it alone, with no foot of its own (eval run 1: sized to
+      // the tallest column out of sight plus a foot for the toast, it left a blank under To do and pushed the film
+      // bar off the screen). The toast comes once the ticked card has folded away, into the room it leaves. A column
+      // swiped to that runs longer goes under the window's faded foot (landing-v3.css).
+      if (phone) tallest = Math.max(...stages.map((st) => frame + st.todo.reduce((n, id) => n + h(id), 0)));
       const top = (todo.getBoundingClientRect().top - win.getBoundingClientRect().top) / k;
-      // a phone keeps room under its columns for the toast, so it never sits over a card
-      const foot = phone ? 64 : 0;
+      const foot = 0;
       wrap.style.setProperty("--bv-h", `${Math.ceil(top + tallest + 24 + 8 + foot)}px`);
     };
     fit();
