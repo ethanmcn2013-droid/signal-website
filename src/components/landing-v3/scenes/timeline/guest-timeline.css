@@ -153,7 +153,10 @@
 .ss #timeline .tg-fig { display: inline-grid; height: 1em; margin: -0.14em 0 -0.13em -0.06em; overflow: hidden; font-size: calc(var(--pu) * 282); line-height: 1; font-weight: 600; letter-spacing: -0.065em; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ss #timeline .tg-fig > span { grid-area: 1 / 1; justify-self: start; display: block; padding-right: 0.06em; }
 /* The mask's box reaches into the names above it (its negative margins): clip the roll to the figure's own band. */
-.ss #timeline .tg-fig { clip-path: inset(0.07em -0.2em 0 -0.2em); }
+/* Just above the digits' tops, so a number rolling out never shows as bars under the names (eval build 1); Today's
+   d reaches a little higher. */
+.ss #timeline .tg-fig { clip-path: inset(0.13em -0.2em 0 -0.2em); }
+.ss #timeline .tg[data-today] .tg-fig { clip-path: inset(0.1em -0.2em 0 -0.2em); }
 .ss #timeline .tg-fig-l { display: flex; flex-direction: column; padding-bottom: calc(var(--pu) * 14); font-size: max(var(--tmin), calc(var(--pu) * 32)); line-height: 1.2; letter-spacing: -0.015em; white-space: nowrap; }
 
 .ss #timeline .tg-right { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }

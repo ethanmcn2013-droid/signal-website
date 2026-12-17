@@ -669,7 +669,8 @@ export function GuestTimeline() {
         s.mark("data-today", n <= 0);
         const runs = [
           A(fig, [{ width: `${w0}px` }, { width: `${w1}px` }], { d: 220, e: CURVE.reach, fill: "forwards" }),
-          A(s.el.rollA, [{ transform: "translateY(0)" }, { transform: "translateY(-100%)" }], { d: 220, e: CURVE.reach, fill: "forwards" }),
+          // The old number goes as it rises, so its feet never show as bars under the names (eval build 1).
+          A(s.el.rollA, [{ transform: "translateY(0)", opacity: 1 }, { opacity: 0, offset: 0.55 }, { transform: "translateY(-100%)", opacity: 0 }], { d: 220, e: CURVE.reach, fill: "forwards" }),
           A(s.el.rollB, [{ transform: "translateY(100%)" }, { transform: "translateY(0)" }], { d: 220, e: CURVE.reach, fill: "both" }),
         ];
         A(s.el.figL, [{ opacity: 0 }, { opacity: 1 }], { d: 220, delay: 120, fill: "both" });

@@ -198,6 +198,10 @@
   .ss .hero-board .win-wrap {
     --bv-k: clamp(0.7, tan(atan2(100svh - var(--hdr-h, 72px) - 12px - var(--bf-bar-h, 53px), var(--bv-h, 780px))), 1);
   }
+  /* The columns keep their width (narrower, their titles wrap and the board grows taller); a slimmer sidebar and a
+     tighter track let Done end with the same margin at the right as To do has at the left (eval build 1). */
+  .ss .hero-board .bv-side { width: 192px; }
+  .ss .hero-board .bv-lanes { gap: 8px; padding-inline: 16px; }
 }
 
 /* ---------- The section: its line above, and the film bar under the window ---------- */
