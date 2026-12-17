@@ -273,6 +273,7 @@ class LandingV3 extends React.Component<any, any> {
     const header = root.querySelector(':scope > header'), hero = root.querySelector('.hero');
     if (!header || !hero) return;
     const menu = header.querySelector('.nav-menu');
+    const wlCol = root.querySelector('#waitlist .cl-form');
     let lastY = window.scrollY, raf = 0;
     // The header is always there and always backed. "top" only drops its hairline. On a phone it
     // steps aside on the way down and returns on the way up; wider screens keep it pinned.
@@ -285,6 +286,9 @@ class LandingV3 extends React.Component<any, any> {
         state = y > lastY + 4 ? 'hidden' : (y < lastY - 4 ? 'shown' : (was === 'hidden' ? 'hidden' : 'shown'));
       }
       if (was !== state) root.setAttribute('data-nav', state);
+      // Hand-placed (eval run 1, the nav pill rule): the island never covers the waitlist's heading, form or
+      // hint. While that column runs under the header's band, data-wl-under steps the island aside (scenes/waitlist.css).
+      if (wlCol) { const r = wlCol.getBoundingClientRect(), hh = header.offsetHeight; const under = r.top < hh - 4 && r.bottom > hh; if (under !== root.hasAttribute('data-wl-under')) root.toggleAttribute('data-wl-under', under); }
       if (state === 'top' && this.navSec) { this.navSec = null; this.placeNav && this.placeNav(null); }
       lastY = y;
     };
@@ -549,9 +553,9 @@ class LandingV3 extends React.Component<any, any> {
 <noscript><p className="wl-nojs">Joining needs JavaScript. Or write to <a href="mailto:hello@signalstudio.ie">hello@signalstudio.ie</a> and we will add you.</p></noscript>
 </>) : null}
 {(v.wl.done) ? (<>
-<p className="hero-done rise" id="hero-done" tabIndex={-1}><span className="hd-ck" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></span><span className="hd-t">You are on the list. We will email <b>{v.wl.email}</b> once, when your access is ready.</span></p>
+<p className="hero-done rise" id="hero-done" tabIndex={-1}><span className="hd-ck" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></span><span className="hd-t">You are on the list. We will email <b>{v.wl.email}</b> once, on {LAUNCH}, the day it opens.</span></p>
 </>) : null}
-<p className="trust rise d3">One email, when your access is ready. <a href="/privacy" className="trust-priv">Privacy notice</a></p>
+<p className="trust rise d3">Everyone on the list gets access on {LAUNCH}. <a href="/privacy" className="trust-priv">Privacy notice</a></p>
 </HeroWordmark>
 </div>
 </div>
@@ -581,33 +585,37 @@ class LandingV3 extends React.Component<any, any> {
 </header>
 {/* Venues comes first for the keyboard and screen readers, and first on a phone; on a wide screen it sits on the right. */}
 <div className="plans" data-run={v.prRun}>
-<article className={`plan plan-feature ${v.hiOrg}`} aria-labelledby="plan-org" data-pe="card" style={{'--d': '200ms'}}>
+{/* Hand-placed (eval run 1): both cards share one row grid (subgrid, scenes/pricing.css), so the name, price,
+    terms line, description, reasons and button sit level across the two. Venues' terms are the founder's
+    (17 Dec 2026): month to month, EUR 125 a month excluding VAT, 80 couples a year, EUR 5 for each extra couple. */}
+<article className={`plan plan-feature ${v.hiOrg}`} aria-labelledby="plan-org" data-pe="card" style={{'--d': '160ms'}}>
 <div className="plan-top"><h3 className="plan-name" id="plan-org">Venues</h3><span className="plan-tag">For wedding venues</span></div>
-<p className="plan-price" data-pe="price" style={{'--d': '260ms'}}><b>€125</b><span>/month</span></p>
-<p className="plan-worth" data-pe="worth" style={{'--d': '340ms'}}>Up to 80 couples a year. Use all 80 and it is under €19 a couple.</p>
-<p className="plan-desc" data-pe="desc" style={{'--d': '280ms'}}>Give every couple you book a private place to plan their wedding.</p>
+<p className="plan-price" data-pe="price" style={{'--d': '200ms'}}><b>€125</b><span>/month</span></p>
+<p className="plan-terms" data-pe="worth" style={{'--d': '240ms'}}>Month to month, excluding VAT</p>
+<p className="plan-desc" data-pe="desc" style={{'--d': '270ms'}}>Give every couple you book a private place to plan their wedding.</p>
 <ul className="plan-list">
-<li data-pe="row" style={{'--d': '300ms'}}>Up to 80 couple workspaces a year, included</li>
-<li data-pe="row" style={{'--d': '360ms'}}>More than 80? Add couples at €5 each</li>
-<li data-pe="row" style={{'--d': '420ms'}}>Couples never pay</li>
-<li data-pe="row" style={{'--d': '480ms'}}>You see who has opened their gift. Their plans stay private.</li>
+<li data-pe="row" style={{'--d': '300ms'}}>80 couple workspaces a year, included</li>
+<li data-pe="row" style={{'--d': '330ms'}}>More than 80? €5 for each extra couple</li>
+<li data-pe="row" style={{'--d': '360ms'}}>Couples never pay</li>
+<li data-pe="row" style={{'--d': '390ms'}}>You see who has opened their gift. Their plans stay private.</li>
 </ul>
-<div className="plan-cta" data-pe="cta" style={{'--d': '900ms'}}>
+<div className="plan-cta" data-pe="cta" style={{'--d': '420ms'}}>
 <a href="#waitlist" className="btn plan-btn" onClick={v.venueCta}>Join as a venue</a>
 <p className="plan-mail">or write to <a href="mailto:hello@signalstudio.ie?subject=Venues">hello@signalstudio.ie</a></p>
 </div>
 </article>
-<article className={`plan plan-pro ${v.hiPro}`} aria-labelledby="plan-pro" data-pe="card" style={{'--d': '120ms'}}>
+<article className={`plan plan-pro ${v.hiPro}`} aria-labelledby="plan-pro" data-pe="card" style={{'--d': '80ms'}}>
 <div className="plan-top"><h3 className="plan-name" id="plan-pro">Pro</h3><span className="plan-tag">Two weeks free</span></div>
-<p className="plan-price"><b>€12</b><span>/month</span><span className="plan-alt">or €120 a year</span></p>
+<p className="plan-price"><b>€12</b><span>/month</span></p>
+<p className="plan-terms">or €120 a year</p>
 <p className="plan-desc">For planners, suppliers and anyone working alone.</p>
 <ul className="plan-list">
-<li data-pe="row" style={{'--d': '160ms'}}>One account, every tool</li>
-<li data-pe="row" style={{'--d': '200ms'}}>Board, timeline, analytics, files and chat</li>
-<li data-pe="row" style={{'--d': '240ms'}}>Plain English, nothing to set up</li>
-<li data-pe="row" style={{'--d': '280ms'}}>Month to month, cancel any time</li>
+<li data-pe="row" style={{'--d': '200ms'}}>One account, every tool</li>
+<li data-pe="row" style={{'--d': '230ms'}}>Board, timeline, analytics, files and chat</li>
+<li data-pe="row" style={{'--d': '260ms'}}>Plain English, nothing to set up</li>
+<li data-pe="row" style={{'--d': '290ms'}}>Month to month, cancel any time</li>
 </ul>
-<div className="plan-cta" data-pe="cta" style={{'--d': '900ms'}}>
+<div className="plan-cta" data-pe="cta" style={{'--d': '340ms'}}>
 <a href="#waitlist" className="btn plan-btn">Join the waitlist</a>
 <p className="plan-mail">Two weeks free, then €12 a month</p>
 </div>
@@ -622,7 +630,7 @@ class LandingV3 extends React.Component<any, any> {
 {/* Hand-placed: the close (landing-review/build/08-waitlist.md). A date, the form, three facts; the map beside it is the reward.
     The entrance (data-m) and the map's motion are scenes/waitlist-map.tsx; the rules are scenes/waitlist.css. Keep when re-porting. */}
 <h2 className="h2" id="wl-title" data-m="">{(v.wl.done) ? (<span className="wl-done-h" id="close-done" tabIndex={-1}>You are on the list.</span>) : (<>Opening <span className="nw">{LAUNCH}.</span></>)}</h2>
-{(v.wl.done) ? (<p className="wl-date">We open on {LAUNCH}.</p>) : (<p className="sub" data-m="" style={{'--d': '40ms'}}>Signal Studio opens to venues in small batches from {LAUNCH_SHORT}. One email, when your place is ready.</p>)}
+{(v.wl.done) ? (<p className="wl-date">We open on {LAUNCH}.</p>) : (<p className="sub" data-m="" style={{'--d': '40ms'}}>Everyone on the list gets access that day. Joining means one email from us, on {LAUNCH_SHORT}.</p>)}
 {(v.wl.showForm) ? (<>
 <form className="wl-form" method="post" noValidate={true} onSubmit={v.wl.submit} aria-busy={v.wl.busy}>
 <div className="wl-field" data-m="" style={{'--d': '100ms'}}>
@@ -646,7 +654,7 @@ class LandingV3 extends React.Component<any, any> {
 {/* Hand-placed: what a venue sees opens over 200ms, so the form never jumps (scenes/waitlist.css, .runs-more). */}
 <div className="runs-more" data-open={v.isVenue ? '' : undefined} inert={!v.isVenue}>
 <div className="runs-more-in">
-<p className="runs-yes">Venues open first.</p>
+<p className="runs-yes">We will send you the venue invitation.</p>
 {(!v.area) ? (<FindSquare id="wl-area" className="wl-area" compact={true} label="Where is your venue?" value={v.area} onChoose={v.areaChoose} />) : null}
 </div>
 </div>
@@ -654,20 +662,20 @@ class LandingV3 extends React.Component<any, any> {
 {(v.area && v.areaEdit) ? (<FindSquare id="wl-area-change" className="wl-area" compact={true} label="Where is your venue?" value={v.area} onChoose={v.areaChoose} focusOnMount={true} />) : null}
 {(v.area && !v.areaEdit) ? (<p className="wl-from" aria-live="polite">Joining from <b>{v.area}</b>. <button type="button" className="wl-change" onClick={v.areaChange} aria-label={`Change where you are joining from, now ${v.area}`}>Change</button></p>) : null}
 <ul className="wl-facts" aria-label="About Signal Studio" data-m="" style={{'--d': '220ms'}}>
-<li>Workspace data stored mainly in the EU</li>
+<li>Workspace data stored in the EU</li>
 <li>No advertising trackers</li>
 <li>Your work is never used to train a model</li>
 </ul>
-<p className="wl-privacy" data-m="" style={{'--d': '260ms'}}>We use your email only to tell you when your access is ready. <a href="/privacy">Privacy notice</a></p>
+<p className="wl-privacy" data-m="" style={{'--d': '260ms'}}>We use your email only to tell you your access is ready, on {LAUNCH_SHORT}. <a href="/privacy">Privacy notice</a></p>
 </form>
 </>) : null}
 {(v.wl.done) ? (<>
 <div className="wl-done" role="status">
 <span className="wl-check" aria-hidden="true"><svg width="44" height="44" viewBox="0 0 44 44" fill="none" strokeLinecap="round" strokeLinejoin="round"><circle className="ring" cx="22" cy="22" r="20.5" /><path className="draw" d="m14 22.5 5.5 5.5L30 17" /></svg></span>
 {(v.isVenue) ? (
-<p className="wl-done-s">We will email <b>{v.wl.email}</b> once, when your venue’s place is ready. To get in touch sooner, reply to that email or write to <a href="mailto:hello@signalstudio.ie">hello@signalstudio.ie</a>.</p>
+<p className="wl-done-s">We will email <b>{v.wl.email}</b> once, that day. To get in touch sooner, write to <a href="mailto:hello@signalstudio.ie">hello@signalstudio.ie</a>.</p>
 ) : (
-<p className="wl-done-s">We will email <b>{v.wl.email}</b> once, when your access is ready.</p>
+<p className="wl-done-s">We will email <b>{v.wl.email}</b> once, that day.</p>
 )}
 {(v.area) ? (<p className="wl-done-map"><i className="wl-sw" aria-hidden="true" />You are on the map: {v.area}.</p>) : null}
 <button type="button" className="btn btn-line btn-sm" onClick={v.wl.reset}>Use a different email</button>
