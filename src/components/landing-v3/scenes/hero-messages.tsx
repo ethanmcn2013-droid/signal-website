@@ -21,7 +21,7 @@ import { forwardRef, useImperativeHandle, useRef, type CSSProperties } from "rea
 import type { BeatCtx } from "../film/film";
 import { bezier, clamp, ease, lerp } from "../motion/clock";
 import { LANES } from "./board-data";
-import { ARRIVE, CAPTION_RULE, FOLD, HERO_STYLE_ID, HINGE, MESSAGES, PILE, RULES, fromOthers, type Message } from "./hero-data";
+import { ARRIVE, FOLD, HERO_STYLE_ID, HINGE, MESSAGES, PILE, RULES, fromOthers, type Message } from "./hero-data";
 import "./hero-messages.css";
 
 const PHONE = "(max-width: 760px)";
@@ -96,16 +96,6 @@ const bare = (el: HTMLElement | null | undefined) => {
   if (el) for (const p of STYLE_PROPS) el.style.removeProperty(p);
 };
 
-/** Takes the boot's caption rule out of its sheet, leaving the board's rules as they are. */
-const CAPTION_SELECTOR = CAPTION_RULE.slice(0, CAPTION_RULE.indexOf("{"));
-const dropCaptionRule = (boot: HTMLElement | null) => {
-  const sheet = (boot as HTMLStyleElement | null)?.sheet;
-  if (!sheet) return;
-  for (let i = sheet.cssRules.length - 1; i >= 0; i--) {
-    if ((sheet.cssRules[i] as CSSStyleRule).selectorText === CAPTION_SELECTOR) sheet.deleteRule(i);
-  }
-};
-
 /**
  * The boot's style element (hero-data.ts), the page's from now on: it hides the board and shows the messages'
  * place. A replay writes it again.
@@ -150,11 +140,10 @@ export const HeroMessages = forwardRef<PileHandle>(function HeroMessages(_props,
       const hm = ref.current;
       const wrap = hm?.closest<HTMLElement>(".win-wrap") ?? null;
       const win = wrap?.querySelector<HTMLElement>(".win") ?? null;
-      const cap = wrap?.parentElement?.querySelector<HTMLElement>(".bf-bar .fb-cap") ?? null;
       const bubbles = hm ? Array.from(hm.querySelectorAll<HTMLElement>(".hm-b")) : [];
       const typing = hm?.querySelector<HTMLElement>(".hm-typing") ?? null;
       const marks = typing ? Array.from(typing.querySelectorAll<HTMLElement>("i")) : [];
-      return { hm, wrap, win, cap, bubbles, typing, marks };
+      return { hm, wrap, win, bubbles, typing, marks };
     };
     const still = (hm: HTMLElement, draw: () => void) => {
       hm.classList.add("m-still");
@@ -176,10 +165,12 @@ export const HeroMessages = forwardRef<PileHandle>(function HeroMessages(_props,
       }
       bare(p.win);
       bare(p.wrap);
-      bare(p.cap);
       if (p.win) {
         for (const el of Array.from(p.win.querySelectorAll<HTMLElement>(".bv-title, .bv-lanes, .bv-top, .bv-head"))) bare(el);
-        for (const el of Array.from(p.win.querySelectorAll<HTMLElement>("[data-here]"))) el.removeAttribute("data-here");
+        for (const el of Array.from(p.win.querySelectorAll<HTMLElement>("[data-here], [data-wait]"))) {
+          el.removeAttribute("data-here");
+          el.removeAttribute("data-wait");
+        }
         p.win.classList.remove("is-arriving");
         p.win.style.removeProperty("--hold");
       }
@@ -308,9 +299,9 @@ export const HeroMessages = forwardRef<PileHandle>(function HeroMessages(_props,
 
       run(ctx) {
         const p = parts();
-        const { hm, wrap, win, cap, bubbles, typing, marks } = p;
+        const { hm, wrap, win, bubbles, typing, marks } = p;
         if (!hm || !wrap || !win) return;
-        const boot = ownBoot();
+        ownBoot();
         hm.setAttribute("data-scene", "playing");
         const stack = window.matchMedia(PHONE).matches;
         // A phone shows fewer of them (hero-messages.css): they come one after another, those it shows.
@@ -351,31 +342,31 @@ export const HeroMessages = forwardRef<PileHandle>(function HeroMessages(_props,
           hm.classList.add("is-fold");
           const n = paths.filter((g) => g.fly).length;
           const ph = FOLD.phone;
-          const show = stack ? 0 : FOLD.show;
+          // On a phone the question holds alone once the rest have gone (ph.wait), then the board comes up.
+          const show = stack ? ph.wait : FOLD.show;
           const plate = stack ? ph.plate : FOLD.plate;
           const fly = stack ? ph.plate : FOLD.fly;
           const flights = n ? fly + (n - 1) * FOLD.stagger + FOLD.flight : 0;
-          const total = Math.max(stack ? ph.shrink : FOLD.fly, flights);
+          const total = Math.max(stack ? ph.wait + ph.shrink : FOLD.fly, flights);
           const sh = hm.querySelector<HTMLElement>(".hm-sheet");
           const S = sheet.current;
           if (sh && S) Object.assign(sh.style, { left: `${S.x}px`, top: `${S.y}px`, width: `${S.w}px`, height: `${S.h}px`, opacity: "0" });
           const wrapOf = (id: string | null) => (id ? win.querySelector<HTMLElement>(`[data-card="${id}"]`) : null);
           let up = false;
 
-          // The board comes back into its place under the list: faint, its cards waiting for their messages.
+          // The board comes back into its place under the list, a little faint, its cards hidden until their messages
+          // land (data-wait), so no message's words cross a card's words; the other cards come in with the last landing.
           ctx.at(F + show, () => {
             up = true;
             if (!stack) {
+              for (const g of paths) if (g.fly) wrapOf(g.card)?.setAttribute("data-wait", "");
               win.classList.add("is-arriving");
-              win.style.setProperty("--hold", "1");
+              win.style.setProperty("--hold", "0");
             }
             win.style.opacity = "0";
             win.style.transform = `translateY(${stack ? ph.rise : FOLD.lift}px)`;
             win.style.visibility = "visible";
             wrap.style.overflow = "visible";
-            // The caption's words come back under its fade (hero-data.ts says why only they waited).
-            if (cap) cap.style.opacity = "0";
-            dropCaptionRule(boot);
           });
 
           // Each card answers its message as it lands: full strength, and a ring of the page's indigo.
@@ -410,9 +401,9 @@ export const HeroMessages = forwardRef<PileHandle>(function HeroMessages(_props,
               const d = easeIO(clamp((t / FOLD.fold) * (1 + 6 * FOLD.lag) - g.rank * FOLD.lag, 0, 1));
               if (g.head) {
                 // the question shrinks into the To do header, and is gone as it arrives
-                const q = easeIO(clamp(t / ph.shrink, 0, 1));
+                const q = easeIO(clamp((t - ph.wait) / ph.shrink, 0, 1));
                 b.style.transform = `translate(${(g.x * q).toFixed(2)}px,${(g.y * q).toFixed(2)}px) scale(${lerp(1, g.s, q).toFixed(4)})`;
-                b.style.opacity = String(1 - clamp((t - (ph.shrink - FOLD.words)) / FOLD.words, 0, 1));
+                b.style.opacity = String(1 - clamp((t - (ph.wait + ph.shrink - FOLD.words)) / FOLD.words, 0, 1));
                 return;
               }
               if (!g.fly) {
@@ -447,17 +438,16 @@ export const HeroMessages = forwardRef<PileHandle>(function HeroMessages(_props,
             if (stack) {
               win.style.transform = `translateY(${(ph.rise * (1 - e)).toFixed(2)}px)`;
               win.style.opacity = e.toFixed(3);
-              if (cap) cap.style.opacity = e.toFixed(3);
               return;
             }
-            // To 35% as it lifts; then, as the messages land, the board's frame comes to full strength while the cards
-            // still waiting for theirs stay at 35% (--hold), and each landed card is whole (data-here).
+            // To 85% as it lifts; then, as the messages land, the board's frame comes to full strength. A card waiting
+            // for its message stays hidden until it lands (data-here); the cards no message goes to (--hold) come in
+            // once the last message has left the list (it flies right, away from them), over 300ms.
             const rise = clamp((t - fly) / (FOLD.flight + 3 * FOLD.stagger), 0, 1);
             const op = FOLD.dim * e + (1 - FOLD.dim) * ease(rise);
             win.style.transform = `translateY(${(FOLD.lift * (1 - e)).toFixed(2)}px)`;
             win.style.opacity = op.toFixed(3);
-            win.style.setProperty("--hold", op > FOLD.dim ? (FOLD.dim / op).toFixed(3) : "1");
-            if (cap) cap.style.opacity = e.toFixed(3);
+            win.style.setProperty("--hold", (n ? ease(clamp((t - (flights - FOLD.flight + 120)) / 300, 0, 1)) : e).toFixed(3));
           };
           ctx.clock(total, (_p, t) => draw(t));
           ctx.at(F + total + 1, settle);
