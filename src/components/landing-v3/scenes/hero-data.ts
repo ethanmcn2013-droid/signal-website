@@ -86,13 +86,14 @@ export const HINGE = { desk: 1200, phone: 900, focus: 160 } as const;
  * The fold, in ms from its start (3800ms into the film on a computer). The five extra messages give way (280ms)
  * while the seven straighten into one list (480ms, the page's in-out curve, each a little after the one above), its
  * top kept 16px under the page's header, on one white sheet. The list then holds on its own, straight and readable,
- * with nothing of the board under it. The board comes up from 1000ms, to 35% with a 32px lift over 420ms; its cards
- * stay faint until their message lands. Seven flights follow from 1200ms, 90ms apart (never more than three in the
+ * with nothing of the board under it. The board comes up from 1000ms, to 85% with a 32px lift over 420ms. Hand-placed
+ * (eval run 2): its cards are hidden until their message lands, so no message's words ever cross a card's words, and
+ * the cards no message goes to come in once the last one has left the list. Seven flights follow from 1200ms, 90ms apart (never more than three in the
  * air), in the order of their cards' columns from left to right, 560ms each on (0.65, 0, 0.35, 1): a bubble keeps
  * 70% of its fill, shrinks toward the card, and its words cross-fade into the card's own title over the last 160ms.
  *
- * On a phone, "Can someone just make a list?" shrinks into the To do header (420ms) while the rest fade (240ms) and
- * the board rises 24px into place in the same window, so no frame is empty.
+ * On a phone the rest fade (240ms) and "Can someone just make a list?" holds alone (eval run 2: about 500ms); then it
+ * shrinks into the To do header (420ms) while the board rises 24px into place in the same window, so no frame is empty.
  */
 export const FOLD = {
   extras: 280,
@@ -102,7 +103,7 @@ export const FOLD = {
   sheet: { pad: 18, out: 700 },
   show: 1000,
   plate: 420,
-  dim: 0.35,
+  dim: 0.85,
   lift: 32,
   fly: 1200,
   stagger: 90,
@@ -110,7 +111,7 @@ export const FOLD = {
   keep: 0.7,
   words: 160,
   answer: 640,
-  phone: { collapse: 240, rise: 24, plate: 420, shrink: 420 },
+  phone: { collapse: 240, wait: 700, rise: 24, plate: 420, shrink: 420 },
 } as const;
 
 /** The fold's length with n flights. */
@@ -119,6 +120,8 @@ export const foldMs = (n: number) => FOLD.fly + Math.max(0, n - 1) * FOLD.stagge
 /** The board film's words, from the plan (board-film.tsx): the line above, the pile's text alternative, the captions. */
 export const BOARD_COPY = {
   line: "Every message about a wedding, on one board.",
+  /** The messages beat's own line, shown while they pile up (eval run 2: the bar stood empty there). */
+  messages: "Messages from everywhere become one list.",
   pile: "Twelve messages about one wedding, from a group chat, email and missed calls, gathered into the tasks on the board below.",
   /* Three cards move on and one of them reaches Done (eval run 1: "get finished" promised three in Done). */
   work: "Watch three cards move on, one into Done.",
@@ -135,16 +138,14 @@ export const HERO_STYLE_ID = "hm-boot";
 
 /*
  * Where the messages will play, the board starts out of sight (and out of its own observer, so the
- * page's cue on the late dates waits for it) and the messages' place shows. The caption's words wait
- * for the board as clear text; the caption itself is never hidden. Hidden by visibility or opacity
- * while its entrance played, it made Chromium's renderer crash later on (a phone, scrolled back up to
- * the hero, December 2026). The fold takes this one rule away, by its selector, as the board comes up.
+ * page's cue on the late dates waits for it) and the messages' place shows. The caption is never
+ * hidden: the messages beat has its own line (eval run 2). Hidden by visibility or opacity while its
+ * entrance played, it made Chromium's renderer crash later on (a phone, scrolled back up to the hero,
+ * December 2026).
  */
-export const CAPTION_RULE = ".ss .hero .bf-bar .fb-cap{color:transparent}";
 export const RULES =
   ".ss .hero .win-wrap{overflow:clip;overflow-clip-margin:48px}" +
   ".ss .hero .win{visibility:hidden;transform:translateY(200%)}" +
-  CAPTION_RULE +
   ".ss .hero .hm{display:block}";
 
 /**

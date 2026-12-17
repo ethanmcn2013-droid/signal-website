@@ -44,36 +44,38 @@ export const T = {
   hLineDur: 440,
   /** Letter-bound verticals drop in ahead of the pen, left to right. */
   vLines: 60,
-  vLineSpan: 560,
+  vLineSpan: 470,
   vLineDur: 300,
   /** The dot appears on the baseline, then travels; each letter is drawn as it passes. */
   pen: 90,
   penIn: 130,
   run: 190,
-  runDur: 890,
+  runDur: 740,
   /** On a phone the word is two rows: the first, a carriage return, the second. */
-  row1Dur: 400,
-  backDur: 130,
+  row1Dur: 330,
+  backDur: 110,
   /** A letter's stroke: a base time plus its length (in wordmark units) at the pen's pace. */
   strokeBase: 70,
   strokePace: 0.15,
   /** The mark: the ring closes from six o'clock as the dot rises into it. Both end together. */
-  ring: 1080,
-  ringDur: 420,
+  ring: 930,
+  ringDur: 380,
   /** The refine, left to right: per letter, anchors out and the outline firms. Guides retract with it. */
-  refine: 1540,
-  refineStep: 30,
-  refineDur: 200,
+  refine: 1350,
+  refineStep: 26,
+  refineDur: 180,
   retractDur: 220,
   /** A dot leaves the mark for the headline's baseline, returns to the line's start, and stands up. */
-  drop: 1950,
-  dropDur: 150,
-  back: 2100,
-  returnDur: 250,
-  stand: 2350,
-  standDur: 90,
-  /** Typing; the paragraph and form come up with it. */
-  type: 2480,
+  drop: 1680,
+  dropDur: 120,
+  back: 1800,
+  returnDur: 200,
+  stand: 2000,
+  standDur: 75,
+  /** Typing. Hand-placed (eval run 2): the draw and the drop are about 400ms shorter, so the first
+   *  character comes at 2.08s and the headline is whole at about 3.3s. The paragraph and form rise once
+   *  it is whole (TYPED_AT, hero-wordmark.css). */
+  type: 2080,
   /** After the last word: one blink (on, then off, 200ms each), then the cursor settles as the full stop.
    *  Hand-placed (eval run 1): one blink, not two, so the draw is at rest at about 4.4s. */
   blink: 200,

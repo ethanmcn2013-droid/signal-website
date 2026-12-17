@@ -63,7 +63,7 @@ export function BoardFilm() {
   };
 
   // The server draws the computer's words; a phone takes its own before the first paint (the film reads the
-  // latest beats before each use, and its first caption hides until the board comes up).
+  // latest beats before each use).
   const [phone, setPhone] = useState(false);
   useLayoutEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the width is only known in the browser
@@ -75,7 +75,7 @@ export function BoardFilm() {
     const beats: Beat[] = [
       {
         id: "messages",
-        caption: work,
+        caption: BOARD_COPY.messages,
         hold: 2200,
         lead: "none",
         run: (ctx) => {

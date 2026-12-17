@@ -147,7 +147,11 @@
  * the summary and the view tabs share one row, and the top bar, the columns' padding and the cards are tighter.
  */
 @media (min-width: 1081px) and (max-height: 860px) {
-  .ss .hero-board .win-wrap { --bf-bar-h: 48px; }
+  /* Hand-placed (eval run 2): the line above sits 16px over the window on a 30px line (46px, not 58px), so the line,
+     the window and the whole bar fit under the header when the section is scrolled into place (at 1366x768 the pause
+     ring was cut by 6px). The same 28px type. */
+  .ss .hero-board .win-wrap { --bf-bar-h: 48px; --bf-line-h: 46px; }
+  .ss .bf .bf-line { line-height: 30px; margin-bottom: 16px; }
   .ss .bf .bf-bar { padding-top: 4px; padding-bottom: 0; }
   .ss .hero-board .bv-top { height: 42px; }
   .ss .hero-board .bv-head { flex-direction: row; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 20px 8px 24px; }
@@ -195,9 +199,17 @@
  * taller and its bar falls off the screen.
  */
 @media (min-width: 1081px) and (max-width: 1247px) and (max-height: 660px) {
+  /* Hand-placed (eval run 2): the line above is in the budget too, so the line, the window and its bar are all on
+     screen at rest. The type stays at 0.7; the window's chrome gives the height instead: no "Add a task" rows, a
+     shorter top bar, and closer summary row, columns and cards. At most 0.71, so Done keeps its margin at the right. */
   .ss .hero-board .win-wrap {
-    --bv-k: clamp(0.7, tan(atan2(100svh - var(--hdr-h, 72px) - 12px - var(--bf-bar-h, 53px), var(--bv-h, 780px))), 1);
+    --bv-k: clamp(0.7, min(0.71, tan(atan2(100svh - var(--hdr-h, 72px) - 12px - var(--bf-line-h, 58px) - var(--bf-bar-h, 53px), var(--bv-h, 780px)))), 1);
   }
+  .ss .hero-board .bv-add { display: none; }
+  .ss .hero-board .bv-top { height: 36px; }
+  .ss .hero-board .bv-head { padding-block: 5px; }
+  .ss .hero-board .bv-lanes { padding-top: 6px; padding-bottom: 8px; }
+  .ss .hero-board .bv-card { padding-block: 6px; }
   /* The columns keep their width (narrower, their titles wrap and the board grows taller); a slimmer sidebar and a
      tighter track let Done end with the same margin at the right as To do has at the left (eval build 1). */
   .ss .hero-board .bv-side { width: 192px; }
@@ -975,8 +987,11 @@
   100% { background-color: transparent; box-shadow: 0 0 0 4px transparent; }
 }
 
-/* The board as the messages land on it: cards wait at the film's hold (35%) until theirs arrives (hero-messages.tsx). */
-.ss .bv.is-arriving [data-card]:not([data-here]) > .bv-wi,
+/* The board as the messages land on it (hero-messages.tsx). Hand-placed (eval run 2): a card waiting for its message
+   is hidden until it lands, so no message's words cross a card's words; the cards no message goes to, and Done's
+   "Show all", come in once the last message has left the list (--hold). */
+.ss .bv.is-arriving [data-card][data-wait]:not([data-here]) > .bv-wi { opacity: 0; }
+.ss .bv.is-arriving [data-card]:not([data-wait]) > .bv-wi,
 .ss .bv.is-arriving .bv-all { opacity: var(--hold, 1); }
 .ss .bv.is-arriving [data-card] > .bv-wi { transition: opacity calc(160ms * var(--m-slow, 1)) var(--ease-out); }
 
@@ -1129,6 +1144,12 @@
   .ss .bv-new-m { padding: 0 7px; }
   .ss .bv-head { gap: 10px; padding: 12px 16px 10px; }
   .ss .bv-sum { font-size: 12.5px; }
+  /* Hand-placed (eval run 2): a wrapped line never starts with a dot. Each dot sits in the 18px before its group, and
+     the line is drawn 12px further left and clipped there, so a dot that would start a line falls outside it. */
+  .ss .bv-sum { margin-left: -12px; column-gap: 6px; clip-path: inset(-4px -4px -4px 12px); }
+  .ss .bv-sum > .bv-ring { margin-left: 12px; }
+  .ss .bv-sum .bv-g { position: relative; margin-left: 12px; }
+  .ss .bv-sum .bv-dot { position: absolute; top: 0; left: -18px; width: 18px; text-align: center; }
   .ss .bv-tool { padding: 0 6px; }
   .ss .bv-lanes { padding: 12px 16px; scroll-snap-type: x mandatory; scroll-padding-inline: 16px; }
   .ss .bv-lanes { gap: 10px; }
