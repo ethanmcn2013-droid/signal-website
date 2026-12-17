@@ -679,6 +679,10 @@
 /* A phone: the film bar sits whole under the device: the button and the caption on two lines at most; the
    chapter rail gives way to the progress hairline between the device and the bar. */
 @media (max-width: 760px) {
+  /* Eval run 2: the phone is at its 340px floor, so with the stage placed 24px under the header the caption's
+     second line ran off a 390x844 screen. 12px under the header puts the device, the pause button and both
+     caption lines on screen (frame at 76, caption ending at 838). */
+  .ss #timeline .fs { --fs-gap: 12px; }
   /* 16px under the bar, so it never sits flush on the section's foot (round 3, PR 5). */
   .ss #timeline .fb { grid-template-columns: 44px minmax(0, 1fr); padding-top: 12px; padding-bottom: 16px; }
   .ss #timeline .fb-cap { min-height: 44px; font-size: 17px; line-height: 22px; }
