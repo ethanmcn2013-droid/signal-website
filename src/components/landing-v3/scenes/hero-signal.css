@@ -70,6 +70,57 @@
 .ss .hero-board { padding-top: 72px; }
 .ss .hero-board .win-wrap { margin-top: 0; }
 
+/*
+ * Hand-placed (eval build 4): the product on the first screen. On a computer screen at least 661px tall the hero is
+ * shorter than the screen (hero-wordmark.css), so with the page at its top the board's line and the top of its
+ * window show under it. Three lengths: the ground between the ink and the line, the line with its margin
+ * (board-life.css), and how much of the window shows (--hb-peek). Each peek ends in a gap between the window's
+ * rows, so no words are cut at the screen's foot: on a laptop the window's edge, top bar, summary row and the
+ * sidebar's first items, down to the columns' top edges; on a large screen the columns' headings too. Where the
+ * hero cannot be shorter (a 720px laptop) less shows, still whole: the window's edge and its top bar.
+ *
+ * The film's own first frame is the messages' empty place (hero-data.ts hides the board until they fold), which
+ * would leave an empty band under the hero. So while the film waits (m-entering), the line and the board itself are
+ * the picture: they come up after the hero's form, and when the film starts, the board steps aside (240ms) before
+ * the first message lands (360ms). The film still starts only when the board's place is 60% in view; once it plays,
+ * nothing here applies, and its fit in place is board-life.css's, unchanged.
+ */
+@media (min-width: 1081px) and (min-height: 661px) {
+  .ss .hero { --hb-gap: 56px; --hb-line: 58px; --hb-peek: calc(24svh - 15px); }
+  .ss .hero .hero-board { padding-top: var(--hb-gap); }
+  /* From the first paint (the server's page), not only once the film is set: so nothing shows and then goes. If the
+     film starts first (a fast scroll), they come up at once with it. */
+  .ss .hero-board .bf-line { margin-top: 0; animation: lv3-rise var(--t-arrive) var(--ease-out) calc((var(--hb-at, 0) + 220) * 1ms) backwards; }
+  .ss .hero-board .win-wrap.rise { animation-delay: calc((var(--hb-at, 0) + 300) * 1ms); }
+  .ss .hero-board .bf.m-landing :is(.bf-line, .win-wrap.rise) { animation-delay: 0ms; }
+  .ss .hero-board .bf.m-entering .bf-line { opacity: 1; transform: none; }
+  .ss .hero .hero-board .bf.m-entering .win { visibility: visible; transform: none; }
+  .ss .hero .hero-board .bf.m-landing .win { animation: hb-aside 240ms var(--m-ease); }
+  /* ?rest shows it all at once; a return visit brings it up with the hero's own short return. */
+  .ss .hero:has(.hw[data-hw="rest"]) .hero-board :is(.bf-line, .win-wrap) { animation: none; }
+  .ss .hero:has(.hw[data-hw="again"]) .hero-board :is(.bf-line, .win-wrap.rise) { animation-delay: 120ms; }
+}
+/* 861 to 1000px tall (1440x900, 1536x864): down to the view tabs, and the columns' top edges. */
+@media (min-width: 1081px) and (min-height: 861px) and (max-height: 1000px) {
+  .ss .hero { --hb-peek: 143px; }
+}
+/* Laptops (up to 860px tall): the line is 30px with 16px under it (board-life.css). */
+@media (min-width: 1081px) and (min-height: 661px) and (max-height: 860px) {
+  .ss .hero { --hb-gap: 36px; --hb-line: 46px; --hb-peek: 98px; }
+}
+/* Between 1081 and 1247px wide the window is laid out wider (board-life.css), so its rows fall elsewhere. */
+@media (min-width: 1081px) and (max-width: 1247px) and (min-height: 661px) and (max-height: 860px) {
+  .ss .hero { --hb-peek: 117px; }
+}
+@media (min-width: 1081px) and (min-height: 661px) and (prefers-reduced-motion: reduce) {
+  .ss .hero-board .bf-line,
+  .ss .hero .hero-board .bf.m-landing .win { animation: none; }
+}
+@keyframes hb-aside {
+  from { visibility: visible; transform: none; opacity: 1; }
+  to { visibility: visible; transform: none; opacity: 0; }
+}
+
 /* ── The signal ── */
 .ss .hs { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
 .ss .hs-at { position: absolute; left: var(--hs-x); top: var(--hs-y); width: 0; height: 0; }
