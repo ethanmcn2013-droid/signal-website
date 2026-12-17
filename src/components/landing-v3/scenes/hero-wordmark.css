@@ -209,7 +209,7 @@
 }
 
 /* The full stop is the dot. Its glyph keeps its place in the sentence at no size; the dot stands on
-   the baseline in its stead. After the last word the cursor blinks twice there, then settles into it. */
+   the baseline in its stead. After the last word the cursor blinks once there, then settles into it. */
 .ss .hw-kz-t { font-size: 0; }
 .ss .hw-stop { position: relative; display: inline-block; width: var(--stop); height: var(--stop); margin-left: calc(var(--fz) * 0.068); vertical-align: baseline; }
 .ss .hw-stop::before {
@@ -293,13 +293,11 @@
   from { opacity: 1; top: calc(var(--fz) * (var(--asc) - 0.19)); bottom: calc(var(--fz) * var(--desc)); width: var(--stop); border-radius: calc(var(--stop) / 2); }
   to { opacity: 1; }
 }
-/* The cursor after the last word, where the full stop will be: on, off, on, off. */
+/* The cursor after the last word, where the full stop will be: on, then off. */
 @keyframes hw-blink {
   0%, 100% { left: calc(var(--cur-gap) - var(--fz) * 0.068); bottom: calc(var(--fz) * var(--desc) * -1); width: var(--cur); height: calc(var(--fz) * (var(--asc) + var(--desc))); border-radius: 1px; }
-  0%, 25% { opacity: 1; }
-  25.01%, 50% { opacity: 0; }
-  50.01%, 75% { opacity: 1; }
-  75.01%, 100% { opacity: 0; }
+  0%, 50% { opacity: 1; }
+  50.01%, 100% { opacity: 0; }
 }
 /* And it sits down as the full stop. */
 @keyframes hw-settle {
