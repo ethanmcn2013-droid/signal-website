@@ -315,7 +315,8 @@
   align-items: start;
   margin-top: calc(var(--k) * 38);
 }
-.ss .hero-ink .hw-below > .lede { grid-column: 1; grid-row: 1 / span 8; max-width: 31em; margin: 0; }
+/* Hand-placed (eval build 4): who it is for leads, so the paragraph runs to four lines here; balanced, so its last line is never one or two words. */
+.ss .hero-ink .hw-below > .lede { grid-column: 1; grid-row: 1 / span 8; max-width: 31em; margin: 0; text-wrap: balance; }
 .ss .hero-ink .hw-below > :not(.lede) { grid-column: 2; }
 .ss .hero-ink .hw-below > .hero-form { max-width: none; margin: 3px 0 0; }
 .ss .hero-ink .hw-below > .trust { margin-top: 2px; }
@@ -351,6 +352,17 @@
 /* ── The hero around it: the block stands in the middle of the first screen, a little above centre. ── */
 .ss .hero-ink { display: flex; flex-direction: column; justify-content: center; padding: calc(var(--hdr-h, 72px) + 56px) 0 112px; }
 .ss .hero-ink > .hero-in { box-sizing: border-box; width: 100%; }
+
+/* Hand-placed (eval build 4): on a computer screen at least 661px tall the hero stops short of the screen's foot,
+   so the board's line and the top of its window show under it (hero-signal.css sets the three lengths and the
+   board's side). The block keeps its 56px under the header and its place in the middle of what is left; the ink
+   ends 32px under the privacy line at the least, where the guides have all but faded out. */
+@media (min-width: 1081px) and (min-height: 661px) {
+  .ss .hero-ink {
+    min-height: calc(100svh - var(--hb-gap) - var(--hb-line) - var(--hb-peek));
+    padding-bottom: 32px;
+  }
+}
 
 @media (max-width: 1080px) {
   .ss .hero-ink { padding: calc(var(--hdr-h, 72px) + 56px) 0 96px; }

@@ -15,7 +15,7 @@ import "./landing-weddings.css";
 import dynamic from "next/dynamic";
 import { PricingEnter } from "./scenes/pricing-enter";
 // Hand-placed: the hero's wordmark, drawn in, and the headline typed under it. Keep this import, and <HeroWordmark> around the hero's paragraph and form, when re-porting.
-import { HeroWordmark } from "./scenes/hero-wordmark";
+import { HeroWordmark, TYPED_AT } from "./scenes/hero-wordmark";
 // Hand-placed: the board's film (the hero's messages become the sample board, and someone works it to Done), with
 // its line above and the film bar under it. Keep this import, and <BoardFilm /> in .hero-board, when re-porting.
 import { BoardFilm } from "./scenes/board-film";
@@ -541,7 +541,7 @@ class LandingV3 extends React.Component<any, any> {
 <div className="hero-ink">
 <div className="wrap hero-in">
 <HeroWordmark>
-<p className="lede rise d2">Keeps the work of every wedding in one place, in plain English, and gives each couple you book a private plan of their own. Made for wedding venues. Nothing to set up.</p>
+<p className="lede rise d2">Made for wedding venues. It keeps the work of every wedding in one place, in plain English, and gives each couple you book a private plan of their own. Nothing to set up.</p>
 {(v.wl.showForm) ? (<>
 <form className="hero-form rise d3" method="post" noValidate={true} onSubmit={v.wl.submitHero} aria-busy={v.wl.busy}>
 <label htmlFor="hero-email" className="hero-l">Email address</label>
@@ -559,7 +559,8 @@ class LandingV3 extends React.Component<any, any> {
 </HeroWordmark>
 </div>
 </div>
-<div className="wrap hero-in hero-board">
+{/* Hand-placed (eval build 4): --hb-at is when the hero's headline is whole, so the board's first frame comes up after the form (scenes/hero-signal.css). */}
+<div className="wrap hero-in hero-board" style={{ '--hb-at': TYPED_AT } as React.CSSProperties}>
 <BoardFilm />
 </div>
 </section>
