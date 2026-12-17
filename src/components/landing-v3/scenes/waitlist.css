@@ -21,7 +21,9 @@
    and move the page when that node goes. */
 .ss #waitlist .cl-form, .ss #waitlist .cl-form * { overflow-anchor: none; }
 @media (min-width: 1081px) {
-  .ss #waitlist .cl-grid { grid-template-columns: minmax(0, 580px) auto; justify-content: space-between; }
+  /* The grid takes the page's whole column (eval run 2: it shrank to its content, so at 1366 the form and the map
+     sat 30px inside the footer's edges); the form starts on the footer's left edge and the map ends on its right. */
+  .ss #waitlist .cl-grid { width: 100%; box-sizing: border-box; grid-template-columns: minmax(0, 580px) auto; justify-content: space-between; }
 }
 /* Hand-placed (eval run 1): the whole form, privacy line included, fits a laptop once the section is in place:
    at 1366x768, and at 1093x614 (a 1366 laptop at 125% zoom). The space above the heading follows the screen's
@@ -200,8 +202,9 @@
   .ss #waitlist .wl-map .d-mt.is-home,
   .ss #waitlist .wl-map .d-mt.is-pick { outline-width: 1.5px; }
   .ss #waitlist .wl-map .rc-tag { right: calc(100% + 10px); font-size: 12px; }
-  .ss #waitlist .wl-cap { margin: 8px 0 0; text-align: center; max-width: none; }
-  .ss #waitlist .wl-wait { margin-top: 16px; text-align: center; }
+  /* Eval run 2: the captions under the map start on the form's left edge, as everything above them does. */
+  .ss #waitlist .wl-cap { margin: 8px 0 0; text-align: left; max-width: none; }
+  .ss #waitlist .wl-wait { margin-top: 16px; text-align: left; }
 }
 
 @media (prefers-reduced-motion: reduce) {

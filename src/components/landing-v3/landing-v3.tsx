@@ -590,16 +590,16 @@ class LandingV3 extends React.Component<any, any> {
     (17 Dec 2026): month to month, EUR 125 a month excluding VAT, 80 couples a year, EUR 5 for each extra couple. */}
 <article className={`plan plan-feature ${v.hiOrg}`} aria-labelledby="plan-org" data-pe="card" style={{'--d': '160ms'}}>
 <div className="plan-top"><h3 className="plan-name" id="plan-org">Venues</h3><span className="plan-tag">For wedding venues</span></div>
-<p className="plan-price" data-pe="price" style={{'--d': '200ms'}}><b>€125</b><span>/month</span></p>
-<p className="plan-terms" data-pe="worth" style={{'--d': '240ms'}}>Month to month, excluding VAT</p>
-<p className="plan-desc" data-pe="desc" style={{'--d': '270ms'}}>Give every couple you book a private place to plan their wedding.</p>
+<p className="plan-price" data-pe="price" style={{'--d': '170ms'}}><b>€125</b><span>/month</span></p>
+<p className="plan-terms" data-pe="worth" style={{'--d': '190ms'}}>Month to month, excluding VAT</p>
+<p className="plan-desc" data-pe="desc" style={{'--d': '210ms'}}>Give every couple you book a private place to plan their wedding.</p>
 <ul className="plan-list">
-<li data-pe="row" style={{'--d': '300ms'}}>80 couple workspaces a year, included</li>
-<li data-pe="row" style={{'--d': '330ms'}}>More than 80? €5 for each extra couple</li>
-<li data-pe="row" style={{'--d': '360ms'}}>Couples never pay</li>
-<li data-pe="row" style={{'--d': '390ms'}}>You see who has opened their gift. Their plans stay private.</li>
+<li data-pe="row" style={{'--d': '240ms'}}>80 couple workspaces a year, included</li>
+<li data-pe="row" style={{'--d': '260ms'}}>More than 80? €5 for each extra couple</li>
+<li data-pe="row" style={{'--d': '280ms'}}>Couples never pay</li>
+<li data-pe="row" style={{'--d': '300ms'}}>You see who has opened their gift. Their plans stay private.</li>
 </ul>
-<div className="plan-cta" data-pe="cta" style={{'--d': '420ms'}}>
+<div className="plan-cta" data-pe="cta" style={{'--d': '330ms'}}>
 <a href="#waitlist" className="btn plan-btn" onClick={v.venueCta}>Join as a venue</a>
 <p className="plan-mail">or write to <a href="mailto:hello@signalstudio.ie?subject=Venues">hello@signalstudio.ie</a></p>
 </div>

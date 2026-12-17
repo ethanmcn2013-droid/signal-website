@@ -37,6 +37,7 @@
   transition:
     opacity var(--m-hover) var(--m-ease),
     transform var(--m-land) var(--m-ease),
+    translate var(--m-hover) var(--m-ease),
     box-shadow var(--m-hover) var(--m-ease);
 }
 .ss #pricing [data-pe] { transition: opacity var(--m-select) var(--m-ease), transform var(--m-land) var(--m-ease); }
@@ -75,9 +76,11 @@
 /* The other plan steps back a little, to 88%, never greyed. With no answer, both are at full strength. */
 .ss #pricing .plans[data-run] .plan:not(.is-hi) { opacity: 0.88; }
 
-/* ---------- Hover: the card under the pointer comes forward, the other steps back ---------- */
+/* ---------- Hover: the card under the pointer comes forward; the other is left alone ---------- */
+/* Eval run 2: the other card no longer dims (an ink card fading on white went a muddy grey). The hovered card lifts
+   2px with its shadow; on `translate`, so it never fights the answer's lift, which animates `transform`. */
 @media (hover: hover) and (pointer: fine) {
-  .ss #pricing .plans:has(.plan:hover) .plan:not(:hover) { opacity: 0.72; }
+  .ss #pricing .plans .plan:hover { translate: 0 -2px; }
   .ss #pricing .plans:has(.plan:hover) .plan:hover { opacity: 1; box-shadow: 0 18px 40px -20px color-mix(in srgb, var(--m-ink) 35%, transparent); }
   .ss.dark #pricing .plans:has(.plan:hover) .plan:hover { box-shadow: 0 18px 40px -20px color-mix(in srgb, black 80%, transparent); }
 }
@@ -113,13 +116,20 @@
   transition:
     clip-path calc(420ms * var(--m-slow)) var(--m-ease) var(--pe-at),
     transform calc(420ms * var(--m-slow)) var(--m-ease) var(--pe-at),
+    translate var(--m-hover) var(--m-ease),
     box-shadow var(--m-hover) var(--m-ease);
 }
 .ss #pricing .pe-go [data-pe] {
   --pe-at: calc((var(--d, 0ms) - var(--pe-shift)) * var(--m-slow));
   transition: opacity var(--m-select) var(--m-ease) var(--pe-at), transform var(--m-land) var(--m-ease) var(--pe-at);
 }
-/* Every part is in by about 750ms: Pro's button at 340ms, Venues' at 420ms, each right after its card's last reason,
+/* Eval run 2: Venues' contents come in with the clip, each part as the opening edge passes it, over 160ms, so the
+   ink card never shows as an empty dark slab while it unrolls. Its delays (landing-v3.tsx) start with the card's. */
+.ss #pricing .plan-feature.pe-go [data-pe] { transition-duration: calc(160ms * var(--m-slow)), var(--m-land); }
+/* Its button is the entrance's last part: it ends with the card's clip (330 + 250 = 580ms), so the classes never
+   come off while the clip is still opening. */
+.ss #pricing .plan-feature.pe-go [data-pe="cta"] { transition-duration: calc(250ms * var(--m-slow)), var(--m-land); }
+/* Every part is in by about 750ms: Pro's button at 340ms, Venues' at 330ms (eval run 2: Venues' parts come in with its clip), each right after its card's last reason,
    so no card ever shows an empty band where its button will be. */
 
 @media (prefers-reduced-motion: reduce) {
