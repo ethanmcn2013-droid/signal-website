@@ -4,8 +4,8 @@
  * Keep this file when re-porting. Plan: landing-review/build/round-3/pr3-gift.md.
  *
  * Act one fills the stage: The Orchard's desk (gift-desk.tsx). The coordinator types Mara & Finn's names
- * and date, the card takes them, the plan is sealed and "Send invite" sends it: the envelope flies off the
- * canvas and the receipt lands in its place, so the venue chapter ends on a whole picture. The hand-over opens
+ * and date, the card takes them, the plan is sealed and "Send invite" sends it: the envelope scales down
+ * into the receipt, so the venue chapter ends on a whole picture. The hand-over opens
  * the couple's chapter: the desk slides away and the couple's phone comes in (gift-phone.tsx).
  * Act two, on the phone: a notification, an email made like wedding stationery (gift-email.tsx), the seal
  * lifted, and the card's paper grown into their welcome screen (gift-welcome.tsx). Last, the venue's
@@ -45,19 +45,19 @@ export const CHAPTERS = [
 export const SCRIPT = [
   { id: "desk", chapter: "venue", caption: "At the desk, the day they book.", hold: 2200, lead: "none" },
   { id: "names", chapter: "venue", caption: "Their names and their date.", hold: 2200, lead: "type" },
-  { id: "seal", chapter: "venue", caption: "Sealed in their names.", hold: 2800, lead: "press" },
+  { id: "seal", chapter: "venue", caption: "Sealed in their names.", hold: 2200, lead: "press" },
   { id: "send", chapter: "venue", caption: "One tap sends it to them.", hold: 2600, lead: "press" },
   { id: "arrive", chapter: "couple", caption: "That evening, it arrives.", hold: 2400, lead: "none" },
   { id: "email", chapter: "couple", caption: "It opens like an invitation.", hold: 3000, lead: "press" },
   { id: "open", chapter: "couple", caption: "Sealed, until they open it.", hold: 3000, lead: "press" },
   { id: "welcome", chapter: "couple", caption: "A place of their own.", hold: 3400, lead: 360 },
-  { id: "register", chapter: "couple", caption: "The Orchard sees that they started. Nothing more.", hold: 4200, lead: "press" },
+  { id: "register", chapter: "couple", caption: "The Orchard sees that they started. Nothing more.", hold: 3750, lead: "press" },
 ] as const satisfies ReadonlyArray<Pick<Beat, "id" | "chapter" | "caption" | "hold" | "lead">>;
 
 /** The whole film in words, for the hidden description: both acts and the register. */
 export const DESCRIPTION =
   `A film of the gift, in two acts. At the venue: at ${VENUE}'s desk on the day they book, the coordinator types the couple's names, ${NAMES}, and their wedding date, ${DATE}, and the blank card beside the form takes them as they are typed. ` +
-  `She presses Make their plan: the card slides into its envelope and an indigo seal presses it shut, and the year's count goes from 57 plans left of 80 to 56. Then she presses Send invite, to ${COUPLE_EMAIL}, and the sealed envelope flies away. It took about ten seconds. ` +
+  `She presses Make their plan: the card slides into its envelope and an indigo seal presses it shut, and the year's count goes from 57 plans left of 80 to 56. Then she presses Send invite, to ${COUPLE_EMAIL}, and the sealed envelope shrinks into a receipt: sent to them. It took about ten seconds. ` +
   `With the couple: that evening, on their phone's lock screen, a notification from Signal Studio arrives: Congratulations, ${NAMES}. ${VENUE}, your venue, has gifted you this wedding planning space. The email, from ${VENUE} via Signal Studio, is headed ${SUBJECT}. It opens like wedding stationery, an envelope addressed to them. They press Open your plan, lift the seal, and the card comes out. ` +
   `Its paper becomes their welcome screen: their names, ${WEDDING_LONG}, ${COUNTDOWN} days to go, and two first steps, Set your budget and Start your timeline. ` +
   `When they start, ${VENUE}'s register changes from Not started to Started, just now: ${startedLine("started")}. The venue sees that they started, never what they plan.`;
@@ -256,6 +256,19 @@ function createScene(root: HTMLElement, pointer: Pointer) {
     const s = Math.max(0.05, Math.min(w / CARD.ew, h / CARD.eh));
     return { x: (w - CARD.ew * s) / 2, y: (h - CARD.eh * s) / 2, s };
   };
+  /**
+   * The receipt's envelope: the desk's own, small, in the receipt's envelope box (eval run 2: one envelope, which
+   * travels into the receipt instead of flying off while a second one fades in). In the slot's pixels, as deskPlace.
+   */
+  const rcptPlace = (): Place => {
+    const e = el.rcptEnv;
+    const w = e.offsetWidth;
+    const h = e.offsetHeight;
+    const s = Math.max(0.02, Math.min(w / CARD.ew, h / CARD.eh));
+    const bx = e.offsetLeft + el.rcpt.offsetLeft;
+    const by = e.offsetTop + el.rcpt.offsetTop;
+    return { x: bx + (w - CARD.ew * s) / 2, y: by + (h - CARD.eh * s) / 2, s };
+  };
   /** The couple's envelope: in the email's slot, or in the middle of the screen, 300pt wide, with room above for the flap. */
   const phonePlace = (at: PCard): Place => {
     if (at === "mail") {
@@ -332,8 +345,9 @@ function createScene(root: HTMLElement, pointer: Pointer) {
     el.btn.dataset.label = p.btn;
     el.tick.style.strokeDashoffset = "0";
     setCard(dcard, { env: p.denv });
-    el.dbox.style.transform = tf(deskPlace());
-    setOp(el.dbox, p.dcard ? 1 : 0, quiet);
+    // The envelope is in its slot until it is sent, then it is the receipt's own, small (eval run 2).
+    el.dbox.style.transform = tf(p.dcard ? deskPlace() : rcptPlace());
+    setOp(el.dbox, 1, quiet);
     setOp(el.pool, p.dcard ? 1 : 0, quiet);
     setOp(el.rcpt, p.dcard ? 0 : 1, quiet);
     el.rcptTick.style.strokeDashoffset = "0";
@@ -379,7 +393,7 @@ function createScene(root: HTMLElement, pointer: Pointer) {
   /** Lay the picture out again after a resize: the cards and the pointer follow their places. */
   function relayout() {
     if (!drawn) return;
-    el.dbox.style.transform = tf(deskPlace());
+    el.dbox.style.transform = tf(cur.dcard ? deskPlace() : rcptPlace());
     if (cur.pcard !== "gone" || root.querySelector(".gi-scr[data-show]")) el.pbox.style.transform = tf(phonePlace(cur.pcard === "gone" ? "centre" : cur.pcard));
     writeCard(dcard, cur.names, cur.date);
     if (cur.ptr && cur.act === "desk") pointer.place(ptrAt(cur.ptr));
@@ -411,6 +425,7 @@ function createScene(root: HTMLElement, pointer: Pointer) {
     },
     relayout,
     deskPlace,
+    rcptPlace,
     phonePlace,
     cardRect,
     tf,
@@ -620,7 +635,7 @@ export function GiftHandover() {
       //    as it is (no dim and return), so nothing on the desk flickers.
       async (k) => {
         const { s, A } = k;
-        clockRun(k, 2, 2800 - leadOf(SCRIPT[2].lead));
+        clockRun(k, 2, SCRIPT[2].hold - leadOf(SCRIPT[2].lead));
         void press(k, 0);
         give(k, s.el.btn, 0);
         await k.at(80);
@@ -637,8 +652,8 @@ export function GiftHandover() {
         A(s.el.sq, [{ opacity: 0, transform: "scale(0.7)" }, { opacity: 1, transform: "scale(1)" }], { d: 220, fill: "backwards" });
         A(s.el.ring, [{ opacity: 0, transform: "scale(1.4)" }, { opacity: 1, transform: "scale(1)", offset: 0.3 }, { opacity: 1, transform: "scale(1)", offset: 0.55 }, { opacity: 0, transform: "scale(1)" }], { d: 600, delay: 0, fill: "none" });
       },
-      // 4. One tap sends it to them: the fields give way to their address; Send invite; the envelope lifts and flies off,
-      //    and the receipt lands where it was: the same envelope, small, "Sent to Mara & Finn", a tick drawn in. The
+      // 4. One tap sends it to them: the fields give way to their address; Send invite; the envelope lifts and scales
+      //    down into the receipt: the same envelope, small, "Sent to Mara & Finn", a tick drawn in. The
       //    beat ends on that whole picture (the venue chapter's last); the desk leaves at the start of the next beat.
       async (k) => {
         const { s, A } = k;
@@ -657,14 +672,17 @@ export function GiftHandover() {
         s.el.to.style.opacity = "1";
         void press(k, SEND_PRESS);
         give(k, s.el.btn, SEND_PRESS);
-        // The envelope lifts (1.04, leaning 2 degrees), then flies out past the canvas's right edge on a slight arc.
+        // Eval run 2: one envelope. It lifts (1.02, leaning 1.5 degrees, so its corner stays under the title bar and
+        // its clock), then scales down and travels into the receipt's envelope box, where it rests as the receipt's
+        // own; the receipt's words come up under it as it lands.
         const from = s.deskPlace();
-        const sb = s.box(s.el.slot);
-        const rootW = s.el.desk.offsetWidth;
-        const dx = rootW - sb.x - from.x + CARD.ew * from.s * 0.7;
+        const to = s.rcptPlace();
         const L = 160;
-        const F = 560;
+        const F = 620;
         const t0 = SEND_PRESS + 120;
+        const mid = (p: Place) => ({ x: p.x + (CARD.ew * p.s) / 2, y: p.y + (CARD.eh * p.s) / 2 });
+        const c0 = mid(from);
+        const c1 = mid(to);
         sampled(
           A,
           s.dcard.root,
@@ -674,23 +692,24 @@ export function GiftHandover() {
             const ms = t * (L + F);
             if (ms <= L) {
               const u = EASE_AT(ms / L);
-              return { transform: s.tf(from, 2 * u, 1 + 0.04 * u) };
+              return { transform: s.tf(from, 1.5 * u, 1 + 0.02 * u) };
             }
-            const g = GROW_AT((ms - L) / F);
-            const arc = 4 * g * (1 - g);
-            return { transform: s.tf({ x: from.x + dx * g, y: from.y - 18 * g - 36 * arc, s: from.s }, 2, 1.04 - 0.04 * g) };
+            const g = EASE_AT((ms - L) / F);
+            const sc = from.s + (to.s - from.s) * g;
+            const cx = c0.x + (c1.x - c0.x) * g;
+            const cy = c0.y + (c1.y - c0.y) * g;
+            return { transform: s.tf({ x: cx - (CARD.ew * sc) / 2, y: cy - (CARD.eh * sc) / 2, s: sc }, 1.5 * (1 - g), 1.02 - 0.02 * g) };
           },
           "forwards",
         );
         // The pool of light under the envelope goes with it, in step with the lift.
         A(s.el.pool, [{ opacity: 1 }, { opacity: 0 }], { d: 200, delay: t0, e: CURVE.in, fill: "forwards" });
-        // The receipt: once the envelope is well on its way, the small envelope settles into the empty slot, then its words.
-        const rAt = t0 + L + 420;
+        // The receipt's words, as the envelope comes to rest in its place above them.
+        const rAt = t0 + L + Math.round(F * 0.55);
         A(s.el.rcpt, [{ opacity: 1 }, { opacity: 1 }], { d: 1, delay: 0, fill: "both" });
-        A(s.el.rcptEnv, [{ opacity: 0, transform: "translateY(-14px) scale(0.92)" }, { opacity: 1, transform: "none" }], { d: 460, delay: rAt, e: CURVE.spring, fill: "backwards" });
-        rise(k, s.el.rcptT, rAt + 140, 360, 8);
-        rise(k, s.el.rcptS, rAt + 200, 360, 8);
-        A(s.el.rcptTick, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { d: 320, delay: rAt + 300, e: CURVE.ease, fill: "backwards" });
+        rise(k, s.el.rcptT, rAt, 360, 8);
+        rise(k, s.el.rcptS, rAt + 60, 360, 8);
+        A(s.el.rcptTick, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { d: 320, delay: rAt + 160, e: CURVE.ease, fill: "backwards" });
         // The button: Invite sent, a tick drawn in.
         const sent = t0 + 200;
         await k.at(sent);
@@ -698,7 +717,7 @@ export function GiftHandover() {
         A(s.el.btn, [{ backgroundColor: s.tok("--gi-ind") }, { backgroundColor: s.tok("--dk-fill") }], { d: 240, fill: "backwards" });
         A(s.el.tick, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { d: 320, delay: 160, e: CURVE.ease, fill: "backwards" });
         k.ptr.hide();
-        await k.at(Math.max(L + F + t0, rAt + 300 + 320));
+        await k.at(Math.max(L + F + t0, rAt + 160 + 320));
       },
       // 5. That evening, it arrives: first the desk leaves to the left, as the envelope left to the right (x 0 to -160px,
       //    0.94, faded over 420ms); then the phone comes in from the right, so the two are never both on screen. The
@@ -726,8 +745,11 @@ export function GiftHandover() {
         A(s.el.mail, [{ opacity: 0 }, { opacity: 1 }], { d: 240, fill: "backwards" });
         A(s.el.notif, [{ opacity: 1 }, { opacity: 0 }], { d: 200, e: CURVE.in, fill: "backwards" });
         A(s.el.lock, [{ opacity: 1 }, { opacity: 1 }], { d: 240, fill: "backwards" });
+        // Eval run 2: the dark ground comes up only once the email is whole, so the lock screen cross-fades straight
+        // to the email with no flat grey between them.
+        A(s.el.ground, [{ opacity: 0 }, { opacity: 0 }], { d: 240, fill: "backwards" });
         A(s.el.status, [{ color: s.tok("--gi-on-dark") }, { color: s.tok("--gi-ink") }], { d: 240, fill: "backwards" });
-        s.el.mail.querySelectorAll(".gi-mail-head, .gi-mail-env, .gi-mail-n, .gi-mail-p, .gi-mail-btn, .gi-mail-f").forEach((e, i) => rise(k, e, 60 + i * 50, 320, 8));
+        s.el.mail.querySelectorAll(".gi-mail-head, .gi-mail-env, .gi-mail-n, .gi-mail-d, .gi-mail-p, .gi-mail-btn, .gi-mail-f").forEach((e, i) => rise(k, e, 60 + i * 50, 320, 8));
       },
       // 7. Sealed, until they open it: a tap on Open your plan; the email slides away; the envelope comes up and opens.
       async (k) => {
@@ -739,15 +761,18 @@ export function GiftHandover() {
         const from = s.phonePlace("mail");
         const to = s.phonePlace("centre");
         s.apply({ ...s.cur, screen: "open", pcard: "centre" }, true);
-        A(s.el.mail, [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(-120px)" }], { d: 320, e: CURVE.in, fill: "backwards" });
+        // Eval run 2: the email is gone (180ms) before the couple's envelope shows (from 170ms): never two seals.
+        A(s.el.mail, [{ transform: "none" }, { transform: "translateY(-120px)" }], { d: 320, e: CURVE.in, fill: "backwards" });
+        A(s.el.mail, [{ opacity: 1 }, { opacity: 0 }], { d: 170, e: CURVE.in, fill: "backwards" });
         // The dark ground is already whole under the email, so nothing of the lock screen shows as it leaves.
         A(s.el.status, [{ color: s.tok("--gi-ink") }, { color: s.tok("--gi-on-dark") }], { d: 320, fill: "backwards" });
         // The couple's own envelope comes up out of the email's, from its middle, and grows to the centre.
         A(s.el.pbox, [{ transform: s.tf(from) }, { transform: s.tf(to) }], { d: 520, e: CURVE.ease, fill: "backwards" });
-        A(s.el.pcard, [{ opacity: 0 }, { opacity: 1 }], { d: 220, delay: 40, e: CURVE.ease, fill: "backwards" });
+        A(s.el.pcard, [{ opacity: 0 }, { opacity: 1 }], { d: 200, delay: 170, e: CURVE.ease, fill: "backwards" });
         await k.at(220 + 380);
         openIt(s.pcard, A);
-        await k.at(OPEN.END + 80);
+        // The card, out, holds clean for about 1.3s before its paper grows (eval run 2: 450ms from the register's hold).
+        await k.at(220 + 380 + OPEN.END + 450);
       },
       // 8. A place of their own: the card's paper grows to the screen; its lettering gives way to the welcome screen.
       async (k) => {
@@ -761,6 +786,9 @@ export function GiftHandover() {
         const R = 560;
         s.apply({ ...s.cur, screen: "welcome", pcard: "gone" }, true);
         sampled(A, s.el.sheet, R, 0, (t) => ({ clipPath: ins(GROW_AT(t)) }), "backwards");
+        // The welcome screen, fading in over the growing paper, keeps to the paper's shape: no grey band of it, half
+        // faded over the dark ground, round the sheet (eval run 2).
+        sampled(A, s.el.wel, R, 0, (t) => ({ clipPath: ins(GROW_AT(t)) }), "backwards");
         A(s.el.sheet, [{ opacity: 1 }, { opacity: 1 }], { d: R, fill: "backwards" });
         const cf = Math.round(R * 0.4);
         A(s.el.pcard, [{ opacity: 1 }, { opacity: 0 }], { d: 240, delay: cf, fill: "both" });
