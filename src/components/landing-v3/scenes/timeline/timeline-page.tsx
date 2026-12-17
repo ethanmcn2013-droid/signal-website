@@ -28,8 +28,9 @@ import {
   ADDRESS,
   AXIS,
   CAPTION,
+  CAPTION_SHARE,
   CEREMONY,
-  COMING_UP,
+  COMING_ALL,
   GUESTS,
   GUEST_FACES,
   MOMENTS,
@@ -42,10 +43,27 @@ import {
   VENUE,
   WEDDING_LONG,
   WEDDING_WEEKDAY,
+  comingAt,
   dayMonth,
   longDate,
   photoSmall,
+  rowCount,
 } from "./timeline-data";
+
+/** Coming up on the page's own today: what the server draws (the film redraws it as its count falls). */
+const COMING_OWN = comingAt(-1);
+
+/** What the window is: the guests' page, or (while the couple share it) the couple's view of it. Both hold the space. */
+export function CaptionSwap() {
+  return (
+    <>
+      <span data-cap="guest">{CAPTION}</span>
+      <span data-cap="share" aria-hidden="true">
+        {CAPTION_SHARE}
+      </span>
+    </>
+  );
+}
 
 function Mark() {
   return (
@@ -167,7 +185,9 @@ export function TimelinePage({ pick, pickInstant, onPick }: TimelinePageProps) {
             <i />
             <i />
           </span>
-          <span className="tg-bar-cap">{CAPTION}</span>
+          <span className="tg-bar-cap">
+            <CaptionSwap />
+          </span>
         </span>
         <span className="tg-url" aria-hidden="true">
           <svg viewBox="0 0 12 12">
@@ -345,10 +365,12 @@ export function TimelinePage({ pick, pickInstant, onPick }: TimelinePageProps) {
                   <span className="tg-card" data-card={i} aria-hidden="true">
                     {/* eslint-disable-next-line @next/next/no-img-element -- a drawn page: a plain photo */}
                     <img data-photo="" src={photoSmall(m)} alt="" width={480} height={320} loading="lazy" decoding="async" />
+                    <span className="tg-card-t">{m.title}</span>
                   </span>
                   <span className={`tg-card tg-pcard${pick === i ? " is-on" : ""}${pick === i && pickInstant ? " is-instant" : ""}`} aria-hidden="true">
                     {/* eslint-disable-next-line @next/next/no-img-element -- a drawn page: a plain photo */}
                     <img src={photoSmall(m)} alt="" width={480} height={320} loading="lazy" decoding="async" />
+                    <span className="tg-card-t">{m.title}</span>
                   </span>
                 </li>
               ))}
@@ -376,15 +398,18 @@ export function TimelinePage({ pick, pickInstant, onPick }: TimelinePageProps) {
               <div className="tg-coming" data-layer="coming">
                 <p className="tg-k">Coming up</p>
                 <ul className="tg-rows">
-                  {COMING_UP.map((m, i) => (
-                    <li key={m.id} className="tg-row">
+                  {COMING_ALL.map((m) => {
+                    const row = COMING_OWN.find((r) => r.id === m.id);
+                    const c = rowCount(row?.days ?? 1);
+                    return (
+                    <li key={m.id} className={`tg-row${row?.next ? " is-next" : ""}`} data-row={m.id} hidden={!row}>
                       <span className="tg-row-n">
-                        <b>{m.days}</b> days
+                        <b data-rn="">{c.n}</b> <span data-ru="">{c.unit}</span>
                       </span>
                       <span className="tg-row-t">
                         <span className="tg-row-title">
                           {m.title}
-                          {i === 0 ? <span className="tg-chip">Next</span> : null}
+                          <span className="tg-chip">Next</span>
                         </span>
                         <span className="tg-row-note">{m.note}</span>
                       </span>
@@ -392,7 +417,8 @@ export function TimelinePage({ pick, pickInstant, onPick }: TimelinePageProps) {
                       {/* eslint-disable-next-line @next/next/no-img-element -- a drawn page: a plain thumbnail */}
                       <img className="tg-row-img" src={photoSmall(m)} alt="" width={480} height={320} loading="lazy" decoding="async" />
                     </li>
-                  ))}
+                    );
+                  })}
                 </ul>
               </div>
               <div className="tg-all" data-layer="all">
