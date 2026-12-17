@@ -60,6 +60,8 @@
 .ss #reach .rc-line { display: block; margin-top: 2px; white-space: nowrap; color: var(--dk-fg); transition: color var(--m-select) var(--m-ease); }
 .ss #reach .rc-n { font-weight: 600; font-size: 38px; line-height: 44px; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 .ss #reach .rc-place { margin-left: 8px; font-size: 24px; line-height: 32px; letter-spacing: -0.015em; }
+/* Hand-placed (eval run 1): "Limerick included", quiet, after Ireland, so 1,302 + 11,150 visibly makes 12,452. */
+.ss #reach .rc-inc { font-size: 15px; line-height: 32px; letter-spacing: 0; color: var(--dk-fg3); }
 
 /* At rest: the heaviest bar and the only indigo are on Limerick's 24. */
 .ss #reach .rc-st:first-child .rc-n { color: var(--dk-acc); }
@@ -115,8 +117,10 @@
 
 .ss #reach .rc-mapbox { display: flex; flex-direction: column; align-items: flex-end; margin-top: 18px; }
 .ss #reach .rc-mapwrap {
-  /* The pitch, here so the brackets share it with the squares: 30px at 1080 tall, following the height. */
-  --rc-p: clamp(18px, calc((100svh - 300px) / 26), 30px);
+  /* The pitch, here so the brackets share it with the squares: 30px from about 980 tall, following the height.
+     Hand-placed (eval run 1): 22px at 768 tall (was 18px), so the map holds its own on a laptop; on a narrow
+     window the width caps it, so the words keep a column wide enough for the headline's two lines. */
+  --rc-p: clamp(18px, min(calc((100svh - 196px) / 26), calc((100vw - 760px) / 22)), 30px);
   --rc-g: max(4px, calc(var(--rc-p) * 0.2));
   position: relative;
 }
@@ -132,9 +136,11 @@
   .ss:not(.light) #reach .rc-key > i > b { opacity: min(0.85, clamp(var(--rc-floor), calc(var(--o, 0) * var(--rc-mul)), 1)); }
 }
 
-/* A choice is shown: the chosen square is the indigo; Limerick steps back to ink with a 1px indigo ring. */
-.ss #reach .rc-map:has(.d-mt.is-pick:not(.is-home)) .d-mt.is-home { outline-width: 1px; }
-.ss #reach .rc-map:has(.d-mt.is-pick:not(.is-home)) .d-mt.is-home > b { background: var(--dk-fg); }
+/* A choice is shown: the chosen square is the solid indigo. Limerick steps back to a pale indigo with a thinner
+   ring, still plainly the home square. Hand-placed (eval run 1): it stepped back to ink, which read as the
+   densest shade on the key. */
+.ss #reach .rc-map:has(.d-mt.is-pick:not(.is-home)) .d-mt.is-home { outline-width: 1.5px; }
+.ss #reach .rc-map:has(.d-mt.is-pick:not(.is-home)) .d-mt.is-home > b { background: color-mix(in srgb, var(--dk-acc) 36%, transparent); }
 /* The dim holds, then returns over 480ms (it arrives over 160ms, tile-map.css). */
 .ss #reach .rc-map:not([data-reach]) .d-mt {
   transition:
@@ -170,6 +176,16 @@
 .ss #reach .rc-brk-t { display: block; writing-mode: vertical-rl; }
 .ss #reach .rc-mapwrap[data-row="1"] .rc-brk-ie,
 .ss #reach .rc-mapwrap[data-row="2"] .rc-brk-britain { opacity: 1; }
+/* Hand-placed (eval run 1): at rest the two names are always there, quietly, without their brackets; a row's
+   hover or focus draws its bracket and brightens its name. While the map plays they wait. */
+.ss #reach:not(.rc-prime):not(.rc-playing) .rc-brk { opacity: 1; color: var(--dk-fg3); }
+.ss #reach .rc-brk > i { transition: opacity var(--m-hover) var(--m-ease); }
+.ss #reach:not(.rc-prime):not(.rc-playing) .rc-mapwrap:not([data-row]) .rc-brk > i,
+.ss #reach .rc-mapwrap[data-row="0"] .rc-brk > i,
+.ss #reach .rc-mapwrap[data-row="1"] .rc-brk-britain > i,
+.ss #reach .rc-mapwrap[data-row="2"] .rc-brk-ie > i { opacity: 0; }
+.ss #reach .rc-mapwrap[data-row="1"] .rc-brk-ie,
+.ss #reach .rc-mapwrap[data-row="2"] .rc-brk-britain { color: var(--dk-fg2); }
 
 /* The key, its ends the real counts, and Replay beside it once the film has played. */
 .ss #reach .rc-keyrow { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 20px; }
@@ -204,6 +220,15 @@
 
 @media (min-width: 1600px) {
   .ss #reach .rc-map { --r: 5px; }
+}
+
+/* Hand-placed (eval run 1): a narrow desktop window (a 1366 laptop at 125% zoom is 1093 wide). The words'
+   column was squeezed to about 470px and the headline broke onto four lines; a little less padding, a closer
+   gap and a narrower reserve left of the map give it back about 110px, enough for two lines. */
+@media (min-width: 1081px) and (max-width: 1279px) {
+  .ss #reach .rc-grid { padding: 0 48px; column-gap: 40px; }
+  .ss #reach .rc-fig { padding-left: 96px; }
+  .ss #reach .rc-head { font-size: 46px; }
 }
 
 /* ---------- Tablets and phones: one column, the map after the field ---------- */

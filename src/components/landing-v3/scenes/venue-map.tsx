@@ -65,11 +65,13 @@ function schedule(map: ReturnType<typeof mapHandle>, span: number) {
 const MAP_LABEL =
   "Map of wedding venues in Ireland and the United Kingdom, one square for each county in Ireland or postcode area in the United Kingdom, shaded by how many each holds. Limerick is in colour. Use the arrow keys to move between areas and Enter to choose one.";
 
-const ROWS = [
+/** Hand-placed (eval run 1): Ireland's count includes Limerick's 24, so the rows add up to the headline
+ *  (1,302 + 11,150 = 12,452); the Ireland row says so in its note. */
+const ROWS: readonly { label: string; n: number; place: string; note?: string }[] = [
   { label: "First", n: REACH.limerick, place: "Limerick" },
-  { label: "Next", n: REACH.ireland, place: "Ireland" },
+  { label: "Next", n: REACH.ireland, place: "Ireland", note: "Limerick included" },
   { label: "After that", n: REACH.britain, place: "the United Kingdom" },
-] as const;
+];
 
 export function VenueMap({ onJoin }: { onJoin?: () => void }) {
   const ref = useRef<HTMLElement>(null);
@@ -317,6 +319,7 @@ export function VenueMap({ onJoin }: { onJoin?: () => void }) {
                   <span className="rc-lab">{row.label}</span>
                   <span className="rc-line">
                     <b className="rc-n">{fmt(row.n)}</b> <span className="rc-place">{row.place}</span>
+                    {row.note ? <span className="rc-inc">, {row.note}</span> : null}
                   </span>
                 </button>
               </li>
