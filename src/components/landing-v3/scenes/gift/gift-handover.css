@@ -54,7 +54,16 @@
   .ss #venues .d-head { margin-top: 12px; }
   .ss #venues .d-foot { margin-top: 32px; }
   .ss #venues .gi-lede { max-width: 580px; margin-top: 14px; font-size: 20px; line-height: 28px; text-wrap: balance; }
-  .ss #venues .gi-fs { margin-top: 22px; }
+  /* When the stage is scrolled into place under the header (header + 12px), the lede is wholly above the screen's
+     top, never half under the floating nav pill: 96px between the lede and the stage. */
+  .ss #venues .gi-fs { margin-top: 96px; }
+  .ss #venues .gv-ask { margin-top: 64px; }
+}
+/* A 1366x768 laptop at 125% zoom (about 1093x614) and other short screens: the stage narrows below the kit's 900px
+   floor so the frame and its bar share the screen under the header. Type draws slightly under the 10.5px floor here
+   (about 9.4px for 16px canvas type at an 845px stage), the one size where the build round allows it. */
+@media (min-width: 1081px) and (max-height: 700px) {
+  .ss #venues .fs.has-ar.gi-fs { width: min(100%, var(--fs-fit)); }
 }
 @media (min-width: 1081px) and (max-width: 1279px) {
   .ss #venues .dk-canvas { padding-left: 32px; padding-right: 32px; }
@@ -112,7 +121,7 @@
 .ss #venues .gi-to-line { display: flex; align-items: center; gap: 16px; height: 66px; padding: 0 22px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--dk-rule); font-size: 24px; line-height: 1; letter-spacing: -0.01em; white-space: nowrap; }
 .ss #venues .gi-env-g { flex: none; width: 26px; height: 21px; fill: none; stroke: var(--gi-acc); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
 /* One button; its label changes. Its width is the widest label's, so it never jumps. */
-.ss #venues .gi-btn { justify-self: start; display: inline-grid; align-items: center; height: 64px; padding: 0 32px; border-radius: 12px; background: var(--gi-ind); color: var(--m-on-ink); font-size: 21px; line-height: 1; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; }
+.ss #venues .gi-btn { justify-self: start; display: inline-grid; align-items: center; height: 64px; padding: 0 32px; border-radius: 12px; background: var(--gi-ind); color: var(--m-on-ink); font-size: 21px; line-height: 1; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; }
 .ss #venues .gi-btn-l { grid-area: 1 / 1; display: inline-flex; align-items: center; justify-content: center; gap: 10px; opacity: 0; }
 .ss #venues .gi-btn[data-label="make"] [data-l="make"], .ss #venues .gi-btn[data-label="send"] [data-l="send"], .ss #venues .gi-btn[data-label="sent"] [data-l="sent"] { opacity: 1; }
 .ss #venues .gi-btn[data-label="sent"] { background: var(--dk-fill); box-shadow: inset 0 0 0 1px var(--dk-rule2); color: var(--dk-fg); }
@@ -125,6 +134,16 @@
 /* A sealed envelope at rest holds its card out of sight (the card's motion is untouched: sealIt and openIt
    play with is-clip on, so the card shows while the envelope closes round it). */
 .ss #venues .gc .obj.env-sealed:not(.is-clip) .o-card { visibility: hidden; }
+/* The desk's card carries The Orchard's own mark in its seat (gift-card.tsx .seat-om), on the paper itself. */
+.ss #venues .gi-dcard .seat-sq.sq-blind { background: none; box-shadow: none; }
+.ss #venues .gi-dcard .seat-om { opacity: 1; }
+/* The receipt: where the envelope was, once it has gone. The same sealed envelope at 0.9, then the words. */
+.ss #venues .gi-rcpt { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; opacity: 0; pointer-events: none; }
+.ss #venues .gi-rcpt-env { position: relative; display: block; width: 216px; height: 144px; }
+.ss #venues .gi-rcpt-env .gi-menv { position: absolute; left: 0; top: 0; transform: scale(0.9); transform-origin: 0 0; }
+.ss #venues .gi-rcpt-t { display: inline-flex; align-items: center; gap: 10px; margin-top: 34px; font-size: 26px; line-height: 32px; font-weight: 600; letter-spacing: -0.02em; color: var(--dk-fg); white-space: nowrap; }
+.ss #venues .gi-rcpt-tick { flex: none; width: 24px; height: 24px; fill: none; stroke: var(--gi-acc); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.ss #venues .gi-rcpt-s { margin-top: 8px; font-size: 19px; line-height: 24px; letter-spacing: -0.01em; color: var(--dk-fg2); white-space: nowrap; }
 
 /* The year: 96, 694, 1248 x 84. The figure and its sums over all 80 squares in one row. */
 .ss #venues .gi-year { position: absolute; left: 96px; top: 694px; width: 1248px; height: 84px; display: flex; flex-direction: column; justify-content: flex-end; gap: 12px; }
@@ -288,10 +307,10 @@
 .ss #venues .gi-wel-n { position: relative; margin-top: 20px; font-size: 46px; line-height: 50px; font-weight: 600; letter-spacing: -0.035em; }
 .ss #venues :is(.gi-wel-n, .gi-mail-n) .gi-amp { font-weight: 400; color: var(--gi-ind); }
 .ss #venues .gi-wel-d { margin-top: 6px; font-size: 20px; line-height: 26px; letter-spacing: -0.01em; color: color-mix(in srgb, var(--m-ink) 72%, transparent); }
-/* The ring, 210 across: a 1pt track at 12% accent; today a solid 8pt dot at the top, the day a 4pt hollow dot. */
+/* The ring, 216 across: a 3pt track at 26% accent (a track, never a progress arc: today is its start); today a solid 8pt dot at the top, the day a 4pt hollow dot. */
 .ss #venues .gi-ring { position: relative; flex: none; width: 216px; height: 216px; margin-top: 36px; }
 .ss #venues .gi-ring-svg { position: absolute; inset: 0; width: 216px; height: 216px; overflow: visible; }
-.ss #venues .gi-ring-track { fill: none; stroke: color-mix(in srgb, var(--m-indigo) 12%, transparent); stroke-width: 2; stroke-dasharray: 1; stroke-dashoffset: 0; transform: rotate(-90deg); transform-origin: 108px 108px; }
+.ss #venues .gi-ring-track { fill: none; stroke: color-mix(in srgb, var(--m-indigo) 26%, transparent); stroke-width: 3; stroke-dasharray: 1; stroke-dashoffset: 0; transform: rotate(-90deg); transform-origin: 108px 108px; }
 .ss #venues .gi-ring-dot { fill: var(--gi-ind); stroke: var(--gi-paper); stroke-width: 2; transform-box: fill-box; transform-origin: center; }
 .ss #venues .gi-ring-today { position: absolute; left: calc(50% + 12px); top: -14px; font-size: 18.5px; line-height: 23px; font-weight: 500; letter-spacing: -0.01em; color: var(--gi-ind); white-space: nowrap; }
 .ss #venues .gi-ring-x { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
@@ -310,15 +329,17 @@
 .ss #venues .gi-wel-priv { position: absolute; left: 0; right: 0; bottom: 36px; display: flex; flex-direction: column; align-items: center; font-size: 18.5px; line-height: 23px; letter-spacing: -0.012em; color: color-mix(in srgb, var(--m-ink) 50%, transparent); white-space: nowrap; }
 .ss #venues .gi-wel-priv > span { display: inline-flex; align-items: center; gap: 7px; }
 .ss #venues .gi-lock-g { flex: none; width: 12px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
-.ss #venues .gi-wel-live { position: absolute; z-index: 10; left: 0; right: 0; top: 716px; display: flex; justify-content: center; }
-/* "See their card": a quiet text button, real once the film has ended. */
-.ss #venues .gi-live { display: inline-flex; align-items: center; justify-content: center; height: 44px; margin: 0; padding: 0 18px; border: 0; border-radius: 12px; background: transparent; color: var(--gi-ind); font: inherit; font-size: 19px; line-height: 1; font-weight: 600; letter-spacing: -0.01em; cursor: pointer; transition: background-color var(--m-hover) var(--m-ease), transform var(--m-press) var(--m-ease); }
+/* "See Mara & Finn's card": the visitor's control, under the film bar at the stage's right edge (drawn into .fs, out
+   of the flow), real once the film has ended. A pill with a card glyph, so it never reads as the bar's replay. */
+.ss #venues .gi-after { position: absolute; right: 0; top: calc(100% + 6px); display: flex; justify-content: flex-end; }
+.ss #venues .gi-live { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; margin: 0; padding: 0 16px 0 13px; border: 0; border-radius: 999px; background: var(--dk-fill); box-shadow: inset 0 0 0 1px var(--dk-rule2); color: var(--dk-fg); font: inherit; font-size: 15px; line-height: 1; font-weight: 500; letter-spacing: -0.005em; white-space: nowrap; cursor: pointer; transition: background-color var(--m-hover) var(--m-ease), transform var(--m-press) var(--m-ease); }
 .ss #venues .gi-live[hidden] { display: none; }
+.ss #venues .gi-live-g { flex: none; width: 18px; height: 18px; fill: none; stroke: var(--gi-acc); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 @media (hover: hover) {
-  .ss #venues .gi-live:hover { background: color-mix(in srgb, var(--m-indigo) 8%, transparent); }
+  .ss #venues .gi-live:hover { background: color-mix(in srgb, var(--dk-fg) 12%, transparent); }
 }
 .ss #venues .gi-live:active { transform: scale(0.97); }
-.ss #venues .gi-live:focus-visible { outline: 2px solid var(--gi-ind); outline-offset: 2px; }
+.ss #venues .gi-live:focus-visible { outline: 2px solid var(--dk-acc); outline-offset: 2px; }
 
 /* ── The register card: left of the phone through act two (284, 302, 460 wide), the pair centred on the stage.
    It waits at 60% from the arrive beat; at the end it comes to full strength and its state changes first. ── */
@@ -365,6 +386,11 @@
   .ss #venues .gi-env-g { width: 18px; height: 15px; }
   .ss #venues .gi-btn { height: 46px; padding: 0 20px; font-size: 15px; border-radius: 9px; }
   .ss #venues .gi-tick { width: 16px; height: 16px; }
+  .ss #venues .gi-rcpt-env { width: 120px; height: 80px; }
+  .ss #venues .gi-rcpt-env .gi-menv { transform: scale(0.5); }
+  .ss #venues .gi-rcpt-t { gap: 7px; margin-top: 18px; font-size: 17px; line-height: 22px; }
+  .ss #venues .gi-rcpt-tick { width: 17px; height: 17px; }
+  .ss #venues .gi-rcpt-s { margin-top: 4px; font-size: 13px; line-height: 18px; }
   .ss #venues .gi-year { position: relative; left: auto; top: auto; width: auto; height: auto; grid-row: 3; gap: 10px; padding-top: 14px; border-top: 1px solid var(--dk-rule); }
   .ss #venues .gi-fig-n { font-size: 32px; line-height: 32px; }
   .ss #venues .gi-roll { height: 32px; }
@@ -391,12 +417,14 @@
   .ss #venues .gi-reg-s { justify-self: end; height: 26px; gap: 8px; font-size: 15px; line-height: 20px; }
   .ss #venues .gi-reg-pill { height: 24px; padding: 0 9px; font-size: 14px; border-radius: 12px; }
 
-  .ss #venues .gv-ask { flex-wrap: wrap; row-gap: 12px; margin-top: 32px; margin-bottom: 24px; }
+  .ss #venues .gv-ask { flex-wrap: wrap; row-gap: 12px; margin-top: 64px; margin-bottom: 24px; }
   .ss #venues .gv-ask-s { white-space: normal; }
 }
 /* A wider frame (tablets): the form beside the card, the year in two rows of forty. */
 @container gidesk (max-width: 400px) {
-  .ss #venues .gi-legend i, .ss #venues .gi-legend .gi-lg-b { display: none; }
+  .ss #venues .gi-fig { gap: 8px; }
+  .ss #venues .gi-fig-u { letter-spacing: 0.04em; }
+  .ss #venues .gi-legend { gap: 5px; font-size: 12.5px; }
 }
 @container gidesk (min-width: 560px) {
   .ss #venues .gi-desk-in { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; column-gap: 40px; padding: 28px 32px 24px; }

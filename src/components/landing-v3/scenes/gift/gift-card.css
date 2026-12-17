@@ -104,6 +104,12 @@
 .ss .gc .sq-blind { border-radius: var(--slr); background-color: rgba(17, 17, 17, 0.02); box-shadow: inset 0 1px 0 rgba(17, 17, 17, 0.08), inset 1px 0 0 rgba(17, 17, 17, 0.06), inset 0 -1px 0 var(--gc-white), inset -1px 0 0 var(--gc-white); }
 .ss .gc .seat-sq .seal { left: 0; top: 0; margin: 0; width: 100%; height: 100%; }
 .ss .gc .obj:not(.has-seal) .seat-sq .seal { opacity: 0; }
+/* The venue's own mark in the empty seat: a ring, an "O" and a leaf (The Orchard's, invented). Hidden unless a scene shows it. */
+.ss .gc .seat-om { position: absolute; inset: 0; display: block; opacity: 0; }
+.ss .gc .seat-om svg { display: block; width: 100%; height: 100%; }
+.ss .gc .seat-om-c { fill: var(--gc-white); stroke: rgba(17, 17, 17, 0.16); stroke-width: 1; }
+.ss .gc .seat-om-o { fill: none; stroke: var(--gc-ink); stroke-width: 3.2; }
+.ss .gc .seat-om-l { fill: var(--gc-ink); }
 .ss .gc .f-from { padding-right: calc(var(--sl) + 12px); }
 .ss .gc .f-k { display: block; font-family: var(--mono); font-size: 11px; line-height: 16px; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(17, 17, 17, 0.62); }
 .ss .gc .f-v { display: block; margin-top: 2px; font-weight: 600; font-size: 15px; line-height: 20px; letter-spacing: -0.015em; color: var(--gc-ink); }
