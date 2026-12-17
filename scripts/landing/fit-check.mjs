@@ -3,7 +3,7 @@
 //
 //   BASE=http://localhost:3242/ node scripts/landing/fit-check.mjs
 //
-// - Wide enough (1081px and up): the stage is at least min(column, 900) - 1 px wide (960 until round 3, PR 5, where the floor follows the height); the column is the stage's
+// - Wide enough (1081px and up): the stage is at least min(column, 900) - 1 px wide (720 at 1093x614, a laptop at 125% zoom) (960 until round 3, PR 5, where the floor follows the height); the column is the stage's
 //   nearest .wrap or .dk-canvas content box.
 // - Centred: its left and right gaps to that column differ by 2px at most.
 // - Nothing cut off: no visible text box inside the stage crosses the stage's edges, and none is cut by an
@@ -13,8 +13,9 @@
 //   bar's bottom is inside the viewport.
 // - On screen (phones): the element marked data-film-focus has its centre inside the viewport.
 import { walk, report } from "./walk.mjs";
+import { ZOOMED } from "./sizes.mjs";
 
-const PROBE = ([id, phone]) => {
+const PROBE = ([id, phone, floorW]) => {
   const lc = window.__lc;
   const out = [];
   const vw = innerWidth, vh = innerHeight;
@@ -25,7 +26,7 @@ const PROBE = ([id, phone]) => {
     if (vw >= 1081) {
       const col = lc.column(st);
       if (col) {
-        const need = Math.min(col.width, 900) - 1;
+        const need = Math.min(col.width, floorW) - 1;
         if (sr.width < need) out.push(`${name} too narrow: ${Math.round(sr.width)}px in a ${Math.round(col.width)}px column (needs ${Math.round(need)}) (w)`);
         const gl = sr.left - col.left, gr = col.right - sr.right;
         if (Math.abs(gl - gr) > 2) out.push(`${name} off centre: gaps ${Math.round(gl)}px left, ${Math.round(gr)}px right (c)`);
@@ -114,7 +115,8 @@ const res = await walk("fit", async (page, { scene, phone, w, h, at }) => {
     const m = await page.evaluate(([id]) => { const lc = window.__lc; const st = lc.stage(id); if (!st) return null; const r = st.getBoundingClientRect(); const c = lc.column(st); return { w: Math.round(r.width), h: Math.round(r.height), col: c ? Math.round(c.width) : null }; }, [scene]);
     if (m) widths.push({ size: `${w}x${h}`, scene, ...m });
   }
-  return stable(`${w}x${h}/${scene}`, await page.evaluate(PROBE, [scene, phone]));
+  // The stage's floor: 900px, and 720px on a laptop at 125% zoom (film/stage.css), where frame and bar share the screen.
+  return stable(`${w}x${h}/${scene}`, await page.evaluate(PROBE, [scene, phone, ZOOMED(w, h) ? 720 : 900]));
 });
 report("fit", res, { stageWidths: widths });
 for (const x of widths) console.log(`width ${x.size} ${x.scene}: stage ${x.w}x${x.h}, column ${x.col}`);

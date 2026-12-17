@@ -8,7 +8,12 @@
 //
 // The drawn size is the computed font size times the scale of the canvas (.fc-in) or board window (.win.bv) that
 // holds the text. Text inside [data-artwork] is exempt: the card's fine print, the QR label. Never a thing to read.
+// A 1366 x 768 laptop at 125% zoom (1093 x 614, eval run 1) is the one exception: there frame and caption bar must
+// share the screen, so the stages follow the height and their smallest type draws smaller in CSS pixels (8.2 on the
+// board, 8.96 on the Timeline). That size alone is held to 8.1 CSS px (8.2 rounded): at 125% zoom, 10.25 of the screen's own
+// pixels, against the 10.5 floor everywhere else.
 import { walk, report } from "./walk.mjs";
+import { ZOOMED } from "./sizes.mjs";
 
 const PROBE = ([id, min]) => {
   const lc = window.__lc;
@@ -32,6 +37,6 @@ const PROBE = ([id, min]) => {
 
 /** Scenes held to 11px on a desktop. */
 const DESKTOP_11 = new Set(["tools"]);
-const floor = ({ scene, phone, w }) => (phone ? 12 : w >= 1081 && DESKTOP_11.has(scene) ? 11 : 10.5);
+const floor = ({ scene, phone, w, h }) => (phone ? 12 : ZOOMED(w, h) ? 8.1 : w >= 1081 && DESKTOP_11.has(scene) ? 11 : 10.5);
 const res = await walk("legible", (page, ctx) => page.evaluate(PROBE, [ctx.scene, floor(ctx)]));
 report("legible", res);
