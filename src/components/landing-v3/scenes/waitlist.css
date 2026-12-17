@@ -30,7 +30,7 @@
 
 /* Words. */
 .ss #waitlist.wl-ink .h2 { color: var(--wl-fg); }
-.ss #waitlist.wl-ink .sub { color: var(--wl-fg2); max-width: 44ch; }
+.ss #waitlist.wl-ink .sub { color: var(--wl-fg2); max-width: 44ch; text-wrap: balance; }
 .ss #waitlist.wl-ink .field-l { display: block; margin-bottom: 8px; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--wl-fg); }
 .ss #waitlist.wl-ink .field-msg,
 .ss #waitlist.wl-ink .wl-nojs { color: var(--wl-fg3); }
@@ -142,8 +142,9 @@
 .ss #waitlist .wl-facts li { display: flex; align-items: baseline; gap: 10px; font-size: 14px; line-height: 1.5; color: var(--wl-fg2); }
 .ss #waitlist .wl-facts li::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--wl-acc); transform: translateY(-1px); }
 .ss #waitlist .wl-privacy { margin: 16px 0 0; padding-top: 16px; border-top: 1px solid var(--wl-rule); font-size: 13px; line-height: 1.5; color: color-mix(in srgb, var(--m-on-ink) 70%, transparent); }
-/* From 1081px the privacy link sits at the foot of the facts, on their last line, so the form fits a 614px-tall
-   screen with the question before the button (eval run 3). */
+/* The privacy link closes the facts with no rule of its own: under them, on the facts' text edge, on a phone and
+   tablet; from 1081px on their last line, so the form fits a 614px-tall screen (eval run 3). */
+.ss #waitlist .wl-foot .wl-privacy { margin: 6px 0 0; padding: 0 0 0 16px; border: 0; font-size: 14px; line-height: 1.5; }
 @media (min-width: 1081px) {
   .ss #waitlist .wl-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
   .ss #waitlist .wl-foot .wl-privacy { margin: 0; padding: 0; border: 0; font-size: 14px; line-height: 1.5; }
@@ -256,8 +257,24 @@
   .ss #waitlist.cl-sec { padding-top: clamp(28px, calc(100svh - 700px), 128px); }
   .ss #waitlist .cl-grid { align-items: start; }
   .ss #waitlist.wl-ink .sub { margin-top: 12px; }
-  .ss #waitlist .wl-form { margin-top: 20px; }
-  .ss #waitlist .field-msg { margin-top: 6px; min-height: 20px; }
-  .ss #waitlist .wl-facts { gap: 4px; margin-top: 16px; }
-  .ss #waitlist .wl-go { margin-top: 16px; }
+  .ss #waitlist .wl-facts { gap: 4px; }
 }
+/* One gap between the form's groups (eval run 3): the words and the field, the field and the question, the question
+   and the button, the button and the facts. The field's message row (24px) is part of the gap under the field. */
+.ss #waitlist { --wl-gap: 28px; }
+.ss #waitlist .wl-form { margin-top: var(--wl-gap); }
+.ss #waitlist .field-msg { margin-top: 4px; min-height: 20px; }
+.ss #waitlist .runs { margin-top: calc(var(--wl-gap) - 24px); }
+.ss #waitlist .wl-go { margin-top: var(--wl-gap); }
+.ss #waitlist .wl-facts { margin-top: var(--wl-gap); }
+/* At 614 tall (a 1366 laptop at 125% zoom) the gaps close to 24px, and with the venue field open the button stays
+   on screen: the lines inside the venue's part sit closer. */
+@media (min-width: 1081px) and (max-height: 680px) {
+  .ss #waitlist { --wl-gap: 24px; }
+  .ss #waitlist .runs-yes { margin-top: 4px; }
+  .ss #waitlist .runs-more .wl-area { margin-top: 8px; padding-bottom: 0; }
+  .ss #waitlist .runs-more .fy .fy-l { margin-bottom: 6px; }
+  .ss #waitlist .cl-form:has(.runs-more[data-open]) .wl-go { margin-top: 12px; }
+}
+/* The venue's part opens inside the column; nothing on the page may scroll to make room for it (eval run 3). */
+.ss #waitlist, .ss #waitlist * { overflow-anchor: none; }

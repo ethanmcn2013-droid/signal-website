@@ -369,6 +369,20 @@ class LandingV3 extends React.Component<any, any> {
     col.style.marginTop = Math.max(0, Math.round(top)) + 'px';
     col.style.minHeight = col.getBoundingClientRect().height + 'px';
   }
+  // Hand-placed (eval run 3): on a tall screen the grid centres the close's column on the map, so the venue field
+  // opening would lift the heading. Before the answer changes, pin the column's top where it is; it then grows down.
+  pinCloseTop() {
+    const col = this.$('.cl-form');
+    const grid = col && col.parentElement;
+    if (!col || !grid || col.style.alignSelf) return;
+    const g = getComputedStyle(grid);
+    if (g.alignItems !== 'center') return;
+    const top = col.getBoundingClientRect().top - grid.getBoundingClientRect().top - (parseFloat(g.paddingTop) || 0);
+    col.style.alignSelf = 'start';
+    col.style.marginTop = Math.max(0, Math.round(top)) + 'px';
+    // a new window size centres it afresh
+    window.addEventListener('resize', () => { if (!col.style.minHeight) { col.style.alignSelf = ''; col.style.marginTop = ''; } }, { once: true });
+  }
   unpinClose() {
     const col = this.$('.cl-form');
     if (!col) return;
@@ -503,7 +517,7 @@ class LandingV3 extends React.Component<any, any> {
       runs: labels.map((l) => ({
         label: RUN_LABEL[l] || l, cls: this.state.flashRun && l === 'Venue' ? 'flash' : '',
         pressed: run === l ? 'true' : 'false',
-        pick: () => this.setState({ run: run === l ? null : l })
+        pick: () => { this.pinCloseTop(); this.setState({ run: run === l ? null : l }); }
       }))
     };
   }
@@ -620,7 +634,7 @@ class LandingV3 extends React.Component<any, any> {
 </ul>
 <div className="plan-cta" data-pe="cta" style={{'--d': '340ms'}}>
 <a href="#waitlist" className="btn plan-btn">Join the waitlist</a>
-<p className="plan-mail">Two weeks free, then €12 a month. Prices exclude VAT.</p>
+<p className="plan-mail">Two weeks free, then €12{'\u00a0'}a{'\u00a0'}month. Prices exclude{'\u00a0'}VAT.</p>
 </div>
 </article>
 </div>
@@ -633,7 +647,7 @@ class LandingV3 extends React.Component<any, any> {
 {/* Hand-placed: the close (landing-review/build/08-waitlist.md). A date, the form, three facts; the map beside it is the reward.
     The entrance (data-m) and the map's motion are scenes/waitlist-map.tsx; the rules are scenes/waitlist.css. Keep when re-porting. */}
 <h2 className="h2" id="wl-title" data-m="">{(v.wl.done) ? (<span className="wl-done-h" id="close-done" tabIndex={-1}>You are on the list.</span>) : (<>Opening <span className="nw">{LAUNCH}.</span></>)}</h2>
-{(v.wl.done) ? (<p className="wl-date">We open on {LAUNCH}.</p>) : (<p className="sub" data-m="" style={{'--d': '40ms'}}>Signal Studio opens that day to everyone on the list, with one email from us. Joining is free.</p>)}
+{(v.wl.done) ? (<p className="wl-date">We open on {LAUNCH}.</p>) : (<p className="sub" data-m="" style={{'--d': '40ms'}}>Project management for weddings, open that day to everyone on the list. We send one email, your invitation. Joining is free.</p>)}
 {(v.wl.showForm) ? (<>
 <form className="wl-form" method="post" noValidate={true} onSubmit={v.wl.submit} aria-busy={v.wl.busy}>
 <div className="wl-field" data-m="" style={{'--d': '100ms'}}>
