@@ -9,7 +9,7 @@
  * end of the word the ring closes around it and it parks: the mark. The construction then resolves,
  * left to right: anchors go, guides retract the way they were drawn, the outline firms to a full white
  * line. A dot drops out of the mark to the next line, returns to its start like a carriage, stands up
- * as the cursor and types the headline. It blinks twice and settles as the full stop: the same dot.
+ * as the cursor and types the headline. It blinks once and settles as the full stop: the same dot.
  * Nothing after that moves, and nothing ever pulses or loops.
  *
  * What stays is the sheet: the baseline and x-height lines, to the edges of the screen, and the two
@@ -74,8 +74,9 @@ export const T = {
   standDur: 90,
   /** Typing; the paragraph and form come up with it. */
   type: 2480,
-  /** After the last word: two blinks, then the cursor settles as the full stop. */
-  blink: 250,
+  /** After the last word: one blink (on, then off, 200ms each), then the cursor settles as the full stop.
+   *  Hand-placed (eval run 1): one blink, not two, so the draw is at rest at about 4.4s. */
+  blink: 200,
   settleDur: 280,
 } as const;
 
@@ -152,9 +153,9 @@ function keystrokes(): number[] {
 }
 
 const KEYS = keystrokes();
-/** When the last letter lands; the cursor's two blinks and its settling run from here. */
+/** When the last letter lands; the cursor's blink and its settling run from here. */
 export const TYPED_AT = KEYS[KEYS.length - 1];
-const TAIL = 4 * T.blink + T.settleDur;
+const TAIL = 2 * T.blink + T.settleDur;
 /** When everything is at rest. */
 export const DONE_AT = TYPED_AT + TAIL;
 

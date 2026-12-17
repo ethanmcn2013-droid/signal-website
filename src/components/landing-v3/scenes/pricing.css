@@ -12,7 +12,7 @@
 }
 
 /* ---------- The question, centred under the line ---------- */
-.ss .pr-ask { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px 14px; margin-top: 28px; }
+.ss .pr-ask { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px 14px; margin-top: 20px; }
 .ss .pr-ask-q { margin: 0; font-size: 15px; font-weight: 500; color: var(--ink-2); }
 .ss .pr-ask .chips { gap: 8px; }
 /* The chips read as a control: 44px, a 15px label and a clear 1.5px ink edge; a fill under the pointer. */
@@ -21,9 +21,11 @@
   .ss #pricing .pr-ask .chip:hover { background: var(--chip); border-color: var(--ink); }
 }
 .ss #pricing .pr-ask .chip[aria-pressed="true"] { color: var(--bg); border-color: var(--ink); }
+/* Hand-placed (eval run 1): on a phone the cards stack with Venues first and each card's tag says who it is
+   for, so the question adds nothing there and, unanswered, read as a step left undone. It is a wide-screen
+   aid only; the waitlist keeps its own question at every size. */
 @media (max-width: 760px) {
-  .ss .pr-ask { flex-direction: column; gap: 10px; margin-top: 22px; }
-  .ss .pr-ask .chips { justify-content: center; }
+  .ss .pr-ask { display: none; }
 }
 
 /* Pro's note under its button, in the place of Venues' email line. */
@@ -91,22 +93,25 @@
 .ss #pricing .pe-still *,
 .ss #pricing .pe-still::after { transition: none !important; }
 
-/* Waiting, out of view: each card 16px low and clear; its price 12px low; its rows, line and button clear. */
-/* :not(#pr-x) lifts these over the answer's and hover's opacity: a waiting card is never half there. */
-.ss #pricing .plan.pe-wait:not(#pr-x) { opacity: 0; transform: translateY(16px); }
+/* Waiting, out of view: each card 16px low and closed to its top edge; its price 12px low; its rows, line and button clear. */
+/* Hand-placed (eval run 1): a card never fades. Venues is ink on a white page, and a fading ink card passes
+   through grey; so each card opens from its top edge down (a clip), in reading order, as it rises, always at
+   full strength, and only its contents fade. :not(#pr-x) lifts this over the answer's and hover's rules. */
+.ss #pricing .plan.pe-wait:not(#pr-x) { opacity: 1; transform: translateY(16px); clip-path: inset(0 0 100% 0 round 20px); }
+.ss #pricing .plan.pe-go:not(#pr-x) { clip-path: inset(0 0 0 0 round 20px); }
 .ss #pricing .pe-wait [data-pe] { opacity: 0; }
 .ss #pricing .pe-wait [data-pe="price"] { transform: translateY(12px); }
 
 /* Landing. Delays are each part's --d, from the cards' start. On a phone each card is its own start. */
 .ss #pricing .plan { --pe-shift: 0ms; }
 @media (max-width: 760px) {
-  .ss #pricing .plan-pro { --pe-shift: 120ms; }
-  .ss #pricing .plan-feature { --pe-shift: 200ms; }
+  .ss #pricing .plan-pro { --pe-shift: 80ms; }
+  .ss #pricing .plan-feature { --pe-shift: 160ms; }
 }
 .ss #pricing .plan.pe-go {
   --pe-at: calc((var(--d, 0ms) - var(--pe-shift)) * var(--m-slow));
   transition:
-    opacity var(--m-select) var(--m-ease) var(--pe-at),
+    clip-path calc(420ms * var(--m-slow)) var(--m-ease) var(--pe-at),
     transform calc(420ms * var(--m-slow)) var(--m-ease) var(--pe-at),
     box-shadow var(--m-hover) var(--m-ease);
 }
@@ -114,8 +119,8 @@
   --pe-at: calc((var(--d, 0ms) - var(--pe-shift)) * var(--m-slow));
   transition: opacity var(--m-select) var(--m-ease) var(--pe-at), transform var(--m-land) var(--m-ease) var(--pe-at);
 }
-/* Venues' four reasons come slower and last. */
-.ss #pricing .plan-feature.pe-go [data-pe="row"] { transition: opacity var(--m-land) var(--m-ease) var(--pe-at); }
+/* Every part is in by about 750ms: Pro's button at 340ms, Venues' at 420ms, each right after its card's last reason,
+   so no card ever shows an empty band where its button will be. */
 
 @media (prefers-reduced-motion: reduce) {
   .ss #pricing .plan,
@@ -124,7 +129,7 @@
   .ss #pricing .plan::after,
   .ss #pricing .plan.is-hi::after { transition: none; }
   .ss #pricing .plan.is-hi { animation: none; }
-  .ss #pricing .plan.pe-wait:not(#pr-x), .ss #pricing .pe-wait [data-pe] { opacity: 1; transform: none; }
+  .ss #pricing .plan.pe-wait:not(#pr-x), .ss #pricing .pe-wait [data-pe] { opacity: 1; transform: none; clip-path: none; }
 }
 
 /* ---------- The phone's sticky waitlist bar keeps off pricing ---------- */

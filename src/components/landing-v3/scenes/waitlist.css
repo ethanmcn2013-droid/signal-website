@@ -23,6 +23,19 @@
 @media (min-width: 1081px) {
   .ss #waitlist .cl-grid { grid-template-columns: minmax(0, 580px) auto; justify-content: space-between; }
 }
+/* Hand-placed (eval run 1): the whole form, privacy line included, fits a laptop once the section is in place:
+   at 1366x768, and at 1093x614 (a 1366 laptop at 125% zoom). The space above the heading follows the screen's
+   height (68px at 768 tall, 28px at 614, the full 128px from 828), the form starts at the top of its column
+   rather than centred on the map, and the gaps inside it close a little. */
+@media (min-width: 1081px) and (max-height: 900px) {
+  .ss #waitlist.cl-sec { padding-top: clamp(28px, calc(100svh - 700px), 128px); }
+  .ss #waitlist .cl-grid { align-items: start; }
+  .ss #waitlist.wl-ink .sub { margin-top: 12px; }
+  .ss #waitlist .wl-form { margin-top: 20px; }
+  .ss #waitlist .field-msg { margin-top: 6px; min-height: 20px; }
+  .ss #waitlist .wl-facts { gap: 4px; margin-top: 16px; }
+  .ss #waitlist .wl-privacy { margin-top: 12px; padding-top: 12px; }
+}
 /* The entrance keeps the kit's timing on the button too (its own transition list would otherwise win). */
 .ss #waitlist.wl-ink .m-landing [data-m] { transition: opacity var(--m-land) var(--m-ease) calc(var(--d, 0ms) * var(--m-slow)), transform var(--m-land) var(--m-ease) calc(var(--d, 0ms) * var(--m-slow)); }
 
@@ -118,10 +131,17 @@
 }
 .ss #waitlist.wl-ink .wl-submit:active { transform: scale(0.98); transition-duration: calc(100ms * var(--m-slow)); }
 .ss #waitlist.wl-ink :is(.wl-submit, .chip, .btn):focus-visible { outline-color: var(--wl-acc); }
-/* The last thing to move on arrival: the button's border brightens once and settles. */
-.ss #waitlist.wl-ink .wl-submit.wl-cue { animation: wl-cue calc(560ms * var(--m-slow)) var(--m-ease); }
+/* The last thing to move on arrival: one soft band of light crosses the button, left to right, inside its
+   edge. Hand-placed (eval run 1): it was a ring outside the button, which read as keyboard focus. */
+.ss #waitlist.wl-ink .wl-submit.wl-cue {
+  background-image: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--m-on-ink) 30%, transparent) 50%, transparent 70%);
+  background-size: 250% 100%;
+  background-repeat: no-repeat;
+  animation: wl-cue calc(640ms * var(--m-slow)) cubic-bezier(0.45, 0, 0.25, 1) both;
+}
 @keyframes wl-cue {
-  35% { box-shadow: 0 0 0 2px color-mix(in srgb, var(--m-on-ink) 70%, transparent), 0 0 0 6px color-mix(in srgb, var(--m-indigo) 30%, transparent); }
+  from { background-position: 110% 0; }
+  to { background-position: -10% 0; }
 }
 
 /* The three facts, a short list under the button, then a hairline and the privacy line. */
@@ -205,6 +225,12 @@
 @media (hover: hover) and (pointer: fine) {
   .ss[data-at-wl] > .hdr .nav-join:hover { background: color-mix(in srgb, var(--hd-cta) 10%, transparent); color: var(--hd-cta); }
 }
+
+/* ---------- The floating island never sits over the form ---------- */
+/* Hand-placed (eval run 1, the nav pill rule): while the form's column runs under the header's band
+   (data-wl-under, set from the page's scroll in landing-v3.tsx), the island steps up out of sight, as it does
+   on a phone on the way down; it returns once the form has gone past. The keyboard inside it keeps it. */
+.ss[data-wl-under] > .hdr:not(:focus-within) { transform: translateY(calc(-100% - 40px)); }
 
 /* ---------- The footer ---------- */
 .ss .foot4 { border-top: 1px solid var(--line); }

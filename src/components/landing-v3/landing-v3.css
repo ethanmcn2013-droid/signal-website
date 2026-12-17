@@ -2990,26 +2990,28 @@
    reading line ends on Venues. Motion, the question's highlight and hover are in scenes/pricing.css. */
 .ss .pr-head{text-align:center;max-width:680px;margin:0 auto}
 .ss .pr-title span{color:var(--ink-3)}
-.ss .pr-head .sub{margin-top:12px;margin-inline:auto;font-size:18px}
-.ss .plans{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:24px;max-width:1040px;margin:48px auto 0;align-items:stretch}
-.ss .plan{position:relative;display:flex;flex-direction:column;padding:28px;border:1px solid var(--line);border-radius:20px;background:var(--surface);box-shadow:none}
+.ss .pr-head .sub{margin-top:12px;margin-inline:auto;font-size:18px;text-wrap:balance}
+/* Hand-placed (eval run 1): the section fits a laptop. The space above the heading follows the screen's height
+   (48px at 768 tall, the full 160px from about 1080), so at 1366x768 both cards' buttons are on screen when
+   the section is in place. The two cards share six row tracks (subgrid), so their rows sit level. */
+@media (min-width:761px){.ss #pricing.pr-sec{padding-top:clamp(48px,calc(48px + (100svh - 768px) * .36),160px)}}
+.ss .plans{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);grid-template-rows:repeat(6,auto);column-gap:24px;row-gap:0;max-width:1040px;margin:28px auto 0;align-items:stretch}
+.ss .plan{position:relative;display:grid;grid-template-rows:subgrid;grid-row:1 / span 6;align-content:start;padding:24px 28px 22px;border:1px solid var(--line);border-radius:20px;background:var(--surface);box-shadow:none}
 .ss .plan-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .ss .plan-name{font-size:15px;font-weight:600;color:var(--ink-2);margin:0}
 .ss .plan-tag{font-size:12px;font-weight:600;line-height:1;padding:6px 9px;border-radius:999px;background:var(--accent-soft);color:var(--accent-ink);white-space:nowrap}
-.ss .plan-price{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:6px;row-gap:4px;margin:22px 0 0}
-.ss .plan-price b{font-size:56px;font-weight:600;letter-spacing:-.045em;line-height:.95;color:var(--ink)}
+.ss .plan-price{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:6px;row-gap:4px;margin:18px 0 0}
+.ss .plan-price b{font-size:60px;font-weight:600;letter-spacing:-.045em;line-height:.95;color:var(--ink)}
 .ss .plan-price span{font-size:15px;color:var(--ink-3)}
-.ss .plan-price .plan-alt{flex-basis:100%;margin:10px 0 0;line-height:1.45;color:var(--ink-2)}
-.ss .plan-feature .plan-price b{font-size:72px}
-.ss .plan-worth{margin-top:14px;font-size:17px;line-height:1.45;font-weight:600}
-.ss .plan-desc{margin-top:16px;font-size:15px;line-height:1.5;color:var(--ink-2)}
-.ss .plan-list{list-style:none;margin:22px 0 28px;padding:0;display:grid;gap:12px}
-.ss .plan-list li{position:relative;padding-left:30px;font-size:16px;line-height:1.5;color:var(--ink-2)}
+.ss .plan-terms{margin-top:10px;font-size:15px;line-height:1.45;font-weight:500;color:var(--ink-2)}
+.ss .plan-desc{margin-top:12px;font-size:15px;line-height:1.5;color:var(--ink-2);text-wrap:pretty}
+.ss .plan-list{list-style:none;margin:18px 0 24px;padding:0;display:grid;align-content:start;gap:9px}
+.ss .plan-list li{position:relative;padding-left:30px;font-size:16px;line-height:1.5;color:var(--ink-2);text-wrap:pretty}
 .ss .plan-list li::before{content:"";position:absolute;left:0;top:3px;width:18px;height:18px;border-radius:50%;background:var(--accent-soft)}
 .ss .plan-list li::after{content:"";position:absolute;left:5.5px;top:8.25px;width:7px;height:4px;box-sizing:content-box;border-left:2px solid var(--accent);border-bottom:2px solid var(--accent);transform:rotate(-45deg)}
-.ss .plan-cta{margin-top:auto}
-.ss .plans>.plan-pro{grid-column:1;grid-row:1}
-.ss .plans>.plan-feature{grid-column:2;grid-row:1}
+.ss .plan-cta{align-self:end}
+.ss .plans>.plan-pro{grid-column:1;grid-row:1 / span 6}
+.ss .plans>.plan-feature{grid-column:2;grid-row:1 / span 6}
 .ss .plan-btn{width:100%;min-height:48px;justify-content:center;border:1px solid var(--line-2);background:transparent;color:var(--ink);font-size:15px;font-weight:600}
 .ss .plan-btn:hover{background:var(--bg-2)}
 .ss .plan-mail{margin-top:12px;text-align:center;font-size:13px;line-height:1.4}
@@ -3017,7 +3019,8 @@
 .ss .plan-feature{border-color:var(--lv3-c-111114);color:var(--lv3-c-ffffff);background:var(--lv3-c-111114);box-shadow:none}
 .ss .plan-feature .plan-name{color:rgba(255,255,255,.8)}
 .ss .plan-feature .plan-tag{background:color-mix(in srgb,var(--lv3-c-8e86ff) 20%,transparent);color:var(--lv3-c-aba5ff)}
-.ss .plan-feature .plan-price b, .ss .plan-feature .plan-worth{color:var(--lv3-c-ffffff)}
+.ss .plan-feature .plan-price b{color:var(--lv3-c-ffffff)}
+.ss .plan-feature .plan-terms{color:rgba(255,255,255,.86)}
 .ss .plan-feature .plan-price span, .ss .plan-feature .plan-list li{color:rgba(255,255,255,.8)}
 .ss .plan-feature .plan-desc{color:rgba(255,255,255,.7)}
 .ss .plan-feature .plan-mail{color:rgba(255,255,255,.72)}
@@ -3041,11 +3044,12 @@
 .ss .cl-grid.cl-solo{grid-template-columns:minmax(0,600px);justify-content:center}
 .ss .cl-sec{margin-top:120px}
 @media (max-width:760px){.ss .pr-sec{margin-top:72px}
-.ss .plans{grid-template-columns:minmax(0,1fr);gap:16px;margin-top:32px}
-.ss .plan{padding:22px}
+.ss .plans{grid-template-columns:minmax(0,1fr);grid-template-rows:none;gap:16px;margin-top:28px}
+.ss .plan{display:flex;flex-direction:column;padding:22px}
+.ss .plan-cta{margin-top:auto;align-self:stretch}
 .ss .plans>.plan-pro, .ss .plans>.plan-feature{grid-column:1;grid-row:auto}
-.ss .plan-price b{font-size:48px}
-.ss .plan-feature .plan-price b{font-size:60px}
+.ss .plan-price b{font-size:52px}
+.ss .plan-feature .plan-price b{font-size:52px}
 .ss .plan-btn{scroll-margin-bottom:88px}
 .ss .pr-qa{margin-top:40px}
 .ss .pr-qa dl{grid-template-columns:minmax(0,1fr);gap:16px}
