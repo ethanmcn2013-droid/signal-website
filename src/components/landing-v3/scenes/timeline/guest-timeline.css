@@ -490,6 +490,9 @@
    nav pill by 12px, and the stage narrows to keep its bar on screen. */
 @media (min-width: 1081px) and (max-height: 860px) {
   .ss #timeline .fs { --fs-gap: 28px; }
+  /* And 24px more above the label, so the line over it ("More than 80 in a year?") stays up out of view, not a
+     sliver under the nav pill. */
+  .ss #timeline .tg-above { margin-top: 80px; }
   .ss #timeline { --tg-stage-w: min(100%, max(900px, calc((100svh - var(--hdr-h, 72px) - 28px - 56px) * 1440 / 846))); }
 }
 /* A laptop at 125% zoom (1093 x 614): the stage's floor is 720px here (film/stage.css), so the window and its bar
