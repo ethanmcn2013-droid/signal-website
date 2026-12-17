@@ -15,7 +15,9 @@
  *    480   The 1,302 row's bar thickens, leading its wave.
  *    600   The island of Ireland lands out from Limerick, 14ms a square; 1,302 counts up from 24 with it.
  *   1480   The 11,150 row's bar thickens.
+ *    840   "Ireland" fades in under the island.
  *   1600   The United Kingdom lands, over 1100ms on eased delays (1100 * (i / n) ^ 1.3); 11,150 counts up with it.
+ *   2260   "The United Kingdom" fades in under its south-east squares (60% through its wave).
  *   2900   The 1,302 and 11,150 bars ease back to 4px grey (280ms) while Limerick holds its 6px indigo;
  *   3000   Limerick's ring goes out once more; 3400 the Replay control fades in; 3600 rest. The film
  *          ends on the 24, where the headline began.
@@ -35,7 +37,7 @@ import { readMotion } from "../motion/scene";
 import { setSlow } from "../film/slow";
 import { answerParts, areaOf, captionOf, setArea, tagOf } from "./area";
 import { FindSquare, useArea } from "./find-your-square";
-import { GRID, REACH, REACH_TILES } from "./reach-tiles";
+import { GRID, HOME, REACH, REACH_TILES } from "./reach-tiles";
 import { glideTo } from "./glide";
 import { FIRST_BRITAIN, MapKey, mapHandle, TileMap, type Lit } from "./tile-map";
 import { countAt, ieDelay, phoneShift, britainDelay, VM_BEAT as BEAT } from "./venue-map-beat";
@@ -101,7 +103,7 @@ export function VenueMap({ onJoin }: { onJoin?: () => void }) {
     const timers: number[] = [];
     let raf = 0;
     let state: "waiting" | "playing" | "rest" = "rest";
-    const PLAY = ["rc-prime", "rc-playing", "rc-closing", "rc-replayable"];
+    const PLAY = ["rc-prime", "rc-playing", "rc-closing", "rc-replayable", "rc-ie-in", "rc-uk-in"];
 
     const clear = () => {
       timers.forEach((t) => window.clearTimeout(t));
@@ -153,7 +155,11 @@ export function VenueMap({ onJoin }: { onJoin?: () => void }) {
         map.play(1);
         map.lit(1);
       });
+      // Each region's name arrives as its squares land: Ireland's once the island's wave is most of the way out,
+      // the United Kingdom's as its wave reaches the south-east corner the name sits in (eval run 2).
+      at(BEAT.ireland + 240, () => el.classList.add("rc-ie-in"));
       at(BEAT.bar2, () => rows[2]?.classList.add("is-lit"));
+      at(BEAT.britain + Math.round(span * 0.6), () => el.classList.add("rc-uk-in"));
       at(BEAT.britain, () => {
         map.wave((o, st) => (st === 2 ? britainDelay(o - FIRST_BRITAIN, span) : st === 1 ? ieDelay(o) - (BEAT.britain - BEAT.ireland) : null));
         map.play(2);
@@ -291,6 +297,9 @@ export function VenueMap({ onJoin }: { onJoin?: () => void }) {
   const reach = rowReach ?? pickReach;
   const hovered = areaOf(hover);
   const cap = hovered ? captionOf(hovered) : picked ? tagOf(picked) : "Wedding venues by area";
+  // Eval run 2: the hovered square's name and count also sit beside it, not only in the title far above. Limerick
+  // carries its own tag already; a square in the right half of the map has its label on its left.
+  const tipTile = hovered && hover !== HOME.name ? REACH_TILES.find((t) => t.name === hover) : undefined;
   const parts = picked ? answerParts(picked) : null;
 
   return (
@@ -353,6 +362,17 @@ export function VenueMap({ onJoin }: { onJoin?: () => void }) {
             <div className="rc-mapbox">
               <div className="rc-mapwrap" data-row={rowReach ?? undefined} style={{ "--cols": GRID.cols, "--rows": GRID.rows } as CSSProperties}>
                 <TileMap className="rc-map" label={MAP_LABEL} pick={area} reach={reach} homeTag="Limerick · 24" onPick={choose} onHover={setHover} idBase="rc-sq" />
+                {tipTile ? (
+                  <span
+                    className="rc-tip"
+                    key={tipTile.name}
+                    data-side={tipTile.x - GRID.x0 > GRID.cols / 2 ? "l" : "r"}
+                    style={{ "--x": tipTile.x - GRID.x0, "--y": tipTile.y - GRID.y0 } as CSSProperties}
+                    aria-hidden="true"
+                  >
+                    {cap}
+                  </span>
+                ) : null}
                 <span className="rc-brk rc-brk-ie" aria-hidden="true">
                   <i />
                   Ireland

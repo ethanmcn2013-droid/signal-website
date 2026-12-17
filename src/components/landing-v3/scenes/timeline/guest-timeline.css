@@ -485,14 +485,20 @@
   .ss #timeline .tg-frame { transition: transform calc(240ms * var(--m-slow)) var(--m-reach), box-shadow calc(240ms * var(--m-slow)) var(--m-reach); }
   .ss #timeline .tg-frame:hover { transform: translateY(-4px); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 52px 96px -40px rgba(0, 0, 0, 0.95); }
 }
-/* Round 3, PR 5: a short screen (the stage's compact bar and 12px gap, film/stage.css). */
+/* Round 3, PR 5: a short screen (the stage's compact bar, film/stage.css). Eval run 2: the label above the
+   window sits 24px over the frame, so this stage keeps 28px under the header, not 12px: the label then clears the
+   nav pill by 12px, and the stage narrows to keep its bar on screen. */
 @media (min-width: 1081px) and (max-height: 860px) {
-  .ss #timeline { --tg-stage-w: min(100%, max(900px, calc((100svh - var(--hdr-h, 72px) - 12px - 56px) * 1440 / 846))); }
+  .ss #timeline .fs { --fs-gap: 28px; }
+  /* And 24px more above the label, so the line over it ("More than 80 in a year?") stays up out of view, not a
+     sliver under the nav pill. */
+  .ss #timeline .tg-above { margin-top: 80px; }
+  .ss #timeline { --tg-stage-w: min(100%, max(900px, calc((100svh - var(--hdr-h, 72px) - 28px - 56px) * 1440 / 846))); }
 }
 /* A laptop at 125% zoom (1093 x 614): the stage's floor is 720px here (film/stage.css), so the window and its bar
    share the screen. */
 @media (min-width: 1081px) and (max-height: 660px) {
-  .ss #timeline { --tg-stage-w: min(100%, max(720px, calc((100svh - var(--hdr-h, 72px) - 12px - 56px) * 1440 / 846))); }
+  .ss #timeline { --tg-stage-w: min(100%, max(720px, calc((100svh - var(--hdr-h, 72px) - 28px - 56px) * 1440 / 846))); }
 }
 /* Under 800px tall: the month ruler under the rail goes (the moments' own dates carry it), and so does the line
    from the label above the window to the name in it, so neither runs into the floating header. */
@@ -638,7 +644,10 @@
   .ss #timeline .tg-mt b { order: 1; font-size: max(13px, calc(var(--pu) * 14)); }
   .ss #timeline .tg-m.is-next .tg-next { position: static; order: 2; transform: none; font-size: 13px; letter-spacing: 0.06em; }
   .ss #timeline .tg-md { order: 3; margin-left: auto; font-size: 13px; }
-  .ss #timeline .tg-card, .ss #timeline .tg-m:first-child .tg-card, .ss #timeline .tg-m:last-child .tg-card { top: auto; left: auto; right: 0; bottom: calc(100% - var(--pu) * 4); width: calc(var(--pu) * 156); }
+  /* A moment's photo opens above the list, in the open ground right of the date and the calendar button, so it
+     covers no row's words or date (eval run 2: over the rows above its own, it cut titles and hid dates). Each
+     row is 38 points, under the line's 8-point top: --k rows up from its own row is the line's top edge. */
+  .ss #timeline .tg-card, .ss #timeline .tg-m:first-child .tg-card, .ss #timeline .tg-m:last-child .tg-card { top: auto; left: auto; right: 0; bottom: calc(100% + var(--k) * var(--pu) * 38 + var(--pu) * 8 + 1px + var(--pu) * 10); width: calc(var(--pu) * 124); }
   .ss #timeline .tg-mt b { font-weight: 500; }
   /* The share sheet from the bottom of the phone's screen, its full height from the start. */
   .ss #timeline .tg-sheet { inset: auto 0 0 0; width: auto; height: auto; margin: 0; border-radius: 22px 22px 0 0; }
@@ -670,6 +679,10 @@
 /* A phone: the film bar sits whole under the device: the button and the caption on two lines at most; the
    chapter rail gives way to the progress hairline between the device and the bar. */
 @media (max-width: 760px) {
+  /* Eval run 2: the phone is at its 340px floor, so with the stage placed 24px under the header the caption's
+     second line ran off a 390x844 screen. 12px under the header puts the device, the pause button and both
+     caption lines on screen (frame at 76, caption ending at 838). */
+  .ss #timeline .fs { --fs-gap: 12px; }
   /* 16px under the bar, so it never sits flush on the section's foot (round 3, PR 5). */
   .ss #timeline .fb { grid-template-columns: 44px minmax(0, 1fr); padding-top: 12px; padding-bottom: 16px; }
   .ss #timeline .fb-cap { min-height: 44px; font-size: 17px; line-height: 22px; }
@@ -692,6 +705,10 @@
     visibility: hidden;
     transition: opacity calc(160ms * var(--m-slow)) var(--m-ease), transform calc(160ms * var(--m-slow)) var(--m-ease), visibility 0s linear calc(160ms * var(--m-slow));
   }
+}
+
+@media (max-width: 760px) {
+  .ss[data-tg-quiet][data-tg-quiet-now] .sticky-cta.on.on { transition: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
