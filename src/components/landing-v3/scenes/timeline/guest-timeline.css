@@ -46,7 +46,7 @@
 
 /* Above the window: what it is at the left; at the right, the label that points at the venue's name. */
 .ss #timeline .tg-above { display: flex; align-items: flex-end; justify-content: space-between; column-gap: 24px; margin-top: 24px; }
-.ss #timeline .tg-cap { font-size: 17px; line-height: 24px; color: var(--dk-fg); }
+.ss #timeline .tg-cap { display: grid; font-size: 17px; line-height: 24px; color: var(--dk-fg); }
 .ss #timeline .tg-note { position: relative; z-index: 3; margin-left: auto; margin-right: var(--note-r, 0px); font-family: var(--dk-mono); font-size: 13px; line-height: 16px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--tg-note); white-space: nowrap; }
 .ss #timeline[data-named] .tg-note { color: var(--tg-note-on); }
 /* The hairline, from the label down to the venue's name in the page's header, with a dot on the name. */
@@ -85,7 +85,10 @@
 .ss #timeline .tg-bar::after { content: ""; }
 /* The window's title strip says what the window is: the controls, then the caption. */
 .ss #timeline .tg-bar-l { display: flex; align-items: center; gap: 16px; min-width: 0; }
-.ss #timeline .tg-bar-cap { font-size: 13px; line-height: 16px; color: rgba(255, 255, 255, 0.8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ss #timeline .tg-bar-cap { display: grid; font-size: 13px; line-height: 16px; color: rgba(255, 255, 255, 0.8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* The caption, and the couple's while their share sheet is up (guest-timeline.tsx swaps them): both hold the space. */
+.ss #timeline :is(.tg-bar-cap, .tg-cap) > [data-cap] { grid-area: 1 / 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.ss #timeline :is(.tg-bar-cap, .tg-cap) > [data-cap="share"] { opacity: 0; }
 .ss #timeline .tg-lights { display: flex; flex: none; gap: 8px; }
 .ss #timeline .tg-lights i { width: 12px; height: 12px; border-radius: 50%; background: rgb(255, 95, 87); box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.24); }
 .ss #timeline .tg-lights i:nth-child(2) { background: rgb(254, 188, 46); }
@@ -148,9 +151,12 @@
 .ss #timeline .tg-counter { display: flex; align-items: flex-end; gap: calc(var(--pu) * 18); min-width: 0; margin-top: calc(var(--pu) * 4); }
 /* The figure rolls a line at a time inside its own mask; descenders (Today's y) are inside the mask. */
 .ss #timeline .tg-fig { display: inline-grid; height: 1em; margin: -0.14em 0 -0.13em -0.06em; overflow: hidden; font-size: calc(var(--pu) * 282); line-height: 1; font-weight: 600; letter-spacing: -0.065em; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.ss #timeline .tg-fig > span { grid-area: 1 / 1; display: block; padding-right: 0.06em; }
+.ss #timeline .tg-fig > span { grid-area: 1 / 1; justify-self: start; display: block; padding-right: 0.06em; }
 /* The mask's box reaches into the names above it (its negative margins): clip the roll to the figure's own band. */
-.ss #timeline .tg-fig { clip-path: inset(0.07em -0.2em 0 -0.2em); }
+/* Just above the digits' tops, so a number rolling out never shows as bars under the names (eval build 1); Today's
+   d reaches a little higher. */
+.ss #timeline .tg-fig { clip-path: inset(0.13em -0.2em 0 -0.2em); }
+.ss #timeline .tg[data-today] .tg-fig { clip-path: inset(0.1em -0.2em 0 -0.2em); }
 .ss #timeline .tg-fig-l { display: flex; flex-direction: column; padding-bottom: calc(var(--pu) * 14); font-size: max(var(--tmin), calc(var(--pu) * 32)); line-height: 1.2; letter-spacing: -0.015em; white-space: nowrap; }
 
 .ss #timeline .tg-right { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
@@ -178,7 +184,7 @@
 .ss #timeline .tg-line { --r: calc(var(--pu) * 28); --in: calc(var(--pu) * 24); --top: calc(var(--pu) * 35); position: relative; z-index: 2; margin: 0 calc(var(--pu) * 64); }
 .ss #timeline .tg-rule { position: absolute; left: var(--in); right: var(--in); top: calc(var(--top) + var(--r) - 1px); height: 2px; background: var(--tg-line); }
 /* Ink up to the page's today (just past the third moment); all of it once they are married. */
-.ss #timeline .tg-rule i { display: block; width: calc(100% * 2.06 / 6); height: 100%; background: rgba(17, 17, 20, 0.72); }
+.ss #timeline .tg-rule i { display: block; width: calc(100% * var(--ink, 2.06 / 6)); height: 100%; background: rgba(17, 17, 20, 0.72); }
 .ss #timeline .tg[data-wed] .tg-rule i { width: 100%; }
 .ss #timeline .tg-ms { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
 .ss #timeline .tg-m { position: absolute; top: var(--top); left: calc(var(--in) + var(--k) * (100% - 2 * var(--in)) / 6); width: 0; height: 0; }
@@ -211,12 +217,19 @@
 .ss #timeline .tg-axis-rule { position: absolute; left: var(--in); right: var(--in); top: 50%; height: 1px; background: var(--tg-rule); }
 .ss #timeline .tg-axis-m, .ss #timeline .tg-axis-x { position: absolute; top: 0; left: calc(var(--in) + var(--k) * (100% - 2 * var(--in)) / 6); padding: 0 calc(var(--pu) * 12); background: var(--tg-paper); transform: translateX(-50%); white-space: nowrap; }
 .ss #timeline .tg-axis-x { padding: 0 calc(var(--pu) * 4); letter-spacing: -0.1em; }
+/* While a moment's card is open over the rail, the month axis under it steps out of the way (its dates are under the
+   dots), so no card's name sits on a month. */
+.ss #timeline .tg-axis { transition: opacity calc(160ms * var(--m-slow)) var(--m-ease); }
+.ss #timeline .tg-line:has(.tg-dot.is-open, .tg-dot[aria-pressed="true"]) .tg-axis { opacity: 0; }
 
 /* A moment's card: its photo, opening under its dot (never over the counter). */
 .ss #timeline .tg-card { position: absolute; z-index: 3; top: calc(2 * var(--r) + var(--pu) * 64); left: calc(var(--pu) * -105); width: calc(var(--pu) * 210); padding: max(4px, calc(var(--pu) * 6)); box-sizing: border-box; border-radius: max(9px, calc(var(--pu) * 14)); background: var(--tg-paper); box-shadow: 0 0 0 1px rgba(17, 17, 20, 0.08), 0 22px 48px -18px rgba(0, 0, 0, 0.4); opacity: 0; transform: translateY(12px); pointer-events: none; }
 .ss #timeline .tg-m:first-child .tg-card { left: calc(-1 * var(--r)); }
 .ss #timeline .tg-m:last-child .tg-card { left: auto; right: calc(-1 * var(--r)); }
 .ss #timeline .tg-card img { display: block; width: 100%; aspect-ratio: 3 / 2; height: auto; border-radius: max(6px, calc(var(--pu) * 9)); object-fit: cover; }
+/* The moment's name, under its photo: the card sits over the moment's own dot and title (eval run 1: under them, it
+   covered Coming up and Follow along). */
+.ss #timeline .tg-card-t { display: none; }
 /* The visitor's card: the same card, opened by a dot. While it is up, the film's cards keep out of sight. */
 .ss #timeline .tg-pcard { transition: opacity var(--m-select) var(--m-ease), transform var(--m-select) var(--m-ease); }
 .ss #timeline .tg-pcard.is-on { opacity: 1; transform: none; }
@@ -235,6 +248,8 @@
 .ss #timeline .tg-row-n b { font-size: calc(var(--pu) * 30); font-weight: 400; letter-spacing: -0.02em; color: var(--tg-ink); }
 .ss #timeline .tg-row-t { display: flex; flex-direction: column; gap: calc(var(--pu) * 2); min-width: 0; }
 .ss #timeline .tg-row-title { display: flex; align-items: center; gap: calc(var(--pu) * 10); font-size: var(--t19); line-height: 1.25; font-weight: 500; white-space: nowrap; }
+.ss #timeline .tg-row[hidden] { display: none; }
+.ss #timeline .tg-row:not(.is-next) .tg-chip { display: none; }
 .ss #timeline .tg-chip { padding: calc(var(--pu) * 2) calc(var(--pu) * 8); border-radius: calc(var(--pu) * 6); background: color-mix(in srgb, var(--tg-ind) 10%, transparent); font-size: max(var(--tmin), calc(var(--pu) * 13)); line-height: 1.3; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--tg-ind); }
 .ss #timeline .tg-row-note, .ss #timeline .tg-row-when { font-size: var(--t15); line-height: 1.3; color: var(--tg-ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ss #timeline .tg-row-img { display: block; width: calc(var(--pu) * 66); height: calc(var(--pu) * 44); border-radius: calc(var(--pu) * 6); object-fit: cover; }
@@ -269,8 +284,9 @@
 
 /* ── The share sheet: the page's own dialog (app: share-sheet.tsx), and the moment it is shared ── */
 .ss #timeline .tg { --tg-done-bg: color-mix(in srgb, var(--m-indigo) 9%, var(--lv3-c-ffffff)); }
-/* The page behind stays warm: a light tint and a soft blur, never flat grey. */
-.ss #timeline .tg-shade { position: absolute; inset: 0; z-index: 5; background: rgba(20, 20, 28, 0.28); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); opacity: 0; pointer-events: none; }
+/* The page behind stays warm: a light tint and a soft blur, never flat grey. Drawn at the screen's own scale
+   (film/stage.css, .fc-unscale): under the canvas's scale Chrome mirrored the blurred page at 1366. */
+.ss #timeline .tg-shade { position: absolute; left: 0; top: 0; width: calc(100% * var(--fc-k, 1)); height: calc(100% * var(--fc-k, 1)); scale: calc(1 / var(--fc-k, 1)); transform-origin: 0 0; z-index: 5; background: rgba(20, 20, 28, 0.28); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); opacity: 0; pointer-events: none; }
 .ss #timeline .tg-sheet { position: absolute; inset: 0; z-index: 6; isolation: isolate; width: min(560px, calc(100% - 48px)); height: fit-content; margin: auto; box-sizing: border-box; overflow: hidden; border-radius: 22px; background: var(--tg-paper); box-shadow: 0 0 0 1px rgba(17, 17, 20, 0.06), 0 40px 90px -30px rgba(0, 0, 0, 0.5); opacity: 0; visibility: hidden; }
 .ss #timeline .tg-sheet-in { position: relative; display: flex; flex-direction: column; padding: 24px 28px 28px; }
 .ss #timeline .tg-sheet-head { display: flex; align-items: center; justify-content: space-between; }
@@ -403,8 +419,13 @@
   .ss #timeline .tg-m.is-day .tg-dot::after { right: -5px; bottom: -3px; width: 16px; height: 16px; }
   .ss #timeline .tg-axis { top: 138px; height: 20px; font-size: 16px; line-height: 20px; }
   .ss #timeline .tg-axis-m { padding: 0 10px; }
-  .ss #timeline .tg-card { top: calc(2 * var(--r) + 58px); left: -95px; width: 190px; padding: 5px; border-radius: 12px; }
+  /* Over the moment's own dot and title, inside the rail's band: clear of its neighbours' titles and of the rows
+     under the rail. The end cards are narrower, so they keep off the titles beside them. */
+  .ss #timeline .tg-card { top: -12px; left: -95px; width: 190px; padding: 5px; border-radius: 12px; }
+  .ss #timeline .tg-m:first-child .tg-card { width: 176px; }
+  .ss #timeline .tg-m:last-child .tg-card { width: 164px; }
   .ss #timeline .tg-card img { border-radius: 8px; }
+  .ss #timeline .tg-card-t { display: block; padding: 6px 4px 0; font-size: 16px; line-height: 21px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   /* Coming up and Follow along: 234. */
   .ss #timeline .tg-low { grid-template-columns: minmax(0, 1fr) 440px; column-gap: 80px; padding: 20px 56px 0; }
@@ -467,6 +488,11 @@
 /* Round 3, PR 5: a short screen (the stage's compact bar and 12px gap, film/stage.css). */
 @media (min-width: 1081px) and (max-height: 860px) {
   .ss #timeline { --tg-stage-w: min(100%, max(900px, calc((100svh - var(--hdr-h, 72px) - 12px - 56px) * 1440 / 846))); }
+}
+/* A laptop at 125% zoom (1093 x 614): the stage's floor is 720px here (film/stage.css), so the window and its bar
+   share the screen. */
+@media (min-width: 1081px) and (max-height: 660px) {
+  .ss #timeline { --tg-stage-w: min(100%, max(720px, calc((100svh - var(--hdr-h, 72px) - 12px - 56px) * 1440 / 846))); }
 }
 /* Under 800px tall: the month ruler under the rail goes (the moments' own dates carry it), and so does the line
    from the label above the window to the name in it, so neither runs into the floating header. */
@@ -602,7 +628,7 @@
   /* The moments run down the screen: a dot, the title, the date. */
   .ss #timeline .tg-line { --r: calc(var(--pu) * 15); --in: 0px; --top: 0px; height: auto; margin: 0 calc(var(--pu) * 18); padding: calc(var(--pu) * 8) 0 calc(var(--pu) * 14); border-top: 1px solid var(--tg-rule); }
   .ss #timeline .tg-rule { left: calc(var(--r) - 1px); right: auto; top: calc(var(--pu) * 8 + var(--pu) * 19); bottom: calc(var(--pu) * 14 + var(--pu) * 19); width: 2px; height: auto; }
-  .ss #timeline .tg-rule i { width: 100%; height: calc(100% * 2.12 / 6); }
+  .ss #timeline .tg-rule i { width: 100%; height: calc(100% * var(--ink, 2.12 / 6)); }
   .ss #timeline .tg[data-wed] .tg-rule i { width: 100%; height: 100%; }
   .ss #timeline .tg-ms { position: relative; inset: auto; display: flex; flex-direction: column; }
   .ss #timeline .tg-m { position: relative; top: auto; left: auto; display: flex; align-items: center; width: auto; height: calc(var(--pu) * 38); }

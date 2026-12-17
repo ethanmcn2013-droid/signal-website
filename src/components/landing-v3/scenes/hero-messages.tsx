@@ -169,7 +169,7 @@ export const HeroMessages = forwardRef<PileHandle>(function HeroMessages(_props,
     /** Everything the beat set by hand, taken off again. */
     const clean = (p: ReturnType<typeof parts>) => {
       quiet(p);
-      p.hm?.classList.remove("is-fold");
+      p.hm?.classList.remove("is-fold", "is-hinge");
       for (const b of p.bubbles) {
         b.classList.remove("is-in", "is-shed");
         bare(b);
@@ -336,9 +336,15 @@ export const HeroMessages = forwardRef<PileHandle>(function HeroMessages(_props,
         });
         const lastAt = stack ? ARRIVE.stack.first + (shown.length - 1) * ARRIVE.stack.step : ARRIVE.land[ARRIVE.land.length - 1];
         const F = lastAt + (stack ? HINGE.phone : HINGE.desk);
-        ctx.onCancel(() => quiet(p));
+        ctx.onCancel(() => {
+          quiet(p);
+          hm.classList.remove("is-hinge");
+        });
+        // The hinge: as the question settles, the pile steps back and it grows a little, held until the fold.
+        if (!stack) ctx.at(lastAt + HINGE.focus, () => hm.classList.add("is-hinge"));
 
         ctx.at(F, () => {
+          hm.classList.remove("is-hinge");
           hm.setAttribute("data-scene", "folding");
           const paths = measure(p, stack);
           for (const b of bubbles) b.style.transformOrigin = "0 0";

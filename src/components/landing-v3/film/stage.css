@@ -39,6 +39,12 @@
 @media (min-width: 1081px) and (max-height: 860px) {
   .ss .fs { --fs-bar-h: 56px; --fs-gap: 12px; }
 }
+/* A laptop at 125% zoom (1093 x 614, eval run 1): at 900px the frame and its bar did not share the screen. Here, and
+   only on a screen this short, the floor is 720px: the stage follows the height, and its smallest canvas type draws
+   at about 9 CSS px, 11 of the screen's own pixels at 125% (scripts/landing/legible-check.mjs holds this size to 8.1). */
+@media (min-width: 1081px) and (max-height: 660px) {
+  .ss .fs.has-ar { width: min(100%, max(720px, var(--fs-fit))); }
+}
 .ss .fs.has-ar .fs-frame { aspect-ratio: var(--stage-ar); }
 @media (max-width: 1080px) {
   .ss .fs.has-ar { width: 100%; }
@@ -79,6 +85,16 @@
 .ss .fs-badge.is-flash { opacity: 1; }
 
 /* ---------- The canvas (canvas.tsx): one picture, scaled whole ---------- */
+/* The canvas's scale as a number its children can read (registered, so it is worked out on .fc-in against the
+   stage, not against the canvas). Chrome blurs a backdrop-filter in the element's own, unscaled pixels while it
+   captures the backdrop in the scaled ones: under a canvas drawn smaller than 1, the missing part of the backdrop
+   is filled by mirroring the part it has (the Timeline's share shade at 1366, eval run 1). An element with a
+   backdrop-filter in a canvas undoes the scale on itself with .fc-unscale. */
+@property --fc-k {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
 .ss .fc {
   position: relative;
   width: 100%;
@@ -94,15 +110,19 @@
   height: var(--fc-h);
   transform-origin: 0 0;
   /* The stage's width over the canvas's, as a plain number (the board does the same with --bv-k). */
-  scale: tan(atan2(100cqw, var(--fc-w)));
+  --fc-k: tan(atan2(100cqw, var(--fc-w)));
+  scale: var(--fc-k);
   container-type: size;
   /* The drawn pointer, in canvas pixels. */
   --fp-h: 22px;
 }
+/* A box that fills its positioned parent inside a canvas at the screen's own scale: drawn 1/k as large, then scaled
+   by 1/k, so nothing between it and the screen is scaled (for a backdrop-filter, see --fc-k above). */
+.ss .fc-in .fc-unscale { inset: auto; left: 0; top: 0; width: calc(100% * var(--fc-k)); height: calc(100% * var(--fc-k)); scale: calc(1 / var(--fc-k)); transform-origin: 0 0; }
 /* Phones and tablets: no canvas; the scene's own compact layout flows. */
 @media (max-width: 1080px) {
   .ss .fc { aspect-ratio: auto; overflow: visible; container-type: normal; }
-  .ss .fc-in { position: static; width: auto; height: auto; scale: none; container-type: inline-size; --fp-h: clamp(14px, 1.5cqi, 24px); }
+  .ss .fc-in { position: static; width: auto; height: auto; --fc-k: 1; scale: none; container-type: inline-size; --fp-h: clamp(14px, 1.5cqi, 24px); }
 }
 
 /* ---------- The film bar ---------- */

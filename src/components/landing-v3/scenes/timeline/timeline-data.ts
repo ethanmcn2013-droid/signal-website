@@ -24,6 +24,8 @@ export const GIVEN_BY = `Given by ${VENUE}`;
 export const ADDRESS = "signalstudio.ie/t/mara-finn";
 /** What the window is, said beside its title strip (and above the phone). */
 export const CAPTION = "This is the page their guests are given.";
+/** What it says while the couple's own share sheet is up, and once they have shared: their view of the same page. */
+export const CAPTION_SHARE = `What ${NAMES} see as they share it.`;
 
 /** The day the page is read on, and the wedding day (ISO dates). */
 export const TODAY = "2026-07-16";
@@ -66,6 +68,7 @@ export const COMING_NOTES: Readonly<Record<string, string>> = {
   invites: "Keep an eye on your post · 3 photos",
   cake: "3 photos",
   rehearsal: "7pm · The Long Room · Ballinvale · 3 photos",
+  wedding: "Ceremony at 2pm · The Orchard",
 };
 
 export const photoSmall = (m: Pick<Moment, "photo">) => `/landing/timeline/moments/${m.photo}-480.webp`;
@@ -135,6 +138,52 @@ export function counterText(n: number): { figure: string; line: [string, string]
 export const COMING_UP = MOMENTS.filter((m) => utc(m.date) > utc(TODAY) && m.date !== WEDDING)
   .slice(0, 3)
   .map((m) => ({ ...m, days: daysBetween(TODAY, m.date), note: COMING_NOTES[m.id] ?? "", when: rowDate(m.date) }));
+
+/*
+ * The page as the film's count falls (eval run 1: the big figure read 1 day while Next and Coming up still read as
+ * on 16 July 2026). Each later moment the film opens becomes the page's today: `at` is that moment's index, or -1
+ * for the page's own today. Next, the rule's ink and Coming up all read from the same day as the counter.
+ */
+
+/** The page's today for an `at`: its own, or the date of moment `at`. */
+export const todayAt = (at: number) => (at < 0 ? TODAY : MOMENTS[at].date);
+
+/** The moment marked Next: the first after the page's today; none on the wedding day. */
+export function nextAt(at: number): number {
+  if (at < 0) return NEXT_INDEX;
+  return at + 1 < MOMENTS.length ? at + 1 : -1;
+}
+
+/** How far along the rail the ink runs, as a share of it: just past the third moment on the page's own today. */
+export const INK_OWN = 2.06 / 6;
+/** On a phone the rail runs down the screen, and the same day sits a little lower on it. */
+export const INK_OWN_PHONE = 2.12 / 6;
+export const inkAt = (at: number) => (at < 0 ? null : at / (MOMENTS.length - 1));
+
+/** The moments Coming up can show: every date after the page's own today, the wedding day last. */
+export const COMING_ALL = MOMENTS.filter((m) => utc(m.date) > utc(TODAY)).map((m) => ({ ...m, note: COMING_NOTES[m.id] ?? "", when: rowDate(m.date) }));
+
+export type ComingRow = { id: string; /** Days to go, 0 for today. */ days: number; next: boolean };
+
+/**
+ * Coming up on a day: the moment that is today first (it reads Today), then the dates after it, the wedding day
+ * among them once fewer than three others are left; three rows at most. Next is the first row still to come.
+ */
+export function comingAt(at: number): ComingRow[] {
+  const today = todayAt(at);
+  const rows: ComingRow[] = COMING_ALL.filter((m) => utc(m.date) >= utc(today))
+    .slice(0, 3)
+    .map((m) => ({ id: m.id, days: daysBetween(today, m.date), next: false }));
+  const first = rows.find((r) => r.days > 0);
+  if (first) first.next = true;
+  return rows;
+}
+
+/** A row's count: "289 days", "1 day", or "Today". */
+export function rowCount(days: number): { n: string; unit: string } {
+  if (days <= 0) return { n: "Today", unit: "" };
+  return { n: String(days), unit: days === 1 ? "day" : "days" };
+}
 
 /** The month axis under the moments, as the page draws it: a month per moment, with a break where months are skipped. */
 export const AXIS = ["Dec", "Mar ’26", "Jul", "May ’27", "Jun", "Sep"] as const;

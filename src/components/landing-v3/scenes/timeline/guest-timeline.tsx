@@ -26,8 +26,8 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { CURVE, FilmCanvas, FilmPointer, FilmStage, boxIn, canvasK, holdOf, useFilm, usePointer, type Beat, type BeatCtx, type Pointer, type Pt } from "../../film";
 import { readMotion } from "../../motion/scene";
-import { CAPTION, DAYS_TODAY, GUESTS, MOMENTS, NAMES, VENUE, countAt, counterText } from "./timeline-data";
-import { TimelinePage } from "./timeline-page";
+import { DAYS_TODAY, GUESTS, INK_OWN, INK_OWN_PHONE, MOMENTS, NAMES, VENUE, comingAt, countAt, counterText, inkAt, nextAt, rowCount } from "./timeline-data";
+import { CaptionSwap, TimelinePage } from "./timeline-page";
 import "./guest-timeline.css";
 
 /* ── The film's words: exact copy from the plan ─────────────────────── */
@@ -68,6 +68,8 @@ type Pic = {
   layer: "count" | "married";
   /** What the counter reads (0 is Today). */
   count: number;
+  /** The page's today: the moment whose date it is (Next, the rule's ink and Coming up follow it), -1 for its own. */
+  at: number;
   /** The moment whose card is open, -1 for none. */
   card: number;
   /** The photo viewer: the dark ground and the photo as big as the window. */
@@ -81,13 +83,13 @@ type Pic = {
   ptr: PtrAt;
 };
 
-const P0: Pic = { layer: "count", count: DAYS_TODAY, card: -1, dark: false, named: false, sheet: 0, done: false, ptr: null };
+const P0: Pic = { layer: "count", count: DAYS_TODAY, at: -1, card: -1, dark: false, named: false, sheet: 0, done: false, ptr: null };
 
 export const PICS: Pic[] = (() => {
   const steps: Array<Partial<Pic>> = [
     { card: 0, ptr: 0 },
-    { card: 5, count: countAt(5), ptr: 5 },
-    { card: 6, count: countAt(6), ptr: 6 },
+    { card: 5, count: countAt(5), at: 5, ptr: 5 },
+    { card: 6, count: countAt(6), at: 6, ptr: 6 },
     { card: -1, dark: true, ptr: null },
     { layer: "married", dark: false, named: true, ptr: "park" },
     { sheet: 2, ptr: "go" },
@@ -156,7 +158,10 @@ function createScene(root: HTMLElement, section: HTMLElement, pointer: Pointer) 
     ring: q("[data-ring]"),
     venue: q("[data-venue]"),
     prog: q("[data-prog]"),
-    next: q(".tg-m.is-next .tg-next"),
+    ms: qa(".tg-m"),
+    rows: qa("[data-row]"),
+    rowList: q(".tg-rows"),
+    caps: qa("[data-cap]", section),
     ruleInk: q(".tg-rule i"),
     pay: q('[data-col="pay"]', section),
     year: q('[data-col="year"]', section),
@@ -272,6 +277,41 @@ function createScene(root: HTMLElement, section: HTMLElement, pointer: Pointer) 
     el.fig.dataset.n = t.figure;
   };
 
+  /* The page's today (Pic.at): Next over the moment after it, the rule inked up to it, Coming up counted from it. */
+  const nextEl = () => root.querySelector<HTMLElement>(".tg-m.is-next .tg-next");
+  const inkDown = () => el.ruleInk.offsetHeight > el.ruleInk.offsetWidth;
+  const inkOf = (at: number) => inkAt(at) ?? (inkDown() ? INK_OWN_PHONE : INK_OWN);
+  const setNext = (at: number) => {
+    const n = nextAt(at);
+    el.ms.forEach((m, i) => m.classList.toggle("is-next", i === n));
+  };
+  const setInk = (at: number) => {
+    const f = inkAt(at);
+    if (f === null) el.ruleInk.style.removeProperty("--ink");
+    else el.ruleInk.style.setProperty("--ink", String(f));
+  };
+  const setRows = (at: number) => {
+    const rows = comingAt(at);
+    for (const r of el.rows) {
+      const row = rows.find((x) => x.id === r.dataset.row);
+      r.hidden = !row;
+      r.classList.toggle("is-next", !!row?.next);
+      if (!row) continue;
+      const c = rowCount(row.days);
+      r.querySelector("[data-rn]")!.textContent = c.n;
+      r.querySelector("[data-ru]")!.textContent = c.unit;
+    }
+  };
+  const setPage = (at: number) => {
+    setNext(at);
+    setInk(at);
+    setRows(at);
+  };
+  /** The caption over the window: the guests' page, or the couple's view while they share it. */
+  const setCap = (share: boolean) => {
+    for (const c of el.caps) c.style.opacity = (c.dataset.cap === "share") === share ? "1" : "0";
+  };
+
   /* The card of moment i: open is up and seen; closed is 12px down and gone. */
   const setCard = (i: number, open: boolean, quiet: boolean) => {
     const c = el.cards[i];
@@ -328,6 +368,9 @@ function createScene(root: HTMLElement, section: HTMLElement, pointer: Pointer) 
     }
     el.slotImg.style.opacity = "";
     setCounter(p.count);
+    setPage(p.at);
+    el.rowList.style.opacity = "";
+    for (const m of el.ms) (m.querySelector(".tg-next") as HTMLElement).style.opacity = "";
     el.figL.style.opacity = "";
     el.calA.style.opacity = "";
     el.calB.style.opacity = "";
@@ -354,6 +397,7 @@ function createScene(root: HTMLElement, section: HTMLElement, pointer: Pointer) 
     setOp(el.all, p.layer === "married" ? 1 : 0, quiet);
     setSheet(p.sheet, quiet);
     setDone(p.done);
+    setCap(p.sheet > 0 || p.done);
     el.fullImg.style.transform = p.dark ? `scale(${DRIFT})` : "";
     if (p.ptr !== null && !isTouch()) pointer.show(ptrAt(p.ptr));
     else pointer.hide();
@@ -393,6 +437,11 @@ function createScene(root: HTMLElement, section: HTMLElement, pointer: Pointer) 
     box,
     inPage,
     setCounter,
+    setPage,
+    setCap,
+    nextEl,
+    inkOf,
+    inkDown,
     mark: (name: string, on: boolean) => root.toggleAttribute(name, on),
     setSheet,
     setDone,
@@ -444,13 +493,18 @@ export function GuestTimeline() {
 
   // The phone's sticky waitlist bar keeps off the stage while any of it is on screen (as pricing and the
   // gift do): an IntersectionObserver, so it holds through layout shifts with no scroll.
+  // It watches the whole stage, film bar included, and a little below the screen, so the bar has gone before the
+  // caption under the phone comes up (eval run 1: the caption came up under the waitlist bar).
   useEffect(() => {
-    const frame = rootRef.current?.closest(".fs-frame");
+    const frame = rootRef.current?.closest(".fs");
     const page = frame?.closest<HTMLElement>(".ss");
     if (!frame || !page || typeof IntersectionObserver === "undefined") return;
-    const io = new IntersectionObserver((entries) => {
-      for (const e of entries) page.toggleAttribute("data-tg-quiet", e.isIntersecting);
-    });
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) page.toggleAttribute("data-tg-quiet", e.isIntersecting);
+      },
+      { rootMargin: "0px 0px 160px 0px" },
+    );
     io.observe(frame);
     return () => {
       io.disconnect();
@@ -507,8 +561,12 @@ export function GuestTimeline() {
         const from = i === 0 ? (loop ? S().cur : P0) : PICS[i - 1];
         S().cur = from;
         const list: Animation[] = [];
+        // Each animation's end, taken as it is made: one cancelled early (the counter's roll, once landed) gets a new,
+        // never-settling finished promise.
+        const ends: Promise<unknown>[] = [];
         const track = (a: Animation) => {
           list.push(a);
+          ends.push(a.finished.catch(() => undefined));
           return ctx.track(a);
         };
         trackRef.current = track;
@@ -518,7 +576,7 @@ export function GuestTimeline() {
         };
         const at = (ms: number) => new Promise<void>((r) => ctx.at(ms, r));
         await body({ ctx, A, at, s: S(), ptr: isTouch() ? touchHand(S(), A) : pointer, loop });
-        await Promise.allSettled(list.map((a) => a.finished));
+        await Promise.allSettled(ends);
         if (ctx.cancelled) return;
         for (const a of list) a.cancel();
         pointer.place(pointer.pos);
@@ -585,7 +643,11 @@ export function GuestTimeline() {
       A(s.el.cards[i], [{ opacity: 0, transform: "translateY(12px)" }, { opacity: 1, transform: "none" }], { d: 220, delay: t, fill: "both" });
       A(s.el.dots[i], [{ transform: "scale(1)" }, { transform: "scale(1.08)" }], { d: 220, delay: t, fill: "both" });
     };
-    /** The counter rolls to n: the line beside it out first, the figure up a line, the line back. */
+    /**
+     * The counter rolls to n: the line beside it out first, the figure up a line, the line back. The figure's box
+     * goes from the old number's width to the new one's with the roll, so the line beside it follows the figure (eval
+     * run 1: from 98 to 1 it stood where the 98 had ended). Once the roll lands, the new number is the only one in it.
+     */
     const roll = (k: Kit, n: number, t: number) => {
       const { s, A } = k;
       const before = s.el.rollA.textContent ?? "";
@@ -594,16 +656,53 @@ export function GuestTimeline() {
       void (async () => {
         await k.at(t + 120);
         if (k.ctx.cancelled) return;
+        const fig = s.el.fig;
+        const w0 = fig.offsetWidth;
         s.el.rollA.textContent = before;
         s.el.rollB.textContent = next.figure;
-        s.el.fig.dataset.n = next.figure;
+        // The new value's own width (the spans keep to their words: guest-timeline.css), in layout pixels.
+        const w1 = s.el.rollB.offsetWidth;
+        fig.dataset.n = next.figure;
         const [a, b] = s.el.figL.children;
         a.textContent = next.line[0];
         b.textContent = next.line[1];
         s.mark("data-today", n <= 0);
-        A(s.el.rollA, [{ transform: "translateY(0)" }, { transform: "translateY(-100%)" }], { d: 220, e: CURVE.reach, fill: "forwards" });
-        A(s.el.rollB, [{ transform: "translateY(100%)" }, { transform: "translateY(0)" }], { d: 220, e: CURVE.reach, fill: "both" });
+        const runs = [
+          A(fig, [{ width: `${w0}px` }, { width: `${w1}px` }], { d: 220, e: CURVE.reach, fill: "forwards" }),
+          // The old number goes as it rises, so its feet never show as bars under the names (eval build 1).
+          A(s.el.rollA, [{ transform: "translateY(0)", opacity: 1 }, { opacity: 0, offset: 0.55 }, { transform: "translateY(-100%)", opacity: 0 }], { d: 220, e: CURVE.reach, fill: "forwards" }),
+          A(s.el.rollB, [{ transform: "translateY(100%)" }, { transform: "translateY(0)" }], { d: 220, e: CURVE.reach, fill: "both" }),
+        ];
         A(s.el.figL, [{ opacity: 0 }, { opacity: 1 }], { d: 220, delay: 120, fill: "both" });
+        await k.at(t + 120 + 220);
+        if (k.ctx.cancelled) return;
+        // Landed: the new number alone, at its own width.
+        s.el.rollA.textContent = next.figure;
+        s.el.rollB.textContent = "";
+        for (const r of runs) r?.cancel();
+      })();
+    };
+    /**
+     * The page turns to the day of moment `at` with the counter (from t): Next steps on to the moment after it, the
+     * rule's ink runs on to it, and Coming up is counted from it, each with the counter's roll.
+     */
+    const turn = (k: Kit, at: number, from: number, t: number) => {
+      const { s, A } = k;
+      // Made up front for the whole walk, so the marker to fade is the one Next is on by then, not the one now.
+      const was = nextAt(from);
+      const old = was >= 0 ? s.el.ms[was].querySelector<HTMLElement>(".tg-next") : null;
+      A(old, [{ opacity: 1 }, { opacity: 0 }], { d: 120, delay: t, e: CURVE.in, fill: "forwards" });
+      A(s.el.rowList, [{ opacity: 1 }, { opacity: 0 }], { d: 120, delay: t, e: CURVE.in, fill: "forwards" });
+      const down = s.inkDown();
+      const prop = down ? "height" : "width";
+      A(s.el.ruleInk, [{ [prop]: `calc(100% * ${s.inkOf(from)})` }, { [prop]: `calc(100% * ${s.inkOf(at)})` }], { d: 420, delay: t, e: CURVE.reach, fill: "forwards" });
+      void (async () => {
+        await k.at(t + 120);
+        if (k.ctx.cancelled) return;
+        if (old) old.style.opacity = "";
+        s.setPage(at);
+        A(s.nextEl(), [{ opacity: 0 }, { opacity: 1 }], { d: 220, fill: "both" });
+        A(s.el.rowList, [{ opacity: 0 }, { opacity: 1 }], { d: 220, fill: "both" });
       })();
     };
     /** The pointer walks to moment i's dot and presses it at t. */
@@ -631,10 +730,17 @@ export function GuestTimeline() {
           A(s.el.married, [{ opacity: 1 }, { opacity: 0 }], { d: 380, e: LOOP_EASE, fill: "backwards" });
           A(s.el.count, [{ opacity: 0 }, { opacity: 1 }], { d: LOOP_FADE - 220, delay: 220, e: LOOP_EASE, fill: "backwards" });
           // The Next marker and the rule's ink (all of it while married) follow the page in, never snap.
-          A(s.el.next, [{ opacity: 0 }, { opacity: 1 }], { d: LOOP_FADE - 220, delay: 220, e: LOOP_EASE, fill: "backwards" });
-          const down = s.el.ruleInk.offsetHeight > s.el.ruleInk.offsetWidth;
-          const full = 6 / 2.12;
+          A(s.nextEl(), [{ opacity: 0 }, { opacity: 1 }], { d: LOOP_FADE - 220, delay: 220, e: LOOP_EASE, fill: "backwards" });
+          const down = s.inkDown();
+          const full = 1 / s.inkOf(-1);
           A(s.el.ruleInk, [{ transformOrigin: "0 0", transform: down ? `scaleY(${full})` : `scaleX(${full})` }, { transformOrigin: "0 0", transform: "none" }], { d: LOOP_FADE, e: LOOP_EASE, fill: "backwards" });
+          // The caption over the window goes back to the guests' page with it.
+          if (was.sheet > 0 || was.done) {
+            for (const c of s.el.caps) {
+              const share = c.dataset.cap === "share";
+              A(c, share ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 0 }, { opacity: 1 }], share ? { d: 180, e: CURVE.in, fill: "backwards" } : { d: 240, delay: 160, e: LOOP_EASE, fill: "backwards" });
+            }
+          }
           if (was.done) {
             // The reward is never undone on screen: the toast leaves with the married page, and the Share button
             // keeps saying Shared until the old picture is gone, then changes back.
@@ -670,6 +776,7 @@ export function GuestTimeline() {
       async (k) => {
         let prev = 0;
         let shown = DAYS_TODAY;
+        let at = -1;
         for (let j = 0; j < WALK.length; j++) {
           const i = j + 1;
           const t = WALK[j];
@@ -677,7 +784,11 @@ export function GuestTimeline() {
           walkTo(k, i, t, Math.max(300, Math.min(440, gap - 260)));
           openCard(k, i, t, prev);
           const n = countAt(i);
-          if (n !== shown) roll(k, n, t);
+          if (n !== shown) {
+            roll(k, n, t);
+            turn(k, i, at, t);
+            at = i;
+          }
           shown = n;
           prev = i;
         }
@@ -691,6 +802,7 @@ export function GuestTimeline() {
         walkTo(k, 6, T, 480);
         openCard(k, 6, T, 5);
         roll(k, 0, T);
+        turn(k, 6, 5, T);
         A(s.el.calA, [{ opacity: 1 }, { opacity: 0 }], { d: 160, delay: T, e: CURVE.in, fill: "forwards" });
         A(s.el.calB, [{ opacity: 0 }, { opacity: 1 }], { d: 220, delay: T + 120, fill: "both" });
         // The price answers 420ms after Today lands (the roll ends 340ms after T): the 80 steps back to 70%,
@@ -812,6 +924,12 @@ export function GuestTimeline() {
         s.el.sheet.style.visibility = "visible";
         s.el.sheet.style.opacity = "1";
         s.el.shade.style.opacity = "1";
+        // The window is the couple's now: the caption over it says so, as the sheet comes up.
+        s.setCap(true);
+        for (const c of s.el.caps) {
+          const share = c.dataset.cap === "share";
+          A(c, share ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 1 }, { opacity: 0 }], share ? { d: 240, delay: 120, e: CURVE.ease, fill: "backwards" } : { d: 160, e: CURVE.in, fill: "backwards" });
+        }
         A(s.el.shade, [{ opacity: 0 }, { opacity: 1 }], { d: 300, e: CURVE.ease, fill: "backwards" });
         if (isPhone()) A(s.el.sheet, [{ transform: "translateY(100%)" }, { transform: "none" }], { d: 420, e: CURVE.grow, fill: "backwards" });
         else {
@@ -910,7 +1028,10 @@ export function GuestTimeline() {
         // 900ms after the count lands, the sheet goes (320, ease-out) and the shade lifts (400).
         const LAND = R + 140 + 700;
         const X = LAND + 900;
-        A(s.el.sheet, [{ opacity: 1, transform: "none" }, { opacity: 0, transform: isPhone() ? "translateY(40%)" : "translateY(16px) scale(0.98)" }], { d: 320, delay: X, e: "cubic-bezier(0, 0, 0.2, 1)", fill: "forwards" });
+        // On a phone the sheet slides all the way down, whole, the way it came (eval run 1: fading as it went, it
+        // showed through the page for a frame); on a computer it settles away as it fades.
+        if (isPhone()) A(s.el.sheet, [{ transform: "none" }, { transform: "translateY(100%)" }], { d: 320, delay: X, e: "cubic-bezier(0.4, 0, 1, 1)", fill: "forwards" });
+        else A(s.el.sheet, [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(16px) scale(0.98)" }], { d: 320, delay: X, e: "cubic-bezier(0, 0, 0.2, 1)", fill: "forwards" });
         A(s.el.shade, [{ opacity: 1 }, { opacity: 0 }], { d: 400, delay: X, e: "cubic-bezier(0, 0, 0.2, 1)", fill: "forwards" });
         // Then the page answers: Share says Shared with 91 guests, the moments pulse in turn, the toast stays.
         const E = X + 300;
@@ -1012,7 +1133,9 @@ export function GuestTimeline() {
               </ul>
               <p className="tg-extra">More than 80 in a year? Add couples at €5 each.</p>
               <div className="tg-above">
-                <p className="tg-cap">{CAPTION}</p>
+                <p className="tg-cap">
+                  <CaptionSwap />
+                </p>
                 <p className="tg-note">
                   <span>Your name, on every guest’s phone.</span>
                   <i className="tg-note-line" aria-hidden="true" />

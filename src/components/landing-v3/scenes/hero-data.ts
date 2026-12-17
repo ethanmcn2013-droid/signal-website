@@ -75,11 +75,15 @@ export const ARRIVE = {
   settle: 360,
 } as const;
 
-/** How long the last message holds, alone, before the pile folds: a computer, a phone. */
-export const HINGE = { desk: 700, phone: 900 } as const;
+/**
+ * How long the last message holds, alone, before the pile folds: a computer, a phone. On a computer the rest of the
+ * pile steps back `focus` ms after it lands and the question grows a little (hero-messages.css, .is-hinge), so it
+ * reads on its own for about a second (eval run 1: 700ms in a corner was too short to read).
+ */
+export const HINGE = { desk: 1200, phone: 900, focus: 160 } as const;
 
 /**
- * The fold, in ms from its start (3300ms into the film on a computer). The five extra messages give way (280ms)
+ * The fold, in ms from its start (3800ms into the film on a computer). The five extra messages give way (280ms)
  * while the seven straighten into one list (480ms, the page's in-out curve, each a little after the one above), its
  * top kept 16px under the page's header, on one white sheet. The list then holds on its own, straight and readable,
  * with nothing of the board under it. The board comes up from 1000ms, to 35% with a 32px lift over 420ms; its cards
@@ -116,7 +120,8 @@ export const foldMs = (n: number) => FOLD.fly + Math.max(0, n - 1) * FOLD.stagge
 export const BOARD_COPY = {
   line: "Every message about a wedding, on one board.",
   pile: "Twelve messages about one wedding, from a group chat, email and missed calls, gathered into the tasks on the board below.",
-  work: "Watch three cards get finished.",
+  /* Three cards move on and one of them reaches Done (eval run 1: "get finished" promised three in Done). */
+  work: "Watch three cards move on, one into Done.",
   /** A phone shows one column, so one card is ticked there, in place: the caption says so. */
   workPhone: "Watch a card get finished.",
   yours: "Now it is yours. Tick any card.",
