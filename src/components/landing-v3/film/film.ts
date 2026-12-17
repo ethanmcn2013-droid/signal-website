@@ -399,6 +399,13 @@ export function createFilm(initial: FilmDef, env: FilmEnv = {}) {
     r.cancels.forEach((fn) => safe(fn));
   };
 
+  /**
+   * An animation a pause or a play may touch: not one that has finished or that its scene cancelled once it landed
+   * (eval run 3). Pausing a cancelled animation brings it back at its first frame, and playing a finished one plays
+   * it again, so a pause in the gap between a beat's motion and the end of its hold drew a broken picture.
+   */
+  const inPlay = (a: Trackable) => a.playState !== "idle" && a.playState !== "finished";
+
   const makeRun = (): Run => ({ timers: [], clocks: [], anims: [], pending: 0, cancelled: false, cancels: [] });
 
   const beginMotion = (r: Run, beat: Beat) => {
@@ -567,7 +574,7 @@ export function createFilm(initial: FilmDef, env: FilmEnv = {}) {
   const go = () => {
     state = "playing";
     startClock();
-    if (run) for (const a of run.anims) safe(() => a.play());
+    if (run) for (const a of run.anims) if (inPlay(a)) safe(() => a.play());
     arm();
     armFrames();
   };
@@ -582,7 +589,7 @@ export function createFilm(initial: FilmDef, env: FilmEnv = {}) {
     if (why === "yield") restartOnResume = true;
     if (state === "playing") {
       stopClock();
-      if (run) for (const a of run.anims) safe(() => a.pause());
+      if (run) for (const a of run.anims) if (inPlay(a)) safe(() => a.pause());
       if (realTimer !== null) s.clearTimeout(realTimer);
       realTimer = null;
       if (frameId !== null) s.cancelFrame(frameId);

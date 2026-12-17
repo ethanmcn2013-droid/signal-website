@@ -46,7 +46,7 @@ export const SCRIPT = [
   { id: "desk", chapter: "venue", caption: "At the desk, the day they book.", hold: 2200, lead: "none" },
   { id: "names", chapter: "venue", caption: "Their names and their date.", hold: 2200, lead: "type" },
   { id: "seal", chapter: "venue", caption: "Sealed in their names.", hold: 2200, lead: "press" },
-  { id: "send", chapter: "venue", caption: "One tap sends it to them.", hold: 2600, lead: "press" },
+  { id: "send", chapter: "venue", caption: "One tap sends it to them.", hold: 3200, lead: "press" },
   { id: "arrive", chapter: "couple", caption: "That evening, it arrives.", hold: 2400, lead: "none" },
   { id: "email", chapter: "couple", caption: "It opens like an invitation.", hold: 3000, lead: "press" },
   { id: "open", chapter: "couple", caption: "Sealed, until they open it.", hold: 3000, lead: "press" },
@@ -578,7 +578,9 @@ export function GiftHandover() {
           await k.at(480);
           s.apply(P0, true, 0);
           for (const e of [s.el.phone, s.el.reg]) e.style.opacity = "0";
-          A(s.el.desk, [{ opacity: 0 }, { opacity: 0, offset: 200 / 620 }, { opacity: 1 }], { d: 620, e: "linear", fill: "backwards" });
+          // Held at 1 once in (eval run 3): with "backwards" the fade-out above, held at 0, showed through again and
+          // the stage stood empty until the beat landed.
+          A(s.el.desk, [{ opacity: 0 }, { opacity: 0, offset: 200 / 620 }, { opacity: 1 }], { d: 620, e: "linear", fill: "both" });
           t = 480 + 620;
         }
         clockRun(k, 0, 2200 - leadOf(SCRIPT[0].lead));
