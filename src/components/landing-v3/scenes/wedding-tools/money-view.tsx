@@ -25,7 +25,11 @@ export function MoneyView() {
           <span className="wt-n" data-n="under">
             {euro(m.under)}
           </span>{" "}
-          <span className="wt-hw">under</span> <span className="wt-of">a {euro(BUDGET)} budget</span>
+          {/* On a phone "under" moves down to the budget line, so the figure never leaves it alone on a line (eval run 1). */}
+          <span className="wt-hw wt-hw-u">under</span>{" "}
+          <span className="wt-of">
+            <span className="wt-of-u">under </span>a {euro(BUDGET)} budget
+          </span>
         </p>
         <p className="wt-q">
           Planned <span data-n="planned">{euro(m.planned)}</span>
@@ -76,8 +80,9 @@ export function MoneyView() {
               <span className="wt-cost-s">
                 {r.key === "photo" ? (
                   <>
+                    {/* A part payment (eval run 1): the button says how much it marks paid, as the result does. */}
                     <span className="wt-pay" data-btn="pay">
-                      Mark as paid
+                      Mark {euro(PAYMENT.amount)} paid
                     </span>
                     <span className="wt-paid" data-paid="">
                       <svg viewBox="0 0 12 12" aria-hidden="true">
