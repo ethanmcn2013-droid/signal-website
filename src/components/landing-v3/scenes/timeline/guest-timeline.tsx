@@ -11,7 +11,7 @@
  *   Before the day  1  Their guests follow along, from the first photo.   the first moment opens
  *                   2  Seven moments on the way to the day.              the walk speeds up; the counter falls
  *   On the day      3  And then it is the day.                           Today, and "nothing" lifts in the price
- *                   4  The photos, as big as the screen.                 the wedding photo fills the window
+ *                   4  The photos, as big as the window.                 the wedding photo fills the window
  *                   5  Married at The Orchard.                           the married page; the venue's name rings
  *
  * Every beat has a run (its motion, on the film clock through ctx.track, so pause holds it and ?slow
@@ -42,9 +42,9 @@ export const SCRIPT = [
   { id: "follow", chapter: "before", caption: "Their guests follow along, from the first photo.", hold: 2200, lead: "none" },
   { id: "walk", chapter: "before", caption: "Seven moments on the way to the day.", hold: 5400, lead: "none" },
   { id: "today", chapter: "day", caption: "And then it is the day.", hold: 3000, lead: "none" },
-  { id: "photo", chapter: "day", caption: "The photos, as big as the screen.", hold: 2600, lead: "none" },
+  { id: "photo", chapter: "day", caption: "The photos, as big as the window.", hold: 2600, lead: "none" },
   { id: "married", chapter: "day", caption: `Married at ${VENUE}.`, hold: 3400, lead: "none" },
-  { id: "share", chapter: "share", caption: "Share it with everyone coming.", hold: 3840, lead: "none" },
+  { id: "share", chapter: "share", caption: "Mara and Finn share it with everyone coming.", hold: 3840, lead: "none" },
   { id: "shared", chapter: "share", caption: "Shared. Every guest has the page.", hold: 4950, lead: "none" },
 ] as const satisfies ReadonlyArray<Pick<Beat, "id" | "chapter" | "caption" | "hold" | "lead">>;
 
@@ -104,7 +104,12 @@ export const PICS: Pic[] = (() => {
   return out;
 })();
 
-const LOOP_FADE = 600;
+/** The loop's hand-back: the married page out over LOOP_OUT, then the page at 429 in over LOOP_IN (never together). */
+const LOOP_OUT = 380;
+const LOOP_IN = 320;
+const LOOP_FADE = LOOP_OUT + LOOP_IN;
+/** How long the Share button still says Shared as the loop begins. */
+const SHARED_HOLD = 300;
 /** On a phone, or any screen without a hovering pointer, the hand is a touch: a disc where the finger lands. */
 const TOUCH_QUERY = "(max-width: 760px), (hover: none) and (pointer: coarse)";
 const isTouch = () => typeof window !== "undefined" && window.matchMedia(TOUCH_QUERY).matches;
@@ -494,14 +499,20 @@ export function GuestTimeline() {
   // The phone's sticky waitlist bar keeps off the stage while any of it is on screen (as pricing and the
   // gift do): an IntersectionObserver, so it holds through layout shifts with no scroll.
   // It watches the whole stage, film bar included, and a little below the screen, so the bar has gone before the
-  // caption under the phone comes up (eval run 1: the caption came up under the waitlist bar).
+  // caption under the phone comes up (eval run 1: the caption came up under the waitlist bar). Arriving with the
+  // stage already on screen (a jump or a link), the bar goes at once, with no fade (data-tg-quiet-now): eval run 2
+  // saw it still fading over the caption as the film began.
   useEffect(() => {
     const frame = rootRef.current?.closest(".fs");
     const page = frame?.closest<HTMLElement>(".ss");
     if (!frame || !page || typeof IntersectionObserver === "undefined") return;
     const io = new IntersectionObserver(
       (entries) => {
-        for (const e of entries) page.toggleAttribute("data-tg-quiet", e.isIntersecting);
+        for (const e of entries) {
+          const now = e.isIntersecting && !page.hasAttribute("data-tg-quiet") && e.boundingClientRect.top < window.innerHeight;
+          page.toggleAttribute("data-tg-quiet-now", now);
+          page.toggleAttribute("data-tg-quiet", e.isIntersecting);
+        }
       },
       { rootMargin: "0px 0px 160px 0px" },
     );
@@ -509,6 +520,7 @@ export function GuestTimeline() {
     return () => {
       io.disconnect();
       page.removeAttribute("data-tg-quiet");
+      page.removeAttribute("data-tg-quiet-now");
     };
   }, []);
 
@@ -725,12 +737,12 @@ export function GuestTimeline() {
           const was = s.cur;
           k.ptr.hide();
           s.apply({ ...P0 }, true);
-          // One 600ms hand-back: the married page leads out, the page at 429 follows it in, so the two
-          // pages' names never stand at full strength together.
-          A(s.el.married, [{ opacity: 1 }, { opacity: 0 }], { d: 380, e: LOOP_EASE, fill: "backwards" });
-          A(s.el.count, [{ opacity: 0 }, { opacity: 1 }], { d: LOOP_FADE - 220, delay: 220, e: LOOP_EASE, fill: "backwards" });
+          // One hand-back: the married page leads out over 380ms, and the page at 429 follows it in from 380ms, so
+          // the two pictures never overlap (eval run 2: a 220ms start left a ghost of the names under the 429).
+          A(s.el.married, [{ opacity: 1 }, { opacity: 0 }], { d: LOOP_OUT, e: LOOP_EASE, fill: "backwards" });
+          A(s.el.count, [{ opacity: 0 }, { opacity: 1 }], { d: LOOP_IN, delay: LOOP_OUT, e: LOOP_EASE, fill: "backwards" });
           // The Next marker and the rule's ink (all of it while married) follow the page in, never snap.
-          A(s.nextEl(), [{ opacity: 0 }, { opacity: 1 }], { d: LOOP_FADE - 220, delay: 220, e: LOOP_EASE, fill: "backwards" });
+          A(s.nextEl(), [{ opacity: 0 }, { opacity: 1 }], { d: LOOP_IN, delay: LOOP_OUT, e: LOOP_EASE, fill: "backwards" });
           const down = s.inkDown();
           const full = 1 / s.inkOf(-1);
           A(s.el.ruleInk, [{ transformOrigin: "0 0", transform: down ? `scaleY(${full})` : `scaleX(${full})` }, { transformOrigin: "0 0", transform: "none" }], { d: LOOP_FADE, e: LOOP_EASE, fill: "backwards" });
@@ -742,18 +754,18 @@ export function GuestTimeline() {
             }
           }
           if (was.done) {
-            // The reward is never undone on screen: the toast leaves with the married page, and the Share button
-            // keeps saying Shared until the old picture is gone, then changes back.
+            // The toast leaves with the married page; the Share button keeps saying Shared for 300ms of it, then
+            // changes back (eval run 2: held to the end of the fade, it read as stale).
             s.setDone(true);
-            for (const t of s.el.toasts) A(t, [{ opacity: 1 }, { opacity: 0 }], { d: 380, e: LOOP_EASE, fill: "forwards" });
-            ctx.at(LOOP_FADE, () => {
+            for (const t of s.el.toasts) A(t, [{ opacity: 1 }, { opacity: 0 }], { d: LOOP_OUT, e: LOOP_EASE, fill: "forwards" });
+            ctx.at(SHARED_HOLD, () => {
               s.setDone(false);
               for (const e of s.el.shB) A(e, [{ opacity: 1 }, { opacity: 0 }], { d: 140, e: CURVE.in, fill: "backwards" });
               for (const e of s.el.shA) A(e, [{ opacity: 0 }, { opacity: 1 }], { d: 220, delay: 100, fill: "backwards" });
             });
           }
-          A(s.el.all, [{ opacity: 1 }, { opacity: 0 }], { d: 380, e: LOOP_EASE, fill: "backwards" });
-          A(s.el.coming, [{ opacity: 0 }, { opacity: 1 }], { d: LOOP_FADE - 220, delay: 220, e: LOOP_EASE, fill: "backwards" });
+          A(s.el.all, [{ opacity: 1 }, { opacity: 0 }], { d: LOOP_OUT, e: LOOP_EASE, fill: "backwards" });
+          A(s.el.coming, [{ opacity: 0 }, { opacity: 1 }], { d: LOOP_IN, delay: LOOP_OUT, e: LOOP_EASE, fill: "backwards" });
           if (was.named) {
             A(s.el.note, [{ color: s.tok("--tg-note-on", s.el.note) }, { color: s.tok("--tg-note", s.el.note) }], { d: LOOP_FADE, e: LOOP_EASE, fill: "backwards" });
             A(s.el.noteLine, [{ transform: "none" }, { transform: "scaleY(0)" }], { d: 360, e: LOOP_EASE, fill: "backwards" });
@@ -818,7 +830,7 @@ export function GuestTimeline() {
         A(s.el.freeFig, [{ color: lifted }, { color: accent }], { d: 360, delay: 2600, e: STANDARD, fill: "forwards" });
         await k.at(2970);
       },
-      // 4. The photos, as big as the screen: "Play all 7 moments" is pressed, and the wedding photo grows from
+      // 4. The photos, as big as the window: "Play all 7 moments" is pressed, and the wedding photo grows from
       //    its card to the window's inner height less 32px, on a dark ground (640ms, --m-grow), then drifts in
       //    from 1.00 to 1.04 across the hold. The card's photo goes as it leaves.
       async (k) => {
@@ -907,7 +919,7 @@ export function GuestTimeline() {
         s.cur = { ...s.cur, layer: "married", dark: false, named: true, ptr: "park" };
         await k.at(2000);
       },
-      // 6. Share it with everyone coming: the pointer presses Share (it gives, 0.96 over 90ms) and 120ms later the
+      // 6. Mara and Finn share it with everyone coming: the pointer presses Share (it gives, 0.96 over 90ms) and 120ms later the
       //    page's share sheet rises over a warm, softened page: opaque from its first frame, 24px up and 0.98 to 1
       //    over 380ms (on a phone, from the bottom, already its full height). Hold to read; then the pointer presses
       //    Share with guests: the button closes to a circle, its indigo ring strokes in and the tick draws. The beat
