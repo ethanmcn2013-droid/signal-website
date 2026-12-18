@@ -205,27 +205,29 @@ export const HeroMessages = forwardRef<PileHandle>(function HeroMessages(_props,
       const inLeft = Math.min(...bubbles.filter((b, i) => fromOthers(MESSAGES[i]) && drawn(b)).map((b) => b.offsetLeft));
       // The list keeps clear of the page's header: its top no higher than 16px under it.
       const down = flow ? 0 : Math.max(0, headerBottom() + FOLD.top - base.top);
-      // The order of the flights (eval run 4): the farthest column first, and up each column from its foot. The list
-      // sits over the board's left columns, so each message crosses only columns whose cards have not landed yet, and
-      // the column under the list fills last, once the list above it has gone: no message's words cross a card's.
+      // The order of the flights (eval run 4): the farthest column first, and down each column. The list sits over the
+      // board's left columns and is laid out in this order, so each message leaves from the top of what is left, crosses
+      // only columns whose cards have not landed, lands below the cards already in its column, and the column under the
+      // list fills last: no message's words cross a card's, or another message's.
       const laneOrder = LANES.map((l) => l.key as string);
       const place = (id: string) => {
         const w = win.querySelector<HTMLElement>(`[data-card="${id}"]`);
         const lane = w?.closest<HTMLElement>("[data-lane]");
         if (!w || !lane) return 1e6;
         const ids = Array.from(lane.querySelectorAll<HTMLElement>("[data-card]")).map((e) => e.dataset.card);
-        return (laneOrder.length - laneOrder.indexOf(lane.dataset.lane ?? "")) * 100 + (ids.length - ids.indexOf(id));
+        return (laneOrder.length - laneOrder.indexOf(lane.dataset.lane ?? "")) * 100 + ids.indexOf(id);
       };
-      // The list: the seven, one under another with a little air, so every line can be read.
+      // The list: the seven, one under another with a little air, so every line can be read. On a computer it is in the
+      // order they leave (eval run 4): each message leaves from the top of what is left, so none crosses one still waiting.
       const gap = 12 * k;
       const listY: number[] = [];
       let acc = 0;
-      bubbles.forEach((b, i) => {
-        if (!KEPT[i]) return;
+      const kept = bubbles.map((_, i) => i).filter((i) => KEPT[i]);
+      const seq = flow ? kept : [...kept].sort((a, b) => place(MESSAGES[a].to ?? "") - place(MESSAGES[b].to ?? ""));
+      for (const i of seq) {
         listY[i] = acc;
-        acc += b.offsetHeight + gap;
-      });
-      let rank = 0;
+        acc += bubbles[i].offsetHeight + gap;
+      }
       const paths: Path[] = bubbles.map((b, i) => {
         const msg = MESSAGES[i];
         const span = b.querySelector<HTMLElement>(".hm-t");
@@ -237,7 +239,7 @@ export const HeroMessages = forwardRef<PileHandle>(function HeroMessages(_props,
         const top = b.offsetTop;
         const fx = (flow ? inLeft : 0) - L;
         const fy = flow ? 0 : (KEPT[i] ? listY[i] : msg.fy * k) + down - top;
-        const own = { fx, fy, ox: msg.out ? b.offsetWidth : 0, oy: b.offsetHeight, r: flow ? 0 : msg.r, order: 0, rank: KEPT[i] ? rank++ : i };
+        const own = { fx, fy, ox: msg.out ? b.offsetWidth : 0, oy: b.offsetHeight, r: flow ? 0 : msg.r, order: 0, rank: KEPT[i] ? seq.indexOf(i) : i };
         // Its own card where the board shows it. Where the board does not (a phone shows one column whole), the
         // message gives way instead: flown to another card, it read as that card's (blind review, December 2026).
         const card = msg.to ? shown(win.querySelector(`[data-card="${msg.to}"] .bv-title`)) : null;

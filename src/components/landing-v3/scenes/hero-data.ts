@@ -90,8 +90,8 @@ export const HINGE = { desk: 1200, phone: 900, focus: 160 } as const;
  * (eval run 2): its cards are hidden until their message lands, so no message's words ever cross a card's words, and
  * the cards no message goes to come in as the last one lands. Hand-placed (eval run 4): seven flights follow from
  * 1100ms, 160ms apart, 470ms each on (0.65, 0, 0.35, 1), so never more than three are in the air (470 < 3 x 160). They
- * go farthest column first and up each column from its foot (hero-messages.tsx), so a message only crosses columns
- * whose cards have not landed. A bubble keeps 70% of its fill, shrinks toward the card, and its words cross-fade into
+ * go farthest column first and down each column, and the list is laid out in that order (hero-messages.tsx), so each
+ * leaves from the top of what is left and only crosses columns whose cards have not landed. A bubble keeps 70% of its fill, shrinks toward the card, and its words cross-fade into
  * the card's own title over the last 160ms, fading out at the card's right edge rather than reaching the next column.
  *
  * On a phone the rest fade (240ms) and "Can someone just make a list?" holds alone (eval run 2: about 500ms); then it

@@ -609,16 +609,16 @@ class LandingV3 extends React.Component<any, any> {
     (17 Dec 2026): month to month, EUR 125 a month excluding VAT, 80 couples a year, EUR 5 for each extra couple. */}
 <article className={`plan plan-feature ${v.hiOrg}`} aria-labelledby="plan-org" data-pe="card" style={{'--d': '160ms'}}>
 <div className="plan-top"><h3 className="plan-name" id="plan-org">Venues</h3><span className="plan-tag">For wedding venues</span></div>
-<p className="plan-price" data-pe="price" style={{'--d': '170ms'}}><b>€125</b><span>/month</span></p>
-<p className="plan-terms" data-pe="worth" style={{'--d': '190ms'}}>Month to month, excluding VAT</p>
-<p className="plan-desc" data-pe="desc" style={{'--d': '200ms'}}>Give every couple you book a private place to plan their wedding.</p>
+<p className="plan-price" data-pe="price" style={{'--d': '60ms'}}><b>€125</b><span>/month</span></p>
+<p className="plan-terms" data-pe="worth" style={{'--d': '80ms'}}>Month to month, excluding VAT</p>
+<p className="plan-desc" data-pe="desc" style={{'--d': '100ms'}}>Give every couple you book a private place to plan their wedding.</p>
 <ul className="plan-list">
-<li data-pe="row" style={{'--d': '210ms'}}>80 couple workspaces a year, included</li>
-<li data-pe="row" style={{'--d': '220ms'}}>More than 80? €5 for each extra couple</li>
-<li data-pe="row" style={{'--d': '230ms'}}>Couples never pay</li>
-<li data-pe="row" style={{'--d': '240ms'}}>You see who has opened their gift. Their plans stay private.</li>
+<li data-pe="row" style={{'--d': '120ms'}}>80 couple workspaces a year, included</li>
+<li data-pe="row" style={{'--d': '140ms'}}>More than 80? €5 for each extra couple</li>
+<li data-pe="row" style={{'--d': '160ms'}}>Couples never pay</li>
+<li data-pe="row" style={{'--d': '180ms'}}>You see who has opened their gift. Their plans stay private.</li>
 </ul>
-<div className="plan-cta" data-pe="cta" style={{'--d': '250ms'}}>
+<div className="plan-cta" data-pe="cta" style={{'--d': '200ms'}}>
 <a href="#waitlist" className="btn plan-btn" onClick={v.venueCta}>Join the waitlist</a>
 <p className="plan-mail">Billed monthly from the day you start.</p>
 <p className="plan-mail plan-mail-2">or write to <a href="mailto:hello@signalstudio.ie?subject=Venues">hello@signalstudio.ie</a></p>

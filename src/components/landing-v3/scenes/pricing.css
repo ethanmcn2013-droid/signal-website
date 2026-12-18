@@ -114,12 +114,9 @@
 .ss #pricing .pe-still *,
 .ss #pricing .pe-still::after { transition: none !important; }
 
-/* Waiting, out of view: each card 16px low and closed to its top edge; its price 12px low; its rows, line and button clear. */
-/* Hand-placed (eval run 1): a card never fades. Venues is ink on a white page, and a fading ink card passes
-   through grey; so each card opens from its top edge down (a clip), in reading order, as it rises, always at
-   full strength, and only its contents fade. :not(#pr-x) lifts this over the answer's and hover's rules. */
-.ss #pricing .plan.pe-wait:not(#pr-x) { opacity: 1; transform: translateY(16px); clip-path: inset(0 0 100% 0 round 20px); }
-.ss #pricing .plan.pe-go:not(#pr-x) { clip-path: inset(0 0 0 0 round 20px); }
+/* Waiting, out of view: each card stands whole, at its final size, from the first frame (eval run 4: it used to open
+   from its top edge, which read as the card growing). Only its contents wait: its price 12px low, its rows, line and
+   button clear. A card never fades (eval run 1: a fading ink card passes through grey). */
 .ss #pricing .pe-wait [data-pe] { opacity: 0; }
 .ss #pricing .pe-wait [data-pe="price"] { transform: translateY(12px); }
 
@@ -127,30 +124,15 @@
 .ss #pricing .plan { --pe-shift: 0ms; }
 @media (max-width: 760px) {
   .ss #pricing .plan-pro { --pe-shift: 80ms; }
-  .ss #pricing .plan-feature { --pe-shift: 160ms; }
+  .ss #pricing .plan-feature { --pe-shift: 60ms; }
 }
-.ss #pricing .plan.pe-go {
-  --pe-at: calc((var(--d, 0ms) - var(--pe-shift)) * var(--m-slow));
-  transition:
-    clip-path calc(420ms * var(--m-slow)) var(--m-ease) var(--pe-at),
-    transform calc(420ms * var(--m-slow)) var(--m-ease) var(--pe-at),
-    translate var(--m-hover) var(--m-ease),
-    box-shadow var(--m-hover) var(--m-ease);
-}
+/* Every part, the button and its notes included, comes in on the same transition as the reasons, in reading order
+   down the card: Venues' from 60ms (its price) to 200ms (its button), so the ink card is never an empty slab for long;
+   Pro's reasons from 200ms and its button at 340ms. All in by about 560ms. */
 .ss #pricing .pe-go [data-pe] {
   --pe-at: calc((var(--d, 0ms) - var(--pe-shift)) * var(--m-slow));
   transition: opacity var(--m-select) var(--m-ease) var(--pe-at), transform var(--m-land) var(--m-ease) var(--pe-at);
 }
-/* Eval run 2: Venues' contents come in with the clip, each part as the opening edge passes it, over 160ms, so the
-   ink card never shows as an empty dark slab while it unrolls. Its delays (landing-v3.tsx) start with the card's. */
-.ss #pricing .plan-feature.pe-go [data-pe] { transition-duration: calc(160ms * var(--m-slow)), var(--m-land); }
-/* Eval run 4: each part starts as the opening edge reaches it (the clip is 160 to 580ms on --m-ease, so the edge passes
-   the price at about 175ms, the reasons from 205 to 240ms and the button at about 255ms; landing-v3.tsx's delays follow
-   it), so the button and its notes arrive with the card, not after it has opened. The button is the entrance's last
-   part: it ends with the card's clip (250 + 330 = 580ms), so the classes never come off while the clip is still opening. */
-.ss #pricing .plan-feature.pe-go [data-pe="cta"] { transition-duration: calc(330ms * var(--m-slow)), var(--m-land); }
-/* Every part is in by about 750ms: Pro's button at 340ms, Venues' at 250ms, each right after its card's last reason,
-   so no card ever shows an empty band where its button will be. */
 
 @media (prefers-reduced-motion: reduce) {
   .ss #pricing .plan,
@@ -159,7 +141,7 @@
   .ss #pricing .plan::after,
   .ss #pricing .plan.is-hi::after { transition: none; }
   .ss #pricing .plan.is-hi { animation: none; }
-  .ss #pricing .plan.pe-wait:not(#pr-x), .ss #pricing .pe-wait [data-pe] { opacity: 1; transform: none; clip-path: none; }
+  .ss #pricing .pe-wait [data-pe] { opacity: 1; transform: none; }
 }
 
 /* ---------- The phone's sticky waitlist bar keeps off pricing ---------- */
