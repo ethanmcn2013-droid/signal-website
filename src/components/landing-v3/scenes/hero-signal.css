@@ -81,7 +81,8 @@
  *
  * The film's own first frame is the messages' empty place (hero-data.ts hides the board until they fold), which
  * would leave an empty band under the hero. So while the film waits (m-entering), the line and the board itself are
- * the picture: they come up after the hero's form, and when the film starts, the board steps aside (240ms) before
+ * the picture: they come up with the wordmark's draw (eval run 4: in by about 1.2s, BOARD_AT in hero-wordmark.tsx;
+ * after the hero's form left the band empty for about 4s), and when the film starts, the board steps aside (240ms) before
  * the first message lands (360ms). The film still starts only when the board's place is 60% in view; once it plays,
  * nothing here applies, and its fit in place is board-life.css's, unchanged.
  */

@@ -85,13 +85,14 @@ const flightEase = bezier(0.65, 0, 0.35, 1);
 /**
  * Where one message goes: from its place in the pile into the list (fx, fy), then onto its card (x, y, at scale s).
  * `fly` is false for the extras, and on a phone for those whose card is out of view: they give way instead. `order`
- * is its place in the flights (left to right by column), `rank` its place in the list.
+ * is its place in the flights (farthest column first, eval run 4), `rank` its place in the list. `edge` is its card's inner
+ * right edge and `w` its own width, for the fade at that edge as it lands.
  */
-type Path = { fx: number; fy: number; x: number; y: number; s: number; ox: number; oy: number; r: number; fly: boolean; order: number; rank: number; card: string | null; head?: boolean };
+type Path = { fx: number; fy: number; x: number; y: number; s: number; ox: number; oy: number; r: number; fly: boolean; order: number; rank: number; card: string | null; head?: boolean; edge?: number; w?: number };
 /** The white sheet behind the straightened list, in the pile's own pixels. */
 type Sheet = { x: number; y: number; w: number; h: number } | null;
 
-const STYLE_PROPS = ["transform", "transform-origin", "opacity", "visibility", "overflow", "--shed"] as const;
+const STYLE_PROPS = ["transform", "transform-origin", "opacity", "visibility", "overflow", "--shed", "mask"] as const;
 const bare = (el: HTMLElement | null | undefined) => {
   if (el) for (const p of STYLE_PROPS) el.style.removeProperty(p);
 };
@@ -204,25 +205,29 @@ export const HeroMessages = forwardRef<PileHandle>(function HeroMessages(_props,
       const inLeft = Math.min(...bubbles.filter((b, i) => fromOthers(MESSAGES[i]) && drawn(b)).map((b) => b.offsetLeft));
       // The list keeps clear of the page's header: its top no higher than 16px under it.
       const down = flow ? 0 : Math.max(0, headerBottom() + FOLD.top - base.top);
-      // Each card's place on the board, left to right by column and down each column: the order of the flights.
+      // The order of the flights (eval run 4): the farthest column first, and down each column. The list sits over the
+      // board's left columns and is laid out in this order, so each message leaves from the top of what is left, crosses
+      // only columns whose cards have not landed, lands below the cards already in its column, and the column under the
+      // list fills last: no message's words cross a card's, or another message's.
       const laneOrder = LANES.map((l) => l.key as string);
       const place = (id: string) => {
         const w = win.querySelector<HTMLElement>(`[data-card="${id}"]`);
         const lane = w?.closest<HTMLElement>("[data-lane]");
         if (!w || !lane) return 1e6;
         const ids = Array.from(lane.querySelectorAll<HTMLElement>("[data-card]")).map((e) => e.dataset.card);
-        return laneOrder.indexOf(lane.dataset.lane ?? "") * 100 + ids.indexOf(id);
+        return (laneOrder.length - laneOrder.indexOf(lane.dataset.lane ?? "")) * 100 + ids.indexOf(id);
       };
-      // The list: the seven, one under another with a little air, so every line can be read.
+      // The list: the seven, one under another with a little air, so every line can be read. On a computer it is in the
+      // order they leave (eval run 4): each message leaves from the top of what is left, so none crosses one still waiting.
       const gap = 12 * k;
       const listY: number[] = [];
       let acc = 0;
-      bubbles.forEach((b, i) => {
-        if (!KEPT[i]) return;
+      const kept = bubbles.map((_, i) => i).filter((i) => KEPT[i]);
+      const seq = flow ? kept : [...kept].sort((a, b) => place(MESSAGES[a].to ?? "") - place(MESSAGES[b].to ?? ""));
+      for (const i of seq) {
         listY[i] = acc;
-        acc += b.offsetHeight + gap;
-      });
-      let rank = 0;
+        acc += bubbles[i].offsetHeight + gap;
+      }
       const paths: Path[] = bubbles.map((b, i) => {
         const msg = MESSAGES[i];
         const span = b.querySelector<HTMLElement>(".hm-t");
@@ -234,7 +239,7 @@ export const HeroMessages = forwardRef<PileHandle>(function HeroMessages(_props,
         const top = b.offsetTop;
         const fx = (flow ? inLeft : 0) - L;
         const fy = flow ? 0 : (KEPT[i] ? listY[i] : msg.fy * k) + down - top;
-        const own = { fx, fy, ox: msg.out ? b.offsetWidth : 0, oy: b.offsetHeight, r: flow ? 0 : msg.r, order: 0, rank: KEPT[i] ? rank++ : i };
+        const own = { fx, fy, ox: msg.out ? b.offsetWidth : 0, oy: b.offsetHeight, r: flow ? 0 : msg.r, order: 0, rank: KEPT[i] ? seq.indexOf(i) : i };
         // Its own card where the board shows it. Where the board does not (a phone shows one column whole), the
         // message gives way instead: flown to another card, it read as that card's (blind review, December 2026).
         const card = msg.to ? shown(win.querySelector(`[data-card="${msg.to}"] .bv-title`)) : null;
@@ -255,7 +260,11 @@ export const HeroMessages = forwardRef<PileHandle>(function HeroMessages(_props,
           sx += el.offsetLeft;
           sy += el.offsetTop;
         }
-        return { ...own, x: card.left - base.left - sx * s - L, y: card.top - base.top + tl / 2 - (sy + sl / 2) * s - top, s, fly: true, card: msg.to };
+        // Its card's inner right edge: a message's words are longer than the card's title, and past this they would
+        // cross the next column's cards (eval run 4), so they dissolve there as they land.
+        const box = win.querySelector(`[data-card="${msg.to}"] .bv-card`)?.getBoundingClientRect();
+        const edge = (box ? box.right - 8 * bk : card.right) - base.left - L;
+        return { ...own, x: card.left - base.left - sx * s - L, y: card.top - base.top + tl / 2 - (sy + sl / 2) * s - top, s, fly: true, card: msg.to, edge, w: b.offsetWidth };
       });
       win.style.removeProperty("transform");
       // One white sheet behind the list, so it reads on its own with nothing of the board under it.
@@ -425,6 +434,14 @@ export const HeroMessages = forwardRef<PileHandle>(function HeroMessages(_props,
               const s = lerp(1, g.s, ease(raw));
               const r = g.r * (1 - d);
               b.style.transform = `translate(${x.toFixed(2)}px,${y.toFixed(2)}px) translate(${g.ox}px,${g.oy}px) rotate(${r.toFixed(3)}deg) translate(${-g.ox}px,${-g.oy}px) scale(${s.toFixed(4)})`;
+              // Nothing of it reaches past its card's right edge as it lands: a soft 12px fade there, in the bubble's own
+              // pixels, closing in over the flight so nothing is cut while it is still in the list. The mask's box is 24px
+              // larger all round, so the bubble's tail is never cut.
+              const lim = g.edge !== undefined && raw > 0 ? (g.edge - x) / s + (1 - q) * (g.w ?? 0) : Infinity;
+              if (lim < (g.w ?? 0) + 24) {
+                const soft = 12 / s;
+                b.style.setProperty("mask", `linear-gradient(to right, black ${(lim + 24 - soft).toFixed(1)}px, transparent ${(lim + 24).toFixed(1)}px) -24px -24px / calc(100% + 48px) calc(100% + 48px) no-repeat border-box no-clip`);
+              } else b.style.removeProperty("mask");
               // It keeps 70% of its fill on the way, so nothing of the board reads through it.
               if (raw > 0) b.classList.add("is-shed");
               b.style.setProperty("--shed", raw.toFixed(3));
@@ -442,12 +459,13 @@ export const HeroMessages = forwardRef<PileHandle>(function HeroMessages(_props,
             }
             // To 85% as it lifts; then, as the messages land, the board's frame comes to full strength. A card waiting
             // for its message stays hidden until it lands (data-here); the cards no message goes to (--hold) come in
-            // once the last message has left the list (it flies right, away from them), over 300ms.
+            // as the last message lands, with its words' hand-over (160ms; eval run 4: the last now lands beside the To do
+            // column, so they wait until it has crossed it).
             const rise = clamp((t - fly) / (FOLD.flight + 3 * FOLD.stagger), 0, 1);
             const op = FOLD.dim * e + (1 - FOLD.dim) * ease(rise);
             win.style.transform = `translateY(${(FOLD.lift * (1 - e)).toFixed(2)}px)`;
             win.style.opacity = op.toFixed(3);
-            win.style.setProperty("--hold", (n ? ease(clamp((t - (flights - FOLD.flight + 120)) / 300, 0, 1)) : e).toFixed(3));
+            win.style.setProperty("--hold", (n ? ease(clamp((t - (flights - FOLD.words)) / FOLD.words, 0, 1)) : e).toFixed(3));
           };
           ctx.clock(total, (_p, t) => draw(t));
           ctx.at(F + total + 1, settle);

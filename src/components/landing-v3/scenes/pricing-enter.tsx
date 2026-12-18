@@ -6,8 +6,9 @@
  * Plan: landing-review/build/07-pricing.md, section 5. The markup is the page's (landing-v3.tsx); the rules
  * are pricing.css. Two triggers:
  *   - the heading, its line and the question (data-m, motion.css) land as the section comes into view;
- *   - the cards (data-pe parts) land once the cards themselves are well in view (rootMargin -30% at the
- *     bottom). On a phone each card is its own trigger, so neither plays off screen.
+ *   - the cards (data-pe parts) land as the cards come into view (rootMargin -12% at the bottom; eval run 4: the
+ *     cards now stand whole while they wait, so their contents start as soon as they show, not once they are well in
+ *     view). On a phone each card is its own trigger, so neither plays off screen.
  * Every part's delay is its --d (ms, from the cards' start), times --m-slow. A group's classes come off on
  * the last part's transitionend, not on a timer; a long backstop only covers a transition that never runs.
  *
@@ -21,8 +22,8 @@ import { readMotion } from "../motion/scene";
 import { setSlow } from "../film/slow";
 import "./pricing.css";
 
-/** The cards play from here: their top in the top 70% of the screen. */
-const CARD_MARGIN = "0px 0px -30% 0px";
+/** The cards play from here: their top in the top 88% of the screen. */
+const CARD_MARGIN = "0px 0px -12% 0px";
 /** The heading keeps the page's section trigger. */
 const HEAD_MARGIN = "0px 0px -20% 0px";
 /** The phone layout, where each card is its own trigger (landing-v3.css breakpoint). */

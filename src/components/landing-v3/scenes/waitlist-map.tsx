@@ -177,7 +177,7 @@ export function WaitlistMap({ joined }: { joined: boolean }) {
     <div ref={ref} className="wl-side dk g-ink">
       <TileMap className="wl-map rc-soft" label={labelFor(joined, area)} lit={joined ? 2 : 1} pick={area} homeTag="Limerick" />
       <p className="wl-wait" data-on={joined ? undefined : ""} aria-hidden={joined ? "true" : undefined}>
-        The United Kingdom lights when you join.
+        Join and the map lights across to the United Kingdom.
       </p>
       <p className="wl-cap">Made in Limerick. Opening across Ireland first, then the United Kingdom.</p>
     </div>

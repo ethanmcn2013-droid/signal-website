@@ -24,8 +24,9 @@
  * and ?rest (the settled picture). The full draw plays on every load (?again shows the short return:
  * the settled picture with the ring traced and the dot landing; ?play is still accepted and does
  * nothing). It clears the old seven-day memory key, so no browser keeps it. It also sets --u, user units per CSS pixel, so the outlines keep their weight at any
- * width, and marks the wordmark as in view so the header shows only its ring and dot; an effect keeps
- * both current. Reduced motion shows the settled picture at once (hero-wordmark.css).
+ * width. The page's root arrives marked as under the hero's ink with the wordmark in view (landing-v3.tsx), so the
+ * header shows only its ring and dot from its first frame; the script unmarks it when the page opens elsewhere (a
+ * link to a section), and an effect keeps it current. Reduced motion shows the settled picture at once (hero-wordmark.css).
  */
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { WORDMARK, type Guide, type Pt } from "./hero-wordmark-data";
@@ -81,6 +82,13 @@ export const T = {
   blink: 200,
   settleDur: 280,
 } as const;
+
+/**
+ * Hand-placed (eval run 4): when the board under the hero starts to come up (hero-signal.css). Its line rises from
+ * here + 220ms and its window from + 300ms, over 480ms, so both are in by about 1.2s, while the pen is still drawing
+ * "Studio": the band under the hero is never empty. A quiet rise, timed off the hero's clock; T does not change.
+ */
+export const BOARD_AT = 420;
 
 /** A CSS cubic-bezier, both ways: progress at a time, and the time a progress is reached. */
 function bezier(x1: number, y1: number, x2: number, y2: number) {
@@ -308,7 +316,7 @@ const VARS = v({
   "--pn2": station(WORD_B.x0, baseline),
 });
 
-const BOOT = `(function(){var e=document.getElementById("hw");if(!e)return;try{var q=new URLSearchParams(location.search),s=parseFloat(q.get("slow")),r=q.get("rest");if(s>1)e.style.setProperty("--hw-slow",String(Math.min(20,s)));if(r!==null&&r!=="0"&&r!=="false")e.setAttribute("data-hw","rest");else if(q.has("again"))e.setAttribute("data-hw","again")}catch(x){}try{localStorage.removeItem("ss-hero-drawn")}catch(x){}var b=e.querySelector(".hw-sv-b"),c=b&&b.getBoundingClientRect();if(c&&c.width){e.style.setProperty("--u",(${r2(WB)}/c.width).toFixed(4));if(c.bottom>80)e.setAttribute("data-wm","")}})()`;
+const BOOT = `(function(){var e=document.getElementById("hw");if(!e)return;try{var q=new URLSearchParams(location.search),s=parseFloat(q.get("slow")),r=q.get("rest");if(s>1)e.style.setProperty("--hw-slow",String(Math.min(20,s)));if(r!==null&&r!=="0"&&r!=="false")e.setAttribute("data-hw","rest");else if(q.has("again"))e.setAttribute("data-hw","again")}catch(x){}try{localStorage.removeItem("ss-hero-drawn")}catch(x){}var o=e.closest(".ss")||e,h=location.hash;if(h&&h!=="#top"&&h!=="#tasks"){o.removeAttribute("data-wm");o.removeAttribute("data-under-ink")}var b=e.querySelector(".hw-sv-b"),c=b&&b.getBoundingClientRect();if(c&&c.width){e.style.setProperty("--u",(${r2(WB)}/c.width).toFixed(4));if(c.bottom<=80)o.removeAttribute("data-wm")}})()`;
 
 export function HeroWordmark({ children }: { children?: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -332,7 +340,7 @@ export function HeroWordmark({ children }: { children?: ReactNode }) {
         ? null
         : // The latest entry wins: after a fast scroll one callback can carry both the wordmark's entering and
           // its leaving, and reading the first left the header without its name (the Timeline review, ended-1920).
-          new IntersectionObserver((entries) => el.toggleAttribute("data-wm", entries[entries.length - 1].isIntersecting), { rootMargin: "-80px 0px 0px 0px", threshold: 0 });
+          new IntersectionObserver((entries) => (el.closest(".ss") ?? el).toggleAttribute("data-wm", entries[entries.length - 1].isIntersecting), { rootMargin: "-80px 0px 0px 0px", threshold: 0 });
     const stage = el.querySelector(".hw-stage");
     if (stage) io?.observe(stage);
     return () => {

@@ -105,7 +105,7 @@ describe("the sample board's working moment", () => {
   it("lands the Done moment within twelve seconds of the film starting", () => {
     const pile = ARRIVE.land[ARRIVE.land.length - 1] + HINGE.desk + foldMs(7);
     const done = pile + beats(CARRIES.length - 1).land + 50;
-    assert.ok(pile <= 6100, `the messages land by ${pile}ms`);
+    assert.ok(pile <= 6350, `the messages land by ${pile}ms`);
     assert.ok(done < 12_000, `the Done moment at ${done}ms`);
     assert.equal(PHONE_LIFE.tap, 400);
     assert.ok(done + LIFE.leave + LIFE.cue < 13_600, "the board is handed over by about 13.5s");
@@ -126,9 +126,10 @@ describe("the hero's messages", () => {
   it("hold the straightened list, readable, before anything flies, and show the board first", () => {
     assert.ok(FOLD.show - Math.max(FOLD.fold, FOLD.extras) >= 500, "the list holds on its own, nothing of the board under it");
     assert.ok(FOLD.show < FOLD.fly, "the board is coming up before the first message leaves");
-    assert.ok(FOLD.flight / FOLD.stagger <= 7, "never more than a few messages in the air");
-    assert.equal(FOLD.stagger, 90);
-    assert.equal(FOLD.flight, 560);
+    // Eval run 4: a message is in the air for FOLD.flight and the next leaves FOLD.stagger later, so this keeps it to three.
+    assert.ok(FOLD.flight < 3 * FOLD.stagger, "never more than three messages in the air");
+    assert.equal(FOLD.stagger, 160);
+    assert.equal(FOLD.flight, 470);
   });
 
   it("each share a word with the card they land on, and that card keeps their mark", () => {

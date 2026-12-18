@@ -989,7 +989,7 @@
 
 /* The board as the messages land on it (hero-messages.tsx). Hand-placed (eval run 2): a card waiting for its message
    is hidden until it lands, so no message's words cross a card's words; the cards no message goes to, and Done's
-   "Show all", come in once the last message has left the list (--hold). */
+   "Show all", come in as the last message lands (--hold; eval run 4). */
 .ss .bv.is-arriving [data-card][data-wait]:not([data-here]) > .bv-wi { opacity: 0; }
 .ss .bv.is-arriving [data-card]:not([data-wait]) > .bv-wi,
 .ss .bv.is-arriving .bv-all { opacity: var(--hold, 1); }
