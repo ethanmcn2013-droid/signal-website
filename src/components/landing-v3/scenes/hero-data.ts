@@ -88,9 +88,11 @@ export const HINGE = { desk: 1200, phone: 900, focus: 160 } as const;
  * top kept 16px under the page's header, on one white sheet. The list then holds on its own, straight and readable,
  * with nothing of the board under it. The board comes up from 1000ms, to 85% with a 32px lift over 420ms. Hand-placed
  * (eval run 2): its cards are hidden until their message lands, so no message's words ever cross a card's words, and
- * the cards no message goes to come in once the last one has left the list. Seven flights follow from 1200ms, 90ms apart (never more than three in the
- * air), in the order of their cards' columns from left to right, 560ms each on (0.65, 0, 0.35, 1): a bubble keeps
- * 70% of its fill, shrinks toward the card, and its words cross-fade into the card's own title over the last 160ms.
+ * the cards no message goes to come in as the last one lands. Hand-placed (eval run 4): seven flights follow from
+ * 1100ms, 160ms apart, 470ms each on (0.65, 0, 0.35, 1), so never more than three are in the air (470 < 3 x 160). They
+ * go farthest column first and up each column from its foot (hero-messages.tsx), so a message only crosses columns
+ * whose cards have not landed. A bubble keeps 70% of its fill, shrinks toward the card, and its words cross-fade into
+ * the card's own title over the last 160ms, fading out at the card's right edge rather than reaching the next column.
  *
  * On a phone the rest fade (240ms) and "Can someone just make a list?" holds alone (eval run 2: about 500ms); then it
  * shrinks into the To do header (420ms) while the board rises 24px into place in the same window, so no frame is empty.
@@ -105,9 +107,9 @@ export const FOLD = {
   plate: 420,
   dim: 0.85,
   lift: 32,
-  fly: 1200,
-  stagger: 90,
-  flight: 560,
+  fly: 1100,
+  stagger: 160,
+  flight: 470,
   keep: 0.7,
   words: 160,
   answer: 640,
