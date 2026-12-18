@@ -15,7 +15,7 @@ import "./landing-weddings.css";
 import dynamic from "next/dynamic";
 import { PricingEnter } from "./scenes/pricing-enter";
 // Hand-placed: the hero's wordmark, drawn in, and the headline typed under it. Keep this import, and <HeroWordmark> around the hero's paragraph and form, when re-porting.
-import { HeroWordmark, TYPED_AT } from "./scenes/hero-wordmark";
+import { BOARD_AT, HeroWordmark } from "./scenes/hero-wordmark";
 // Hand-placed: the board's film (the hero's messages become the sample board, and someone works it to Done), with
 // its line above and the film bar under it. Keep this import, and <BoardFilm /> in .hero-board, when re-porting.
 import { BoardFilm } from "./scenes/board-film";
@@ -524,8 +524,11 @@ class LandingV3 extends React.Component<any, any> {
 
   render() {
     const v = this.renderVals();
+    // Hand-placed (eval run 4): the page opens at its top, under the hero's ink and its wordmark, so the header's two
+    // states for that place (data-under-ink, data-wm) are in the server's page: its first frame is already right.
+    // HeaderGround and the wordmark keep them current from then on (scenes/site-header.tsx, scenes/hero-wordmark.tsx).
     return (
-<div id="top" className={`ss ${v.themeClass}`} ref={v.setRoot} style={{minHeight: '100vh', width: '100%'}}>
+<div id="top" className={`ss ${v.themeClass}`} ref={v.setRoot} style={{minHeight: '100vh', width: '100%'}} data-under-ink="" data-wm="" suppressHydrationWarning>
 <a href="#waitlist" className="skip">Skip to the waitlist</a>
 <header className="hdr">
 <HeaderGround />
@@ -573,8 +576,8 @@ class LandingV3 extends React.Component<any, any> {
 </HeroWordmark>
 </div>
 </div>
-{/* Hand-placed (eval build 4): --hb-at is when the hero's headline is whole, so the board's first frame comes up after the form (scenes/hero-signal.css). */}
-<div className="wrap hero-in hero-board" style={{ '--hb-at': TYPED_AT } as React.CSSProperties}>
+{/* Hand-placed (eval run 4): --hb-at is when the board's first frame starts to come up, with the wordmark's draw, so the band under the hero is never empty (scenes/hero-signal.css). */}
+<div className="wrap hero-in hero-board" style={{ '--hb-at': BOARD_AT } as React.CSSProperties}>
 <BoardFilm />
 </div>
 </section>
@@ -602,29 +605,31 @@ class LandingV3 extends React.Component<any, any> {
 <div className="plans" data-run={v.prRun}>
 {/* Hand-placed (eval run 1): both cards share one row grid (subgrid, scenes/pricing.css), so the name, price,
     terms line, description, reasons and button sit level across the two. Each card's first note under its button
-    answers what is charged first (founder, 17 Dec 2026: Pro has two weeks free; Venues has no trial). Venues' terms are the founder's
+    answers what is charged first (founder, 17 Dec 2026: Pro has two weeks free; Venues is billed from the day it starts). Venues' terms are the founder's
     (17 Dec 2026): month to month, EUR 125 a month excluding VAT, 80 couples a year, EUR 5 for each extra couple. */}
 <article className={`plan plan-feature ${v.hiOrg}`} aria-labelledby="plan-org" data-pe="card" style={{'--d': '160ms'}}>
 <div className="plan-top"><h3 className="plan-name" id="plan-org">Venues</h3><span className="plan-tag">For wedding venues</span></div>
 <p className="plan-price" data-pe="price" style={{'--d': '170ms'}}><b>€125</b><span>/month</span></p>
 <p className="plan-terms" data-pe="worth" style={{'--d': '190ms'}}>Month to month, excluding VAT</p>
-<p className="plan-desc" data-pe="desc" style={{'--d': '210ms'}}>Give every couple you book a private place to plan their wedding.</p>
+<p className="plan-desc" data-pe="desc" style={{'--d': '200ms'}}>Give every couple you book a private place to plan their wedding.</p>
 <ul className="plan-list">
-<li data-pe="row" style={{'--d': '240ms'}}>80 couple workspaces a year, included</li>
-<li data-pe="row" style={{'--d': '260ms'}}>More than 80? €5 for each extra couple</li>
-<li data-pe="row" style={{'--d': '280ms'}}>Couples never pay</li>
-<li data-pe="row" style={{'--d': '300ms'}}>You see who has opened their gift. Their plans stay private.</li>
+<li data-pe="row" style={{'--d': '210ms'}}>80 couple workspaces a year, included</li>
+<li data-pe="row" style={{'--d': '220ms'}}>More than 80? €5 for each extra couple</li>
+<li data-pe="row" style={{'--d': '230ms'}}>Couples never pay</li>
+<li data-pe="row" style={{'--d': '240ms'}}>You see who has opened their gift. Their plans stay private.</li>
 </ul>
-<div className="plan-cta" data-pe="cta" style={{'--d': '330ms'}}>
-<a href="#waitlist" className="btn plan-btn" onClick={v.venueCta}>Join as a venue</a>
-<p className="plan-mail">No trial. Billed monthly from the day you start.</p>
+<div className="plan-cta" data-pe="cta" style={{'--d': '250ms'}}>
+<a href="#waitlist" className="btn plan-btn" onClick={v.venueCta}>Join the waitlist</a>
+<p className="plan-mail">Billed monthly from the day you start.</p>
 <p className="plan-mail plan-mail-2">or write to <a href="mailto:hello@signalstudio.ie?subject=Venues">hello@signalstudio.ie</a></p>
 </div>
 </article>
 <article className={`plan plan-pro ${v.hiPro}`} aria-labelledby="plan-pro" data-pe="card" style={{'--d': '80ms'}}>
 <div className="plan-top"><h3 className="plan-name" id="plan-pro">Pro</h3><span className="plan-tag">Two weeks free</span></div>
 <p className="plan-price"><b>€12</b><span>/month</span></p>
-<p className="plan-terms">or €120 a year, two months free</p>
+{/* Hand-placed (eval run 4): VAT is said once at every width. Where the terms line holds it on one line, it is said
+    there; where it would wrap, it stays in the note under the button (scenes/pricing.css, .pr-vat-t and .pr-vat-n). */}
+<p className="plan-terms">or €120 a year, two months free<span className="pr-vat-t">, excluding VAT</span></p>
 <p className="plan-desc">For planners, suppliers and anyone working alone.</p>
 <ul className="plan-list">
 <li data-pe="row" style={{'--d': '200ms'}}>One account, every tool</li>
@@ -634,7 +639,7 @@ class LandingV3 extends React.Component<any, any> {
 </ul>
 <div className="plan-cta" data-pe="cta" style={{'--d': '340ms'}}>
 <a href="#waitlist" className="btn plan-btn">Join the waitlist</a>
-<p className="plan-mail">Two weeks free, then €12{'\u00a0'}a{'\u00a0'}month. Prices exclude{'\u00a0'}VAT.</p>
+<p className="plan-mail">Two weeks free, then €12{'\u00a0'}a{'\u00a0'}month.<span className="pr-vat-n"> Prices exclude{'\u00a0'}VAT.</span></p>
 </div>
 </article>
 </div>

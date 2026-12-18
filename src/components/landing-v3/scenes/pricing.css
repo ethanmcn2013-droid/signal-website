@@ -38,6 +38,16 @@
 @media (min-width: 761px) {
   .ss #pricing .plan-cta { align-self: start; }
 }
+/* Hand-placed (eval run 4): Pro says VAT once at every width. Where its terms line holds ", excluding VAT" on one line
+   (the line needs 327px), it is said there and the note under the button is only the trial; where it would wrap (a
+   narrow two-card row, a small phone), the terms line stays short and the note says it. The line and the note each
+   measure their own width, which is the card's. */
+.ss #pricing .plan-pro :is(.plan-terms, .plan-cta) { container-type: inline-size; }
+.ss #pricing .pr-vat-t { display: none; }
+@container (min-width: 332px) {
+  .ss #pricing .pr-vat-t { display: inline; }
+  .ss #pricing .pr-vat-n { display: none; }
+}
 
 /* ---------- At rest ---------- */
 /* A part still moving when its entrance class comes off finishes on these, never jumps. */
@@ -134,10 +144,12 @@
 /* Eval run 2: Venues' contents come in with the clip, each part as the opening edge passes it, over 160ms, so the
    ink card never shows as an empty dark slab while it unrolls. Its delays (landing-v3.tsx) start with the card's. */
 .ss #pricing .plan-feature.pe-go [data-pe] { transition-duration: calc(160ms * var(--m-slow)), var(--m-land); }
-/* Its button is the entrance's last part: it ends with the card's clip (330 + 250 = 580ms), so the classes never
-   come off while the clip is still opening. */
-.ss #pricing .plan-feature.pe-go [data-pe="cta"] { transition-duration: calc(250ms * var(--m-slow)), var(--m-land); }
-/* Every part is in by about 750ms: Pro's button at 340ms, Venues' at 330ms (eval run 2: Venues' parts come in with its clip), each right after its card's last reason,
+/* Eval run 4: each part starts as the opening edge reaches it (the clip is 160 to 580ms on --m-ease, so the edge passes
+   the price at about 175ms, the reasons from 205 to 240ms and the button at about 255ms; landing-v3.tsx's delays follow
+   it), so the button and its notes arrive with the card, not after it has opened. The button is the entrance's last
+   part: it ends with the card's clip (250 + 330 = 580ms), so the classes never come off while the clip is still opening. */
+.ss #pricing .plan-feature.pe-go [data-pe="cta"] { transition-duration: calc(330ms * var(--m-slow)), var(--m-land); }
+/* Every part is in by about 750ms: Pro's button at 340ms, Venues' at 250ms, each right after its card's last reason,
    so no card ever shows an empty band where its button will be. */
 
 @media (prefers-reduced-motion: reduce) {
