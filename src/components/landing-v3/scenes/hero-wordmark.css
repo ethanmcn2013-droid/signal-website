@@ -415,3 +415,16 @@
   .ss .hw-stop,
   .ss .hw-drop { forced-color-adjust: none; }
 }
+
+/* The sheet starts immediately. Keep all later cues on a single clock, including
+   the two pseudo-elements, the form and the board. No script means no hold. */
+.ss .hw[data-prep] :is(.hw-svg :not(.hw-gl-h), .hw-k, .hw-drop, .hw-below > .rise),
+.ss .hw[data-prep] .hw-k0::after,
+.ss .hw[data-prep] .hw-stop::before,
+.ss .hero:has(.hw[data-prep]) .hero-board :is(.bf-line, .rise) {
+  animation-play-state: paused;
+}
+/* Grow the sheet now, but dim and retract it with the letters. */
+.ss .hw[data-prep] :is(.hw-bound, .hw-rule, .hw-gl-h) {
+  animation-play-state: running, paused;
+}

@@ -12,6 +12,7 @@
  * them, and the board answers through the handle below. It is a working sample: a press on any card, or its circle,
  * ticks it done; it goes to the top of Done and the numbers move; Undo puts it back. Nothing is saved or sent.
  */
+import { afterDraw } from "../motion/when-near";
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import type { BeatCtx } from "../film/film";
@@ -464,58 +465,63 @@ export const SampleBoard = forwardRef<BoardHandle, BoardProps>(function SampleBo
   /* ---------- the window's height: its tallest column, at any point of the film, plus 24px ---------- */
 
   const heights = useRef<Record<string, number>>({});
-  useLayoutEffect(() => {
-    const win = winRef.current;
-    const wrap = win?.closest<HTMLElement>(".win-wrap");
-    if (!win || !wrap) return;
-    const fit = () => {
-      const lanesEl = win.querySelector<HTMLElement>(".bv-lanes");
-      if (!lanesEl || !win.offsetHeight) return;
-      const k = win.getBoundingClientRect().height / win.offsetHeight || 1;
-      const hs = heights.current;
-      for (const w of Array.from(win.querySelectorAll<HTMLElement>('[data-lane]:not([data-lane="done"]) [data-card]'))) {
-        if (w.dataset.card && w.offsetHeight > 20) hs[w.dataset.card] = w.offsetHeight;
-      }
-      const known = Object.values(hs).sort((a, b) => a - b);
-      if (!known.length) return;
-      const mid = known[Math.floor(known.length / 2)];
-      const h = (id: string) => hs[id] ?? mid;
-      const now = lanesRef.current;
-      const todo = win.querySelector<HTMLElement>('[data-lane="todo"]');
-      const done = win.querySelector<HTMLElement>('[data-lane="done"]');
-      if (!todo || !done) return;
-      // a column's own frame (header, padding, Add a task): its height less its cards'
-      const frame = todo.offsetHeight - now.todo.reduce((n, id) => n + h(id), 0);
-      // every arrangement the film passes through, with a card set down at the top of its new column (a phone's
-      // film ticks one card in place, so its window is sized to that, not to the computer's carries: round 3, PR 5)
-      const phone = window.matchMedia("(max-width: 760px)").matches;
-      // (a phone starts from the finished carries, FINAL, as prime() sets it)
-      let stage = START;
-      const stages = phone ? [FINAL, move(FINAL, FINAL.todo[0], "done")] : [START];
-      if (!phone) for (const c of CARRIES) stages.push((stage = move(stage, c.id, c.to)));
-      let tallest = done.offsetHeight;
-      for (const st of stages) for (const key of ["todo", "doing", "check", "wait"] as const) tallest = Math.max(tallest, frame + st[key].reduce((n, id) => n + h(id), 0));
-      // A phone shows one column, To do: the window is sized to it alone, with no foot of its own (eval run 1: sized to
-      // the tallest column out of sight plus a foot for the toast, it left a blank under To do and pushed the film
-      // bar off the screen). The toast comes once the ticked card has folded away, into the room it leaves. A column
-      // swiped to that runs longer goes under the window's faded foot (landing-v3.css).
-      if (phone) tallest = Math.max(...stages.map((st) => frame + st.todo.reduce((n, id) => n + h(id), 0)));
-      const top = (todo.getBoundingClientRect().top - win.getBoundingClientRect().top) / k;
-      const foot = 0;
-      wrap.style.setProperty("--bv-h", `${Math.ceil(top + tallest + 24 + 8 + foot)}px`);
-    };
-    fit();
-    let t = 0;
-    const onResize = () => {
-      window.clearTimeout(t);
-      t = window.setTimeout(fit, 120);
-    };
-    window.addEventListener("resize", onResize);
-    void document.fonts?.ready.then(fit);
-    return () => {
-      window.removeEventListener("resize", onResize);
-      window.clearTimeout(t);
-    };
+  useEffect(() => {
+    const target = winRef.current;
+    if (!target) return;
+    return afterDraw(target, function setup() {
+      const win = winRef.current;
+      const wrap = win?.closest<HTMLElement>(".win-wrap");
+      if (!win || !wrap) return;
+      const fit = () => {
+        const lanesEl = win.querySelector<HTMLElement>(".bv-lanes");
+        if (!lanesEl || !win.offsetHeight) return;
+        const k = win.getBoundingClientRect().height / win.offsetHeight || 1;
+        const hs = heights.current;
+        for (const w of Array.from(win.querySelectorAll<HTMLElement>('[data-lane]:not([data-lane="done"]) [data-card]'))) {
+          const height = w.offsetHeight;
+          if (w.dataset.card && height > 20) hs[w.dataset.card] = height;
+        }
+        const known = Object.values(hs).sort((a, b) => a - b);
+        if (!known.length) return;
+        const mid = known[Math.floor(known.length / 2)];
+        const h = (id: string) => hs[id] ?? mid;
+        const now = lanesRef.current;
+        const todo = win.querySelector<HTMLElement>('[data-lane="todo"]');
+        const done = win.querySelector<HTMLElement>('[data-lane="done"]');
+        if (!todo || !done) return;
+        // a column's own frame (header, padding, Add a task): its height less its cards'
+        const frame = todo.offsetHeight - now.todo.reduce((n, id) => n + h(id), 0);
+        // every arrangement the film passes through, with a card set down at the top of its new column (a phone's
+        // film ticks one card in place, so its window is sized to that, not to the computer's carries: round 3, PR 5)
+        const phone = window.matchMedia("(max-width: 760px)").matches;
+        // (a phone starts from the finished carries, FINAL, as prime() sets it)
+        let stage = START;
+        const stages = phone ? [FINAL, move(FINAL, FINAL.todo[0], "done")] : [START];
+        if (!phone) for (const c of CARRIES) stages.push((stage = move(stage, c.id, c.to)));
+        let tallest = done.offsetHeight;
+        for (const st of stages) for (const key of ["todo", "doing", "check", "wait"] as const) tallest = Math.max(tallest, frame + st[key].reduce((n, id) => n + h(id), 0));
+        // A phone shows one column, To do: the window is sized to it alone, with no foot of its own (eval run 1: sized to
+        // the tallest column out of sight plus a foot for the toast, it left a blank under To do and pushed the film
+        // bar off the screen). The toast comes once the ticked card has folded away, into the room it leaves. A column
+        // swiped to that runs longer goes under the window's faded foot (landing-v3.css).
+        if (phone) tallest = Math.max(...stages.map((st) => frame + st.todo.reduce((n, id) => n + h(id), 0)));
+        const top = (todo.getBoundingClientRect().top - win.getBoundingClientRect().top) / k;
+        const foot = 0;
+        wrap.style.setProperty("--bv-h", `${Math.ceil(top + tallest + 24 + 8 + foot)}px`);
+      };
+      fit();
+      let t = 0;
+      const onResize = () => {
+        window.clearTimeout(t);
+        t = window.setTimeout(fit, 120);
+      };
+      window.addEventListener("resize", onResize);
+      if (document.fonts?.status === "loading") void document.fonts.ready.then(() => { if (win.isConnected) fit(); });
+      return () => {
+        window.removeEventListener("resize", onResize);
+        window.clearTimeout(t);
+      };
+    });
   }, []);
 
   /* ---------- the reader's tick ---------- */

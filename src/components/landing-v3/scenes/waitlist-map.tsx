@@ -19,6 +19,7 @@
  * Reduced motion and ?rest: the rest picture, and on joining Britain simply lit. On a phone the map is a
  * short strip after the form, already lit, so there is never a tail of outlines after the ask.
  */
+import { whenNear } from "../motion/when-near";
 import { useEffect, useRef } from "react";
 import { readMotion } from "../motion/scene";
 import { setSlow } from "../film/slow";
@@ -48,92 +49,96 @@ export function WaitlistMap({ joined }: { joined: boolean }) {
 
   // ---------- arriving ----------
   useEffect(() => {
-    const side = ref.current;
-    const sec = side?.closest<HTMLElement>("#waitlist");
-    const mapEl = side?.querySelector<HTMLElement>(".rc-tiles");
-    const form = sec?.querySelector<HTMLElement>(".cl-form");
-    if (!side || !sec || !mapEl || !form) return;
-    const m = readMotion();
-    setSlow(sec, m.slow);
-    const map = mapHandle(mapEl);
-    handle.current = map;
-    motion.current = { ok: !m.rest && !m.reduced, slow: m.slow };
-    map.lit(wasJoined.current ? 2 : 1);
-    const r = sec.getBoundingClientRect();
-    const onScreen = r.top < window.innerHeight && r.bottom > 0;
-    if (!motion.current.ok || onScreen) return;
-
-    const timers: number[] = [];
-    const at = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms * m.slow));
-    const phone = window.matchMedia(PHONE).matches;
-
-    // The form column: primed while out of view, landed as the section arrives (motion.css [data-m]).
-    form.classList.add("m-still", "m-entering");
-    void form.offsetWidth;
-    form.classList.remove("m-still");
-    const formIo = new IntersectionObserver(
-      (es) => {
-        if (!es.some((e) => e.isIntersecting)) return;
-        formIo.disconnect();
-        form.classList.add("m-landing");
-        void form.offsetWidth;
-        form.classList.remove("m-entering");
-        at(900, () => form.classList.remove("m-landing"));
-      },
-      { rootMargin: "0px 0px -20% 0px" },
-    );
-    formIo.observe(form);
-    // The keyboard never waits for an entrance.
-    const onFocus = () => {
-      formIo.disconnect();
-      form.classList.remove("m-entering", "m-landing");
-    };
-    form.addEventListener("focusin", onFocus);
-
-    // The map: on a phone it is already lit; elsewhere Limerick waits alone until the map is well in view.
-    let still = 0;
-    let waiting = !phone && !wasJoined.current;
-    const ready = () => {
-      const b = mapEl.getBoundingClientRect();
-      const vis = Math.max(0, Math.min(b.bottom, window.innerHeight) - Math.max(b.top, 0));
-      return b.height > 0 && vis / b.height >= 0.6;
-    };
-    const go = () => {
-      waiting = false;
-      if (wasJoined.current) return;
-      at(WL_BEAT.ring, map.pulse);
-      at(WL_BEAT.ireland, () => {
-        map.wave((o, st) => (st === 1 ? (o - 1) * WL_BEAT.step : null));
-        map.play(1);
-        map.lit(1);
-      });
-      at(WL_BEAT.cue, () => sec.querySelector(".wl-submit")?.classList.add("wl-cue"));
-      at(WL_BEAT.ireland + 32 * WL_BEAT.step + 600, () => map.calm());
-      at(WL_BEAT.cue + 700, () => sec.querySelector(".wl-submit")?.classList.remove("wl-cue"));
-    };
-    const onScroll = () => {
-      if (!waiting) return;
-      window.clearTimeout(still);
-      still = window.setTimeout(() => waiting && ready() && go(), 120 * m.slow);
-    };
-    if (waiting) {
-      mapEl.classList.add("m-still");
-      map.lit(0);
-      void mapEl.offsetWidth;
-      mapEl.classList.remove("m-still");
-      window.addEventListener("scroll", onScroll, { passive: true });
-      onScroll();
-    }
-    return () => {
-      timers.forEach((t) => window.clearTimeout(t));
-      window.clearTimeout(still);
-      window.removeEventListener("scroll", onScroll);
-      formIo.disconnect();
-      form.removeEventListener("focusin", onFocus);
-      form.classList.remove("m-entering", "m-landing");
-      map.calm();
+    const target = ref.current?.closest('#waitlist') ?? null;
+    if (!target) return;
+    return whenNear(target, function setup() {
+      const side = ref.current;
+      const sec = side?.closest<HTMLElement>("#waitlist");
+      const mapEl = side?.querySelector<HTMLElement>(".rc-tiles");
+      const form = sec?.querySelector<HTMLElement>(".cl-form");
+      if (!side || !sec || !mapEl || !form) return;
+      const m = readMotion();
+      setSlow(sec, m.slow);
+      const map = mapHandle(mapEl);
+      handle.current = map;
+      motion.current = { ok: !m.rest && !m.reduced, slow: m.slow };
       map.lit(wasJoined.current ? 2 : 1);
-    };
+      const r = sec.getBoundingClientRect();
+      const onScreen = r.top < window.innerHeight && r.bottom > 0;
+      if (!motion.current.ok || onScreen) return;
+
+      const timers: number[] = [];
+      const at = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms * m.slow));
+      const phone = window.matchMedia(PHONE).matches;
+
+      // The form column: primed while out of view, landed as the section arrives (motion.css [data-m]).
+      form.classList.add("m-still", "m-entering");
+      void form.offsetWidth;
+      form.classList.remove("m-still");
+      const formIo = new IntersectionObserver(
+        (es) => {
+          if (!es.some((e) => e.isIntersecting)) return;
+          formIo.disconnect();
+          form.classList.add("m-landing");
+          void form.offsetWidth;
+          form.classList.remove("m-entering");
+          at(900, () => form.classList.remove("m-landing"));
+        },
+        { rootMargin: "0px 0px -20% 0px" },
+      );
+      formIo.observe(form);
+      // The keyboard never waits for an entrance.
+      const onFocus = () => {
+        formIo.disconnect();
+        form.classList.remove("m-entering", "m-landing");
+      };
+      form.addEventListener("focusin", onFocus);
+
+      // The map: on a phone it is already lit; elsewhere Limerick waits alone until the map is well in view.
+      let still = 0;
+      let waiting = !phone && !wasJoined.current;
+      const ready = () => {
+        const b = mapEl.getBoundingClientRect();
+        const vis = Math.max(0, Math.min(b.bottom, window.innerHeight) - Math.max(b.top, 0));
+        return b.height > 0 && vis / b.height >= 0.6;
+      };
+      const go = () => {
+        waiting = false;
+        if (wasJoined.current) return;
+        at(WL_BEAT.ring, map.pulse);
+        at(WL_BEAT.ireland, () => {
+          map.wave((o, st) => (st === 1 ? (o - 1) * WL_BEAT.step : null));
+          map.play(1);
+          map.lit(1);
+        });
+        at(WL_BEAT.cue, () => sec.querySelector(".wl-submit")?.classList.add("wl-cue"));
+        at(WL_BEAT.ireland + 32 * WL_BEAT.step + 600, () => map.calm());
+        at(WL_BEAT.cue + 700, () => sec.querySelector(".wl-submit")?.classList.remove("wl-cue"));
+      };
+      const onScroll = () => {
+        if (!waiting) return;
+        window.clearTimeout(still);
+        still = window.setTimeout(() => waiting && ready() && go(), 120 * m.slow);
+      };
+      if (waiting) {
+        mapEl.classList.add("m-still");
+        map.lit(0);
+        void mapEl.offsetWidth;
+        mapEl.classList.remove("m-still");
+        window.addEventListener("scroll", onScroll, { passive: true });
+        onScroll();
+      }
+      return () => {
+        timers.forEach((t) => window.clearTimeout(t));
+        window.clearTimeout(still);
+        window.removeEventListener("scroll", onScroll);
+        formIo.disconnect();
+        form.removeEventListener("focusin", onFocus);
+        form.classList.remove("m-entering", "m-landing");
+        map.calm();
+        map.lit(wasJoined.current ? 2 : 1);
+      };
+    });
   }, []);
 
   // ---------- joining: Britain's wave ----------

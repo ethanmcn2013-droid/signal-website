@@ -27,6 +27,7 @@
  * and their order stable.
  */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
+import { afterDraw, whenNear } from "../motion/when-near";
 import { readMotion } from "../motion/scene";
 import { FILM, createFilm, type Film, type FilmDef, type FilmSnapshot } from "./film";
 import { pageRegistry, visibleShare, type FilmRegistry } from "./registry";
@@ -57,25 +58,7 @@ export function useFilm<T extends HTMLElement = HTMLDivElement>(def: FilmDef, op
   useEffect(() => {
     const el = stageRef.current;
     if (!el) return;
-    // Near the screen first: within one screen above or below it.
-    let stop: (() => void) | null = null;
-    if (typeof IntersectionObserver === "undefined") {
-      stop = bind(film, el);
-      return () => stop?.();
-    }
-    const near = new IntersectionObserver(
-      (entries) => {
-        if (stop || !entries.some((e) => e.isIntersecting)) return;
-        near.disconnect();
-        stop = bind(film, el);
-      },
-      { rootMargin: "100% 0px" },
-    );
-    near.observe(el);
-    return () => {
-      near.disconnect();
-      stop?.();
-    };
+    return whenNear(el, () => afterDraw(el, () => bind(film, el)));
   }, [film]);
 
   const play = useCallback(() => film.play(), [film]);

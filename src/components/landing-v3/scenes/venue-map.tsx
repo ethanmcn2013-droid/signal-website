@@ -32,6 +32,7 @@
  * square names itself under the pointer and a press chooses it, and the three rows dim the map to their
  * reach (a press replays that row's wave). The chosen area is area.ts, shared with the waitlist.
  */
+import { whenNear } from "../motion/when-near";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { readMotion } from "../motion/scene";
 import { setSlow } from "../film/slow";
@@ -86,174 +87,178 @@ export function VenueMap({ onJoin }: { onJoin?: () => void }) {
 
   // ---------- the sequence ----------
   useEffect(() => {
-    const el = ref.current;
-    const mapEl = el?.querySelector<HTMLElement>(".rc-map");
-    const home = mapEl?.querySelector<HTMLElement>(".d-mt.is-home");
-    if (!el || !mapEl || !home) return;
-    const m = readMotion();
-    setSlow(el, m.slow);
-    const map = mapHandle(mapEl);
-    const narrow = () => window.matchMedia(NARROW).matches;
-    let sched = schedule(map, BEAT.britainSpan);
-    const rows = Array.from(el.querySelectorAll<HTMLElement>(".rc-st"));
-    const nIe = rows[1]?.querySelector<HTMLElement>(".rc-n");
-    const nBritain = rows[2]?.querySelector<HTMLElement>(".rc-n");
-    const liveFig = el.querySelector<HTMLElement>(".rc-live");
-    const mark = (s: string) => el.setAttribute("data-scene", s);
-    const timers: number[] = [];
-    let raf = 0;
-    let state: "waiting" | "playing" | "rest" = "rest";
-    const PLAY = ["rc-prime", "rc-playing", "rc-closing", "rc-replayable", "rc-ie-in", "rc-uk-in"];
+    const target = ref.current;
+    if (!target) return;
+    return whenNear(target, function setup() {
+      const el = ref.current;
+      const mapEl = el?.querySelector<HTMLElement>(".rc-map");
+      const home = mapEl?.querySelector<HTMLElement>(".d-mt.is-home");
+      if (!el || !mapEl || !home) return;
+      const m = readMotion();
+      setSlow(el, m.slow);
+      const map = mapHandle(mapEl);
+      const narrow = () => window.matchMedia(NARROW).matches;
+      let sched = schedule(map, BEAT.britainSpan);
+      const rows = Array.from(el.querySelectorAll<HTMLElement>(".rc-st"));
+      const nIe = rows[1]?.querySelector<HTMLElement>(".rc-n");
+      const nBritain = rows[2]?.querySelector<HTMLElement>(".rc-n");
+      const liveFig = el.querySelector<HTMLElement>(".rc-live");
+      const mark = (s: string) => el.setAttribute("data-scene", s);
+      const timers: number[] = [];
+      let raf = 0;
+      let state: "waiting" | "playing" | "rest" = "rest";
+      const PLAY = ["rc-prime", "rc-playing", "rc-closing", "rc-replayable", "rc-ie-in", "rc-uk-in"];
 
-    const clear = () => {
-      timers.forEach((t) => window.clearTimeout(t));
-      timers.length = 0;
-      cancelAnimationFrame(raf);
-      raf = 0;
-    };
-    const at = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms * m.slow));
-    const settle = () => {
-      clear();
-      el.classList.add("m-still");
-      el.classList.remove(...PLAY);
-      rows.forEach((r) => r.classList.remove("is-lit"));
-      map.calm();
-      map.lit(2);
-      // Eval run 3: the ring's class goes too, or lifting m-still below starts its animation again and Limerick
-      // pulses a second time after Replay has come in. One pulse, before Replay.
-      mapEl.querySelector(".rc-pulse")?.classList.remove("go");
-      if (nIe) nIe.textContent = fmt(REACH.ireland);
-      if (nBritain) nBritain.textContent = fmt(REACH.britain);
-      void el.offsetWidth;
-      el.classList.remove("m-still");
-      state = "rest";
-      mark("rest");
-    };
-    const prime = () => {
-      el.classList.add("m-still", "rc-prime");
-      map.calm();
-      map.lit(0);
-      if (nIe) nIe.textContent = fmt(REACH.limerick);
-      if (nBritain) nBritain.textContent = "0";
-      void el.offsetWidth;
-      el.classList.remove("m-still");
-      state = "waiting";
-      mark("waiting");
-    };
-    const play = () => {
-      clear();
-      const span = narrow() ? BEAT.britainSpanPhone : BEAT.britainSpan;
-      const shift = narrow() ? phoneShift() : 0;
-      sched = schedule(map, span);
-      state = "playing";
-      mark("playing");
-      el.classList.add("rc-playing");
-      el.classList.remove("rc-prime");
-      map.wave((o, st) => (st === 0 ? 0 : null));
-      map.play(0);
-      at(BEAT.ring, map.pulse);
-      at(BEAT.bar1, () => rows[1]?.classList.add("is-lit"));
-      at(BEAT.ireland, () => {
-        map.wave((o, st) => (st === 1 ? ieDelay(o) : null));
-        map.play(1);
-        map.lit(1);
-      });
-      // Each region's name arrives as its squares land: Ireland's once the island's wave is most of the way out,
-      // the United Kingdom's as its wave reaches the south-east corner the name sits in (eval run 2).
-      at(BEAT.ireland + 240, () => el.classList.add("rc-ie-in"));
-      at(BEAT.bar2, () => rows[2]?.classList.add("is-lit"));
-      at(BEAT.britain + Math.round(span * 0.6), () => el.classList.add("rc-uk-in"));
-      at(BEAT.britain, () => {
-        map.wave((o, st) => (st === 2 ? britainDelay(o - FIRST_BRITAIN, span) : st === 1 ? ieDelay(o) - (BEAT.britain - BEAT.ireland) : null));
-        map.play(2);
-        map.lit(2);
-      });
-      at(BEAT.close + shift, () => {
-        el.classList.add("rc-closing");
-        rows.forEach((r) => r.classList.remove("is-lit"));
-      });
-      at(BEAT.home2 + shift, map.pulse);
-      at(BEAT.replay + shift, () => el.classList.add("rc-replayable"));
-      at(BEAT.end + shift, settle);
-      const t0 = performance.now();
-      const tick = () => {
-        const ms = (performance.now() - t0) / m.slow;
-        const ie = countAt(sched.ie, ms, REACH.limerick, REACH.ireland);
-        const britain = countAt(sched.britain, ms, 0, REACH.britain);
-        if (nIe) nIe.textContent = fmt(ie);
-        if (nBritain) nBritain.textContent = fmt(britain);
-        if (liveFig) liveFig.textContent = ms < BEAT.ireland ? `Limerick ${fmt(REACH.limerick)}` : ms < BEAT.britain ? `Ireland ${fmt(ie)}` : `The United Kingdom ${fmt(britain)}`;
-        raf = ms < BEAT.close + shift ? requestAnimationFrame(tick) : 0;
+      const clear = () => {
+        timers.forEach((t) => window.clearTimeout(t));
+        timers.length = 0;
+        cancelAnimationFrame(raf);
+        raf = 0;
       };
-      raf = requestAnimationFrame(tick);
-    };
-    /** A row pressed at rest: its wave lands again. Played even under reduced motion: the visitor asked. */
-    const replay = (st: Lit) => {
-      if (state !== "rest") return;
-      clear();
-      if (st === 0) {
-        map.wave((o, s) => (s === 0 ? 0 : null));
-        map.pulse();
-      } else map.wave((o, s) => (s === st ? (st === 1 ? ieDelay(o) : britainDelay(o - FIRST_BRITAIN, narrow() ? BEAT.britainSpanPhone : BEAT.britainSpan)) : null));
-      map.play(st);
-      at(st === 2 ? BEAT.britainSpanPhone + 700 : 1000, () => map.calm());
-    };
-    /** The whole sequence again, from Limerick alone: the Play button. Plays under reduced motion too: the visitor asked. */
-    const again = () => {
-      if (state === "playing") return;
-      prime();
-      raf = requestAnimationFrame(() => (raf = requestAnimationFrame(play)));
-    };
-    live.current = { replay, again };
+      const at = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms * m.slow));
+      const settle = () => {
+        clear();
+        el.classList.add("m-still");
+        el.classList.remove(...PLAY);
+        rows.forEach((r) => r.classList.remove("is-lit"));
+        map.calm();
+        map.lit(2);
+        // Eval run 3: the ring's class goes too, or lifting m-still below starts its animation again and Limerick
+        // pulses a second time after Replay has come in. One pulse, before Replay.
+        mapEl.querySelector(".rc-pulse")?.classList.remove("go");
+        if (nIe) nIe.textContent = fmt(REACH.ireland);
+        if (nBritain) nBritain.textContent = fmt(REACH.britain);
+        void el.offsetWidth;
+        el.classList.remove("m-still");
+        state = "rest";
+        mark("rest");
+      };
+      const prime = () => {
+        el.classList.add("m-still", "rc-prime");
+        map.calm();
+        map.lit(0);
+        if (nIe) nIe.textContent = fmt(REACH.limerick);
+        if (nBritain) nBritain.textContent = "0";
+        void el.offsetWidth;
+        el.classList.remove("m-still");
+        state = "waiting";
+        mark("waiting");
+      };
+      const play = () => {
+        clear();
+        const span = narrow() ? BEAT.britainSpanPhone : BEAT.britainSpan;
+        const shift = narrow() ? phoneShift() : 0;
+        sched = schedule(map, span);
+        state = "playing";
+        mark("playing");
+        el.classList.add("rc-playing");
+        el.classList.remove("rc-prime");
+        map.wave((o, st) => (st === 0 ? 0 : null));
+        map.play(0);
+        at(BEAT.ring, map.pulse);
+        at(BEAT.bar1, () => rows[1]?.classList.add("is-lit"));
+        at(BEAT.ireland, () => {
+          map.wave((o, st) => (st === 1 ? ieDelay(o) : null));
+          map.play(1);
+          map.lit(1);
+        });
+        // Each region's name arrives as its squares land: Ireland's once the island's wave is most of the way out,
+        // the United Kingdom's as its wave reaches the south-east corner the name sits in (eval run 2).
+        at(BEAT.ireland + 240, () => el.classList.add("rc-ie-in"));
+        at(BEAT.bar2, () => rows[2]?.classList.add("is-lit"));
+        at(BEAT.britain + Math.round(span * 0.6), () => el.classList.add("rc-uk-in"));
+        at(BEAT.britain, () => {
+          map.wave((o, st) => (st === 2 ? britainDelay(o - FIRST_BRITAIN, span) : st === 1 ? ieDelay(o) - (BEAT.britain - BEAT.ireland) : null));
+          map.play(2);
+          map.lit(2);
+        });
+        at(BEAT.close + shift, () => {
+          el.classList.add("rc-closing");
+          rows.forEach((r) => r.classList.remove("is-lit"));
+        });
+        at(BEAT.home2 + shift, map.pulse);
+        at(BEAT.replay + shift, () => el.classList.add("rc-replayable"));
+        at(BEAT.end + shift, settle);
+        const t0 = performance.now();
+        const tick = () => {
+          const ms = (performance.now() - t0) / m.slow;
+          const ie = countAt(sched.ie, ms, REACH.limerick, REACH.ireland);
+          const britain = countAt(sched.britain, ms, 0, REACH.britain);
+          if (nIe) nIe.textContent = fmt(ie);
+          if (nBritain) nBritain.textContent = fmt(britain);
+          if (liveFig) liveFig.textContent = ms < BEAT.ireland ? `Limerick ${fmt(REACH.limerick)}` : ms < BEAT.britain ? `Ireland ${fmt(ie)}` : `The United Kingdom ${fmt(britain)}`;
+          raf = ms < BEAT.close + shift ? requestAnimationFrame(tick) : 0;
+        };
+        raf = requestAnimationFrame(tick);
+      };
+      /** A row pressed at rest: its wave lands again. Played even under reduced motion: the visitor asked. */
+      const replay = (st: Lit) => {
+        if (state !== "rest") return;
+        clear();
+        if (st === 0) {
+          map.wave((o, s) => (s === 0 ? 0 : null));
+          map.pulse();
+        } else map.wave((o, s) => (s === st ? (st === 1 ? ieDelay(o) : britainDelay(o - FIRST_BRITAIN, narrow() ? BEAT.britainSpanPhone : BEAT.britainSpan)) : null));
+        map.play(st);
+        at(st === 2 ? BEAT.britainSpanPhone + 700 : 1000, () => map.calm());
+      };
+      /** The whole sequence again, from Limerick alone: the Play button. Plays under reduced motion too: the visitor asked. */
+      const again = () => {
+        if (state === "playing") return;
+        prime();
+        raf = requestAnimationFrame(() => (raf = requestAnimationFrame(play)));
+      };
+      live.current = { replay, again };
 
-    const r = el.getBoundingClientRect();
-    if (m.rest || m.reduced || (r.top < window.innerHeight && r.bottom > 0)) {
-      settle();
+      const r = el.getBoundingClientRect();
+      if (m.rest || m.reduced || (r.top < window.innerHeight && r.bottom > 0)) {
+        settle();
+        return () => {
+          clear();
+          live.current = null;
+        };
+      }
+      prime();
+
+      // Start when Limerick is wholly in view with room under it, and scrolling has stopped for 120ms.
+      let still = 0;
+      const header = el.closest(".ss")?.querySelector<HTMLElement>(":scope > header");
+      const ready = () => {
+        const b = home.getBoundingClientRect();
+        const vh = window.innerHeight;
+        const room = window.innerWidth <= 760 ? 120 : vh * 0.18;
+        const top = header ? Math.max(0, header.getBoundingClientRect().bottom) : 0;
+        return b.top >= top && b.bottom <= vh - room;
+      };
+      const check = () => {
+        if (state === "waiting" && ready() && !document.hidden) play();
+      };
+      const onScroll = () => {
+        window.clearTimeout(still);
+        still = window.setTimeout(check, 120 * m.slow);
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      window.addEventListener("resize", onScroll);
+      document.addEventListener("visibilitychange", onScroll);
+      onScroll();
+      // Leaving mid-sequence, or the keyboard arriving, shows the rest picture at once.
+      const io = new IntersectionObserver((es) => {
+        for (const e of es) if (!e.isIntersecting && state === "playing") settle();
+      });
+      io.observe(el);
+      const onFocus = () => state !== "rest" && settle();
+      el.addEventListener("focusin", onFocus);
       return () => {
         clear();
+        window.clearTimeout(still);
+        window.removeEventListener("scroll", onScroll);
+        window.removeEventListener("resize", onScroll);
+        document.removeEventListener("visibilitychange", onScroll);
+        io.disconnect();
+        el.removeEventListener("focusin", onFocus);
         live.current = null;
       };
-    }
-    prime();
-
-    // Start when Limerick is wholly in view with room under it, and scrolling has stopped for 120ms.
-    let still = 0;
-    const header = el.closest(".ss")?.querySelector<HTMLElement>(":scope > header");
-    const ready = () => {
-      const b = home.getBoundingClientRect();
-      const vh = window.innerHeight;
-      const room = window.innerWidth <= 760 ? 120 : vh * 0.18;
-      const top = header ? Math.max(0, header.getBoundingClientRect().bottom) : 0;
-      return b.top >= top && b.bottom <= vh - room;
-    };
-    const check = () => {
-      if (state === "waiting" && ready() && !document.hidden) play();
-    };
-    const onScroll = () => {
-      window.clearTimeout(still);
-      still = window.setTimeout(check, 120 * m.slow);
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    document.addEventListener("visibilitychange", onScroll);
-    onScroll();
-    // Leaving mid-sequence, or the keyboard arriving, shows the rest picture at once.
-    const io = new IntersectionObserver((es) => {
-      for (const e of es) if (!e.isIntersecting && state === "playing") settle();
     });
-    io.observe(el);
-    const onFocus = () => state !== "rest" && settle();
-    el.addEventListener("focusin", onFocus);
-    return () => {
-      clear();
-      window.clearTimeout(still);
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-      document.removeEventListener("visibilitychange", onScroll);
-      io.disconnect();
-      el.removeEventListener("focusin", onFocus);
-      live.current = null;
-    };
   }, []);
 
   // ---------- the phone's sticky waitlist bar keeps off the section ----------
