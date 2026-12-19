@@ -185,7 +185,10 @@
   transition: opacity var(--m-caption-in) var(--m-ease), transform var(--m-caption-in) var(--m-ease);
 }
 .ss .fb-cap.is-out .fb-cap-t { opacity: 0; transition: opacity var(--m-caption-out) var(--m-ease-in); }
-.ss .fb-cap.is-in .fb-cap-t { opacity: 0; transform: translateY(4px); transition: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .ss .fb-cap.is-in .fb-cap-t { transition: none; animation: fb-caption-rise var(--m-caption-in) var(--m-ease); }
+}
+@keyframes fb-caption-rise { from { opacity: 0; transform: translateY(4px); } }
 /* A link after the caption (Beat.link): the same line, in weight, underlined on hover. */
 .ss .fb-cap-a {
   color: inherit;

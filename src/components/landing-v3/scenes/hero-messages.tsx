@@ -403,8 +403,11 @@ export const HeroMessages = forwardRef<PileHandle>(function HeroMessages(_props,
             });
           }
 
+          // The clock is monotonic. Retire each bubble after its last visible frame.
+          const finished = new Set<number>();
           const draw = (t: number) => {
             paths.forEach((g, i) => {
+              if (finished.has(i)) return;
               const b = bubbles[i];
               // Straighten: each message a little after the one above it.
               const d = easeIO(clamp((t / FOLD.fold) * (1 + 6 * FOLD.lag) - g.rank * FOLD.lag, 0, 1));
@@ -416,6 +419,7 @@ export const HeroMessages = forwardRef<PileHandle>(function HeroMessages(_props,
                 return;
               }
               if (!g.fly) {
+                if (t >= (stack ? ph.collapse : FOLD.extras)) finished.add(i);
                 if (stack) {
                   b.style.opacity = String(1 - ease(clamp(t / ph.collapse, 0, 1)));
                   return;
@@ -427,6 +431,7 @@ export const HeroMessages = forwardRef<PileHandle>(function HeroMessages(_props,
               }
               const a = fly + g.order * FOLD.stagger;
               const raw = clamp((t - a) / FOLD.flight, 0, 1);
+              if (raw === 1) finished.add(i);
               const q = flightEase(raw);
               const x = lerp(g.fx * d, g.x, q);
               const y = lerp(g.fy * d, g.y, q);
@@ -439,8 +444,10 @@ export const HeroMessages = forwardRef<PileHandle>(function HeroMessages(_props,
               // larger all round, so the bubble's tail is never cut.
               const lim = g.edge !== undefined && raw > 0 ? (g.edge - x) / s + (1 - q) * (g.w ?? 0) : Infinity;
               if (lim < (g.w ?? 0) + 24) {
-                const soft = 12 / s;
-                b.style.setProperty("mask", `linear-gradient(to right, black ${(lim + 24 - soft).toFixed(1)}px, transparent ${(lim + 24).toFixed(1)}px) -24px -24px / calc(100% + 48px) calc(100% + 48px) no-repeat border-box no-clip`);
+                // Slide a fixed alpha strip instead of rasterising a gradient with new stops every frame.
+                // Its last 12 of 1024 pixels fade out. Undo the current scale to keep that distance constant.
+                const width = 1024 / s;
+                b.style.setProperty("mask", `var(--hm-flight-edge) ${(lim - width).toFixed(2)}px -24px / ${width.toFixed(2)}px calc(100% + 48px) no-repeat border-box no-clip`);
               } else b.style.removeProperty("mask");
               // It keeps 70% of its fill on the way, so nothing of the board reads through it.
               if (raw > 0) b.classList.add("is-shed");

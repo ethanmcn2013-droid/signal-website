@@ -204,7 +204,7 @@
 .ss #venues .gi-st-sig i:nth-child(2) { height: 6.5px; }
 .ss #venues .gi-st-sig i:nth-child(3) { height: 9px; }
 .ss #venues .gi-st-sig i:nth-child(4) { height: 12px; }
-.ss #venues .gi-st-wifi { display: block; width: 17px; height: 12px; background: radial-gradient(circle at 50% 100%, currentColor 0 2.7px, transparent 3.2px 4.9px, currentColor 5.4px 7.6px, transparent 8.1px 9.6px, currentColor 10.1px 12px, transparent 12.4px); clip-path: polygon(50% 100%, 0 29%, 0 0, 100% 0, 100% 29%); }
+.ss #venues .gi-st-wifi { display: block; width: 17px; height: 12px; clip-path: polygon(50% 100%, 0 29%, 0 0, 100% 0, 100% 29%); }
 .ss #venues .gi-st-batt { position: relative; display: block; width: 25px; height: 12px; margin-right: 3px; border-radius: 3.8px; box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 42%, transparent); }
 .ss #venues .gi-st-batt i { position: absolute; inset: 2px; right: 5px; border-radius: 2px; background: currentColor; }
 .ss #venues .gi-st-batt::after { content: ""; position: absolute; right: -2.5px; top: 4px; width: 1.5px; height: 4px; border-radius: 0 1px 1px 0; background: color-mix(in srgb, currentColor 45%, transparent); }
@@ -265,7 +265,7 @@
 .ss #venues .gi-menv { position: relative; display: block; width: 240px; height: 160px; }
 .ss #venues .gi-menv-in { position: absolute; inset: 0; border-radius: 6px; background: var(--gi-env); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--m-ink) 8%, transparent), 0 12px 24px rgba(17, 17, 17, 0.09), 0 1px 2px rgba(17, 17, 17, 0.06); }
 .ss #venues .gi-menv-flap { position: absolute; left: 0; right: 0; top: 0; height: 58%; }
-.ss #venues .gi-menv-flap::before { content: ""; position: absolute; inset: 0; border-radius: 6px 6px 0 0; background: linear-gradient(180deg, color-mix(in srgb, var(--lv3-c-ffffff) 70%, var(--gi-env)) 0, color-mix(in srgb, var(--lv3-c-ffffff) 70%, var(--gi-env)) 1px, color-mix(in srgb, var(--gi-env) 97%, var(--m-ink)) 1px); clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.ss #venues .gi-menv-flap::before { content: ""; position: absolute; inset: 0; border-radius: 6px 6px 0 0; background: color-mix(in srgb, var(--gi-env) 97%, var(--m-ink)); box-shadow: inset 0 1px color-mix(in srgb, var(--lv3-c-ffffff) 70%, var(--gi-env)); clip-path: polygon(0 0, 100% 0, 50% 100%); }
 .ss #venues .gi-menv-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .ss #venues .gi-menv-lines path { fill: none; stroke: color-mix(in srgb, var(--m-ink) 10%, transparent); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
 .ss #venues .gi-seal.gi-menv-seal { --gs: 42px; position: absolute; left: 50%; top: 58%; margin: -21px 0 0 -21px; }
@@ -448,4 +448,33 @@
 }
 @media (max-width: 760px) and (prefers-reduced-motion: reduce) {
   .ss[data-gi-quiet] .sticky-cta.on.on { transition: none; }
+}
+
+/* Prepare only the layers about to move and release them at the next beat. */
+@media (min-width: 761px) and (prefers-reduced-motion: no-preference) {
+  .ss #venues [data-film="playing"][data-beat="names"] .gi-desk :is(.o-body, .o-flap, .o-sealb),
+  .ss #venues [data-film="playing"][data-beat="send"] :is(.gi-phone, .gi-reg),
+  .ss #venues [data-film="playing"][data-beat="email"] .gi-pcard { will-change: transform, opacity; }
+}
+
+/* Desktop only. These are small, lossless light and shade samples of the original
+   gradients. The paper, type, edges, shadows and moving geometry stay live.
+   Limit the overrides to this film. The mobile card keeps its CSS lighting. */
+@media (min-width: 761px) and (prefers-reduced-motion: no-preference) {
+  .ss #venues .fs-frame[data-film] .of-shape { background-image: url("./light/of-shape.webp"); background-size: 100% 100%; }
+  .ss #venues .fs-frame[data-film] .of-band.is-r { background-image: url("./light/fold-right.webp"); background-size: 100% 100%; }
+  .ss #venues .fs-frame[data-film] .of-band.is-l { background-image: url("./light/fold-left.webp"); background-size: 100% 100%; }
+  .ss #venues .fs-frame[data-film] .ol-shape { background-image: url("./light/ol-shape.webp"); background-size: 100% 100%; }
+  .ss #venues .fs-frame[data-film] .ol-paper { background-image: url("./light/ol-paper.webp"); background-size: 100% 100%; }
+  .ss #venues .fs-frame[data-film] .ol-back { background-image: url("./light/ol-back.webp"); background-size: 100% 100%; }
+  .ss #venues .fs-frame[data-film] .seal-face { background-image: url("./light/seal-face.webp"); background-size: 100% 100%; }
+  .ss #venues .fs-frame[data-film] .seal-face::before { background-image: url("./light/seal-inset.webp"); background-size: 100% 100%; }
+  .ss #venues .fs-frame[data-film] .gi-seal { background-image: url("./light/seal-face.webp"); background-size: 100% 100%; }
+  .ss #venues .fs-frame[data-film] .gi-seal::before { background-image: url("./light/seal-inset.webp"); background-size: 100% 100%; }
+  .ss #venues .fs-frame[data-film] .gi-band { background-image: url("./light/gi-band.webp"); background-size: 100% 100%; }
+  .ss #venues .fs-frame[data-film] .gi-key.is-d { background-image: url("./light/key-right.webp"); background-size: 100% 100%; }
+  .ss #venues .fs-frame[data-film] .gi-key:not(.is-d) { background-image: url("./light/key-left.webp"); background-size: 100% 100%; }
+  .ss #venues .fs-frame[data-film] .gi-lock-shade { background-image: url("./light/gi-lock-shade.webp"); background-size: 100% 100%; }
+  .ss #venues .fs-frame[data-film] .o-body { background-image: url("./light/o-body.webp"); background-size: 100% 100%; }
+  .ss #venues .fs-frame[data-film] .face-front { background-image: url("./light/face-front.webp"); background-size: 100% 100%; }
 }

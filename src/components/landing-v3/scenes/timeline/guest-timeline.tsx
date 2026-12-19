@@ -23,6 +23,7 @@
  * For the visitor: the seven dots are buttons (pressing one pauses the film and opens that moment), a click
  * elsewhere on the window pauses (kit), the two chapter buttons seek, and the window lifts under a hover.
  */
+import { updateText } from "../../motion/update-text";
 import { whenNear } from "../../motion/when-near";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { CURVE, FilmCanvas, FilmPointer, FilmStage, boxIn, canvasK, holdOf, useFilm, usePointer, type Beat, type BeatCtx, type Pointer, type Pt } from "../../film";
@@ -337,7 +338,7 @@ function createScene(root: HTMLElement, section: HTMLElement, pointer: Pointer) 
     root.toggleAttribute("data-shared", false);
     for (const e of el.before) e.style.opacity = "1";
     for (const e of el.after) e.style.opacity = "0";
-    el.guestN.textContent = String(GUESTS);
+    updateText(el.guestN, String(GUESTS));
     el.guestsT.style.opacity = "1";
     el.go.style.cssText = "";
     el.goT.style.opacity = n === 2 ? "0" : "1";
@@ -416,6 +417,8 @@ function createScene(root: HTMLElement, section: HTMLElement, pointer: Pointer) 
 
   /** The picture before a pass: drawn at once the first time; after a finished pass, beat 1 cross-fades back. */
   function prime() {
+    const photo = root.querySelector<HTMLImageElement>("[data-full-photo]");
+    void photo?.decode?.().catch(() => {});
     if (drawn && cur !== P0) {
       pendingLoop = true;
       return;
@@ -1031,10 +1034,10 @@ export function GuestTimeline() {
         for (const e of s.el.after) A(e, [{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { d: 260, delay: R + 140, e: CURVE.ease, fill: "both" });
         A(s.el.guestsT, [{ opacity: 1 }, { opacity: 0 }], { d: 160, delay: R, e: CURVE.in, fill: "forwards" });
         ctx.at(R + 140, () => {
-          s.el.guestN.textContent = "0";
+          updateText(s.el.guestN, "0");
           ctx.clock(700, (p) => {
             const e = 1 - Math.pow(1 - p, 3);
-            s.el.guestN.textContent = String(Math.round(GUESTS * e));
+            updateText(s.el.guestN, String(Math.round(GUESTS * e)));
           });
         });
         ctx.at(R, () => {

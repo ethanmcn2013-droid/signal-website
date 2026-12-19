@@ -428,3 +428,12 @@
 .ss .hw[data-prep] :is(.hw-bound, .hw-rule, .hw-gl-h) {
   animation-play-state: running, paused;
 }
+
+/* One white column. Preserve the 88px and 96px fades while the solid centre
+   stretches with the type. This keeps the gradient out of the retracting guides. */
+@media (min-width: 1081px) and (min-height: 661px) and (prefers-reduced-motion: no-preference) {
+  .ss .hw-bound {
+    background: none;
+    border-image: url("./guide-edge.png") 88 0 96 fill / 88px 0 96px;
+  }
+}

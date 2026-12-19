@@ -461,16 +461,7 @@
 .ss .bv-g { display: inline-flex; align-items: center; gap: 6px; }
 .ss .bv-dot { color: var(--b-text-3); }
 .ss .bv-late { color: var(--b-danger-text); font-weight: 500; }
-.ss .bv-ring {
-  flex: none;
-  width: 14px;
-  height: 14px;
-  margin-right: 2px;
-  border-radius: 50%;
-  background: conic-gradient(var(--b-text-2) var(--p), var(--b-border-strong) 0);
-  -webkit-mask: radial-gradient(circle, transparent 4px, var(--lv3-c-000000) 4.5px);
-  mask: radial-gradient(circle, transparent 4px, var(--lv3-c-000000) 4.5px);
-}
+.ss .bv-progress-ring { flex: none; margin-right: 2px; fill: none; stroke-width: 2.75; }
 .ss .bv-tools { display: flex; align-items: center; gap: 4px; }
 .ss .bv-tabs {
   display: inline-flex;

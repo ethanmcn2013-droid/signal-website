@@ -15,8 +15,7 @@
  * - measures how much of the stage is in view (registry.ts visibleShare) on scroll, resize and
  *   intersection changes, and tells the film every scroll, for the 120ms scroll quiet;
  * - pauses with the tab hidden;
- * - watches the visitor's own pointer in the stage: past 12px of travel the film yields (onYield), and it
- *   goes on 1200ms after the pointer leaves; a touch never yields (a tap toggles pause, stage.tsx);
+ * - lets an explicit board interaction yield playback until the pointer leaves. Hover never pauses.
  * - settles the finished picture when keyboard focus comes into the stage;
  * - writes data-film (waiting, playing, paused, ended) and data-beat on the stage element;
  * - waits to do any of this until the stage is within a screen of the viewport (round 3, PR 2: a phone does
@@ -29,7 +28,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
 import { afterDraw, whenNear } from "../motion/when-near";
 import { readMotion } from "../motion/scene";
-import { FILM, createFilm, type Film, type FilmDef, type FilmSnapshot } from "./film";
+import { createFilm, type Film, type FilmDef, type FilmSnapshot } from "./film";
 import { pageRegistry, visibleShare, type FilmRegistry } from "./registry";
 import { setSlow } from "./slow";
 
@@ -110,25 +109,7 @@ function bind(film: Film, el: HTMLElement): () => void {
   onVis();
   ask();
 
-  // The visitor's own pointer (rule 10). A touch is a tap, handled by the stage.
-  let from: { x: number; y: number } | null = null;
-  const onMove = (e: PointerEvent) => {
-    if (e.pointerType === "touch") return;
-    if (!from) {
-      from = { x: e.clientX, y: e.clientY };
-      return;
-    }
-    if (Math.hypot(e.clientX - from.x, e.clientY - from.y) > FILM.yieldPx) {
-      from = { x: e.clientX, y: e.clientY };
-      film.pointerMoved();
-    }
-  };
-  const onLeave = (e: PointerEvent) => {
-    if (e.pointerType === "touch") return;
-    from = null;
-    film.pointerLeft();
-  };
-  el.addEventListener("pointermove", onMove);
+  const onLeave = () => film.pointerLeft();
   el.addEventListener("pointerleave", onLeave);
   // Keyboard focus coming in (rule 11). A pointer press that focuses something is the pointer's, not the keyboard's.
   const onFocus = () => {
@@ -147,7 +128,6 @@ function bind(film: Film, el: HTMLElement): () => void {
     window.removeEventListener("resize", ask);
     io?.disconnect();
     document.removeEventListener("visibilitychange", onVis);
-    el.removeEventListener("pointermove", onMove);
     el.removeEventListener("pointerleave", onLeave);
     el.removeEventListener("focusin", onFocus);
     film.unmount();

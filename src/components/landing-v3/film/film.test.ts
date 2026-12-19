@@ -287,13 +287,13 @@ describe("the film player", () => {
     assert.equal(t.film.snapshot().state, "ended");
   });
 
-  it("yields to the visitor's pointer, and goes on 1200ms after it leaves unless paused", () => {
+  it("yields to a press on the board, and goes on 1200ms after it leaves unless paused", () => {
     const t = setup();
     let yielded = 0;
     t.def.onYield = () => yielded++;
     bringIn(t);
     t.c.advance(FILM.lead.press + 100);
-    t.film.pointerMoved();
+    t.film.interruptBoard();
     assert.equal(yielded, 1);
     assert.equal(t.film.snapshot().state, "paused");
     t.film.pointerLeft();
@@ -304,7 +304,7 @@ describe("the film player", () => {
     assert.equal(t.film.snapshot().beat, "one");
     // paused by the visitor while yielded: stays paused
     t.c.advance(FILM.returnLead + FILM.lead.press + 100);
-    t.film.pointerMoved();
+    t.film.interruptBoard();
     t.film.pause();
     t.film.pointerLeft();
     t.c.advance(5000);

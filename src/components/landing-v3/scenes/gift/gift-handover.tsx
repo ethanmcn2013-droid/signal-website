@@ -24,6 +24,7 @@
  * ended "See Mara & Finn's card", under the film bar, brings the couple's card up over their welcome screen
  * and turns it. It sits outside the phone: it is the visitor's control, not the couple's.
  */
+import { updateText } from "../../motion/update-text";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { CURVE, FilmCanvas, FilmPointer, FilmStage, boxIn, useFilm, usePointer, type Beat, type BeatCtx, type Pointer, type Pt } from "../../film";
@@ -316,7 +317,7 @@ function createScene(root: HTMLElement, pointer: Pointer) {
     el.nOutlined.textContent = String(t.outlined);
   };
   const setClock = (ms: number) => {
-    el.clock.textContent = clockText(Math.min(ms, CLOCK_STOP));
+    updateText(el.clock, clockText(Math.min(ms, CLOCK_STOP)));
   };
   /** What the current beat acts on, for the fit check: one element at a time. */
   const focusOn = (e: Element | null) => {
@@ -375,7 +376,7 @@ function createScene(root: HTMLElement, pointer: Pointer) {
     el.arc.style.strokeDashoffset = "";
     el.dot.style.opacity = "";
     el.line.style.transform = "";
-    el.count.textContent = String(COUNTDOWN);
+    updateText(el.count, String(COUNTDOWN));
     setOp(el.scrim, 0, true);
     // The register.
     setOp(el.reg, p.reg === "off" ? 0 : p.reg === "wait" ? 0.6 : 1, quiet);
@@ -404,6 +405,11 @@ function createScene(root: HTMLElement, pointer: Pointer) {
 
   /** The picture before a pass: drawn at once the first time; after a finished pass, beat 1 plays the hand-back. */
   function prime() {
+    const wall = el.phone.querySelector<HTMLImageElement>(".gi-lock-wall");
+    if (wall) {
+      wall.loading = "eager";
+      void wall.decode?.().catch(() => {});
+    }
     if (drawn && cur !== P0) {
       pendingLoop = true;
       return;
@@ -804,10 +810,10 @@ export function GiftHandover() {
         A(s.el.arc, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { d: 720, delay: ringAt, e: CURVE.carry, fill: "backwards" });
         A(s.el.day, [{ opacity: 0, transform: "translateX(-4px)" }, { opacity: 1, transform: "none" }], { d: 260, delay: ringAt + 760, fill: "backwards" });
         A(s.el.dot, [{ opacity: 0, transform: "scale(0.4)" }, { opacity: 1, transform: "scale(1)" }], { d: 360, delay: ringAt + 700, e: CURVE.spring, fill: "backwards" });
-        s.el.count.textContent = "0";
+        updateText(s.el.count, "0");
         await k.at(ringAt);
         k.ctx.clock(700, (pr) => {
-          s.el.count.textContent = String(Math.round(COUNTDOWN * EASE_AT(pr)));
+          updateText(s.el.count, String(Math.round(COUNTDOWN * EASE_AT(pr))));
         });
         await k.at(ringAt + 720);
       },

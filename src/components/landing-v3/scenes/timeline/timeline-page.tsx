@@ -169,7 +169,7 @@ function Photo() {
   return (
     <picture>
       <source media="(max-width: 1080px)" srcSet={PHOTO_MID} width={960} height={640} />
-      <img src={PHOTO_LARGE} alt="" width={1536} height={1024} loading="eager" decoding="async" />
+      <img data-full-photo="" src={PHOTO_LARGE} alt="" width={1536} height={1024} loading="eager" decoding="async" />
     </picture>
   );
 }

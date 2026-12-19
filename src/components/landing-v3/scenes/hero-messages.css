@@ -9,6 +9,8 @@
  */
 
 .ss .hm {
+  /* A single 4x alpha row. The last 48 of 4096 samples fade linearly to transparent. */
+  --hm-flight-edge: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAEAAAAAABCAYAAABeIWt8AAAACXBIWXMAAAPoAAAD6AG1e1JrAAAAl0lEQVR4nO3BEVMDAACA0e4mSZQk0SRJRkkSTSajJIkmSZQkyShJoiQZJUk0SUZJkkSTJEqS7t7+R/e9tyVJkiRJkiRJkiRJkiRJkiRJkiRJkiRJkv/hD7/4wTe+sMYnPvCON6zwiiVe8IwnLPCIB9zjDreY4wbXuMIlLjDDOc5wiikmGOMExzjCCIc4wBD72MMudrCNwQbNvKvKxh7sfAAAAABJRU5ErkJggg==");
   --hm-k: calc(0.86 * var(--bl-k, 1));
   --hm-grey: color-mix(in srgb, var(--ink) 8%, var(--surface));
   /* the phone's blue, toned toward the ink so the bubbles never out-shout the page's indigo */
@@ -262,4 +264,8 @@
 /* The narrowest phones wrap more of each line, so the missed call steps aside to keep the rest whole. */
 @media (max-width: 389px) {
   .ss .hm-call { display: none; }
+}
+
+@media (min-width: 761px) and (prefers-reduced-motion: no-preference) {
+  .ss #sample[data-film="playing"][data-beat="messages"] :is(.hm-b, .bv) { will-change: transform, opacity; }
 }

@@ -32,6 +32,7 @@
  * square names itself under the pointer and a press chooses it, and the three rows dim the map to their
  * reach (a press replays that row's wave). The chosen area is area.ts, shared with the waitlist.
  */
+import { updateText } from "../motion/update-text";
 import { whenNear } from "../motion/when-near";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { readMotion } from "../motion/scene";
@@ -126,8 +127,8 @@ export function VenueMap({ onJoin }: { onJoin?: () => void }) {
         // Eval run 3: the ring's class goes too, or lifting m-still below starts its animation again and Limerick
         // pulses a second time after Replay has come in. One pulse, before Replay.
         mapEl.querySelector(".rc-pulse")?.classList.remove("go");
-        if (nIe) nIe.textContent = fmt(REACH.ireland);
-        if (nBritain) nBritain.textContent = fmt(REACH.britain);
+        if (nIe) updateText(nIe, fmt(REACH.ireland));
+        if (nBritain) updateText(nBritain, fmt(REACH.britain));
         void el.offsetWidth;
         el.classList.remove("m-still");
         state = "rest";
@@ -137,8 +138,8 @@ export function VenueMap({ onJoin }: { onJoin?: () => void }) {
         el.classList.add("m-still", "rc-prime");
         map.calm();
         map.lit(0);
-        if (nIe) nIe.textContent = fmt(REACH.limerick);
-        if (nBritain) nBritain.textContent = "0";
+        if (nIe) updateText(nIe, fmt(REACH.limerick));
+        if (nBritain) updateText(nBritain, "0");
         void el.offsetWidth;
         el.classList.remove("m-still");
         state = "waiting";
@@ -184,9 +185,9 @@ export function VenueMap({ onJoin }: { onJoin?: () => void }) {
           const ms = (performance.now() - t0) / m.slow;
           const ie = countAt(sched.ie, ms, REACH.limerick, REACH.ireland);
           const britain = countAt(sched.britain, ms, 0, REACH.britain);
-          if (nIe) nIe.textContent = fmt(ie);
-          if (nBritain) nBritain.textContent = fmt(britain);
-          if (liveFig) liveFig.textContent = ms < BEAT.ireland ? `Limerick ${fmt(REACH.limerick)}` : ms < BEAT.britain ? `Ireland ${fmt(ie)}` : `The United Kingdom ${fmt(britain)}`;
+          if (nIe) updateText(nIe, fmt(ie));
+          if (nBritain) updateText(nBritain, fmt(britain));
+          if (liveFig) updateText(liveFig, ms < BEAT.ireland ? `Limerick ${fmt(REACH.limerick)}` : ms < BEAT.britain ? `Ireland ${fmt(ie)}` : `The United Kingdom ${fmt(britain)}`);
           raf = ms < BEAT.close + shift ? requestAnimationFrame(tick) : 0;
         };
         raf = requestAnimationFrame(tick);

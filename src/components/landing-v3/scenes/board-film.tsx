@@ -137,7 +137,7 @@ export function BoardFilm() {
       <div className="win-wrap rise d4" id="sample" ref={stageRef}>
         <p className="sr">{BOARD_COPY.pile}</p>
         <HeroMessages ref={pile} />
-        <SampleBoard ref={board} onVisitorTick={onVisitorTick} onInterrupt={() => player.pointerMoved()} />
+        <SampleBoard ref={board} onVisitorTick={onVisitorTick} onInterrupt={() => player.interruptBoard()} />
       </div>
       <FilmBar film={film} className="bf-bar rise d4" />
     </div>
