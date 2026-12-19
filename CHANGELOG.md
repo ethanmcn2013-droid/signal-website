@@ -8,6 +8,10 @@ carries what coalesced across the suite. Convention: BRAND.md Â§6.5
 look-back · look-ahead · mark · week). No retroactive rewrite of
 entries before 2026-05-22; the vocabulary starts at the next pass.
 
+## 2026-12-19 · S·213 · tightens · The home page draws the name at its original pace
+
+The guides appear first. The pen draws each letter and the board rises as the ring closes. Maps and demonstrations wait until they are closer to the screen before measuring their layouts. Visitors can scroll or use the keyboard straight away.
+
 ## 2026-11-30 · S·212 · tightens · The home page speaks as the company, and the defects a visitor meets are gone
 
 **The landing page now says "we" throughout, links a privacy notice beside every email field, and no longer shows the navigation over the headline, the wrong files in a search, or a broken confirmation on a phone.**
