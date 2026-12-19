@@ -495,13 +495,17 @@
   scrollbar-width: thin;
   scrollbar-color: color-mix(in srgb, var(--ink) 18%, transparent) transparent;
   /* The list goes on below: its last 28px fade into the paper. */
-  mask-image: linear-gradient(to bottom, rgb(0 0 0) calc(100% - 28px), rgb(0 0 0 / 0));
+  /* Anchor a 2x alpha column at the bottom. The last 56 samples form the 28px fade. */
+  mask: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAABAACAYAAACzl4viAAAACXBIWXMAAAPoAAAD6AG1e1JrAAABC0lEQVR4nO3QkVIEAAAA0ZskSIIkCZIgCZIgSYIkSIIkSJIgCZKDJEiSIAmSIAmSJEiCJEiCJAmS4ORmm9X7hpX3AW8AMAg6oAM66IAO6IAOOqADOqCDDuiADuigAzqgAzrogA7ogA46oAM6oIMO6IAO6KADOqADOuiADuiADjqgAzqggw7ogA7ooAM6oAM66IAO6IAOOqADOqCDDuiADuigAzqgAzrogA7ogA46oAM6oIMO6ICJg7GM5E9+5Ue+5Us+5UPe5U1e5UWe5Uke5UHu5U5u5Uau5Uou5ULO5UyGcioncixHcigHsi97sis7si1bsikbsi5rsiorsixLsigLMi9zMiszMi1T/8FTp84H6OeiAAAAAElFTkSuQmCC") bottom / 100% 2048px no-repeat;
 }
 .ss #tools .wt-gl-t + .wt-gl-t { margin-top: 12px; }
 /* The held table name covers what scrolls above it (a paper band over its top edge, so no line peeks out at any
    scale) and the guests passing under it fade into it. */
 .ss #tools .wt-gl-th { position: sticky; top: 0; z-index: 1; height: 38px; align-items: center; background: var(--surface); box-shadow: 0 -8px 0 var(--surface), 0 1px 0 var(--line); margin-bottom: 4px; }
-.ss #tools .wt-gl-th::after { content: ""; position: absolute; top: calc(100% + 1px); right: 0; left: 0; height: 12px; background: linear-gradient(var(--surface), transparent); pointer-events: none; }
+.ss #tools .wt-gl-th::after { content: ""; position: absolute; top: calc(100% + 1px); right: 0; left: 0; height: 12px; background: var(--surface); pointer-events: none;
+  /* A 4x alpha ramp keeps the 12px paper fade in both themes without painting a gradient per sticky header. */
+  mask: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAAwCAYAAADQMxCBAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAAeklEQVQImRXEERDCABQA0N0lSZQkUZIkUZJEk0mUJFGSjJIkiZIkSpIoSUZJEiVJEiVJlCTd/d178JKI+CcR8dNXH7310lMP3XXTVRedVeikow7aa6etNlprpaUWmivXTFNNNNZIQ2VKNVBfPXXVUVstNdVQXTVVVSkBVkOnWShY8UQAAAAASUVORK5CYII=") center / 100% 100% no-repeat;
+}
 .ss #tools .wt-gl-tn { font-weight: 600; color: var(--ink); }
 .ss #tools .wt-gl-empty { display: none; padding: 16px 14px; border: 1.5px dashed var(--line-2); border-radius: 14px; font-size: 18px; line-height: 1.4; color: var(--wt-mute); text-align: center; }
 .ss #tools .wt-gl-sc > :last-child { margin-bottom: 28px; }
