@@ -699,7 +699,8 @@
 }
 /* A tablet: the phone stays a phone. */
 @media (min-width: 761px) and (max-width: 1080px) {
-  .ss #timeline .tg-above { flex-direction: row; align-items: flex-end; }
+  /* Reserve the two caption lines before the note aligns with the venue name. */
+  .ss #timeline .tg-above { flex-direction: row; align-items: flex-end; min-height: 44px; }
 }
 
 /* The phone's sticky waitlist bar keeps off the stage while any of it is on screen (guest-timeline.tsx sets

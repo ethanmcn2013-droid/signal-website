@@ -23,6 +23,7 @@
  * For the visitor: the seven dots are buttons (pressing one pauses the film and opens that moment), a click
  * elsewhere on the window pauses (kit), the two chapter buttons seek, and the window lifts under a hover.
  */
+import { whenNear } from "../../motion/when-near";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { CURVE, FilmCanvas, FilmPointer, FilmStage, boxIn, canvasK, holdOf, useFilm, usePointer, type Beat, type BeatCtx, type Pointer, type Pt } from "../../film";
 import { readMotion } from "../../motion/scene";
@@ -527,40 +528,49 @@ export function GuestTimeline() {
   // The label above the window and the line under it take the stage's width (--tg-stage-w); the label finds the
   // "Given by" line inside the window, in screen pixels (the window is scaled, the label is not).
   useEffect(() => {
-    const h = headRef.current;
-    const section = sectionRef.current;
-    const root = rootRef.current;
-    if (!h || !section || !root) return;
-    const canvas = h.parentElement!;
-    const note = section.querySelector<HTMLElement>(".tg-note");
-    const given = root.querySelector<HTMLElement>("[data-given] b");
-    const fs = canvas.querySelector<HTMLElement>(".tg-fs");
-    const measure = () => {
-      if (fs) section.style.setProperty("--tg-stage-w", `${fs.getBoundingClientRect().width}px`);
-      if (note && given) {
-        const a = note.parentElement!.getBoundingClientRect();
-        const g = given.getBoundingClientRect();
-        const n = note.getBoundingClientRect();
-        // The label's right edge on the venue's name's; its hairline down to just above the name's middle.
-        note.style.setProperty("--note-r", `${Math.max(0, Math.round(a.right - g.right))}px`);
-        note.style.setProperty("--note-x", `${Math.round(g.width / 2)}px`);
-        // On a phone the hairline stops on the device's edge, clear of the status bar.
-        const phone = window.matchMedia("(max-width: 1080px)").matches;
-        const end = phone ? root.querySelector(".tg-win")!.getBoundingClientRect().top + 2 : g.top - 4;
-        note.style.setProperty("--note-h", `${Math.max(0, Math.round(end - n.bottom))}px`);
-      }
-    };
-    const ro = new ResizeObserver(measure);
-    ro.observe(h);
-    ro.observe(root);
-    if (fs) ro.observe(fs);
-    window.addEventListener("resize", measure);
-    document.fonts?.ready.then(measure).catch(() => {});
-    measure();
-    return () => {
-      ro.disconnect();
-      window.removeEventListener("resize", measure);
-    };
+    const target = sectionRef.current;
+    if (!target) return;
+    return whenNear(target, function setup() {
+      const h = headRef.current;
+      const section = sectionRef.current;
+      const root = rootRef.current;
+      if (!h || !section || !root) return;
+      const canvas = h.parentElement!;
+      const note = section.querySelector<HTMLElement>(".tg-note");
+      const given = root.querySelector<HTMLElement>("[data-given] b");
+      const fs = canvas.querySelector<HTMLElement>(".tg-fs");
+      const measure = () => {
+        if (fs) section.style.setProperty("--tg-stage-w", `${fs.getBoundingClientRect().width}px`);
+        if (note && given) {
+          const a = note.parentElement!.getBoundingClientRect();
+          const g = given.getBoundingClientRect();
+          const n = note.getBoundingClientRect();
+          // On a phone the hairline stops on the device's edge, clear of the status bar.
+          const phone = window.matchMedia("(max-width: 1080px)").matches;
+          const end = phone ? root.querySelector(".tg-win")!.getBoundingClientRect().top + 2 : g.top - 4;
+          // The label's right edge on the venue's name's; its hairline down to just above the name's middle.
+          note.style.setProperty("--note-r", `${Math.max(0, Math.round(a.right - g.right))}px`);
+          note.style.setProperty("--note-x", `${Math.round(g.width / 2)}px`);
+          note.style.setProperty("--note-h", `${Math.max(0, Math.round(end - n.bottom))}px`);
+        }
+      };
+      let frame = 0;
+      const schedule = () => {
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(measure);
+      };
+      const ro = new ResizeObserver(schedule);
+      ro.observe(h);
+      ro.observe(root);
+      if (fs) ro.observe(fs);
+      window.addEventListener("resize", schedule);
+      if (document.fonts?.status === "loading") void document.fonts.ready.then(() => { if (section.isConnected) schedule(); });
+      return () => {
+        ro.disconnect();
+        cancelAnimationFrame(frame);
+        window.removeEventListener("resize", schedule);
+      };
+    });
   }, []);
 
   const beats = useMemo<Beat[]>(() => {

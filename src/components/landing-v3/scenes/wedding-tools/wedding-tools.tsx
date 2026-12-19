@@ -26,6 +26,7 @@
  * has ended; rows and tables lift 1px under the pointer. Once the film has ended, is paused or rests, every
  * table is a button that opens it (the same growth); outside it, its centre or Escape closes it.
  */
+import { whenNear } from "../../motion/when-near";
 import { useCallback, useLayoutEffect, useMemo, useRef, type CSSProperties } from "react";
 import { CURVE, FilmCanvas, FilmPointer, FilmStage, boxIn, canvasK, useFilm, usePointer, type Beat, type BeatCtx, type Pointer, type Pt } from "../../film";
 import { readMotion, useScene } from "../../motion/scene";
@@ -1726,12 +1727,14 @@ export function WeddingTools() {
     const filmEl = filmRef.current;
     if (!root || !filmEl) return;
     sceneRef.current = createScene(root, filmEl, ptr.pointer);
-    sceneRef.current.relayout();
-    const ro = new ResizeObserver(() => sceneRef.current?.relayout());
-    ro.observe(filmEl);
-    document.fonts?.ready.then(() => sceneRef.current?.relayout()).catch(() => {});
+    const stop = whenNear(filmEl, () => {
+      const ro = new ResizeObserver(() => sceneRef.current?.relayout());
+      ro.observe(filmEl);
+      if (document.fonts?.status === "loading") void document.fonts.ready.then(() => sceneRef.current?.relayout());
+      return () => ro.disconnect();
+    });
     return () => {
-      ro.disconnect();
+      stop?.();
       sceneRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- made once; the pointer controller is stable

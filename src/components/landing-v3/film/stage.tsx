@@ -73,9 +73,17 @@ export function FilmStage({ film: f, children, aspect, interactive, className, f
     const root = rootRef.current;
     const bar = root?.querySelector<HTMLElement>(".fb");
     if (!root || !bar || typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(() => root.style.setProperty("--fs-bar-h", `${Math.ceil(bar.getBoundingClientRect().height)}px`));
-    ro.observe(bar);
-    return () => ro.disconnect();
+    // Updating the parent inside the observer can resize the observed bar again.
+    let frame = 0;
+    const ro = new ResizeObserver(([entry]) => {
+      const height = entry.borderBoxSize?.[0]?.blockSize ?? bar.getBoundingClientRect().height;
+      const value = Math.ceil(height) + "px";
+      cancelAnimationFrame(frame);
+      if (root.style.getPropertyValue("--fs-bar-h") === value) return;
+      frame = requestAnimationFrame(() => root.style.setProperty("--fs-bar-h", value));
+    });
+    ro.observe(bar, { box: "border-box" });
+    return () => { ro.disconnect(); cancelAnimationFrame(frame); };
   }, []);
 
   // The sticky waitlist bar keeps clear of the frame.

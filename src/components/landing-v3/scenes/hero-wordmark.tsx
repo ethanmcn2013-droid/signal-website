@@ -15,8 +15,8 @@
  * What stays is the sheet: the baseline and x-height lines, to the edges of the screen, and the two
  * outer bounds, all very quiet. The paragraph hangs under "Signal", the form under "Studio".
  *
- * The whole timeline is CSS, timed from first paint: no script has to arrive before it plays, and
- * React never re-renders during it. The headline is real text in the h1 from the first byte (each
+ * CSS draws the sheet immediately. The pen waits for the initial layout, with a bounded fallback if
+ * hydration is slow or unavailable. The headline is real text in the h1 from the first byte (each
  * keystroke only changes a character's colour), so its space is held, nothing shifts, and a screen
  * reader or a translator reads the sentence as it is. The drawing is an image labelled "Signal Studio".
  *
@@ -35,7 +35,7 @@ import "./hero-wordmark.css";
 
 const WORDS = "Project management for weddings";
 
-/** The timeline, in ms from first paint. */
+/** Times in ms. The sheet starts at first paint, the pen after startup layout. */
 export const T = {
   /** The sheet: baseline and x-height lines cross the screen; cap and descender lines follow. */
   sheet: 0,
@@ -45,50 +45,43 @@ export const T = {
   hLineDur: 440,
   /** Letter-bound verticals drop in ahead of the pen, left to right. */
   vLines: 60,
-  vLineSpan: 470,
+  vLineSpan: 560,
   vLineDur: 300,
   /** The dot appears on the baseline, then travels; each letter is drawn as it passes. */
   pen: 90,
   penIn: 130,
   run: 190,
-  runDur: 740,
+  runDur: 890,
   /** On a phone the word is two rows: the first, a carriage return, the second. */
-  row1Dur: 330,
-  backDur: 110,
+  row1Dur: 400,
+  backDur: 130,
   /** A letter's stroke: a base time plus its length (in wordmark units) at the pen's pace. */
   strokeBase: 70,
   strokePace: 0.15,
   /** The mark: the ring closes from six o'clock as the dot rises into it. Both end together. */
-  ring: 930,
-  ringDur: 380,
+  ring: 1080,
+  ringDur: 420,
   /** The refine, left to right: per letter, anchors out and the outline firms. Guides retract with it. */
-  refine: 1350,
-  refineStep: 26,
-  refineDur: 180,
+  refine: 1540,
+  refineStep: 30,
+  refineDur: 200,
   retractDur: 220,
   /** A dot leaves the mark for the headline's baseline, returns to the line's start, and stands up. */
-  drop: 1680,
-  dropDur: 120,
-  back: 1800,
-  returnDur: 200,
-  stand: 2000,
-  standDur: 75,
-  /** Typing. Hand-placed (eval run 2): the draw and the drop are about 400ms shorter, so the first
-   *  character comes at 2.08s and the headline is whole at about 3.3s. The paragraph and form rise once
-   *  it is whole (TYPED_AT, hero-wordmark.css). */
-  type: 2080,
-  /** After the last word: one blink (on, then off, 200ms each), then the cursor settles as the full stop.
-   *  Hand-placed (eval run 1): one blink, not two, so the draw is at rest at about 4.4s. */
+  drop: 1950,
+  dropDur: 150,
+  back: 2100,
+  returnDur: 250,
+  stand: 2350,
+  standDur: 90,
+  /** The original carriage return and typing cue. Keep the single blink at the end. */
+  type: 2480,
+  /** After the last word the cursor blinks once, then settles as the full stop. */
   blink: 200,
   settleDur: 280,
 } as const;
 
-/**
- * Hand-placed (eval run 4): when the board under the hero starts to come up (hero-signal.css). Its line rises from
- * here + 220ms and its window from + 300ms, over 480ms, so both are in by about 1.2s, while the pen is still drawing
- * "Studio": the band under the hero is never empty. A quiet rise, timed off the hero's clock; T does not change.
- */
-export const BOARD_AT = 420;
+/** The caption rises as the ring closes, the window 80ms later (hero-signal.css). */
+export const BOARD_AT = T.ring + T.ringDur - 220;
 
 /** A CSS cubic-bezier, both ways: progress at a time, and the time a progress is reached. */
 function bezier(x1: number, y1: number, x2: number, y2: number) {
@@ -316,7 +309,12 @@ const VARS = v({
   "--pn2": station(WORD_B.x0, baseline),
 });
 
-const BOOT = `(function(){var e=document.getElementById("hw");if(!e)return;try{var q=new URLSearchParams(location.search),s=parseFloat(q.get("slow")),r=q.get("rest");if(s>1)e.style.setProperty("--hw-slow",String(Math.min(20,s)));if(r!==null&&r!=="0"&&r!=="false")e.setAttribute("data-hw","rest");else if(q.has("again"))e.setAttribute("data-hw","again")}catch(x){}try{localStorage.removeItem("ss-hero-drawn")}catch(x){}var o=e.closest(".ss")||e,h=location.hash;if(h&&h!=="#top"&&h!=="#tasks"){o.removeAttribute("data-wm");o.removeAttribute("data-under-ink")}var b=e.querySelector(".hw-sv-b"),c=b&&b.getBoundingClientRect();if(c&&c.width){e.style.setProperty("--u",(${r2(WB)}/c.width).toFixed(4));if(c.bottom<=80)o.removeAttribute("data-wm")}})()`;
+const BOOT = `(function(){var e=document.getElementById("hw");if(!e)return;try{var q=new URLSearchParams(location.search),s=parseFloat(q.get("slow")),r=q.get("rest");if(s>1)e.style.setProperty("--hw-slow",String(Math.min(20,s)));if(r!==null&&r!=="0"&&r!=="false")e.setAttribute("data-hw","rest");else if(q.has("again"))e.setAttribute("data-hw","again")}catch(x){}try{localStorage.removeItem("ss-hero-drawn")}catch(x){}var o=e.closest(".ss")||e,h=location.hash;if(h&&h!=="#top"&&h!=="#tasks"){o.removeAttribute("data-wm");o.removeAttribute("data-under-ink")}
+if(!e.hasAttribute("data-hw")&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&(!h||h==="#top"||h==="#tasks")){
+  e.setAttribute("data-prep","");
+  setTimeout(function(){e.removeAttribute("data-prep")},1200);
+}
+var b=e.querySelector(".hw-sv-b"),c=b&&b.getBoundingClientRect();if(c&&c.width){e.style.setProperty("--u",(${r2(WB)}/c.width).toFixed(4));if(c.bottom<=80)o.removeAttribute("data-wm")}})()`;
 
 export function HeroWordmark({ children }: { children?: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -325,13 +323,29 @@ export function HeroWordmark({ children }: { children?: ReactNode }) {
     const el = ref.current;
     const svg = el?.querySelector(".hw-sv-b");
     if (!el || !svg) return;
+    // A cold renderer can spend the first few frames painting the sheet.
+    // Wait for two short intervals after hydration. The inline timer bounds
+    // this even on a busy machine or a background tab.
+    let frame = 0;
+    let last = -Infinity;
+    let steady = 0;
+    const ready = (now: number) => {
+      if (!el.hasAttribute("data-prep")) return;
+      steady = now - last <= 35 ? steady + 1 : 0;
+      last = now;
+      if (steady >= 2) el.removeAttribute("data-prep");
+      else frame = requestAnimationFrame(ready);
+    };
+    if (el.hasAttribute("data-prep")) frame = requestAnimationFrame(ready);
     // the outlines keep their weight in CSS pixels at any width: keep user units per pixel current
     const ro =
       typeof ResizeObserver === "undefined"
         ? null
-        : new ResizeObserver(() => {
-            const w = svg.getBoundingClientRect().width;
-            if (w) el.style.setProperty("--u", (WB / w).toFixed(4));
+        : new ResizeObserver(([entry]) => {
+            const w = entry.contentRect.width;
+            if (!w) return;
+            const unit = (WB / w).toFixed(4);
+            if (unit !== el.style.getPropertyValue("--u")) el.style.setProperty("--u", unit);
           });
     ro?.observe(svg);
     // while the wordmark is on screen the header shows only its ring and dot (site-header.css)
@@ -344,6 +358,7 @@ export function HeroWordmark({ children }: { children?: ReactNode }) {
     const stage = el.querySelector(".hw-stage");
     if (stage) io?.observe(stage);
     return () => {
+      cancelAnimationFrame(frame);
       ro?.disconnect();
       io?.disconnect();
     };
