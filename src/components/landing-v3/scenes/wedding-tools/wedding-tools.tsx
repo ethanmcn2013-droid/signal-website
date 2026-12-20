@@ -1284,7 +1284,7 @@ function createScene(root: HTMLElement, film: HTMLElement, pointer: Pointer) {
     const fr = phone() ? null : film.querySelector<HTMLElement>(".fs-frame");
     const fw = fr ? fr.getBoundingClientRect().width : 0;
     // The head above lines up with the stage (wedding-tools.css .wt-intro).
-    if (fr) film.closest("section")?.style.setProperty("--wt-stage-w", `${Math.round(fw)}px`);
+    if (fr) film.closest("section")?.querySelector<HTMLElement>(".wt-intro")?.style.setProperty("--wt-stage-w", `${Math.round(fw)}px`);
     clipFly();
     if (!drawn) return;
     placeTabs(cur.view);

@@ -8,6 +8,10 @@ carries what coalesced across the suite. Convention: BRAND.md Â§6.5
 look-back · look-ahead · mark · week). No retroactive rewrite of
 entries before 2026-05-22; the vocabulary starts at the next pass.
 
+## 2026-12-20 · S·215 · tightens · The chapter lines follow the film clock
+
+The browser carries each chapter line between beats. Pausing, resuming and choosing a chapter still follow the demonstration. Wedding tools and Timeline now size their labels without asking the entire stage to recalculate its styles.
+
 ## 2026-12-20 · S·214 · tightens · The home page demonstrations keep playing as the pointer crosses
 
 The board messages travel along prepared paths. The invitation prepares its lighting before the handover, and each demonstration can load the next photograph while it plays. Visitors can still pause, replay or take over the board. The motion check now measures the scroll into each demonstration as well as playback.
