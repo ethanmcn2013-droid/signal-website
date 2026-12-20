@@ -32,7 +32,11 @@ function Status() {
           <i />
           <i />
         </span>
-        <span className="gi-st-wifi" />
+        <svg className="gi-st-wifi" viewBox="0 0 17 12" aria-hidden="true">
+          <circle cx="8.5" cy="12" r="2.95" fill="currentColor" />
+          <circle cx="8.5" cy="12" r="6.5" stroke="currentColor" strokeWidth="2.7" fill="none" />
+          <circle cx="8.5" cy="12" r="11.025" stroke="currentColor" strokeWidth="2.35" fill="none" />
+        </svg>
         <span className="gi-st-batt">
           <i />
         </span>
@@ -81,8 +85,10 @@ export function GiftNotification() {
 function LockScreen() {
   return (
     <div className="gi-lock" data-layer="lock">
-      {/* eslint-disable-next-line @next/next/no-img-element -- decorative, inside a scaled canvas; the fit is CSS (.gi-lock-wall) */}
-      <img className="gi-lock-wall" src={WALLPAPER} srcSet={WALLPAPER_SET} sizes="(max-width: 760px) 340px, 393px" alt="" decoding="async" loading="lazy" draggable={false} />
+      <picture>
+        <source media="(min-width: 1081px) and (prefers-reduced-motion: no-preference)" srcSet="/landing/gift/lock-desktop.webp" />
+        <img className="gi-lock-wall" src={WALLPAPER} srcSet={WALLPAPER_SET} sizes="(max-width: 760px) 340px, 393px" alt="" decoding="async" loading="lazy" draggable={false} />
+      </picture>
       <i className="gi-lock-shade" />
       <div className="gi-lock-clock" data-lock-clock="">
         <span className="gi-lock-d">{LOCK_DATE}</span>

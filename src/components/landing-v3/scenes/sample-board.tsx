@@ -1182,7 +1182,10 @@ export const SampleBoard = forwardRef<BoardHandle, BoardProps>(function SampleBo
         </div>
         <div className="bv-head" aria-hidden="true">
           <p className="bv-sum">
-            <span className="bv-ring" style={{ "--p": `${pBar.percent}%` } as CSSProperties} />
+            <svg className="bv-progress-ring" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+              <circle cx="7" cy="7" r="5.625" stroke="var(--b-border-strong)" />
+              <circle cx="7" cy="7" r="5.625" stroke="var(--b-text-2)" transform="rotate(-90 7 7)" pathLength="100" strokeDasharray={`${pBar.percent} 100`} />
+            </svg>
             <span>
               <b>
                 <Roll v={pSum.week} />

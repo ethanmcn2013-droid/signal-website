@@ -126,15 +126,20 @@
 .ss #waitlist.wl-ink :is(.wl-submit, .chip, .btn):focus-visible { outline-color: var(--wl-acc); }
 /* The last thing to move on arrival: one soft band of light crosses the button, left to right, inside its
    edge. Hand-placed (eval run 1): it was a ring outside the button, which read as keyboard focus. */
-.ss #waitlist.wl-ink .wl-submit.wl-cue {
-  background-image: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--m-on-ink) 30%, transparent) 50%, transparent 70%);
-  background-size: 250% 100%;
+.ss #waitlist.wl-ink .wl-submit.wl-cue { position: relative; overflow: hidden; }
+.ss #waitlist.wl-ink .wl-submit.wl-cue::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 250%;
+  background-image: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 30%) 50%, transparent 70%);
   background-repeat: no-repeat;
   animation: wl-cue calc(640ms * var(--m-slow)) cubic-bezier(0.45, 0, 0.25, 1) both;
 }
 @keyframes wl-cue {
-  from { background-position: 110% 0; }
-  to { background-position: -10% 0; }
+  from { transform: translateX(-66%); }
+  to { transform: translateX(6%); }
 }
 
 /* The three facts, a short list under the button, then a hairline and the privacy line. */
@@ -213,7 +218,7 @@
   .ss #waitlist .wl-date,
   .ss #waitlist.wl-ink .wl-done > *,
   .ss #waitlist .wl-from,
-  .ss #waitlist.wl-ink .wl-submit.wl-cue { animation: none; }
+  .ss #waitlist.wl-ink .wl-submit.wl-cue::after { display: none; }
   .ss #waitlist.wl-ink .wl-check :is(.draw, .ring) { stroke-dashoffset: 0; }
   .ss #waitlist .runs-more { transition: none; }
   .ss #waitlist.wl-ink .wl-submit:hover,
@@ -292,3 +297,19 @@
 }
 /* The venue's part opens inside the column; nothing on the page may scroll to make room for it (eval run 3). */
 .ss #waitlist, .ss #waitlist * { overflow-anchor: none; }
+
+/* Same 100-degree band at the desktop button's native size. Keep it painted
+   before its cue, entirely outside the button until the travel starts. */
+@media (min-width: 761px) and (prefers-reduced-motion: no-preference) {
+  .ss #waitlist.wl-ink .wl-submit { position: relative; overflow: hidden; }
+  .ss #waitlist.wl-ink .wl-submit::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 250%;
+    pointer-events: none;
+    transform: translateX(-66%);
+    background: url("./waitlist-sheen.png") center / 100% 100% no-repeat;
+  }
+  .ss #waitlist.wl-ink .wl-submit.wl-cue::after { background-image: url("./waitlist-sheen.png"); }
+}

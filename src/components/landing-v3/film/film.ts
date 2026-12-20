@@ -35,7 +35,7 @@
  *     finished picture with a Play button: mount({ manual: true }).
  *  8. Reduced motion and ?rest: manual too. No autoplay; the rest picture, at full brightness, with Play.
  *  9. seek(id) settles every earlier beat and starts that beat.
- * 10. Yield: the visitor's own pointer moving in the stage (use-film.ts measures the 12px) pauses the film
+ * 10. Yield: a press during the board demonstration pauses the film
  *     and calls onYield (the drawn pointer fades, what it carries lands). 1200ms after the pointer leaves,
  *     the beat plays again from its start, unless the visitor pressed pause.
  * 11. Focus entering the stage settles the finished picture and stops.
@@ -69,8 +69,6 @@ export const FILM = {
   returnLead: 400,
   /** Real ms away after which a film rewinds to its first beat. */
   rewindAfter: 90_000,
-  /** Real pointer travel in the stage, in px, that makes the film yield. */
-  yieldPx: 12,
   /** Real ms after the pointer leaves before a yielded film goes on. */
   yieldResume: 1200,
   /** Passes a film plays by itself. */
@@ -768,8 +766,8 @@ export function createFilm(initial: FilmDef, env: FilmEnv = {}) {
       if (!showing && state === "playing") hold("tab");
       else if (showing) consider();
     },
-    /** The visitor's pointer moved past FILM.yieldPx inside the stage (rule 10). */
-    pointerMoved() {
+    /** The visitor pressed the working board during a demonstration (rule 10). */
+    interruptBoard() {
       if (yieldTimer !== null) {
         s.clearTimeout(yieldTimer);
         yieldTimer = null;

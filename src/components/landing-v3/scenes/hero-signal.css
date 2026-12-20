@@ -223,3 +223,11 @@
 @media (forced-colors: active) {
   .ss .hs { forced-color-adjust: none; }
 }
+
+/* Let the board paint behind the existing entrance clip before the player
+   takes ownership. Release the hint once playback has started. */
+@media (min-width: 1081px) and (min-height: 661px) and (prefers-reduced-motion: no-preference) {
+  .ss .hero .hero-board #sample:not([data-film]) .win { visibility: visible; transform: none; }
+  .ss .hero-board #sample:is(:not([data-film]), [data-film="waiting"]),
+  .ss .hero-board #sample:is(:not([data-film]), [data-film="waiting"]) .bv { will-change: transform; }
+}

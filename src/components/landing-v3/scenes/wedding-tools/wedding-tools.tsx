@@ -26,6 +26,7 @@
  * has ended; rows and tables lift 1px under the pointer. Once the film has ended, is paused or rests, every
  * table is a button that opens it (the same growth); outside it, its centre or Escape closes it.
  */
+import { updateText } from "../../motion/update-text";
 import { whenNear } from "../../motion/when-near";
 import { useCallback, useLayoutEffect, useMemo, useRef, type CSSProperties } from "react";
 import { CURVE, FilmCanvas, FilmPointer, FilmStage, boxIn, canvasK, useFilm, usePointer, type Beat, type BeatCtx, type Pointer, type Pt } from "../../film";
@@ -1830,7 +1831,7 @@ export function WeddingTools() {
           await k.at(out);
           s.film.dataset.chip = "none";
           s.resetHidden();
-          s.el.gN.textContent = "76";
+          updateText(s.el.gN, "76");
           s.setTally(76);
           s.setStatus(s.el.lynchSt, "none");
           await k.at(out + 60);
@@ -1890,15 +1891,15 @@ export function WeddingTools() {
         A(s.el.segs.coming, [{ width: pct(76) }, { width: pct(80) }], { d: 360, e: "linear" });
         A(s.el.segs.none, [{ width: pct(8) }, { width: pct(4) }], { d: 360, e: "linear" });
         steps(k, s.el.tally.coming, 76, 80, 0);
-        for (let n = 1; n <= 4; n++) k.ctx.at(n * 90, () => (s.el.tally.none.textContent = String(8 - n)));
+        for (let n = 1; n <= 4; n++) k.ctx.at(n * 90, () => updateText(s.el.tally.none, String(8 - n)));
         // Eval run 3: the replies panel moves with the headline, not a beat later. As the count reaches 80 the
         // Lynches leave "Still to reply" and dinner reads 73 adults and 7 children.
         A(s.el.waitLynch, [{ opacity: 1 }, { opacity: 0 }], { d: 200, delay: 160, e: CURVE.in, fill: "none" });
         k.ctx.at(360, () => {
           const g1 = guestCounts("after");
-          s.el.adults.textContent = `${g1.adults} adults and ${g1.children} children`;
+          updateText(s.el.adults, `${g1.adults} adults and ${g1.children} children`);
           s.el.waitLynch.style.display = "none";
-          s.el.waitN.textContent = "3 households";
+          updateText(s.el.waitN, "3 households");
         });
         A(s.el.adults, [{ opacity: 0.4 }, { opacity: 1 }], { d: 240, delay: 360, fill: "none" });
         const target = s.el.eighty.guests;
@@ -1915,14 +1916,14 @@ export function WeddingTools() {
         // The paid ring draws in as the view arrives (round 3, PR 5b): 0 to its share over 900ms on CURVE.ease, the
         // figure and the amount under it counting with it.
         const r0 = s.moneyAt(true, false).m;
-        s.el.pct.textContent = "0";
-        s.el.paid.textContent = euro(0);
+        updateText(s.el.pct, "0");
+        updateText(s.el.paid, euro(0));
         A(s.el.ringF, [{ strokeDashoffset: s.ringOff(0) }, { strokeDashoffset: s.ringOff(r0.paidPct) }], { d: 900, delay: 220, e: CURVE.ease });
         k.ctx.at(220, () =>
           k.ctx.clock(900, (p) => {
             const e = EASE_AT(p);
-            s.el.pct.textContent = String(Math.round(r0.paidPct * e));
-            s.el.paid.textContent = euro(r0.paid * e);
+            updateText(s.el.pct, String(Math.round(r0.paidPct * e)));
+            updateText(s.el.paid, euro(r0.paid * e));
           }),
         );
         // Every time in a beat is from the start of its motion.
@@ -1931,24 +1932,24 @@ export function WeddingTools() {
         drop(k, s.el.eighty.dinner, "line", 0);
         // The row reads "76 for dinner" until the pill comes to rest on it; under the pill it turns to 80.
         await k.at(400 + TRAVEL_MS + 30);
-        s.el.dinnerN.textContent = "80";
+        updateText(s.el.dinnerN, "80");
         await k.at(land + 20);
         ringRound(k, s.el.dinnerP, 0);
         // The row and the totals follow the 80.
         await k.at(land + 60);
         const a = s.moneyAt(false, false);
         const b = s.moneyAt(true, false);
-        s.el.dinnerD.textContent = `${b.d.adults} adults and ${b.d.children} children`;
+        updateText(s.el.dinnerD, `${b.d.adults} adults and ${b.d.children} children`);
         A(s.el.dinnerD, [{ opacity: 0, transform: "translateY(4px)" }, { opacity: 1, transform: "none" }], { d: 220 });
         await k.at(land + 140);
         k.ctx.clock(600, (p) => {
           const e = EASE_AT(p);
           const amt = a.d.amount + (b.d.amount - a.d.amount) * e;
           const planned = a.m.planned + (b.m.planned - a.m.planned) * e;
-          s.el.dinnerAmt.textContent = euro(amt);
-          s.el.under.textContent = euro(24_500 - planned);
-          s.el.planned.textContent = euro(planned);
-          s.el.planned2.textContent = euro(planned);
+          updateText(s.el.dinnerAmt, euro(amt));
+          updateText(s.el.under, euro(24_500 - planned));
+          updateText(s.el.planned, euro(planned));
+          updateText(s.el.planned2, euro(planned));
         });
         await k.at(land + 900);
         lift(k, s.el.eighty.dinner, "line", 0);
@@ -1982,8 +1983,8 @@ export function WeddingTools() {
         A(g, [{ opacity: 0 }, { opacity: 0.5, offset: 0.45 }, { opacity: 0 }], { d: 600, delay: 80, e: CURVE.ease });
         k.ctx.clock(760, (p) => {
           const e = EASE_AT(p);
-          s.el.pct.textContent = String(Math.round(a.paidPct + (b.paidPct - a.paidPct) * e));
-          s.el.paid.textContent = euro(a.paid + (b.paid - a.paid) * e);
+          updateText(s.el.pct, String(Math.round(a.paidPct + (b.paidPct - a.paidPct) * e)));
+          updateText(s.el.paid, euro(a.paid + (b.paid - a.paid) * e));
         });
         await k.at(1700);
         k.ptr.hide();
@@ -2057,8 +2058,8 @@ export function WeddingTools() {
         for (let n = 1; n <= 4; n++) {
           const v = 4 - n;
           k.ctx.at(120 + n * 90, () => {
-            s.el.glC.none.textContent = String(v);
-            s.el.glKc.textContent = String(v);
+            updateText(s.el.glC.none, String(v));
+            updateText(s.el.glKc, String(v));
           });
         }
         s.el.gl.dataset.lynch = "moving";
@@ -2212,7 +2213,7 @@ export function WeddingTools() {
         );
         // The line under the table.
         await k.at(1640);
-        s.el.openLine.textContent = "Saoirse sits beside Gráinne.";
+        updateText(s.el.openLine, "Saoirse sits beside Gráinne.");
         A(s.el.openLine, [{ opacity: 0, transform: "translateY(4px)" }, { opacity: 1, transform: "none" }], { d: 240 });
         // Hold 900ms; then the pointer presses the dimmed room, and the table closes back into Rowan's place.
         await k.at(2540);

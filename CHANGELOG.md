@@ -8,6 +8,10 @@ carries what coalesced across the suite. Convention: BRAND.md Â§6.5
 look-back · look-ahead · mark · week). No retroactive rewrite of
 entries before 2026-05-22; the vocabulary starts at the next pass.
 
+## 2026-12-20 · S·214 · tightens · The home page demonstrations keep playing as the pointer crosses
+
+The board messages travel along prepared paths. The invitation prepares its lighting before the handover, and each demonstration can load the next photograph while it plays. Visitors can still pause, replay or take over the board. The motion check now measures the scroll into each demonstration as well as playback.
+
 ## 2026-12-19 · S·213 · tightens · The home page draws the name at its original pace
 
 The guides appear first. The pen draws each letter and the board rises as the ring closes. Maps and demonstrations wait until they are closer to the screen before measuring their layouts. Visitors can scroll or use the keyboard straight away.

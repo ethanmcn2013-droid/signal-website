@@ -14,6 +14,18 @@
  * Nothing on the page transitions by itself except the header and the phone's status bar going dark with the
  * photo (200ms): every other change of picture is played by the film, on its clock.
  */
+/* Both device frames use the invitation's graphite gradient stops. */
+@media (min-width: 761px) and (prefers-reduced-motion: no-preference) {
+  /* The 18–19% stop on the original corner-to-corner radius puts
+     the centre of its edge at 13.08% of the diameter. */
+  .ss #timeline .fs-frame .tg-m.is-day .tg-dot::after {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='13.08' fill='white'/%3E%3C/svg%3E");
+    background-size: 100% 100%;
+  }
+  .ss #timeline .fs-frame .tg-band { background-image: url("../gift/light/gi-band.webp"); background-size: 100% 100%; }
+  .ss #timeline .fs-frame .tg-key:not(.tg-key-d) { background-image: url("../gift/light/key-left.webp"); background-size: 100% 100%; }
+  .ss #timeline .fs-frame .tg-key.tg-key-d { background-image: url("../gift/light/key-right.webp"); background-size: 100% 100%; }
+}
 
 .ss #timeline {
   position: relative;

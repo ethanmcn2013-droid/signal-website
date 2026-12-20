@@ -193,8 +193,11 @@ export function mapHandle(map: HTMLElement) {
     wave,
     /** Land the squares of one stage, each after its --w (re-adding the class restarts the landing). */
     play: (st: Lit) => {
-      map.classList.remove(WAVES[st]);
-      void map.offsetWidth;
+      // Only a replay of an existing wave needs a synchronous style flush.
+      if (map.classList.contains(WAVES[st])) {
+        map.classList.remove(WAVES[st]);
+        void map.offsetWidth;
+      }
       map.classList.add(WAVES[st]);
     },
     /** Every landing done: no wave classes, no delays. */
@@ -207,8 +210,10 @@ export function mapHandle(map: HTMLElement) {
     pulse: () => {
       const p = map.querySelector<HTMLElement>(".rc-pulse");
       if (!p) return;
-      p.classList.remove("go");
-      void p.offsetWidth;
+      if (p.classList.contains("go")) {
+        p.classList.remove("go");
+        void p.offsetWidth;
+      }
       p.classList.add("go");
     },
   };

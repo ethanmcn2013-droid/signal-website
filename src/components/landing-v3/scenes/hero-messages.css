@@ -9,6 +9,8 @@
  */
 
 .ss .hm {
+  /* A single 4x alpha row. The last 48 of 4096 samples fade linearly to transparent. */
+  --hm-flight-edge: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAEAAAAAABCAYAAABeIWt8AAAACXBIWXMAAAPoAAAD6AG1e1JrAAAAl0lEQVR4nO3BEVMDAACA0e4mSZQk0SRJRkkSTSajJIkmSZQkyShJoiQZJUk0SUZJkkSTJEqS7t7+R/e9tyVJkiRJkiRJkiRJkiRJkiRJkiRJkiRJkv/hD7/4wTe+sMYnPvCON6zwiiVe8IwnLPCIB9zjDreY4wbXuMIlLjDDOc5wiikmGOMExzjCCIc4wBD72MMudrCNwQbNvKvKxh7sfAAAAABJRU5ErkJggg==");
   --hm-k: calc(0.86 * var(--bl-k, 1));
   --hm-grey: color-mix(in srgb, var(--ink) 8%, var(--surface));
   /* the phone's blue, toned toward the ink so the bubbles never out-shout the page's indigo */
@@ -201,7 +203,7 @@
 .ss .hm-typing > i.is-v { opacity: 1; }
 
 /*
- * The fold: script moves every message each frame; the lift flattens to a line, over the move time. In flight a
+ * The fold: the lift flattens to a line over the move time. In flight a
  * message keeps 70% of its fill (--shed, 0 to 1, set by script), so nothing of the board reads through it, while its
  * sender, time and marks fade: its words are what lands on the card.
  */
@@ -262,4 +264,19 @@
 /* The narrowest phones wrap more of each line, so the missed call steps aside to keep the rest whole. */
 @media (max-width: 389px) {
   .ss .hm-call { display: none; }
+}
+
+@media (min-width: 761px) and (prefers-reduced-motion: no-preference) {
+  .ss #sample[data-film="playing"][data-beat="messages"] :is(.hm-b, .bv) { will-change: transform, opacity; }
+  /* The tail already uses a pseudo-element on each chat type. Use the other
+     for the lift, so the fold fades a static shadow instead of changing its
+     blur radius on twelve moving messages at once. */
+  .ss .hm:not(.is-fold) .hm-b { box-shadow: none; }
+  .ss .hm:not(.is-fold) .hm-card { box-shadow: 0 0 0 1px var(--hm-rule); }
+  .ss .hm .hm-im::before, .ss .hm :is(.hm-wa, .hm-card)::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    border-radius: inherit; box-shadow: var(--hm-lift);
+    transition: opacity var(--m-move) var(--m-ease);
+  }
+  .ss .hm.is-fold .hm-im::before, .ss .hm.is-fold :is(.hm-wa, .hm-card)::after { opacity: 0; }
 }

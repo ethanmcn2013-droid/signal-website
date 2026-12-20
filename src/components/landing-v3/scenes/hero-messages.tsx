@@ -92,6 +92,34 @@ type Path = { fx: number; fy: number; x: number; y: number; s: number; ox: numbe
 /** The white sheet behind the straightened list, in the pile's own pixels. */
 type Sheet = { x: number; y: number; w: number; h: number } | null;
 
+// Keep the pivot in pile coordinates. The fold and the flight never overlap.
+// The flight changes size on a different curve, so sample both at 120 Hz.
+function flightFrames(g: Path) {
+  const start = FOLD.fly + g.order * FOLD.stagger;
+  const duration = start + FOLD.flight;
+  const fold = FOLD.fold / (1 + 6 * FOLD.lag);
+  const delay = fold * g.rank * FOLD.lag;
+  const frames: Keyframe[] = [];
+  function add(t: number, d: number, raw: number) {
+    const q = flightEase(raw);
+    const x = lerp(g.fx * d, g.x, q);
+    const y = lerp(g.fy * d, g.y, q);
+    const s = lerp(1, g.s, ease(raw));
+    const r = g.r * (1 - d);
+    frames.push({
+      offset: t / duration,
+      transform: `translate(${x}px,${y}px) translate(${g.ox}px,${g.oy}px) rotate(${r}deg) translate(${-g.ox}px,${-g.oy}px) scale(${s})`,
+    });
+  }
+  if (delay) add(0, 0, 0);
+  const steps = (ms: number) => Math.ceil((ms * 120) / 1000);
+  const foldSteps = steps(fold);
+  const flySteps = steps(FOLD.flight);
+  for (let i = 0; i <= foldSteps; i++) add(delay + fold * i / foldSteps, easeIO(i / foldSteps), 0);
+  for (let i = 0; i <= flySteps; i++) add(start + FOLD.flight * i / flySteps, 1, i / flySteps);
+  return { frames, duration };
+}
+
 const STYLE_PROPS = ["transform", "transform-origin", "opacity", "visibility", "overflow", "--shed", "mask"] as const;
 const bare = (el: HTMLElement | null | undefined) => {
   if (el) for (const p of STYLE_PROPS) el.style.removeProperty(p);
@@ -343,12 +371,28 @@ export const HeroMessages = forwardRef<PileHandle>(function HeroMessages(_props,
         // The hinge: as the question settles, the pile steps back and it grows a little, held until the fold.
         if (!stack) ctx.at(lastAt + HINGE.focus, () => hm.classList.add("is-hinge"));
 
+        // Measure during the held question. Re-read if scrolling or layout
+        // changed the landing coordinates before the fold.
+        const geometry = () => [hm, win].flatMap(el => {
+          const r = el.getBoundingClientRect();
+          return [r.left, r.top, r.width, r.height];
+        });
+        const prepare = () => {
+          const paths = measure(p, stack);
+          return { paths, rect: geometry(), flights: paths.map(g => !stack && g.fly ? flightFrames(g) : null) };
+        };
+        let ready: ReturnType<typeof prepare> | undefined;
+        if (!stack) ctx.at(F - 480, () => { ready = prepare(); });
         ctx.at(F, () => {
           hm.classList.remove("is-hinge");
           hm.setAttribute("data-scene", "folding");
-          const paths = measure(p, stack);
+          const plan = ready && geometry().every((v, i) => ready?.rect[i] === v) ? ready : prepare();
+          const paths = plan.paths;
           for (const b of bubbles) b.style.transformOrigin = "0 0";
           hm.classList.add("is-fold");
+          const flying = plan.flights.map((motion, i) =>
+            motion ? ctx.track(bubbles[i].animate(motion.frames, { duration: motion.duration, fill: "both" })) : null,
+          );
           const n = paths.filter((g) => g.fly).length;
           const ph = FOLD.phone;
           // On a phone the question holds alone once the rest have gone (ph.wait), then the board comes up.
@@ -403,11 +447,14 @@ export const HeroMessages = forwardRef<PileHandle>(function HeroMessages(_props,
             });
           }
 
+          // The clock is monotonic. Retire each bubble after its last visible frame.
+          const finished = new Set<number>();
           const draw = (t: number) => {
             paths.forEach((g, i) => {
+              if (finished.has(i)) return;
               const b = bubbles[i];
               // Straighten: each message a little after the one above it.
-              const d = easeIO(clamp((t / FOLD.fold) * (1 + 6 * FOLD.lag) - g.rank * FOLD.lag, 0, 1));
+              const d = g.fly && !stack ? 1 : easeIO(clamp((t / FOLD.fold) * (1 + 6 * FOLD.lag) - g.rank * FOLD.lag, 0, 1));
               if (g.head) {
                 // the question shrinks into the To do header, and is gone as it arrives
                 const q = easeIO(clamp((t - ph.wait) / ph.shrink, 0, 1));
@@ -416,6 +463,7 @@ export const HeroMessages = forwardRef<PileHandle>(function HeroMessages(_props,
                 return;
               }
               if (!g.fly) {
+                if (t >= (stack ? ph.collapse : FOLD.extras)) finished.add(i);
                 if (stack) {
                   b.style.opacity = String(1 - ease(clamp(t / ph.collapse, 0, 1)));
                   return;
@@ -427,20 +475,25 @@ export const HeroMessages = forwardRef<PileHandle>(function HeroMessages(_props,
               }
               const a = fly + g.order * FOLD.stagger;
               const raw = clamp((t - a) / FOLD.flight, 0, 1);
+              if (!stack && raw === 0) return;
+              if (raw === 1) finished.add(i);
               const q = flightEase(raw);
               const x = lerp(g.fx * d, g.x, q);
-              const y = lerp(g.fy * d, g.y, q);
               // it shrinks toward the card early, so a list enters the cards rather than a collage crossing them
               const s = lerp(1, g.s, ease(raw));
-              const r = g.r * (1 - d);
-              b.style.transform = `translate(${x.toFixed(2)}px,${y.toFixed(2)}px) translate(${g.ox}px,${g.oy}px) rotate(${r.toFixed(3)}deg) translate(${-g.ox}px,${-g.oy}px) scale(${s.toFixed(4)})`;
+              if (stack) {
+                const y = lerp(g.fy * d, g.y, q);
+                b.style.transform = `translate(${x}px,${y}px) scale(${s})`;
+              }
               // Nothing of it reaches past its card's right edge as it lands: a soft 12px fade there, in the bubble's own
               // pixels, closing in over the flight so nothing is cut while it is still in the list. The mask's box is 24px
               // larger all round, so the bubble's tail is never cut.
               const lim = g.edge !== undefined && raw > 0 ? (g.edge - x) / s + (1 - q) * (g.w ?? 0) : Infinity;
               if (lim < (g.w ?? 0) + 24) {
-                const soft = 12 / s;
-                b.style.setProperty("mask", `linear-gradient(to right, black ${(lim + 24 - soft).toFixed(1)}px, transparent ${(lim + 24).toFixed(1)}px) -24px -24px / calc(100% + 48px) calc(100% + 48px) no-repeat border-box no-clip`);
+                // Slide a fixed alpha strip instead of rasterising a gradient with new stops every frame.
+                // Its last 12 of 1024 pixels fade out. Undo the current scale to keep that distance constant.
+                const width = 1024 / s;
+                b.style.setProperty("mask", `var(--hm-flight-edge) ${(lim - width).toFixed(2)}px -24px / ${width.toFixed(2)}px calc(100% + 48px) no-repeat border-box no-clip`);
               } else b.style.removeProperty("mask");
               // It keeps 70% of its fill on the way, so nothing of the board reads through it.
               if (raw > 0) b.classList.add("is-shed");
@@ -468,7 +521,12 @@ export const HeroMessages = forwardRef<PileHandle>(function HeroMessages(_props,
             win.style.setProperty("--hold", (n ? ease(clamp((t - (flights - FOLD.words)) / FOLD.words, 0, 1)) : e).toFixed(3));
           };
           ctx.clock(total, (_p, t) => draw(t));
-          ctx.at(F + total + 1, settle);
+          ctx.at(F + total + 1, () => {
+            // The film cancels interrupted beats. Release the filled transforms
+            // on a normal landing too, before another pass can reuse the pile.
+            for (const animation of flying) animation?.cancel();
+            settle();
+          });
         });
       },
     };

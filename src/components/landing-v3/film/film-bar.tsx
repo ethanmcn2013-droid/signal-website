@@ -99,8 +99,6 @@ export function FilmBar({ film: f, className }: { film: Pick<UseFilm, "film" | "
       write();
       box.classList.remove("is-out");
       box.classList.add("is-in");
-      void box.offsetWidth; // the rise starts from 4px below
-      box.classList.remove("is-in");
     }, (CAPTION.out + CAPTION.gap) * k);
     return () => window.clearTimeout(t);
   }, [key, s.caption, link, film]);
@@ -110,11 +108,13 @@ export function FilmBar({ film: f, className }: { film: Pick<UseFilm, "film" | "
     const rail = railRef.current;
     if (!rail) return;
     let raf = 0;
+    const tracks = Array.from(rail.querySelectorAll<HTMLElement>("[data-chapter]"));
     const draw = () => {
       const p = film.progress();
-      rail.querySelectorAll<HTMLElement>("[data-chapter]").forEach((el) => {
-        el.style.setProperty("--fill", String(p[el.dataset.chapter!] ?? 0));
-      });
+      for (const el of tracks) {
+        const value = String(p[el.dataset.chapter!] ?? 0);
+        if (el.style.getPropertyValue("--fill") !== value) el.style.setProperty("--fill", value);
+      }
       if (film.snapshot().state === "playing") raf = requestAnimationFrame(draw);
     };
     draw();

@@ -173,7 +173,8 @@ export function money(m: Moment, paidPhoto: boolean) {
 }
 
 /** 7215 → "€7,215" */
-export const euro = (n: number) => `€${Math.round(n).toLocaleString("en-IE")}`;
+const amountFormat = new Intl.NumberFormat("en-IE");
+export const euro = (n: number) => `€${amountFormat.format(Math.round(n))}`;
 
 /* ── Seating ────────────────────────────────────────────────────────── */
 
