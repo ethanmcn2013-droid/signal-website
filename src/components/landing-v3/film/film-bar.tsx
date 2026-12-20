@@ -23,7 +23,8 @@
  *   closing line can lead on to the next section.
  */
 import { useEffect, useRef, useState } from "react";
-import type { Chapter, FilmSnapshot } from "./film";
+import { runFill } from "./run-fill";
+import { chapterProgress, holdOf, type Chapter, type FilmSnapshot } from "./film";
 import type { UseFilm } from "./use-film";
 import "./stage.css";
 
@@ -103,32 +104,41 @@ export function FilmBar({ film: f, className }: { film: Pick<UseFilm, "film" | "
     return () => window.clearTimeout(t);
   }, [key, s.caption, link, film]);
 
-  // The rail fills from real time in the beat, every frame while the film plays.
+  // Update once per beat. During a seek let the existing CSS transition
+  // reach the new chapter before continuing from the live film clock.
+  const lastSeek = useRef(0);
   useEffect(() => {
     const rail = railRef.current;
     if (!rail) return;
-    let raf = 0;
     const tracks = Array.from(rail.querySelectorAll<HTMLElement>("[data-chapter]"));
-    const draw = () => {
-      const p = film.progress();
-      for (const el of tracks) {
-        const value = String(p[el.dataset.chapter!] ?? 0);
-        if (el.style.getPropertyValue("--fill") !== value) el.style.setProperty("--fill", value);
+    const beats = film.def.beats;
+    const beat = beats[s.index];
+    const hold = beat ? holdOf(beat) : 0;
+    const to = chapterProgress(beats, s.index, hold, s.state);
+    const fills: Animation[] = [];
+    const draw = (seeking: boolean) => {
+      const elapsed = film.elapsed();
+      const from = chapterProgress(beats, s.index, elapsed, s.state);
+      const ms = !seeking && s.state === "playing" ? (hold - elapsed) * film.slow : 0;
+      for (const track of tracks) {
+        const key = track.dataset.chapter!;
+        const fill = runFill(track.querySelector<HTMLElement>(".fb-fill")!, from[key] ?? 0, to[key] ?? 0, ms);
+        if (fill) fills.push(fill);
       }
-      if (film.snapshot().state === "playing") raf = requestAnimationFrame(draw);
     };
-    draw();
-    return () => cancelAnimationFrame(raf);
+    const seeking = lastSeek.current !== s.seekCount;
+    lastSeek.current = s.seekCount;
+    rail.classList.toggle("is-seeking", seeking);
+    draw(seeking);
+    const timer = seeking ? window.setTimeout(() => {
+      rail.classList.remove("is-seeking");
+      draw(false);
+    }, 280 * film.slow) : undefined;
+    return () => {
+      window.clearTimeout(timer);
+      for (const fill of fills) fill.cancel();
+    };
   }, [film, s.state, s.index, s.seekCount]);
-
-  // After a seek the tracks ease to their new place rather than jump.
-  useEffect(() => {
-    const rail = railRef.current;
-    if (!rail || !s.seekCount) return;
-    rail.classList.add("is-seeking");
-    const t = window.setTimeout(() => rail.classList.remove("is-seeking"), 280 * film.slow);
-    return () => window.clearTimeout(t);
-  }, [s.seekCount, film]);
 
   const firstBeat = (key: string) => def.beats.find((b) => b.chapter === key)?.id;
   const doneUpTo = (key: string) => {

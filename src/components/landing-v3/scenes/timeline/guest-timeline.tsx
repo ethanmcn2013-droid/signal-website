@@ -26,6 +26,7 @@
 import { updateText } from "../../motion/update-text";
 import { whenNear } from "../../motion/when-near";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { runFill } from "../../film/run-fill";
 import { CURVE, FilmCanvas, FilmPointer, FilmStage, boxIn, canvasK, holdOf, useFilm, usePointer, type Beat, type BeatCtx, type Pointer, type Pt } from "../../film";
 import { readMotion } from "../../motion/scene";
 import { DAYS_TODAY, GUESTS, INK_OWN, INK_OWN_PHONE, MOMENTS, NAMES, VENUE, comingAt, countAt, counterText, inkAt, nextAt, rowCount } from "./timeline-data";
@@ -542,8 +543,14 @@ export function GuestTimeline() {
       const note = section.querySelector<HTMLElement>(".tg-note");
       const given = root.querySelector<HTMLElement>("[data-given] b");
       const fs = canvas.querySelector<HTMLElement>(".tg-fs");
+      // Only the two labels need this width. Inheriting it through the entire
+      // phone forces a new style pass before the measurements below.
+      const labels = section.querySelectorAll<HTMLElement>(".tg-above, .tg-foot");
       const measure = () => {
-        if (fs) section.style.setProperty("--tg-stage-w", `${fs.getBoundingClientRect().width}px`);
+        if (fs) {
+          const width = fs.getBoundingClientRect().width + "px";
+          for (const label of labels) label.style.setProperty("--tg-stage-w", width);
+        }
         if (note && given) {
           const a = note.parentElement!.getBoundingClientRect();
           const g = given.getBoundingClientRect();
@@ -1118,20 +1125,12 @@ export function GuestTimeline() {
     const total = holds.reduce((a, b) => a + b, 0);
     const index = film.snapshot.index;
     const before = holds.slice(0, Math.max(0, index)).reduce((a, b) => a + b, 0);
-    let raf = 0;
-    const draw = () => {
-      const snap = f.snapshot();
-      let p = 0;
-      if (snap.state === "ended") p = 1;
-      else if (snap.index >= 0) {
-        if (snap.index !== index) return; // the new beat starts its own clock
-        p = (before + Math.min(f.elapsed(), holds[index])) / total;
-      }
-      for (const bar of bars) bar.style.transform = `scaleX(${p.toFixed(4)})`;
-      if (snap.state === "playing") raf = requestAnimationFrame(draw);
-    };
-    draw();
-    return () => cancelAnimationFrame(raf);
+    const hold = holds[index] ?? 0;
+    const elapsed = Math.min(f.elapsed(), hold);
+    const from = st === "ended" ? 1 : (before + elapsed) / total;
+    const to = (before + hold) / total;
+    const fills = Array.from(bars, bar => runFill(bar, from, to, st === "playing" ? (hold - elapsed) * f.slow : 0));
+    return () => { for (const fill of fills) fill?.cancel(); };
   }, [st, film.snapshot.index, film.film]);
 
   return (
