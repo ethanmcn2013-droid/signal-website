@@ -1116,12 +1116,17 @@ export function GuestTimeline() {
     const f = film.film;
     const holds = SCRIPT.map((b) => holdOf(b));
     const total = holds.reduce((a, b) => a + b, 0);
+    const index = film.snapshot.index;
+    const before = holds.slice(0, Math.max(0, index)).reduce((a, b) => a + b, 0);
     let raf = 0;
     const draw = () => {
       const snap = f.snapshot();
       let p = 0;
       if (snap.state === "ended") p = 1;
-      else if (snap.index >= 0) p = (holds.slice(0, snap.index).reduce((a, b) => a + b, 0) + Math.min(f.elapsed(), holds[snap.index])) / total;
+      else if (snap.index >= 0) {
+        if (snap.index !== index) return; // the new beat starts its own clock
+        p = (before + Math.min(f.elapsed(), holds[index])) / total;
+      }
       for (const bar of bars) bar.style.transform = `scaleX(${p.toFixed(4)})`;
       if (snap.state === "playing") raf = requestAnimationFrame(draw);
     };

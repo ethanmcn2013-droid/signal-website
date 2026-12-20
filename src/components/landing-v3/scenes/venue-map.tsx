@@ -52,7 +52,8 @@ const NARROW = "(max-width: 599px)";
 /** The most venues any one square holds: the key's top end. */
 const TOP = Math.max(...REACH_TILES.map((t) => t.v));
 
-const fmt = (n: number) => n.toLocaleString("en-IE");
+const counts = new Intl.NumberFormat("en-IE");
+const fmt = (n: number) => counts.format(n);
 
 /** Each stage's land times (ms from the sequence's start) and the venues each square adds. */
 function schedule(map: ReturnType<typeof mapHandle>, span: number) {

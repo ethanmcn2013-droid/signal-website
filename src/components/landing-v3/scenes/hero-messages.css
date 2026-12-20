@@ -203,7 +203,7 @@
 .ss .hm-typing > i.is-v { opacity: 1; }
 
 /*
- * The fold: script moves every message each frame; the lift flattens to a line, over the move time. In flight a
+ * The fold: the lift flattens to a line over the move time. In flight a
  * message keeps 70% of its fill (--shed, 0 to 1, set by script), so nothing of the board reads through it, while its
  * sender, time and marks fade: its words are what lands on the card.
  */
@@ -268,4 +268,15 @@
 
 @media (min-width: 761px) and (prefers-reduced-motion: no-preference) {
   .ss #sample[data-film="playing"][data-beat="messages"] :is(.hm-b, .bv) { will-change: transform, opacity; }
+  /* The tail already uses a pseudo-element on each chat type. Use the other
+     for the lift, so the fold fades a static shadow instead of changing its
+     blur radius on twelve moving messages at once. */
+  .ss .hm:not(.is-fold) .hm-b { box-shadow: none; }
+  .ss .hm:not(.is-fold) .hm-card { box-shadow: 0 0 0 1px var(--hm-rule); }
+  .ss .hm .hm-im::before, .ss .hm :is(.hm-wa, .hm-card)::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    border-radius: inherit; box-shadow: var(--hm-lift);
+    transition: opacity var(--m-move) var(--m-ease);
+  }
+  .ss .hm.is-fold .hm-im::before, .ss .hm.is-fold :is(.hm-wa, .hm-card)::after { opacity: 0; }
 }

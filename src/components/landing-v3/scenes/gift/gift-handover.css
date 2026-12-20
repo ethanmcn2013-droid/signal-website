@@ -451,6 +451,11 @@
 }
 
 /* Prepare only the layers about to move and release them at the next beat. */
+@media (min-width: 1081px) and (prefers-reduced-motion: no-preference) {
+  /* The desktop picture source includes the fixed shade and colour treatment. */
+  .ss #venues .gi-lock-wall { filter: none; }
+  .ss #venues .gi-lock-shade { display: none; }
+}
 @media (min-width: 761px) and (prefers-reduced-motion: no-preference) {
   .ss #venues [data-film="playing"][data-beat="names"] .gi-desk :is(.o-body, .o-flap, .o-sealb),
   .ss #venues [data-film="playing"][data-beat="send"] :is(.gi-phone, .gi-reg),
@@ -462,6 +467,31 @@
    Limit the overrides to this film. The mobile card keeps its CSS lighting. */
 @media (min-width: 761px) and (prefers-reduced-motion: no-preference) {
   .ss #venues .fs-frame[data-film] .of-shape { background-image: url("./light/of-shape.webp"); background-size: 100% 100%; }
+  .ss #venues .fs-frame[data-film] .gi-pool { background-image: url("./light/pool.webp"); background-size: 100% 100%; }
+  .ss #venues .fs-frame[data-film] .gi-ground { background-image: url("./light/ground.webp"); background-size: 100% 100%; }
+  .ss #venues .fs-frame[data-film] .obj-glow { background-image: url("./light/glow.webp"); background-size: 100% 100%; }
+  .ss #venues .fs-frame[data-film] .obj-floor { background-image: url("./light/floor.webp"); background-size: 100% 100%; }
+  .ss #venues .fs-frame[data-film] .obj-contact { background-image: url("./light/contact.webp"); background-size: 100% 100%; }
+  .ss #venues .fs-frame[data-film] .face-back { background-image: url("./light/face-back.webp"); background-size: 100% 100%; }
+  .ss #venues .fs-frame[data-film] .edge { background-image: url("./light/edge.webp"); background-size: 100% 100%; }
+  .ss #venues .fs-frame[data-film] .ob-seams {
+    inset: 0 var(--sm); background: none; border-inline: 1px solid rgba(17, 17, 17, 0.09);
+  }
+  /* The seal remains 56pt. Its two independent shadow layers include 64pt of
+     bleed on all sides, so their original opacity animations still crossfade. */
+  .ss #venues .fs-frame[data-film] .seal-sh {
+    inset: -64px; box-shadow: none; border-radius: 0; background-size: 100% 100%;
+  }
+  .ss #venues .fs-frame[data-film] .seal-sh.is-up { background-image: url("./light/seal-up.webp"); }
+  .ss #venues .fs-frame[data-film] .seal-sh.is-rest { background-image: url("./light/seal-rest.webp"); }
+  /* Only the blurred backgrounds of these fixed-size lock screen controls.
+     The artwork, lettering and incoming notification still animate. */
+  .ss #venues .fs-frame[data-film] :is(.gi-lock-btn, .gi-notif) {
+    -webkit-backdrop-filter: none; backdrop-filter: none; background-size: 100% 100%;
+  }
+  .ss #venues .fs-frame[data-film] .gi-lock-btn.is-l { background-image: url("./light/torch.webp"); }
+  .ss #venues .fs-frame[data-film] .gi-lock-btn.is-r { background-image: url("./light/camera.webp"); }
+  .ss #venues .fs-frame[data-film] .gi-notif { background-image: url("./light/notification.webp"); }
   .ss #venues .fs-frame[data-film] .of-band.is-r { background-image: url("./light/fold-right.webp"); background-size: 100% 100%; }
   .ss #venues .fs-frame[data-film] .of-band.is-l { background-image: url("./light/fold-left.webp"); background-size: 100% 100%; }
   .ss #venues .fs-frame[data-film] .ol-shape { background-image: url("./light/ol-shape.webp"); background-size: 100% 100%; }

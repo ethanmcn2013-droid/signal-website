@@ -29,7 +29,8 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExter
 import { afterDraw, whenNear } from "../motion/when-near";
 import { readMotion } from "../motion/scene";
 import { createFilm, type Film, type FilmDef, type FilmSnapshot } from "./film";
-import { pageRegistry, visibleShare, type FilmRegistry } from "./registry";
+import { pageRegistry, type FilmRegistry } from "./registry";
+import { followStage, prepareNext } from "./viewport";
 import { setSlow } from "./slow";
 
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
@@ -80,6 +81,7 @@ function bind(film: Film, el: HTMLElement): () => void {
 
   const mark = () => {
     const s = film.snapshot();
+    if (s.state === "playing" && el.dataset.film !== "playing") prepareNext(el);
     el.setAttribute("data-film", s.state);
     if (s.beat) el.setAttribute("data-beat", s.beat);
     else el.removeAttribute("data-beat");
@@ -88,26 +90,10 @@ function bind(film: Film, el: HTMLElement): () => void {
   film.mount({ manual: m.rest || m.reduced || film.seen() });
   mark();
 
-  let raf = 0;
-  const measure = () => {
-    raf = 0;
-    film.view(visibleShare(el.getBoundingClientRect(), window.innerHeight));
-  };
-  const ask = () => {
-    if (!raf) raf = requestAnimationFrame(measure);
-  };
-  const onScroll = () => {
-    film.scrolled();
-    ask();
-  };
-  window.addEventListener("scroll", onScroll, { passive: true });
-  window.addEventListener("resize", ask);
-  const io = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver(ask, { threshold: [0, 0.3, 0.6, 1] });
-  io?.observe(el);
+  const stopFollowing = followStage(el, film);
   const onVis = () => film.tab(!document.hidden);
   document.addEventListener("visibilitychange", onVis);
   onVis();
-  ask();
 
   const onLeave = () => film.pointerLeft();
   el.addEventListener("pointerleave", onLeave);
@@ -123,10 +109,7 @@ function bind(film: Film, el: HTMLElement): () => void {
 
   return () => {
     unsub();
-    cancelAnimationFrame(raf);
-    window.removeEventListener("scroll", onScroll);
-    window.removeEventListener("resize", ask);
-    io?.disconnect();
+    stopFollowing();
     document.removeEventListener("visibilitychange", onVis);
     el.removeEventListener("pointerleave", onLeave);
     el.removeEventListener("focusin", onFocus);

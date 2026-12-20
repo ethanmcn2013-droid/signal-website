@@ -85,8 +85,10 @@ export function GiftNotification() {
 function LockScreen() {
   return (
     <div className="gi-lock" data-layer="lock">
-      {/* eslint-disable-next-line @next/next/no-img-element -- decorative, inside a scaled canvas; the fit is CSS (.gi-lock-wall) */}
-      <img className="gi-lock-wall" src={WALLPAPER} srcSet={WALLPAPER_SET} sizes="(max-width: 760px) 340px, 393px" alt="" decoding="async" loading="lazy" draggable={false} />
+      <picture>
+        <source media="(min-width: 1081px) and (prefers-reduced-motion: no-preference)" srcSet="/landing/gift/lock-desktop.webp" />
+        <img className="gi-lock-wall" src={WALLPAPER} srcSet={WALLPAPER_SET} sizes="(max-width: 760px) 340px, 393px" alt="" decoding="async" loading="lazy" draggable={false} />
+      </picture>
       <i className="gi-lock-shade" />
       <div className="gi-lock-clock" data-lock-clock="">
         <span className="gi-lock-d">{LOCK_DATE}</span>
