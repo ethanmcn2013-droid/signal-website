@@ -34,6 +34,8 @@ import { GiftDesk } from "./gift-desk";
 import { GiftPhone } from "./gift-phone";
 import { GiftRegister } from "./gift-register";
 import { COUNTDOWN, COUPLE_EMAIL, DATE, NAMES, SUBJECT, VENUE, WEDDING_LONG, clockText, startedLine, tally, typeTimes, type YearStage } from "./gift-data";
+import shellArt from "./light/shell.webp";
+import mailArt from "./light/mail.webp";
 import "./gift-handover.css";
 
 /* ── The film's words: exact copy from the plan ─────────────────────── */
@@ -404,7 +406,19 @@ function createScene(root: HTMLElement, pointer: Pointer) {
   const tok = (name: string) => getComputedStyle(root).getPropertyValue(name).trim() || "transparent";
 
   /** The picture before a pass: drawn at once the first time; after a finished pass, beat 1 plays the hand-back. */
+  // Keep the original styling until both stationary layers decode.
+  let preparing = false;
   function prime() {
+    if (!preparing && typeof Image.prototype.decode === "function" && matchMedia("(min-width: 1081px) and (prefers-reduced-motion: no-preference)").matches) {
+      preparing = true;
+      void Promise.all([shellArt, mailArt].map(art => {
+        const img = new Image();
+        img.src = art.src;
+        return img.decode();
+      })).then(() => {
+        if (root.isConnected) root.setAttribute("data-art-ready", "");
+      }).catch(() => { preparing = false; });
+    }
     const wall = el.phone.querySelector<HTMLImageElement>(".gi-lock-wall");
     if (wall) {
       wall.loading = "eager";

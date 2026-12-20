@@ -455,6 +455,21 @@
   /* The desktop picture source includes the fixed shade and colour treatment. */
   .ss #venues .gi-lock-wall { filter: none; }
   .ss #venues .gi-lock-shade { display: none; }
+  /* The device travels as one piece. Keep the screen, notification,
+     individual email lines and the opening envelope on the film clock. */
+  .ss #venues [data-art-ready] .gi-dev > :is(.gi-band, .gi-key, .gi-bezel),
+  .ss #venues [data-art-ready] .gi-mail .gi-menv-in { visibility: hidden; }
+  .ss #venues [data-art-ready] .gi-dev::before,
+  .ss #venues [data-art-ready] .gi-mail .gi-menv::before {
+    content: ""; position: absolute; pointer-events: none;
+    background-size: 100% 100%; background-repeat: no-repeat;
+  }
+  .ss #venues [data-art-ready] .gi-dev::before {
+    inset: -128px; background-image: url("./light/shell.webp");
+  }
+  .ss #venues [data-art-ready] .gi-mail .gi-menv::before {
+    inset: -48px; background-image: url("./light/mail.webp");
+  }
 }
 @media (min-width: 761px) and (prefers-reduced-motion: no-preference) {
   .ss #venues [data-film="playing"][data-beat="names"] .gi-desk :is(.o-body, .o-flap, .o-sealb),
