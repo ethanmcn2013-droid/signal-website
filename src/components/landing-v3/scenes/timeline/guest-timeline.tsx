@@ -125,8 +125,6 @@ const OUT_BACK = "cubic-bezier(0.2, 0.8, 0.2, 1)";
 const POP = "cubic-bezier(0.34, 1.56, 0.64, 1)";
 /** The stacked layout: the page on a phone. */
 const isPhone = () => typeof window !== "undefined" && window.matchMedia("(max-width: 1080px)").matches;
-/** The confetti's colours: the page's indigo and the photos' warm tones (tokens, resolved on the section). */
-const BITS = ["--m-indigo", "--dk-acc", "--lv3-c-e2b677", "--lv3-c-f2b552", "--lv3-c-ec9eb4", "--lv3-c-ff8a7a"];
 /** A fixed scatter, so every pass throws the same burst: [angle from straight up in degrees, speed, spin]. */
 const THROW: ReadonlyArray<readonly [number, number, number]> = [
   [-62, 0.92, 260], [-48, 1.05, -310], [-35, 0.84, 200], [-22, 1.12, -240], [-12, 0.96, 330], [-4, 1.18, -180], [6, 1.02, 280], [15, 0.88, -350],
@@ -667,13 +665,22 @@ export function GuestTimeline() {
     /** Moment i's card lifts off the line: 12px over 220ms; the one before it goes down as it does. */
     const openCard = (k: Kit, i: number, t: number, prev: number) => {
       const { s, A } = k;
-      k.ctx.at(t, () => s.el.dots.forEach((d, n) => d.classList.toggle("is-open", n === i)));
-      if (prev >= 0) {
-        A(s.el.cards[prev], [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(6px)" }], { d: 160, delay: t, e: CURVE.in, fill: "forwards" });
-        A(s.el.dots[prev], [{ transform: "scale(1.08)" }, { transform: "scale(1)" }], { d: 160, delay: t, fill: "forwards" });
+      // The first dot and card start together. For the walk, give the
+      // browser the subsequent flights ahead of time, while the hand moves.
+      const show = () => s.el.dots.forEach((d, n) => d.classList.toggle("is-open", n === i));
+      const schedule = (delay: number) => {
+        if (prev >= 0) {
+          A(s.el.cards[prev], [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(6px)" }], { d: 160, delay, e: CURVE.in, fill: "forwards" });
+          A(s.el.dots[prev], [{ transform: "scale(1.08)" }, { transform: "scale(1)" }], { d: 160, delay, fill: "forwards" });
+        }
+        A(s.el.cards[i], [{ opacity: 0, transform: "translateY(12px)" }, { opacity: 1, transform: "none" }], { d: 220, delay, fill: "both" });
+        A(s.el.dots[i], [{ transform: "scale(1)" }, { transform: "scale(1.08)" }], { d: 220, delay, fill: "both" });
+      };
+      if (prev < 0) k.ctx.at(t, () => { show(); schedule(0); });
+      else {
+        k.ctx.at(t, show);
+        schedule(t);
       }
-      A(s.el.cards[i], [{ opacity: 0, transform: "translateY(12px)" }, { opacity: 1, transform: "none" }], { d: 220, delay: t, fill: "both" });
-      A(s.el.dots[i], [{ transform: "scale(1)" }, { transform: "scale(1.08)" }], { d: 220, delay: t, fill: "both" });
     };
     /**
      * The counter rolls to n: the line beside it out first, the figure up a line, the line back. The figure's box
@@ -682,15 +689,14 @@ export function GuestTimeline() {
      */
     const roll = (k: Kit, n: number, t: number) => {
       const { s, A } = k;
-      const before = s.el.rollA.textContent ?? "";
+      // All rolls are scheduled at once. The previous roll lands before this one begins.
       const next = counterText(n);
       A(s.el.figL, [{ opacity: 1 }, { opacity: 0 }], { d: 120, delay: t, e: CURVE.in, fill: "forwards" });
       void (async () => {
         await k.at(t + 120);
         if (k.ctx.cancelled) return;
         const fig = s.el.fig;
-        const w0 = fig.offsetWidth;
-        s.el.rollA.textContent = before;
+        const w0 = s.el.rollA.offsetWidth;
         s.el.rollB.textContent = next.figure;
         // The new value's own width (the spans keep to their words: guest-timeline.css), in layout pixels.
         const w1 = s.el.rollB.offsetWidth;
@@ -699,8 +705,19 @@ export function GuestTimeline() {
         a.textContent = next.line[0];
         b.textContent = next.line[1];
         s.mark("data-today", n <= 0);
+        // The grid already fits the wider number. Move only the neighbouring
+        // text and clip the visible digits to the same eased width as before.
+        // On the stacked phone layout the original box sizes the whole row.
+        const desktop = window.matchMedia("(min-width: 1081px)").matches;
+        const wide = Math.max(w0, w1);
+        const trim = (w: number) => ({ clipPath: "inset(" + (n <= 0 ? "0.1em " : "0.13em ") + (wide - w) + "px 0 0)" });
+        const shift = (w: number) => ({ transform: "translateX(" + (w - wide) + "px)" });
+        const motion = { d: 220, e: CURVE.reach, fill: "forwards" } as const;
         const runs = [
-          A(fig, [{ width: `${w0}px` }, { width: `${w1}px` }], { d: 220, e: CURVE.reach, fill: "forwards" }),
+          ...(desktop ? [
+            A(fig, [trim(w0), trim(w1)], motion),
+            A(s.el.figL, [shift(w0), shift(w1)], motion),
+          ] : [A(fig, [{ width: w0 + "px" }, { width: w1 + "px" }], motion)]),
           // The old number goes as it rises, so its feet never show as bars under the names (eval build 1).
           A(s.el.rollA, [{ transform: "translateY(0)", opacity: 1 }, { opacity: 0, offset: 0.55 }, { transform: "translateY(-100%)", opacity: 0 }], { d: 220, e: CURVE.reach, fill: "forwards" }),
           A(s.el.rollB, [{ transform: "translateY(100%)" }, { transform: "translateY(0)" }], { d: 220, e: CURVE.reach, fill: "both" }),
@@ -726,8 +743,10 @@ export function GuestTimeline() {
       A(old, [{ opacity: 1 }, { opacity: 0 }], { d: 120, delay: t, e: CURVE.in, fill: "forwards" });
       A(s.el.rowList, [{ opacity: 1 }, { opacity: 0 }], { d: 120, delay: t, e: CURVE.in, fill: "forwards" });
       const down = s.inkDown();
-      const prop = down ? "height" : "width";
-      A(s.el.ruleInk, [{ [prop]: `calc(100% * ${s.inkOf(from)})` }, { [prop]: `calc(100% * ${s.inkOf(at)})` }], { d: 420, delay: t, e: CURVE.reach, fill: "forwards" });
+      const ink = (fraction: number) => down
+        ? { height: fraction * 100 + "%" }
+        : { width: "100%", transformOrigin: "left center", transform: "scaleX(" + fraction + ")" };
+      A(s.el.ruleInk, [ink(s.inkOf(from)), ink(s.inkOf(at))], { d: 420, delay: t, e: CURVE.reach, fill: "forwards" });
       void (async () => {
         await k.at(t + 120);
         if (k.ctx.cancelled) return;
@@ -736,6 +755,38 @@ export function GuestTimeline() {
         A(s.nextEl(), [{ opacity: 0 }, { opacity: 1 }], { d: 220, fill: "both" });
         A(s.el.rowList, [{ opacity: 0 }, { opacity: 1 }], { d: 220, fill: "both" });
       })();
+    };
+    // Desktop photos keep the same crop. Give the browser a full-size
+    // surface once, then move it without resizing and repainting every frame.
+    // Different aspect ratios retain the original object-fit crop.
+    type PhotoBox = { x: number; y: number; w: number; h: number };
+    const flyPhoto = (k: Kit, from: PhotoBox, to: PhotoBox, r0: number, r1: number, d: number) => {
+      const fly = k.s.el.fly;
+      const motion = { d, e: CURVE.grow, fill: "forwards" } as const;
+      const sameCrop = [from, to].every(r => r.h > 0 && Math.abs(r.w - 1.5 * r.h) < 1);
+      if (!sameCrop || !window.matchMedia("(min-width: 1081px)").matches) {
+        const rect = (r: PhotoBox, rad: number) => ({
+          left: r.x + "px", top: r.y + "px", width: r.w + "px", height: r.h + "px", borderRadius: rad + "px", opacity: 1,
+        });
+        return k.A(fly, [rect(from, r0), rect(to, r1)], motion);
+      }
+      const large = from.w > to.w ? from : to;
+      fly.style.width = large.w + "px";
+      fly.style.height = large.h + "px";
+      fly.style.transformOrigin = "0 0";
+      // Compensate for scale so the visible corner radius still changes
+      // linearly in the eased coordinates. Position and size follow one curve.
+      const frames = Array.from({ length: 33 }, (_, i) => {
+        const mix = (a: number, b: number) => a + (b - a) * i / 32;
+        const x = mix(from.x, to.x), y = mix(from.y, to.y);
+        const sx = mix(from.w, to.w) / large.w, sy = mix(from.h, to.h) / large.h;
+        return {
+          opacity: 1,
+          transform: "translate(" + x + "px," + y + "px) scale(" + sx + "," + sy + ")",
+          clipPath: "inset(0 round " + mix(r0, r1) / sx + "px)",
+        };
+      });
+      return k.A(fly, frames, motion);
     };
     /** The pointer walks to moment i's dot and presses it at t. */
     const walkTo = (k: Kit, i: number, t: number, travel: number) => {
@@ -792,6 +843,9 @@ export function GuestTimeline() {
           }
           t = LOOP_FADE;
         }
+        // openCard schedules from the start of the beat. Scheduling after
+        // the press adds the entire pointer travel to its animation delay.
+        openCard(k, 0, t + 500 + 620, -1);
         const d0 = s.box(s.el.dots[0]);
         const start = { x: d0.x + d0.w * 2.2, y: d0.y + d0.h * 1.6 };
         await k.at(t + 500);
@@ -799,7 +853,6 @@ export function GuestTimeline() {
         k.ptr.show(start);
         k.ptr.moveTo(s.ptrAt(0), { ms: 520 });
         await press(k, t + 500 + 540);
-        openCard(k, 0, t + 500 + 620, -1);
         s.cur = { ...s.cur, card: 0, ptr: 0 };
         await k.at(t + 500 + 620 + 220);
       },
@@ -871,13 +924,12 @@ export function GuestTimeline() {
         A(card, [{ opacity: 1 }, { opacity: 0 }], { d: 160, e: CURVE.in, fill: "forwards" });
         A(s.el.dots[6], [{ transform: "scale(1.08)" }, { transform: "scale(1)" }], { d: 160, fill: "forwards" });
         const fly = s.el.fly;
-        const rect = (r: { x: number; y: number; w: number; h: number }, rad: number) => ({ left: `${r.x}px`, top: `${r.y}px`, width: `${r.w}px`, height: `${r.h}px`, borderRadius: `${rad}px`, opacity: 1 });
-        A(fly, [rect(from, rFrom), rect(to, rTo)], { d: 640, e: CURVE.grow, fill: "forwards" });
+        const expand = flyPhoto(k, from, to, rFrom, rTo, 640);
         // The ground goes dark fast, and the header turns light with it (a 200ms transition from 60ms in),
         // so the venue's name never sits light on light or dark on dark.
         A(s.el.dark, [{ opacity: 0 }, { opacity: 1 }], { d: 300, e: CURVE.ease, fill: "both" });
         k.ctx.at(T + 60, () => s.mark("data-dark", true));
-        await k.at(T + 640);
+        await expand?.finished.catch(() => undefined);
         if (k.ctx.cancelled) return;
         s.el.full.style.opacity = "1";
         A(fly, [{ opacity: 1 }, { opacity: 0 }], { d: 1, fill: "forwards" });
@@ -906,8 +958,7 @@ export function GuestTimeline() {
         const rFrom = parseFloat(getComputedStyle(s.el.fullBox).borderTopLeftRadius) || 0;
         const rTo = parseFloat(getComputedStyle(s.el.slot).borderTopLeftRadius) || 12;
         const fly = s.el.fly;
-        const rect = (r: { x: number; y: number; w: number; h: number }, rad: number) => ({ left: `${r.x}px`, top: `${r.y}px`, width: `${r.w}px`, height: `${r.h}px`, borderRadius: `${rad}px`, opacity: 1 });
-        A(fly, [rect(from, rFrom), rect(to, rTo)], { d: 560, e: CURVE.grow, fill: "forwards" });
+        const shrink = flyPhoto(k, from, to, rFrom, rTo, 560);
         // The photo leaves the viewer pushed in, and settles to its own framing as it lands.
         A(s.el.flyImg, [{ transform: `scale(${DRIFT})` }, { transform: "scale(1)" }], { d: 560, e: CURVE.grow, fill: "forwards" });
         s.el.full.style.opacity = "0";
@@ -918,8 +969,6 @@ export function GuestTimeline() {
         });
         await k.at(560);
         if (k.ctx.cancelled) return;
-        s.el.slotImg.style.opacity = "1";
-        A(fly, [{ opacity: 1 }, { opacity: 0 }], { d: 1, fill: "forwards" });
         // The ring: once round the venue's name, in indigo, and its name in indigo for the moment it rings.
         const R = 1000;
         A(s.el.ring, [{ opacity: 0, transform: "scale(1.18)" }, { opacity: 1, transform: "scale(1)", offset: 0.3 }, { opacity: 1, transform: "scale(1)", offset: 0.7 }, { opacity: 0, transform: "scale(1)" }], { d: 900, delay: R - 560, e: "linear", fill: "both" });
@@ -929,6 +978,12 @@ export function GuestTimeline() {
         // Just before it rings, the label above the window brightens and draws its hairline down to the name.
         A(s.el.note, [{ color: s.tok("--tg-note", s.el.note) }, { color: s.tok("--tg-note-on", s.el.note) }], { d: 360, delay: R - 560 - 420, fill: "both" });
         A(s.el.noteLine, [{ transform: "scaleY(0)" }, { transform: "none" }], { d: 420, delay: R - 560 - 420, e: STANDARD, fill: "both" });
+        // k.at is absolute. At 560ms only 260ms of the 560ms flight
+        // has elapsed. Switch photos only when the moving one has landed.
+        await shrink?.finished.catch(() => undefined);
+        if (k.ctx.cancelled) return;
+        s.el.slotImg.style.opacity = "1";
+        A(fly, [{ opacity: 1 }, { opacity: 0 }], { d: 1, fill: "forwards" });
         // The pointer comes back and parks, out of the way.
         await k.at(1400);
         const park = s.ptrAt("park");
@@ -1024,7 +1079,6 @@ export function GuestTimeline() {
             const vx = Math.sin(a) * v * 2.6;
             const vy = -Math.cos(a) * v * 2.3;
             const grav = v * 4.1;
-            b.style.background = s.tok(BITS[n % BITS.length], s.el.confetti);
             const frames: Keyframe[] = [];
             for (let f = 0; f <= 16; f++) {
               const t = (f / 16) * 1.1;
@@ -1051,8 +1105,9 @@ export function GuestTimeline() {
           const fk = canvasK(s.el.facesBox);
           const before = s.el.faces.map((f) => f.getBoundingClientRect().left);
           s.mark("data-shared", true);
+          const after = s.el.faces.map((f) => f.getBoundingClientRect().left);
           s.el.faces.forEach((f, n) => {
-            const dx = (before[n] - f.getBoundingClientRect().left) / fk;
+            const dx = (before[n] - after[n]) / fk;
             A(f, [{ transform: `translateX(${dx.toFixed(1)}px)` }, { transform: "none" }], { d: 520, delay: n * 30, e: CURVE.spring, fill: "backwards" });
           });
           A(s.el.more, [{ opacity: 0, transform: "scale(0.8)" }, { opacity: 1, transform: "none" }], { d: 260, delay: 6 * 30 + 200, e: CURVE.spring, fill: "both" });

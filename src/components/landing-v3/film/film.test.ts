@@ -132,6 +132,7 @@ describe("the film player", () => {
     t.c.advance(30);
     assert.equal(t.film.snapshot().state, "playing");
     assert.equal(t.film.snapshot().beat, "one");
+    assert.equal(t.log.filter(event => event === "prime").length, 1, "reuse the opening picture on autoplay");
   });
 
   it("never shows a caption for under 2200ms", () => {
@@ -224,6 +225,21 @@ describe("the film player", () => {
     bringIn(t);
     assert.equal(t.film.snapshot().beat, "one");
     assert.deepEqual(t.log, ["prime"]);
+  });
+
+  it("keeps the finished picture during a scroll before looping", () => {
+    const t = setup();
+    bringIn(t);
+    t.c.advance(8390);
+    t.film.scrolled();
+    t.c.advance(80);
+    t.film.scrolled();
+    t.c.advance(FILM.scrollQuiet - 1);
+    assert.equal(t.film.snapshot().beat, "three");
+    assert.equal(t.film.snapshot().pass, 1);
+    t.c.advance(2);
+    assert.equal(t.film.snapshot().pass, 2);
+    assert.equal(t.film.snapshot().beat, "one");
   });
 
   it("plays twice by itself, then ends on the last beat's finished picture and remembers it", () => {

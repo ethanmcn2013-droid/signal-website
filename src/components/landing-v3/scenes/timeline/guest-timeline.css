@@ -735,3 +735,13 @@
   .ss #timeline :is(.tg-head, .tg-mark, .tg-given-by, .tg-status, .tg-home, .tg-dot, .tg-pcard, .tg-frame) { transition: none; }
   .ss[data-tg-quiet] .sticky-cta.on.on { transition: none; }
 }
+
+/* Only the digits and venue text repaint during these desktop beats.
+   Keep the guest count off the sheet's shadow and the name off the photo. */
+@media (min-width: 1081px) and (prefers-reduced-motion: no-preference) {
+  .ss #timeline .fs-frame[data-film="playing"]:is([data-beat="photo"], [data-beat="married"]) .tg-given,
+  .ss #timeline .fs-frame[data-film="playing"]:is([data-beat="share"], [data-beat="shared"]) .tg-sheet-lead,
+  .ss #timeline .fs-frame[data-film="playing"]:is([data-beat="follow"], [data-beat="walk"], [data-beat="today"]) .tg-fig {
+    will-change: transform;
+  }
+}

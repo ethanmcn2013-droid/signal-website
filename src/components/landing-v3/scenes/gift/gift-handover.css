@@ -457,6 +457,22 @@
   .ss #venues .gi-lock-shade { display: none; }
   /* The device travels as one piece. Keep the screen, notification,
      individual email lines and the opening envelope on the film clock. */
+  /* The device's controls travel with their original light samples and
+     shadows. Keep the text, symbols and presses independent of the plate. */
+  .ss #venues .fs-frame[data-film] .gi-sc[data-art-ready] :is(.gi-lock-btn, .gi-notif, .gi-mail-btn) {
+    background: none;
+    box-shadow: none;
+    isolation: isolate;
+  }
+  .ss #venues [data-art-ready] .gi-mail-btn { position: relative; }
+  .ss #venues [data-art-ready] :is(.gi-lock-btn, .gi-notif, .gi-mail-btn)::before {
+    content: ""; position: absolute; z-index: -1; pointer-events: none;
+    background-size: 100% 100%; background-repeat: no-repeat;
+  }
+  .ss #venues [data-art-ready] .gi-lock-btn.is-l::before { inset: -2px; background-image: url("./light/torch-cap.webp"); }
+  .ss #venues [data-art-ready] .gi-lock-btn.is-r::before { inset: -2px; background-image: url("./light/camera-cap.webp"); }
+  .ss #venues [data-art-ready] .gi-notif::before { inset: -64px; background-image: url("./light/notice-cap.webp"); }
+  .ss #venues [data-art-ready] .gi-mail-btn::before { inset: -36px; background-image: url("./light/open-cap.webp"); }
   .ss #venues [data-art-ready] .gi-dev > :is(.gi-band, .gi-key, .gi-bezel),
   .ss #venues [data-art-ready] .gi-mail .gi-menv-in { visibility: hidden; }
   .ss #venues [data-art-ready] .gi-dev::before,

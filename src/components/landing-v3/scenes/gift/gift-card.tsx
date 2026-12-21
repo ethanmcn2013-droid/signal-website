@@ -373,27 +373,29 @@ function ink(ch: string, el: HTMLElement) {
 function gramMargins(g: HTMLElement) {
   const inis = Array.from(g.querySelectorAll<HTMLElement>(".ini")).filter((x) => x.textContent);
   const amp = $(g, ".amp")!;
-  amp.style.marginLeft = "";
-  amp.style.marginRight = "";
   const first = inis[0] ?? amp;
   const fs = parseFloat(getComputedStyle(first).fontSize) || 0;
   if (!fs) return;
   const f = ink(first.textContent || "&", first);
   const over = inis[0] && /^[CGOQS]$/.test(first.textContent || "") ? 0.008 * fs : 0;
-  g.style.marginLeft = `${(-(f.l + over)).toFixed(2)}px`;
+  const margin = `${(-(f.l + over)).toFixed(2)}px`;
   if (inis.length === 2) {
     const am = ink("&", amp);
     const last = ink(inis[1].textContent || "", inis[1]);
     amp.style.marginLeft = `${(0.05 * fs - f.r - am.l).toFixed(2)}px`;
     amp.style.marginRight = `${(0.04 * fs - am.r - last.l).toFixed(2)}px`;
+  } else {
+    amp.style.marginLeft = "";
+    amp.style.marginRight = "";
   }
+  g.style.marginLeft = margin;
 }
 
 /** The envelope's state and the face, at once (the settled picture). */
 export function setCard(p: CardParts, o: { env: Env; face?: Face; kept?: boolean }) {
   const cl = p.ob.classList;
-  cl.remove("env-off", "env-sealed", "env-out", "is-clip", "is-turning");
-  cl.add(`env-${o.env}`);
+  cl.remove("is-clip", "is-turning");
+  for (const state of ["off", "sealed", "out"]) cl.toggle("env-" + state, state === o.env);
   cl.toggle("has-seal", o.kept ?? o.env === "out");
   p.ob.setAttribute("data-face", o.face ?? "front");
 }

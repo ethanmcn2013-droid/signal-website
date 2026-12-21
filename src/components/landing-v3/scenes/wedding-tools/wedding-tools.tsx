@@ -463,16 +463,16 @@ function createScene(root: HTMLElement, film: HTMLElement, pointer: Pointer) {
     el.segs.coming.style.width = pct(n);
     el.segs.cannot.style.width = pct(g.cannot);
     el.segs.none.style.width = pct(none);
-    el.tally.coming.textContent = String(n);
-    el.tally.cannot.textContent = String(g.cannot);
-    el.tally.none.textContent = String(none);
-    el.adults.textContent = `${g.adults} adults and ${g.children} children`;
+    updateText(el.tally.coming, String(n));
+    updateText(el.tally.cannot, String(g.cannot));
+    updateText(el.tally.none, String(none));
+    updateText(el.adults, `${g.adults} adults and ${g.children} children`);
     el.waitLynch.style.display = n >= 80 ? "none" : "";
-    el.waitN.textContent = `${n >= 80 ? 3 : 4} households`;
+    updateText(el.waitN, `${n >= 80 ? 3 : 4} households`);
   };
   const setStatus = (st: Element, r: "coming" | "none") => {
     (st as HTMLElement).dataset.st = r;
-    st.querySelector("[data-st-w]")!.textContent = replyWord(r);
+    updateText(st.querySelector("[data-st-w]")!, replyWord(r));
   };
   const moneyAt = (priced: boolean, paidPhoto: boolean) => {
     const m: Moment = priced ? "after" : "before";
@@ -481,14 +481,14 @@ function createScene(root: HTMLElement, film: HTMLElement, pointer: Pointer) {
   const ringOff = (pct: number) => String(RING.c * (1 - pct / 100));
   const setMoney = (priced: boolean, paidPhoto: boolean) => {
     const { m, d } = moneyAt(priced, paidPhoto);
-    el.under.textContent = euro(m.under);
-    el.planned.textContent = euro(m.planned);
-    el.planned2.textContent = euro(m.planned);
-    el.dinnerN.textContent = String(d.people);
-    el.dinnerD.textContent = `${d.adults} adults and ${d.children} children`;
-    el.dinnerAmt.textContent = euro(d.amount);
-    el.pct.textContent = String(m.paidPct);
-    el.paid.textContent = euro(m.paid);
+    updateText(el.under, euro(m.under));
+    updateText(el.planned, euro(m.planned));
+    updateText(el.planned2, euro(m.planned));
+    updateText(el.dinnerN, String(d.people));
+    updateText(el.dinnerD, `${d.adults} adults and ${d.children} children`);
+    updateText(el.dinnerAmt, euro(d.amount));
+    updateText(el.pct, String(m.paidPct));
+    updateText(el.paid, euro(m.paid));
     el.ringF.style.strokeDashoffset = ringOff(m.paidPct);
     el.pay.style.opacity = paidPhoto ? "0" : "1";
     el.paidMark.classList.toggle("is-on", paidPhoto);
@@ -506,8 +506,9 @@ function createScene(root: HTMLElement, film: HTMLElement, pointer: Pointer) {
     }
     const t = el.tabs.find((x) => x.dataset.tab === v);
     if (t) {
-      el.tabI.style.width = `${t.offsetWidth}px`;
-      el.tabI.style.transform = `translateX(${t.offsetLeft}px)`;
+      const { offsetWidth, offsetLeft } = t;
+      el.tabI.style.width = `${offsetWidth}px`;
+      el.tabI.style.transform = `translateX(${offsetLeft}px)`;
     }
   };
 
@@ -1051,22 +1052,23 @@ function createScene(root: HTMLElement, film: HTMLElement, pointer: Pointer) {
   const LYNCHES = household(LYNCH).people.map((x) => x.name);
   /** Seated, not seated and Rowan's count, at a headline count of n (76 to 80). */
   const setListCounts = (n: number) => {
-    el.glC.seated.textContent = String(n);
-    el.glC.none.textContent = String(80 - n);
-    el.glKc.textContent = String(80 - n);
-    el.glRowanC.textContent = `${Math.min(9, 5 + Math.max(0, n - 76))} of 9`;
+    updateText(el.glC.seated, String(n));
+    updateText(el.glC.none, String(80 - n));
+    updateText(el.glKc, String(80 - n));
+    updateText(el.glRowanC, `${Math.min(9, 5 + Math.max(0, n - 76))} of 9`);
   };
   /** Rowan's rows in seat order, before or after the film's move, each with its seat. */
   const orderRows = (moved: boolean) => {
     tableOrder("rowan", moved).forEach((name, i) => {
       const li = glRow("rowan", name);
       if (!li) return;
-      el.glRowan.appendChild(li);
+      const current = el.glRowan.children.item(i);
+      if (current !== li) el.glRowan.insertBefore(li, current);
       li.style.cssText = "";
       const r = li.querySelector<HTMLElement>(".wt-gl-r");
       if (r) r.style.cssText = "";
       const st = li.querySelector("[data-gl-seat]");
-      if (st) st.textContent = `Seat ${i + 1}`;
+      if (st) updateText(st, `Seat ${i + 1}`);
     });
   };
   /** A box's top inside the list's scroller (its offsetParent). */
@@ -1180,7 +1182,11 @@ function createScene(root: HTMLElement, film: HTMLElement, pointer: Pointer) {
     } else go();
   }
   function refreshList() {
+    // A hidden read-only list already has no keyboard targets. Only rebuild
+    // seat labels when interactive, or remove targets when leaving the list.
+    const wasLive = listLive;
     listLive = tablesLive && shown === "seating";
+    if (!listLive && !wasLive && el.gl.getAttribute("aria-hidden") === "true" && el.gl.dataset.f === "all") return;
     const tables = Object.fromEntries(TABLES.map((t) => [t.key, t]));
     if (listLive) el.gl.removeAttribute("aria-hidden");
     else el.gl.setAttribute("aria-hidden", "true");
@@ -1240,7 +1246,7 @@ function createScene(root: HTMLElement, film: HTMLElement, pointer: Pointer) {
     setView(p.view, quiet);
     cur = p;
     // Guests
-    el.gN.textContent = String(p.guestsN);
+    updateText(el.gN, String(p.guestsN));
     setTally(p.guestsN);
     setStatus(el.lynchSt, p.replied ? "coming" : "none");
     el.lynch.classList.toggle("is-hover", p.ptr === "lynch");
@@ -1251,7 +1257,7 @@ function createScene(root: HTMLElement, film: HTMLElement, pointer: Pointer) {
     setMoney(p.priced, p.paid);
     // Seating
     setSeats(p.seated);
-    el.seated.textContent = String(p.seatN);
+    updateText(el.seated, String(p.seatN));
     el.tray.style.cssText = "";
     el.done.style.opacity = p.tray ? "0" : "1";
     // The guest list: who is not seated, the counts, Rowan's order, where it is scrolled to.

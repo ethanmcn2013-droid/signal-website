@@ -8,6 +8,11 @@
  * Out of sight unless the boot has shown them (hero-data.ts): at rest, and without script, the board.
  */
 
+/* Same opening picture as HERO_BOOT. Scope subsequent changes to this film. */
+.ss .hero .win-wrap[data-pile] { overflow: clip; overflow-clip-margin: 48px; }
+.ss .hero [data-pile] .win { visibility: hidden; transform: translateY(200%); }
+.ss .hero [data-pile] .hm { display: block; }
+
 .ss .hm {
   /* A single 4x alpha row. The last 48 of 4096 samples fade linearly to transparent. */
   --hm-flight-edge: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAEAAAAAABCAYAAABeIWt8AAAACXBIWXMAAAPoAAAD6AG1e1JrAAAAl0lEQVR4nO3BEVMDAACA0e4mSZQk0SRJRkkSTSajJIkmSZQkyShJoiQZJUk0SUZJkkSTJEqS7t7+R/e9tyVJkiRJkiRJkiRJkiRJkiRJkiRJkiRJkv/hD7/4wTe+sMYnPvCON6zwiiVe8IwnLPCIB9zjDreY4wbXuMIlLjDDOc5wiikmGOMExzjCCIc4wBD72MMudrCNwQbNvKvKxh7sfAAAAABJRU5ErkJggg==");
@@ -70,14 +75,14 @@
   box-shadow: var(--hm-lift);
   opacity: 0;
   transform: rotate(var(--r)) translateY(8px) scale(0.3);
-  transition: transform var(--m-land) var(--m-ease), opacity var(--m-hover) var(--m-ease), filter var(--m-move) var(--m-ease), scale var(--m-move) var(--m-ease);
+  transition: transform var(--m-land) var(--m-ease), opacity var(--m-hover) var(--m-ease), scale var(--m-move) var(--m-ease);
 }
 .ss .hm-b.is-in { opacity: 1; transform: rotate(var(--r)); }
 /*
  * The hinge (eval run 1: the question was small, in a corner, readable for about 0.6s): once it lands, the rest of
  * the pile steps back and the question grows a little from its own tail, and both hold until the pile folds.
  */
-.ss .hm.is-hinge .hm-b:not(:last-child) { filter: opacity(0.3); }
+.ss .hm.is-hinge .hm-b:not(:last-child) { opacity: 0.3; transition-duration: var(--m-land), var(--m-move), var(--m-move); }
 .ss .hm.is-hinge .hm-b:last-child { scale: 1.14; }
 
 /* A phone's own messages: sent in a blue bubble, received in a grey one, each with its tail. */
@@ -207,7 +212,11 @@
  * message keeps 70% of its fill (--shed, 0 to 1, set by script), so nothing of the board reads through it, while its
  * sender, time and marks fade: its words are what lands on the card.
  */
-.ss .hm.is-fold .hm-b { box-shadow: 0 0 0 1px var(--hm-rule); transition: box-shadow var(--m-move) var(--m-ease), filter var(--m-move) var(--m-ease), scale var(--m-move) var(--m-ease); }
+.ss .hm.is-fold .hm-b { box-shadow: 0 0 0 1px var(--hm-rule); transition: box-shadow var(--m-move) var(--m-ease), opacity var(--m-move) var(--m-ease), scale var(--m-move) var(--m-ease); }
+.ss .hm.is-fold .hm-x { transition: box-shadow var(--m-move) var(--m-ease), scale var(--m-move) var(--m-ease); }
+@media (min-width: 761px) {
+  .ss .hm.is-fold .hm-x:not(:last-child) { opacity: 0.3; }
+}
 .ss .hm.is-fold .hm-b.is-shed {
   --keep: calc((1 - 0.3 * var(--shed, 0)) * 100%);
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--hm-rule) var(--keep), transparent);

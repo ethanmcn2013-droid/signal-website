@@ -37,6 +37,10 @@ export function whenNear(el: Element, setup: Setup) {
  * visitor moves on. The actual CSS clock handles slow playback and late hydration. */
 export function afterDraw(el: Element, setup: Setup) {
   const hero = el.closest(".hero");
+  // Desktop hydration already holds the pen for initial layout. Fit and bind
+  // the board in that window instead of forcing layout as the ring closes.
+  // Late arrivals keep the existing trace guard and input escape routes.
+  if (hero?.querySelector("#hw[data-prep]") && window.matchMedia("(min-width: 1081px) and (min-height: 661px)").matches) return setup();
   const ring = hero?.querySelector("#hw:not([data-hw]) .hw-ring");
   if (!ring || window.scrollY > 0 || el.contains(document.activeElement)) return setup();
   const trace = ring.getAnimations?.().find(a => "animationName" in a && a.animationName === "hw-trace");

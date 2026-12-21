@@ -21,7 +21,7 @@ import { forwardRef, useImperativeHandle, useRef, type CSSProperties } from "rea
 import type { BeatCtx } from "../film/film";
 import { bezier, clamp, ease, lerp } from "../motion/clock";
 import { LANES } from "./board-data";
-import { ARRIVE, FOLD, HERO_STYLE_ID, HINGE, MESSAGES, PILE, RULES, fromOthers, type Message } from "./hero-data";
+import { ARRIVE, FOLD, HERO_STYLE_ID, HINGE, MESSAGES, PILE, fromOthers, type Message } from "./hero-data";
 import "./hero-messages.css";
 
 const PHONE = "(max-width: 760px)";
@@ -125,20 +125,11 @@ const bare = (el: HTMLElement | null | undefined) => {
   if (el) for (const p of STYLE_PROPS) el.style.removeProperty(p);
 };
 
-/**
- * The boot's style element (hero-data.ts), the page's from now on: it hides the board and shows the messages'
- * place. A replay writes it again.
- */
-function ownBoot() {
-  let boot = document.getElementById(HERO_STYLE_ID) as HTMLStyleElement | null;
-  if (!boot) {
-    boot = document.createElement("style");
-    boot.id = HERO_STYLE_ID;
-    boot.textContent = RULES;
-    document.head.appendChild(boot);
-  }
-  boot.setAttribute("data-own", "");
-  return boot;
+// Transfer the parser's temporary rules to the stage once. The last flight
+// and replays no longer edit the document's stylesheets.
+function ownBoot(wrap: HTMLElement | null) {
+  wrap?.setAttribute("data-pile", "");
+  document.getElementById(HERO_STYLE_ID)?.remove();
 }
 
 /** The page header's height, which the straightened list keeps clear of. */
@@ -184,6 +175,7 @@ export const HeroMessages = forwardRef<PileHandle>(function HeroMessages(_props,
       p.typing?.classList.remove("is-on");
       for (const k of p.marks) k.classList.remove("is-v");
     };
+    let held: HTMLElement[] = [];
     /** Everything the beat set by hand, taken off again. */
     const clean = (p: ReturnType<typeof parts>) => {
       quiet(p);
@@ -201,7 +193,8 @@ export const HeroMessages = forwardRef<PileHandle>(function HeroMessages(_props,
           el.removeAttribute("data-wait");
         }
         p.win.classList.remove("is-arriving");
-        p.win.style.removeProperty("--hold");
+        for (const card of held) card.style.removeProperty("--hold");
+        held = [];
       }
       const sh = p.hm?.querySelector<HTMLElement>(".hm-sheet");
       if (sh) for (const k of ["opacity", "left", "top", "width", "height"]) sh.style.removeProperty(k);
@@ -311,10 +304,10 @@ export const HeroMessages = forwardRef<PileHandle>(function HeroMessages(_props,
     const settle = () => {
       const p = parts();
       if (!p.hm) return;
-      still(p.hm, () => {
-        clean(p);
-        document.getElementById(HERO_STYLE_ID)?.remove();
-      });
+      // Hidden bubbles need no forced layout to suppress transitions.
+      p.wrap?.removeAttribute("data-pile");
+      document.getElementById(HERO_STYLE_ID)?.remove();
+      clean(p);
       p.hm.setAttribute("data-scene", "rest");
     };
 
@@ -325,7 +318,7 @@ export const HeroMessages = forwardRef<PileHandle>(function HeroMessages(_props,
         last.current = null;
         still(p.hm, () => {
           clean(p);
-          ownBoot();
+          ownBoot(p.wrap);
         });
         p.hm.setAttribute("data-scene", "waiting");
       },
@@ -338,7 +331,7 @@ export const HeroMessages = forwardRef<PileHandle>(function HeroMessages(_props,
         const p = parts();
         const { hm, wrap, win, bubbles, typing, marks } = p;
         if (!hm || !wrap || !win) return;
-        ownBoot();
+        ownBoot(p.wrap);
         hm.setAttribute("data-scene", "playing");
         const stack = window.matchMedia(PHONE).matches;
         // A phone shows fewer of them (hero-messages.css): they come one after another, those it shows.
@@ -414,7 +407,9 @@ export const HeroMessages = forwardRef<PileHandle>(function HeroMessages(_props,
             if (!stack) {
               for (const g of paths) if (g.fly) wrapOf(g.card)?.setAttribute("data-wait", "");
               win.classList.add("is-arriving");
-              win.style.setProperty("--hold", "0");
+              // Keep the changing value off the entire board subtree.
+              held = Array.from(win.querySelectorAll<HTMLElement>("[data-card]:not([data-wait]) > .bv-wi, .bv-all"));
+              for (const card of held) card.style.setProperty("--hold", "0");
             }
             win.style.opacity = "0";
             win.style.transform = `translateY(${stack ? ph.rise : FOLD.lift}px)`;
@@ -470,7 +465,10 @@ export const HeroMessages = forwardRef<PileHandle>(function HeroMessages(_props,
                 }
                 const r = g.r * (1 - d);
                 b.style.transform = `translate(${(g.fx * d).toFixed(2)}px,${(g.fy * d).toFixed(2)}px) translate(${g.ox}px,${g.oy}px) rotate(${r.toFixed(3)}deg) translate(${-g.ox}px,${-g.oy}px)`;
-                b.style.opacity = String(1 - clamp(t / FOLD.extras, 0, 1));
+                // The old filter brightened the pile while these five faded.
+                // Combine the same two curves on the bubble's opacity layer.
+                const brighten = i === bubbles.length - 1 ? 1 : lerp(0.3, 1, ease(clamp(t / 560, 0, 1)));
+                b.style.opacity = String(brighten * (1 - clamp(t / FOLD.extras, 0, 1)));
                 return;
               }
               const a = fly + g.order * FOLD.stagger;
@@ -518,7 +516,10 @@ export const HeroMessages = forwardRef<PileHandle>(function HeroMessages(_props,
             const op = FOLD.dim * e + (1 - FOLD.dim) * ease(rise);
             win.style.transform = `translateY(${(FOLD.lift * (1 - e)).toFixed(2)}px)`;
             win.style.opacity = op.toFixed(3);
-            win.style.setProperty("--hold", (n ? ease(clamp((t - (flights - FOLD.words)) / FOLD.words, 0, 1)) : e).toFixed(3));
+            if (held.length && (!n || t > flights - FOLD.words)) {
+              const strength = n ? ease(clamp((t - (flights - FOLD.words)) / FOLD.words, 0, 1)) : e;
+              for (const card of held) card.style.setProperty("--hold", strength.toFixed(3));
+            }
           };
           ctx.clock(total, (_p, t) => draw(t));
           ctx.at(F + total + 1, () => {

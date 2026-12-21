@@ -1141,7 +1141,7 @@ export const SampleBoard = forwardRef<BoardHandle, BoardProps>(function SampleBo
                 of {pSum.total} done
               </Bump>
               <span className="bv-track">
-                <i style={{ transform: `scaleX(${pBar.percent / 100})`, transitionDuration: `${meterMs}ms` } as CSSProperties} />
+                <i style={{ width: `${pBar.percent}%`, transitionDuration: `${meterMs}ms` } as CSSProperties} />
               </span>
               <Bump v={pBar.percent} className="bv-pct">
                 <CountUp v={pBar.percent} ms={meterMs} />%

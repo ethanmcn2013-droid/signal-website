@@ -145,7 +145,7 @@ export const HERO_STYLE_ID = "hm-boot";
  * entrance played, it made Chromium's renderer crash later on (a phone, scrolled back up to the hero,
  * December 2026).
  */
-export const RULES =
+const RULES =
   ".ss .hero .win-wrap{overflow:clip;overflow-clip-margin:48px}" +
   ".ss .hero .win{visibility:hidden;transform:translateY(200%)}" +
   ".ss .hero .hm{display:block}";
@@ -156,4 +156,4 @@ export const RULES =
  * board is the picture, and so does a return visit in this browser session (the film kit's sessionStorage key,
  * film/film.ts rule 7), which shows the board at rest with a Play button. If the page's script never takes it over, it takes itself away after 8 seconds.
  */
-export const HERO_BOOT = `(function(){try{var r=new URLSearchParams(location.search).get("rest");if(r!==null&&r!=="0"&&r!=="false")return;if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;try{if(sessionStorage.getItem("lv3-film-${BOARD_FILM}")==="1")return}catch(e){}var s=document.createElement("style");s.id="${HERO_STYLE_ID}";s.textContent="${RULES}";document.head.appendChild(s);setTimeout(function(){if(!s.hasAttribute("data-own")&&s.parentNode)s.parentNode.removeChild(s)},8000)}catch(e){}})();`;
+export const HERO_BOOT = `(function(){try{var r=new URLSearchParams(location.search).get("rest");if(r!==null&&r!=="0"&&r!=="false")return;if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;try{if(sessionStorage.getItem("lv3-film-${BOARD_FILM}")==="1")return}catch(e){}var s=document.createElement("style");s.id="${HERO_STYLE_ID}";s.textContent="${RULES}";document.head.appendChild(s);setTimeout(function(){if(s.parentNode)s.parentNode.removeChild(s)},8000)}catch(e){}})();`;
