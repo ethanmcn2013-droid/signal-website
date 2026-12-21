@@ -54,7 +54,7 @@ export function getConsumerPricingPresentation() {
       commercialTerms.accessState === "waitlist_first"
         ? "Access opens in small batches."
         : "Access is open.",
-    vatStatement: `All prices are ${commercialTerms.vat.publicStatement}.`,
+    vatStatement: `All prices are shown ${commercialTerms.vat.publicStatement}.`,
     plans: Object.freeze({
       free: Object.freeze({
         name: free.publicName,
