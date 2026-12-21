@@ -49,8 +49,42 @@ try {
     const playing = page.locator("#sample[data-film=playing], .fs-frame[data-film=playing]");
     assert.ok(await playing.count() <= 1, "two stages are playing");
   }
+  // Jump back into each fixed-size frame. A distant scene can be skipped
+  // by the renderer, but its dimensions must be stable on re-entry.
+  const frames = page.locator(".fs.has-ar .fs-frame");
+  const sizes = () => frames.evaluateAll(els => els.map(el => [el.offsetWidth, el.offsetHeight]));
+  const before = await sizes();
+  assert.ok(before.length >= 3);
+  for (const id of ["timeline", "venues", "tools"]) {
+    await position(id);
+    await page.waitForTimeout(500);
+    assert.deepEqual(await sizes(), before);
+    assert.ok(await page.locator("#" + id + " .fs-scene").evaluate(el =>
+      el.checkVisibility({ contentVisibilityAuto: true }) && el.offsetHeight > 0
+    ), id + " remained hidden after a jump");
+  }
+
+  // The chosen square must dim home, and a keyboard trip home must
+  // restore it. The waitlist shares the choice, even while offscreen.
+  const map = page.locator("#reach .rc-map");
+  await map.scrollIntoViewIfNeeded();
+  await page.waitForSelector("#reach[data-scene=rest]");
+  const home = map.locator(".is-home");
+  const homeColour = () => home.evaluate(el => getComputedStyle(el.querySelector("b")).backgroundColor);
+  const original = await homeColour();
+  await map.locator('[role="option"]:not(.is-home)').first().click();
+  await page.waitForSelector("#reach .rc-map[data-away]");
+  await page.waitForTimeout(550);
+  assert.notEqual(await homeColour(), original);
+  assert.equal(await page.locator("#waitlist .wl-map .is-pick").getAttribute("data-name"), await map.locator(".is-pick").getAttribute("data-name"));
+  await map.press("Home");
+  await map.press("Enter");
+  await page.waitForSelector("#reach .is-home.is-pick");
+  await page.waitForTimeout(550);
+  assert.equal(await homeColour(), original);
+  assert.equal(await map.getAttribute("data-away"), null);
   assert.deepEqual(errors, []);
-  console.log("Seven flights, pause, resume, landing cleanup and one active stage passed.");
+  console.log("Seven flights, pause, resume, landing cleanup, one active stage, return visits and map selection passed.");
 } finally {
   await browser.close();
 }

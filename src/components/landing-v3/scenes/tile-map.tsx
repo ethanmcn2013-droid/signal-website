@@ -131,6 +131,7 @@ export function TileMap({ className = "", label, lit = 2, pick = null, reach = n
   return (
     <div
       className={`rc-tiles${interactive ? " is-live" : ""} ${className}`}
+      data-away={pick && pick !== HOME.name && TILES.some(({ t }) => t.name === pick) ? "" : undefined}
       data-lit={lit}
       data-reach={reach ?? undefined}
       style={{ "--cols": GRID.cols, "--rows": GRID.rows } as CSSProperties}

@@ -298,3 +298,10 @@
 @media (prefers-reduced-motion: reduce) {
   .ss .fb-cap-t, .ss .fb-cap.is-out .fb-cap-t, .ss .fb-ring, .ss .fs-badge { transition: none; }
 }
+
+/* Desktop stages have a fixed footprint. Let the browser skip the interior
+   of distant films while the frame remains measurable by the scroll clock.
+   The stacked mobile layout needs its contents to determine its height. */
+@media screen and (min-width: 1081px) and (prefers-reduced-motion: no-preference) {
+  .ss .fs.has-ar .fs-frame { content-visibility: auto; }
+}

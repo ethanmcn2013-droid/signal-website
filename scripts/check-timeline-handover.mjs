@@ -31,9 +31,10 @@ try {
     window.stages = [];
     const a = el.querySelector('[data-roll="a"]');
     const b = el.querySelector('[data-roll="b"]');
+    // The first roll creates a node. Later rolls edit its text in place.
     new MutationObserver(() => {
       if (b.textContent) window.rolls.push([a.textContent, b.textContent]);
-    }).observe(b, { childList: true });
+    }).observe(b, { childList: true, characterData: true, subtree: true });
     new MutationObserver(() => {
       if (el.dataset.beat && el.dataset.film === "playing") window.stages.push(el.dataset.beat);
     }).observe(el, { attributes: true, attributeFilter: ["data-beat"] });

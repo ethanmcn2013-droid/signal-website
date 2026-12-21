@@ -6,6 +6,7 @@ import { HQ_ACCESS_COOKIE, verifyHqToken } from "@/lib/hq/auth";
 import { ELT_SNAPSHOT } from "@/lib/hq/elt";
 import { ORG_COUNTS } from "@/features/org/org-intel";
 import { OrgChart, type Mode } from "@/features/org/org-chart";
+import "@/features/org/org-chart.css";
 import { OrgListView } from "./org-list-view";
 
 export const dynamic = "force-dynamic";
