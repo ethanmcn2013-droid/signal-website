@@ -193,8 +193,13 @@ requireText(
 );
 requireText(
   "contracts/commercial-terms.v2.json",
-  '"activationAllowance": "unlimited"',
-  "D-020: every booked couple, with no number in the commercial terms",
+  '"activationAllowance": 80,',
+  "80 couple workspaces a year, then EUR 5 each (16 December 2026, superseding D-020)",
+);
+requireText(
+  "contracts/commercial-terms.v2.json",
+  '"extraActivationAmountCents": 500',
+  "each couple beyond the yearly 80 is EUR 5",
 );
 requireText(
   "src/lib/commercial-terms.ts",

@@ -51,7 +51,7 @@ test("presents public consumer terms without converting cadence into permanence"
   assert.equal(pricing.plans.free.access, "No recurring charge");
   assert.equal(pricing.plans.pro.editingGuestLimit, "See terms before purchase");
   assert.equal(pricing.plans.event.editingGuestLimit, "See terms before purchase");
-  assert.equal(pricing.vatStatement, "All prices are inclusive of VAT at the prevailing rate.");
+  assert.equal(pricing.vatStatement, "All prices are shown excluding VAT at 23%.");
   assert.doesNotMatch(JSON.stringify(pricing), /forever|does not expire|lifetime/i);
 });
 
@@ -103,9 +103,17 @@ test("refuses permanence wording anywhere in the contract", () => {
   }
 });
 
-/** D-020: unlimited, with no number anywhere in the commercial terms. */
-test("states entitlement as unlimited and never as a count", () => {
-  assert.equal(COMMERCIAL_TERMS.plans.venue.activationAllowance, "unlimited");
+/**
+ * The founder's call of 16 December 2026 supersedes D-020: 80 couple
+ * workspaces a year, then EUR 5 for each extra couple. Going over is charged,
+ * never blocked.
+ */
+test("states the allowance as 80 couples a year plus EUR 5 each", () => {
+  const venue = COMMERCIAL_TERMS.plans.venue;
+  assert.equal(venue.activationAllowance, 80);
+  assert.equal(venue.activationAllowanceCadence, "year");
+  assert.equal(venue.extraActivationAmountCents, 500);
+  assert.equal(formatEuroCents(venue.extraActivationAmountCents), "€5");
   assert.equal(
     COMMERCIAL_TERMS.plans.venue.fairUseBehaviour,
     "notify_never_block",
@@ -121,14 +129,16 @@ test("states entitlement as unlimited and never as a count", () => {
   );
 });
 
-/** D-021: both venue prices are the amount the venue pays, VAT included. */
-test("states venue pricing as VAT-inclusive", () => {
-  assert.equal(COMMERCIAL_TERMS.vat.basis, "inclusive");
-  assert.equal(COMMERCIAL_TERMS.plans.venue.priceBasis, "vat_inclusive");
-  assert.equal(
-    COMMERCIAL_TERMS.vat.publicStatement,
-    "inclusive of VAT at the prevailing rate",
-  );
+/**
+ * Every published price is before VAT, matching the site and the invoices.
+ * Whether Signal Studio is an accountable person still waits on Revenue.
+ */
+test("states pricing as excluding VAT and keeps the Revenue caveat", () => {
+  assert.equal(COMMERCIAL_TERMS.vat.basis, "exclusive");
+  assert.equal(COMMERCIAL_TERMS.plans.venue.priceBasis, "vat_exclusive");
+  assert.equal(COMMERCIAL_TERMS.vat.publicStatement, "excluding VAT at 23%");
+  assert.equal(COMMERCIAL_TERMS.vat.accountablePersonStatus, "unconfirmed");
+  assert.match(COMMERCIAL_TERMS.vat.note, /pending a written Revenue reply/);
 });
 
 /** D-010 + D-022. 548 days is the floor, not the answer. */
