@@ -139,11 +139,13 @@
   .ss:not(.light) #reach .rc-key > i > b { opacity: min(0.85, clamp(var(--rc-floor), calc(var(--o, 0) * var(--rc-mul)), 1)); }
 }
 
-/* A choice is shown: the chosen square is the solid indigo. Limerick steps back to a pale indigo with a thinner
+/* Use the selection already known by TileMap. A descendant :has() here
+   makes text changes in unrelated films invalidate hundreds of squares.
+   A choice is shown: the chosen square is the solid indigo. Limerick steps back to a pale indigo with a thinner
    ring, still plainly the home square. Hand-placed (eval run 1): it stepped back to ink, which read as the
    densest shade on the key. */
-.ss #reach .rc-map:has(.d-mt.is-pick:not(.is-home)) .d-mt.is-home { outline-width: 1.5px; }
-.ss #reach .rc-map:has(.d-mt.is-pick:not(.is-home)) .d-mt.is-home > b { background: color-mix(in srgb, var(--dk-acc) 36%, transparent); }
+.ss #reach .rc-map[data-away] .d-mt.is-home { outline-width: 1.5px; }
+.ss #reach .rc-map[data-away] .d-mt.is-home > b { background: color-mix(in srgb, var(--dk-acc) 36%, transparent); }
 /* The dim holds, then returns over 480ms (it arrives over 160ms, tile-map.css). */
 .ss #reach .rc-map:not([data-reach]) .d-mt {
   transition:

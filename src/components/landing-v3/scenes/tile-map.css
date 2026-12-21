@@ -156,3 +156,10 @@
   .ss .rc-tiles,
   .ss .rc-key { forced-color-adjust: none; background-color: var(--dk-bg); color: var(--dk-fg); }
 }
+
+/* Each map has hundreds of translucent squares. Composite it as a group
+   so a change in a film above does not have to merge those pieces again.
+   Leave the city tag and the pulse free to extend outside the map. */
+@media screen and (min-width: 1081px) and (prefers-reduced-motion: no-preference) {
+  .ss .rc-tiles { will-change: transform; }
+}

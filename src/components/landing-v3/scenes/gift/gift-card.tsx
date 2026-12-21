@@ -17,6 +17,7 @@
  * it is given (gift-handover.tsx hands it ctx.track), so pause holds it and ?slow stretches it.
  */
 import { forwardRef, type CSSProperties } from "react";
+import { updateText } from "../../motion/update-text";
 import { VENUE, monogram } from "./gift-data";
 import "./gift-card.css";
 
@@ -325,37 +326,35 @@ export function cardParts(root: HTMLElement) {
 }
 export type CardParts = ReturnType<typeof cardParts>;
 
-/** The card's words: as the names and the date are typed, the card writes them. */
-export function writeCard(p: CardParts, names: string, date: string) {
+/** Typing the date leaves the printed names and optical margins intact. */
+export function writeDate(p: CardParts, date: string) {
+  const dEl = $(p.ob, '[data-f="date"]')!;
+  updateText(dEl, date || "Their wedding date");
+  dEl.classList.toggle("is-empty", !date);
+}
+
+export function writeCard(p: CardParts, names: string, date: string, typing = false) {
   const g = $(p.ob, "[data-gram]")!;
   const m = monogram(names);
   const [a, c] = Array.from(g.querySelectorAll<HTMLElement>(".ini"));
   const amp = $(g, ".amp")!;
-  if (!m) {
-    g.className = "gram is-empty";
-    a.textContent = "";
-    c.textContent = "";
-    amp.style.display = "";
-  } else if (!m.last) {
-    g.className = "gram is-one";
-    a.textContent = m.first;
-    c.textContent = "";
-    amp.style.display = "none";
-  } else {
-    g.className = "gram";
-    a.textContent = m.first;
-    c.textContent = m.last;
-    amp.style.display = "";
+  const first = m?.first ?? "";
+  const last = m?.last ?? "";
+  // Only new initials change the optical margins during typing. Always
+  // remeasure on relayout, including when the real font becomes available.
+  if (!typing || a.textContent !== first || c.textContent !== last) {
+    g.className = !m ? "gram is-empty" : last ? "gram" : "gram is-one";
+    updateText(a, first);
+    updateText(c, last);
+    amp.style.display = m && !last ? "none" : "";
+    gramMargins(g);
   }
-  gramMargins(g);
   const n = names.trim();
   for (const el of p.ob.querySelectorAll<HTMLElement>('[data-f="names"], [data-b="names"], [data-ob="names"]')) {
-    el.textContent = n || "Their names";
+    updateText(el, n || "Their names");
     el.classList.toggle("is-empty", !n);
   }
-  const dEl = $(p.ob, '[data-f="date"]')!;
-  dEl.textContent = date || "Their wedding date";
-  dEl.classList.toggle("is-empty", !date);
+  writeDate(p, date);
 }
 
 /* The monogram's optical margins (the prototype's gramMargins): the first initial's ink meets the plate's

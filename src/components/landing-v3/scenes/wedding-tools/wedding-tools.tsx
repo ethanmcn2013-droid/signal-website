@@ -1328,7 +1328,7 @@ function createScene(root: HTMLElement, film: HTMLElement, pointer: Pointer) {
   const resetHidden = () => {
     setMoney(false, false);
     setSeats(false);
-    el.seated.textContent = "76";
+    updateText(el.seated, "76");
     el.tray.style.cssText = "";
     el.done.style.opacity = "0";
     el.gl.dataset.lynch = "out";
@@ -1362,12 +1362,12 @@ function createScene(root: HTMLElement, film: HTMLElement, pointer: Pointer) {
       if (run !== ringRun) return;
       const p = Math.max(0, Math.min(1, (now - t0 - delay) / dur));
       const e = EASE_AT(p);
-      el.pct.textContent = String(Math.round(m.paidPct * e));
-      el.paid.textContent = euro(m.paid * e);
+      updateText(el.pct, String(Math.round(m.paidPct * e)));
+      updateText(el.paid, euro(m.paid * e));
       if (p < 1) requestAnimationFrame(tick);
     };
-    el.pct.textContent = "0";
-    el.paid.textContent = euro(0);
+    updateText(el.pct, "0");
+    updateText(el.paid, euro(0));
     requestAnimationFrame(tick);
   }
 
@@ -1797,7 +1797,7 @@ export function WeddingTools() {
     const steps = (k: Kit, e: Element, from: number, to: number, at: number, every = 90, fmt = (n: number) => String(n)) => {
       for (let n = from + 1, t = at + every; n <= to; n++, t += every) {
         const v = n;
-        k.ctx.at(t, () => (e.textContent = fmt(v)));
+        k.ctx.at(t, () => updateText(e, fmt(v)));
       }
     };
     /** A view changing inside a beat: out over 220ms, in over 280ms, through the paper ground. */
@@ -1864,11 +1864,13 @@ export function WeddingTools() {
         A(card, [{ clipPath: fromInset, transform: "translateY(6px)" }, { clipPath: "inset(0px 0px 0px 0px round 10px)", transform: "none" }], { d: 380 });
         const inner = card.querySelectorAll(".wt-rp-k, .wt-rp-t, .wt-rp-s, .wt-rp-l li, .wt-rp-b");
         inner.forEach((e, n) => A(e, [{ opacity: 0, transform: "translateY(5px)" }, { opacity: 1, transform: "none" }], { d: 240, delay: 120 + n * 30 }));
-        // Each of the four ticks Coming.
+        // Resolve both colours before scheduling the four staggered ticks.
+        const line = s.tok("--line-2");
+        const accent = s.tok("--accent");
         card.querySelectorAll("[data-tick]").forEach((e, n) => {
           const box = e.querySelector(".wt-rp-box")!;
           const path = e.querySelector("path")!;
-          A(box, [{ backgroundColor: "transparent", borderColor: s.tok("--line-2") }, { backgroundColor: s.tok("--accent"), borderColor: s.tok("--accent") }], { d: 160, delay: 420 + n * 90 });
+          A(box, [{ backgroundColor: "transparent", borderColor: line }, { backgroundColor: accent, borderColor: accent }], { d: 160, delay: 420 + n * 90 });
           A(path, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { d: 200, delay: 460 + n * 90 });
         });
         await k.at(760);
@@ -2298,7 +2300,7 @@ export function WeddingTools() {
         s.apply({ ...FINISHED, view: v });
         if (v === "money") s.drawRing();
         const words = v === "guests" ? guestsWords() : v === "money" ? moneyWords() : seatingWords();
-        if (liveRef.current) liveRef.current.textContent = words;
+        if (liveRef.current) updateText(liveRef.current, words);
         return;
       }
       film.seek(FIRST_OF[v]);

@@ -193,7 +193,7 @@ export const HeroMessages = forwardRef<PileHandle>(function HeroMessages(_props,
           el.removeAttribute("data-wait");
         }
         p.win.classList.remove("is-arriving");
-        for (const card of held) card.style.removeProperty("--hold");
+        for (const card of held) card.style.removeProperty("opacity");
         held = [];
       }
       const sh = p.hm?.querySelector<HTMLElement>(".hm-sheet");
@@ -409,7 +409,7 @@ export const HeroMessages = forwardRef<PileHandle>(function HeroMessages(_props,
               win.classList.add("is-arriving");
               // Keep the changing value off the entire board subtree.
               held = Array.from(win.querySelectorAll<HTMLElement>("[data-card]:not([data-wait]) > .bv-wi, .bv-all"));
-              for (const card of held) card.style.setProperty("--hold", "0");
+              for (const card of held) card.style.opacity = "0";
             }
             win.style.opacity = "0";
             win.style.transform = `translateY(${stack ? ph.rise : FOLD.lift}px)`;
@@ -509,7 +509,7 @@ export const HeroMessages = forwardRef<PileHandle>(function HeroMessages(_props,
               return;
             }
             // To 85% as it lifts; then, as the messages land, the board's frame comes to full strength. A card waiting
-            // for its message stays hidden until it lands (data-here); the cards no message goes to (--hold) come in
+            // for its message stays hidden until it lands (data-here); the cards no message goes to (held cards) come in
             // as the last message lands, with its words' hand-over (160ms; eval run 4: the last now lands beside the To do
             // column, so they wait until it has crossed it).
             const rise = clamp((t - fly) / (FOLD.flight + 3 * FOLD.stagger), 0, 1);
@@ -518,7 +518,7 @@ export const HeroMessages = forwardRef<PileHandle>(function HeroMessages(_props,
             win.style.opacity = op.toFixed(3);
             if (held.length && (!n || t > flights - FOLD.words)) {
               const strength = n ? ease(clamp((t - (flights - FOLD.words)) / FOLD.words, 0, 1)) : e;
-              for (const card of held) card.style.setProperty("--hold", strength.toFixed(3));
+              for (const card of held) card.style.opacity = strength.toFixed(3);
             }
           };
           ctx.clock(total, (_p, t) => draw(t));

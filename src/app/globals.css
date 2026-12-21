@@ -2,7 +2,6 @@
 @import "signal-ds/tokens.css";
 @import "signal-ds/tailwind.css";
 @import "../features/atlas/atlas.css";
-@import "../features/org/org-chart.css";
 @import "../components/landing/site-footer.css";
 @import "../components/landing/footer-dot.css";
 

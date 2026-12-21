@@ -23,6 +23,7 @@
  *   closing line can lead on to the next section.
  */
 import { useEffect, useRef, useState } from "react";
+import { updateText } from "../motion/update-text";
 import { runFill } from "./run-fill";
 import { chapterProgress, holdOf, type Chapter, type FilmSnapshot } from "./film";
 import type { UseFilm } from "./use-film";
@@ -79,7 +80,7 @@ export function FilmBar({ film: f, className }: { film: Pick<UseFilm, "film" | "
     if (was === key) return;
     const write = () => {
       cap.dataset.key = key;
-      cap.textContent = s.caption;
+      updateText(cap, s.caption);
       if (link) {
         const a = document.createElement("a");
         a.className = "fb-cap-a";
