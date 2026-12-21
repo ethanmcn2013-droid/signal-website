@@ -383,7 +383,7 @@
   position: relative;
   width: 72px;
   height: 4px;
-  overflow: hidden;
+  contain: layout;
   border-radius: 999px;
   background: var(--b-fill);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--b-border) 60%, transparent);
@@ -391,10 +391,11 @@
 .ss .bv-track i {
   position: absolute;
   inset: 0;
-  border-radius: inherit;
+  /* The fixed left cap and the moving cap reproduce the track clip and
+     scaled 2px tip without a second rounded mask on the moving layer. */
+  border-radius: 2px calc(100% / 36) calc(100% / 36) 2px / 50%;
   background: var(--b-accent);
-  transform-origin: left center;
-  transition: transform 320ms var(--ease-out);
+  transition: width 320ms var(--ease-out);
 }
 .ss .bv-pct { min-width: 3ch; color: var(--b-text); font-weight: 600; text-align: right; }
 .ss .bv-act {

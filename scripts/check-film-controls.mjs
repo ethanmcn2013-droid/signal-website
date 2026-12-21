@@ -19,6 +19,8 @@ try {
   await page.waitForSelector(".hm.is-fold");
   await page.waitForTimeout(1190);
   assert.equal((await flights()).length, 7);
+  assert.equal(await page.locator("#sample[data-pile] .hm-b").count(), 12);
+  assert.equal(await page.locator("#hm-boot").count(), 0, "parser rules still control the board");
   const toggle = () => page.locator(".bf-bar .fb-btn").evaluate(button => button.click());
   await toggle();
   await page.waitForTimeout(150);
@@ -31,6 +33,14 @@ try {
   assert.notDeepEqual(await flights(), paused);
   await page.waitForTimeout(1500);
   assert.equal((await flights()).length, 0, "filled transforms survived the handover");
+  assert.equal(await page.locator("#sample[data-pile], #sample [data-wait], #sample [data-here]").count(), 0);
+  assert.equal(await page.locator("#sample .hm").isVisible(), false);
+  assert.equal(await page.locator("#sample .bv").isVisible(), true);
+  assert.ok(await page.locator("#sample .bv-track i").evaluate(fill => {
+    const track = fill.parentElement.getBoundingClientRect();
+    const bar = fill.getBoundingClientRect();
+    return bar.width > 0 && bar.width <= track.width && Math.abs(bar.left - track.left) < 1;
+  }), "progress fill escaped its track");
 
   for (const id of ["tools", "venues", "timeline", "tools", "venues", "sample"]) {
     await position(id);

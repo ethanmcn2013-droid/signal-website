@@ -35,6 +35,10 @@ import { GiftPhone } from "./gift-phone";
 import { GiftRegister } from "./gift-register";
 import { COUNTDOWN, COUPLE_EMAIL, DATE, NAMES, SUBJECT, VENUE, WEDDING_LONG, clockText, startedLine, tally, typeTimes, type YearStage } from "./gift-data";
 import shellArt from "./light/shell.webp";
+import cameraArt from "./light/camera-cap.webp";
+import torchArt from "./light/torch-cap.webp";
+import noticeArt from "./light/notice-cap.webp";
+import openArt from "./light/open-cap.webp";
 import mailArt from "./light/mail.webp";
 import "./gift-handover.css";
 
@@ -304,7 +308,7 @@ function createScene(root: HTMLElement, pointer: Pointer) {
 
   /* Words and marks. */
   const setField = (f: HTMLElement, v: string, focus = false) => {
-    f.querySelector<HTMLElement>("[data-val]")!.textContent = v;
+    updateText(f.querySelector<HTMLElement>("[data-val]")!, v);
     f.classList.toggle("is-filled", !!v);
     f.classList.toggle("is-focus", focus);
   };
@@ -315,8 +319,8 @@ function createScene(root: HTMLElement, pointer: Pointer) {
     const t = tally(stage);
     setFig(stage);
     el.sq.className = `gi-sq is-${stage === "before" ? "empty" : stage === "given" ? "given" : "started"}`;
-    el.nStarted.textContent = String(t.started);
-    el.nOutlined.textContent = String(t.outlined);
+    updateText(el.nStarted, String(t.started));
+    updateText(el.nOutlined, String(t.outlined));
   };
   const setClock = (ms: number) => {
     updateText(el.clock, clockText(Math.min(ms, CLOCK_STOP)));
@@ -338,7 +342,9 @@ function createScene(root: HTMLElement, pointer: Pointer) {
     setField(el.names, p.names);
     setField(el.date, p.date);
     writeCard(dcard, p.names, p.date);
-    writeCard(pcard, NAMES, DATE);
+    // The phone always shows the finished card. Refit it on resize or font
+    // load, without measuring its monogram again on every desk beat.
+    if (!drawn) writeCard(pcard, NAMES, DATE);
     setYear(p.stage);
     setOp(el.desk, desk ? 1 : 0, quiet);
     el.desk.style.transform = "";
@@ -349,7 +355,6 @@ function createScene(root: HTMLElement, pointer: Pointer) {
     el.tick.style.strokeDashoffset = "0";
     setCard(dcard, { env: p.denv });
     // The envelope is in its slot until it is sent, then it is the receipt's own, small (eval run 2).
-    el.dbox.style.transform = tf(p.dcard ? deskPlace() : rcptPlace());
     setOp(el.dbox, 1, quiet);
     setOp(el.pool, p.dcard ? 1 : 0, quiet);
     setOp(el.rcpt, p.dcard ? 0 : 1, quiet);
@@ -366,7 +371,6 @@ function createScene(root: HTMLElement, pointer: Pointer) {
     el.mail.style.transform = "";
     setOp(el.ground, p.screen === "open" || p.screen === "mail" ? 1 : 0, quiet);
     setCard(pcard, { env: p.penv });
-    el.pbox.style.transform = tf(phonePlace(p.pcard === "gone" ? "centre" : p.pcard));
     setOp(el.pcard, p.screen === "open" && p.pcard !== "gone" ? 1 : 0, quiet);
     setOp(el.sheet, p.screen === "welcome" ? 1 : 0, quiet);
     el.sheet.style.clipPath = "";
@@ -387,10 +391,35 @@ function createScene(root: HTMLElement, pointer: Pointer) {
     el.regSq.style.cssText = "";
     // The pointer and the finger.
     el.touch.style.opacity = "0";
-    if (p.ptr && desk) pointer.show(ptrAt(p.ptr));
+    // Read the three positions together after the scene has settled.
+    const deskPosition = p.dcard ? deskPlace() : rcptPlace();
+    const phonePosition = phonePlace(p.pcard === "gone" ? "centre" : p.pcard);
+    const tip = p.ptr && desk ? ptrAt(p.ptr) : null;
+    el.dbox.style.transform = tf(deskPosition);
+    el.pbox.style.transform = tf(phonePosition);
+    if (tip) pointer.show(tip);
     else pointer.hide();
     if (focusIndex >= 0) focusOn(FOCUS[focusIndex]());
     drawn = true;
+  }
+
+  // During these two cross-fades the preceding beat already placed both
+  // envelopes. Preserve those transforms until the normal end-of-beat apply.
+  // Avoid reading layout through the moving desk and resetting the tap.
+  function showPhone(screen: "lock" | "mail") {
+    const lock = screen === "lock";
+    cur = { ...cur, act: "phone", screen, notif: lock, reg: "wait" };
+    if (lock) {
+      setOp(el.desk, 0, true);
+      setOp(el.phone, 1, true);
+      setOp(el.reg, 0.6, true);
+    } else {
+      el.scr.dataset.screen = "mail";
+      setOp(el.lock, 0, true);
+      setOp(el.mail, 1, true);
+      setOp(el.ground, 1, true);
+    }
+    setOp(el.notif, lock ? 1 : 0, true);
   }
 
   /** Lay the picture out again after a resize: the cards and the pointer follow their places. */
@@ -399,6 +428,7 @@ function createScene(root: HTMLElement, pointer: Pointer) {
     el.dbox.style.transform = tf(cur.dcard ? deskPlace() : rcptPlace());
     if (cur.pcard !== "gone" || root.querySelector(".gi-scr[data-show]")) el.pbox.style.transform = tf(phonePlace(cur.pcard === "gone" ? "centre" : cur.pcard));
     writeCard(dcard, cur.names, cur.date);
+    writeCard(pcard, NAMES, DATE);
     if (cur.ptr && cur.act === "desk") pointer.place(ptrAt(cur.ptr));
   }
 
@@ -406,12 +436,12 @@ function createScene(root: HTMLElement, pointer: Pointer) {
   const tok = (name: string) => getComputedStyle(root).getPropertyValue(name).trim() || "transparent";
 
   /** The picture before a pass: drawn at once the first time; after a finished pass, beat 1 plays the hand-back. */
-  // Keep the original styling until both stationary layers decode.
+  // Keep the original styling until all stationary layers decode.
   let preparing = false;
   function prime() {
     if (!preparing && typeof Image.prototype.decode === "function" && matchMedia("(min-width: 1081px) and (prefers-reduced-motion: no-preference)").matches) {
       preparing = true;
-      void Promise.all([shellArt, mailArt].map(art => {
+      void Promise.all([shellArt, mailArt, cameraArt, torchArt, noticeArt, openArt].map(art => {
         const img = new Image();
         img.src = art.src;
         return img.decode();
@@ -437,6 +467,7 @@ function createScene(root: HTMLElement, pointer: Pointer) {
     pcard,
     tok,
     apply,
+    showPhone,
     prime,
     takeLoop: () => {
       const v = pendingLoop;
@@ -749,7 +780,7 @@ export function GiftHandover() {
         const X = 420;
         const ease = "cubic-bezier(0.4, 0, 0.7, 0.2)";
         A(s.el.desk, [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateX(-160px) scale(0.94)" }], { d: X, e: ease, fill: "both" });
-        s.apply({ ...s.cur, act: "phone", notif: true, reg: "wait" }, true);
+        s.showPhone("lock");
         const P = X;
         A(s.el.phone, [{ transform: "translateX(200px) scale(0.96)" }, { transform: "none" }], { d: 640, delay: P, e: "cubic-bezier(0.2, 0.8, 0.2, 1)", fill: "backwards" });
         A(s.el.phone, [{ opacity: 0 }, { opacity: 1 }], { d: 420, delay: P, e: CURVE.ease, fill: "backwards" });
@@ -763,7 +794,7 @@ export function GiftHandover() {
         hand.tap(0);
         give(k, s.el.notif, 140, 0.98);
         await k.at(260);
-        s.apply({ ...s.cur, screen: "mail", notif: false }, true);
+        s.showPhone("mail");
         A(s.el.mail, [{ opacity: 0 }, { opacity: 1 }], { d: 240, fill: "backwards" });
         A(s.el.notif, [{ opacity: 1 }, { opacity: 0 }], { d: 200, e: CURVE.in, fill: "backwards" });
         A(s.el.lock, [{ opacity: 1 }, { opacity: 1 }], { d: 240, fill: "backwards" });

@@ -8,6 +8,14 @@ carries what coalesced across the suite. Convention: BRAND.md Â§6.5
 look-back · look-ahead · mark · week). No retroactive rewrite of
 entries before 2026-05-22; the vocabulary starts at the next pass.
 
+## 2026-12-21 · S·217 · tightens · The board prepares before the ring closes
+
+On desktop the board measures its columns while the page prepares the drawing. The messages dim and fold into the board, and the progress bar keeps its rounded sweep. The invitation prepares the fixed surfaces for its controls while the words, symbols and presses move independently.
+
+## 2026-12-20 · S·216 · tightens · Timeline carries the count from one moment to the next
+
+Each number rolls forward from the last. The first card opens with its marker and the photograph finishes its journey before the page takes it back. The demonstrations reuse their opening frame and wait for scrolling to settle before starting another pass.
+
 ## 2026-12-20 · S·215 · tightens · The chapter lines follow the film clock
 
 The browser carries each chapter line between beats. Pausing, resuming and choosing a chapter still follow the demonstration. Wedding tools and Timeline now size their labels without asking the entire stage to recalculate its styles.

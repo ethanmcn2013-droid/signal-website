@@ -126,7 +126,9 @@ function Done() {
   );
 }
 
-/** The share sheet's confetti: sixteen pieces, placed and thrown by the film. */
+
+/** Give all 36 pieces their colours up front, before the flight starts. */
+const BITS = ["--m-indigo", "--dk-acc", "--lv3-c-e2b677", "--lv3-c-f2b552", "--lv3-c-ec9eb4", "--lv3-c-ff8a7a"];
 const CONFETTI = Array.from({ length: 36 }, (_, i) => i);
 
 function TickGlyph() {
@@ -535,7 +537,7 @@ export function TimelinePage({ pick, pickInstant, onPick }: TimelinePageProps) {
           {/* The reward, over the whole window: the confetti, and the toast that stays. */}
           <span className="tg-confetti" data-confetti="" aria-hidden="true">
             {CONFETTI.map((i) => (
-              <i key={i} data-bit={i} />
+              <i key={i} data-bit={i} style={{ background: "var(" + BITS[i % BITS.length] + ")" }} />
             ))}
           </span>
           <span className="tg-toast" data-toast="" aria-hidden="true">

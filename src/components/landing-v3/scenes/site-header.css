@@ -88,6 +88,12 @@
     opacity var(--hd-fade) var(--ease-out),
     background-color var(--hd-fade) var(--ease-out);
 }
+/* A transparent glass layer over the solid hero ink lets the GPU prepare
+   its backdrop filter before the first scroll. Keep the original fade,
+   silhouette and full blur when the island closes. */
+@media (min-width: 1081px) and (prefers-reduced-motion: no-preference) {
+  .ss[data-nav="top"][data-under-ink] > .hdr .nav::before { opacity: 0.005; }
+}
 /* Its edge and its lift, at the island's own size. */
 .ss > .hdr .nav::after {
   content: "";

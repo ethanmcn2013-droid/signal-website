@@ -1,4 +1,4 @@
-// Prepare the stationary casing and envelope for the desktop demo. Use a local
+// Prepare the stationary casing, envelope and controls for the desktop demo. Use a local
 // production build with BASE_URL set. Without --write this checks the assets.
 import { createRequire } from "node:module";
 import { readFile, writeFile } from "node:fs/promises";
@@ -14,7 +14,12 @@ try {
   await page.locator("#venues").scrollIntoViewIfNeeded();
   await page.waitForSelector("#venues .fs-frame[data-film]");
   await page.locator("#venues .gi-menv").first().waitFor({ state: "attached" });
-  await page.evaluate(async () => {
+  const samples = {};
+  for (const name of ["torch", "camera", "notification"]) {
+    const file = new URL("../src/components/landing-v3/scenes/gift/light/" + name + ".webp", import.meta.url);
+    samples[name] = "data:image/webp;base64," + (await readFile(file)).toString("base64");
+  }
+  await page.evaluate(async samples => {
     const host = document.querySelector("#venues");
     // Retain the actual tokens and font faces, but remove every other scene.
     const wrap = document.createElement("div");
@@ -31,7 +36,24 @@ try {
     for (const child of [...shell.children]) {
       if (!child.matches(".gi-band,.gi-key,.gi-bezel")) child.remove();
     }
-    stage.append(shell, box);
+    // Render just the stationary surfaces. The words, symbols, and every
+    // motion stay in the original DOM. Use the same light samples as CSS.
+    const plates = [
+      ["torch-cap", ".gi-lock-btn.is-l", "torch", 50, 50],
+      ["camera-cap", ".gi-lock-btn.is-r", "camera", 50, 50],
+      ["notice-cap", ".gi-notif", "notification", 377, 141],
+      ["open-cap", ".gi-mail-btn", "", 260, 52],
+    ].map(([id, selector, sample, w, h]) => {
+      const plate = host.querySelector(selector).cloneNode(false);
+      plate.id = id;
+      plate.style.cssText = "position:relative;inset:auto;opacity:1;flex:none;backdrop-filter:none;margin:64px;width:" + w + "px;height:" + h + "px";
+      if (sample) {
+        plate.style.backgroundImage = "url(" + samples[sample] + ")";
+        plate.style.backgroundSize = "100% 100%";
+      }
+      return plate;
+    });
+    stage.append(shell, box, ...plates);
     wrap.append(stage);
     document.body.replaceChildren(wrap);
     const style = document.createElement("style");
@@ -39,8 +61,13 @@ try {
     document.head.append(style);
     scrollTo({ top: 0, behavior: "instant" });
     await document.fonts.ready;
-  });
-  for (const [id, pad] of [["shell", 128], ["mail", 48]]) {
+    await Promise.all(Object.values(samples).map(src => {
+      const img = new Image();
+      img.src = src;
+      return img.decode();
+    }));
+  }, samples);
+  for (const [id, pad] of [["shell", 128], ["mail", 48], ["torch-cap", 2], ["camera-cap", 2], ["notice-cap", 64], ["open-cap", 36]]) {
     const box = await page.locator("#" + id).evaluate(el => {
       const { x, y, width, height } = el.getBoundingClientRect();
       return { x: x + scrollX, y: y + scrollY, width, height };

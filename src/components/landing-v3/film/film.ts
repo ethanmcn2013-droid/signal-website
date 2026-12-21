@@ -519,6 +519,21 @@ export function createFilm(initial: FilmDef, env: FilmEnv = {}) {
   const maybeAdvance = () => {
     const r = run;
     if (!r || !holdSpent || r.pending > 0 || state !== "playing") return;
+    // Starting another automatic pass can rebuild an entire scene while
+    // it scrolls out. Preserve the final frame until the same quiet window
+    // as first playback. A pause or seek owns this timer like any beat.
+    if (index === def.beats.length - 1 && pass < passes) {
+      const remaining = lastScroll + FILM.scrollQuiet - s.now();
+      if (remaining > 0.01) {
+        holdSpent = false;
+        beatTimers.push({
+          due: filmNow() + remaining / slow,
+          fn: () => { holdSpent = true; maybeAdvance(); },
+        });
+        arm();
+        return;
+      }
+    }
     run = null;
     if (index < def.beats.length - 1) {
       startBeat(index + 1);
@@ -626,7 +641,7 @@ export function createFilm(initial: FilmDef, env: FilmEnv = {}) {
   };
 
   /** A pass from the first beat, played because of the page (autoplay) or the visitor (one pass). */
-  const playFrom = (i: number, opts: { passes: number; pre?: number }) => {
+  const playFrom = (i: number, opts: { passes: number; pre?: number; prepared?: boolean }) => {
     clearInputTimers();
     holds.clear();
     restartOnResume = false;
@@ -634,7 +649,9 @@ export function createFilm(initial: FilmDef, env: FilmEnv = {}) {
     passes = Math.min(opts.passes, FILM.passes);
     pass = 1;
     cancelRun();
-    drawBefore(i);
+    // Mount has already drawn the opening picture for autoplay. Explicit
+    // plays, seeks and replays still need their own starting picture.
+    if (!opts.prepared) drawBefore(i);
     state = "playing";
     startClock();
     startBeat(i, opts.pre ?? 0);
@@ -663,7 +680,7 @@ export function createFilm(initial: FilmDef, env: FilmEnv = {}) {
     startTimer = s.setTimeout(() => {
       startTimer = null;
       if (!mayStart()) return;
-      if (state === "waiting" && autoplay) playFrom(0, { passes: Math.min(def.passes ?? FILM.passes, FILM.passes) });
+      if (state === "waiting" && autoplay) playFrom(0, { prepared: true, passes: Math.min(def.passes ?? FILM.passes, FILM.passes) });
       else if (state === "paused") {
         const back = holds.delete("tab");
         if (holds.delete("away") || back) resumeIfFree();
