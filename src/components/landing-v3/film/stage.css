@@ -51,6 +51,12 @@
   .ss .fs.has-ar .fs-frame { aspect-ratio: auto; }
 }
 .ss .fs-scene { position: relative; height: 100%; }
+/* A stage well away from the screen is not styled, laid out or painted: a page this size otherwise pays for all four
+   films on every frame of the one that plays. Only where the frame has a shape of its own, so nothing can move.
+   motion/prepare.ts lays each one out while the page is idle, so it is ready before it is reached. */
+@media (min-width: 1081px) {
+  .ss .fs.has-ar .fs-scene { content-visibility: auto; }
+}
 .ss .fs-frame [data-film-live] { cursor: auto; }
 
 /* On an ink ground the hairline is the deck's rule. */

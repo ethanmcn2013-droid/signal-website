@@ -337,6 +337,12 @@ export function HeroWordmark({ children }: { children?: ReactNode }) {
       else frame = requestAnimationFrame(ready);
     };
     if (el.hasAttribute("data-prep")) frame = requestAnimationFrame(ready);
+    // Once the name is drawn, its construction (some 700 anchors, handles and guides, all invisible by now) leaves
+    // the picture, so the films below do not carry it on every frame. The settled rules are the ones ?rest uses.
+    const drawn = (e: AnimationEvent) => {
+      if (e.animationName === "hw-settle" && !el.hasAttribute("data-hw")) el.setAttribute("data-hw", "drawn");
+    };
+    el.addEventListener("animationend", drawn);
     // the outlines keep their weight in CSS pixels at any width: keep user units per pixel current
     const ro =
       typeof ResizeObserver === "undefined"
@@ -359,6 +365,7 @@ export function HeroWordmark({ children }: { children?: ReactNode }) {
     if (stage) io?.observe(stage);
     return () => {
       cancelAnimationFrame(frame);
+      el.removeEventListener("animationend", drawn);
       ro?.disconnect();
       io?.disconnect();
     };

@@ -27,6 +27,7 @@
  */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
 import { afterDraw, whenNear } from "../motion/when-near";
+import { loadPhotos } from "../motion/prepare";
 import { readMotion } from "../motion/scene";
 import { createFilm, type Film, type FilmDef, type FilmSnapshot } from "./film";
 import { pageRegistry, type FilmRegistry } from "./registry";
@@ -86,6 +87,7 @@ function bind(film: Film, el: HTMLElement): () => void {
     if (s.beat) el.setAttribute("data-beat", s.beat);
     else el.removeAttribute("data-beat");
   };
+  loadPhotos(el);
   const unsub = film.subscribe(mark);
   film.mount({ manual: m.rest || m.reduced || film.seen() });
   mark();
