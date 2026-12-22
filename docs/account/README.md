@@ -4,6 +4,11 @@ Status: Account Brief selected. Full Venue Edition review system plus
 Education/Organisation proofs, plus HQ live Venue access preview.
 Not a sponsor production route.
 
+The first production surface for venues is the venue console in the App,
+proposed in [ADR-009](../architecture/ADR-009-venue-console.md) on 2 December
+2026. Account Brief stays a founder prototype over fixtures; its selection
+does not carry over to the console, which has its own design pick.
+
 Signal Studio Account is the customer-facing account family for commercial
 editions:
 
