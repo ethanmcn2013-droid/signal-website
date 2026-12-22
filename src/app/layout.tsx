@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import "./globals.css";
+import "./site.css";
 import { SiteHeader } from "@/components/legal/site-header";
 import { DevBanner } from "@/components/dev-banner";
 import { SITE_URL } from "@/lib/site-url";

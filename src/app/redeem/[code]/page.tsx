@@ -1,3 +1,4 @@
+import "../../globals.css";
 import type { Metadata } from "next";
 import { SiteFooter } from "@/components/landing/site-footer";
 import { lookupRedemption, type RedemptionLookup } from "@/lib/redeem/lookup";
