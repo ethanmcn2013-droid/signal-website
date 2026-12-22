@@ -105,3 +105,10 @@ because the fix is studio-side. Template types and the wedding seed live
 in the studio repo; the resolver and its tests live in the Timeline
 module in the app repo. Milestone offsets are seed defaults, not a claim
 about any real couple's plan.
+
+**22 December 2026.** A couple whose venue gives them their plan starts with
+no date, so the question is answered later, on the Project page. Saving the
+date there now places the six anchored steps, moving it moves them, and
+clearing it clears them. A step whose date the couple edited is theirs and is
+never touched. The change is in the app repo,
+`src/server/db/wedding-step-dates.ts`.
