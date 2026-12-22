@@ -423,12 +423,15 @@
 /* The sheet starts immediately. Keep all later cues on a single clock, including
    the two pseudo-elements, the form and the board. No script means no hold.
    The moving parts are named: a universal selector here restyles the whole drawing when the hold lifts. */
-.ss .hw[data-prep] :is(.hw-svg :is(.hw-gl-v, .hw-gl-p, .hw-l, .hw-ring, .hw-pt, .hw-pts, .hw-dot), .hw-k, .hw-drop, .hw-below > .rise),
+.ss .hw[data-prep] :is(.hw-svg :is(.hw-gl-v, .hw-gl-p, .hw-l, .hw-ring, .hw-dot), .hw-k, .hw-drop, .hw-below > .rise),
 .ss .hw[data-prep] .hw-k0::after,
 .ss .hw[data-prep] .hw-stop::before,
 .ss .hero:has(.hw[data-prep]) .hero-board :is(.bf-line, .rise) {
   animation-play-state: paused;
 }
+/* The anchors and handles are most of the drawing's parts, and none of them shows before the pen moves. They join it then,
+   on the same clock, so the browser styles each of them once and not twice. */
+.ss .hw[data-prep] .hw-pts { display: none; }
 /* Grow the sheet now, but dim and retract it with the letters. */
 .ss .hw[data-prep] :is(.hw-bound, .hw-rule, .hw-gl-h) {
   animation-play-state: running, paused;

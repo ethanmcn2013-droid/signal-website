@@ -157,6 +157,13 @@
   .ss .rc-key { forced-color-adjust: none; background-color: var(--dk-bg); color: var(--dk-fg); }
 }
 
+/* Away from the screen a map rests: its squares, some 280 of them, are not styled or laid out until it comes near. It has
+   a size of its own, so nothing moves when it wakes. The clip margin leaves the city tag, the rings and a lifted square
+   free to reach outside it; a browser without one draws the map from the start, as before. */
+@supports (overflow-clip-margin: 1px) {
+  .ss .rc-tiles { content-visibility: auto; overflow-clip-margin: 240px; }
+}
+
 /* Each map has hundreds of translucent squares. Composite it as a group
    so a change in a film above does not have to merge those pieces again.
    Leave the city tag and the pulse free to extend outside the map. */

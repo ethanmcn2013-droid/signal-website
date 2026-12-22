@@ -27,7 +27,7 @@
  * header shows only its ring and dot from its first frame; the script unmarks it when the page opens elsewhere (a
  * link to a section), and an effect keeps it current. Reduced motion shows the settled picture at once (hero-wordmark.css).
  */
-import { Fragment, useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { Fragment, memo, useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { WORDMARK, type Guide, type Pt } from "./hero-wordmark-data";
 import "./hero-signal.css";
 import "./hero-wordmark.css";
@@ -342,6 +342,58 @@ if(!e.hasAttribute("data-hw")&&!matchMedia("(prefers-reduced-motion: reduce)").m
   setTimeout(function(){e.removeAttribute("data-prep")},1200);
 }})()`;
 
+/** The drawing and the headline never change. They are kept apart from the form below them, so a key typed there does not
+ *  go over their thousand parts again. */
+const Drawing = memo(function Drawing() {
+  const horizontals = guides.filter((g) => g[0] === "h" && !g[7]);
+  return (
+    <div className="hw-stage" role="img" aria-label="Signal Studio">
+      {/* the sheet's baseline and x-height lines, to the edges of the screen: they stay too */}
+      <span className="hw-rule hw-rule-x" aria-hidden="true" />
+      <span className="hw-rule hw-rule-b" aria-hidden="true" />
+      <span className="hw-rule hw-rule-x hw-rule-2" aria-hidden="true" />
+      <span className="hw-rule hw-rule-b hw-rule-2" aria-hidden="true" />
+      <svg className="hw-svg hw-sv-a" viewBox={`${WORD_A.x0} 0 ${r2(WA)} ${H}`} width={r2(WA)} height={H} focusable="false" aria-hidden="true">
+        <g className="hw-scaf hw-lines">
+          <Guides list={[...horizontals, ...guides.filter((g) => g[0] === "v" && g[8] === 0)]} id="hw-ga" />
+        </g>
+        <Letters word={0} />
+      </svg>
+      <svg className="hw-svg hw-sv-b" viewBox={`${WORD_B.x0} 0 ${r2(WB)} ${H}`} width={r2(WB)} height={H} focusable="false" aria-hidden="true">
+        <g className="hw-scaf hw-lines">
+          <Guides list={horizontals.map((g) => ["h", WORD_B.x0, g[2], W, g[4], g[5], g[6], 0, 1])} id="hw-gn" only="narrow" />
+          <Guides list={guides.filter((g) => g[8] === 1)} id="hw-gb" />
+        </g>
+        <Letters word={1} />
+        <g className="hw-g hw-g-mark" style={v({ "--ld": T.ringDur, "--f": refineAt(glyphs.length) })}>
+          <circle className="hw-ring" cx={mark.cx} cy={mark.cy} r={r2(mark.r - 1.1)} pathLength={1} transform={`rotate(90 ${mark.cx} ${mark.cy})`} />
+          <g className="hw-pts">
+            <Points pts={mark.pts} dur={T.ringDur} />
+          </g>
+        </g>
+        <circle className="hw-dot" cx={mark.cx} cy={mark.cy} r={mark.dot} />
+      </svg>
+    </div>
+  );
+});
+
+const Headline = memo(function Headline() {
+  return (
+    <h1 className="h1 hw-line" id="hero-title">
+      <span className="hw-k hw-k0" aria-hidden="true" />
+      {Array.from(WORDS).map((ch, i) => (
+        <span key={i} className="hw-k" style={v({ "--t": KEYS[i], "--dt": (KEYS[i + 1] ?? KEYS[i]) - KEYS[i] })}>
+          {ch}
+        </span>
+      ))}
+      <span className="hw-kz">
+        <span className="hw-kz-t">.</span>
+        <span className="hw-stop" aria-hidden="true" />
+      </span>
+    </h1>
+  );
+});
+
 export function HeroWordmark({ children }: { children?: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
 
@@ -388,7 +440,6 @@ export function HeroWordmark({ children }: { children?: ReactNode }) {
     };
   }, []);
 
-  const horizontals = guides.filter((g) => g[0] === "h" && !g[7]);
   return (
     <div ref={ref} className="hw" id="hw" suppressHydrationWarning style={VARS}>
       {/* First, so the drawing below is styled once, already held: after it, its thousand elements were styled twice. */}
@@ -396,45 +447,8 @@ export function HeroWordmark({ children }: { children?: ReactNode }) {
       {/* the sheet's two outer bounds: they stay */}
       <span className="hw-bound hw-bound-l" aria-hidden="true" />
       <span className="hw-bound hw-bound-r" aria-hidden="true" />
-      <div className="hw-stage" role="img" aria-label="Signal Studio">
-        {/* the sheet's baseline and x-height lines, to the edges of the screen: they stay too */}
-        <span className="hw-rule hw-rule-x" aria-hidden="true" />
-        <span className="hw-rule hw-rule-b" aria-hidden="true" />
-        <span className="hw-rule hw-rule-x hw-rule-2" aria-hidden="true" />
-        <span className="hw-rule hw-rule-b hw-rule-2" aria-hidden="true" />
-        <svg className="hw-svg hw-sv-a" viewBox={`${WORD_A.x0} 0 ${r2(WA)} ${H}`} width={r2(WA)} height={H} focusable="false" aria-hidden="true">
-          <g className="hw-scaf hw-lines">
-            <Guides list={[...horizontals, ...guides.filter((g) => g[0] === "v" && g[8] === 0)]} id="hw-ga" />
-          </g>
-          <Letters word={0} />
-        </svg>
-        <svg className="hw-svg hw-sv-b" viewBox={`${WORD_B.x0} 0 ${r2(WB)} ${H}`} width={r2(WB)} height={H} focusable="false" aria-hidden="true">
-          <g className="hw-scaf hw-lines">
-            <Guides list={horizontals.map((g) => ["h", WORD_B.x0, g[2], W, g[4], g[5], g[6], 0, 1])} id="hw-gn" only="narrow" />
-            <Guides list={guides.filter((g) => g[8] === 1)} id="hw-gb" />
-          </g>
-          <Letters word={1} />
-          <g className="hw-g hw-g-mark" style={v({ "--ld": T.ringDur, "--f": refineAt(glyphs.length) })}>
-            <circle className="hw-ring" cx={mark.cx} cy={mark.cy} r={r2(mark.r - 1.1)} pathLength={1} transform={`rotate(90 ${mark.cx} ${mark.cy})`} />
-            <g className="hw-pts">
-              <Points pts={mark.pts} dur={T.ringDur} />
-            </g>
-          </g>
-          <circle className="hw-dot" cx={mark.cx} cy={mark.cy} r={mark.dot} />
-        </svg>
-      </div>
-      <h1 className="h1 hw-line" id="hero-title">
-        <span className="hw-k hw-k0" aria-hidden="true" />
-        {Array.from(WORDS).map((ch, i) => (
-          <span key={i} className="hw-k" style={v({ "--t": KEYS[i], "--dt": (KEYS[i + 1] ?? KEYS[i]) - KEYS[i] })}>
-            {ch}
-          </span>
-        ))}
-        <span className="hw-kz">
-          <span className="hw-kz-t">.</span>
-          <span className="hw-stop" aria-hidden="true" />
-        </span>
-      </h1>
+      <Drawing />
+      <Headline />
       {/* the dot that leaves the mark for the headline */}
       <span className="hw-drop" aria-hidden="true" />
       {children ? <div className="hw-below">{children}</div> : null}
