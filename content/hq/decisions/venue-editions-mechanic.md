@@ -27,3 +27,5 @@ Day-330 prompt copy hasn't been written yet — risk that the auto-drop feels ab
 ## Notes
 
 Cycle 8.0 decisions lock (naming, eyebrow-only co-brand, unlimited allocation, per-couple CLI codes, 5 canonical redemption error strings) captured here for HQ; duration was amended to an 18-month auto-drop on 2026-07-01. Full spec at docs/VENUE_EDITIONS_PLAN.md. Soft launch (Cycle 8.5) gated on Clerk webhook secret rotation + in-browser walk before Sinéad gets the 10-code CSV.
+
+The unlimited allocation ended on 21 December 2026: each venue now gets 80 couple workspaces a year (`contracts/commercial-terms.v2.json`).

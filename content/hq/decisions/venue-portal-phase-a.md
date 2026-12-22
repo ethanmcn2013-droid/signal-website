@@ -72,3 +72,12 @@ On 26 July 2026 the review surface was renamed into Signal Studio Account and
 opened for founder concept selection. Venue Portal Phase A remains historical
 evidence for the privacy boundary and metric honesty rules. This does not
 satisfy any production-exposure gate above.
+
+On 2 December 2026 the founder decided that venue staff give and withdraw
+plans themselves, from a signed-in console in the App. That amends one point
+of this record: venues could not mint or revoke codes, and HQ was the only
+control plane for them. See `venue-console-2026-12-02`. Everything else here
+stands: a venue never sees inside a couple's plan, use is shown as totals
+under the same suppression rules, and sponsorship stays separate from
+membership. The production-exposure gates above are not satisfied by that
+decision.

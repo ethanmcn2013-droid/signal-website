@@ -66,6 +66,12 @@ held back as a refusal for later.
 
 ### Entitlement
 
+**Replaced in part, 21 December 2026.** Each venue now gets 80 couple
+workspaces a year, with extra ones charged
+(`contracts/commercial-terms.v2.json`). The "no number" and "every couple"
+wording in the next two paragraphs is history. Going over still notifies and
+never blocks, and a workspace a couple has redeemed still keeps its full term.
+
 A venue with a current paid licence can open a workspace for any couple with a
 signed booking. **No number appears in the commercial terms.** No seat count, no
 per-couple arithmetic, nothing for a coordinator to track.
