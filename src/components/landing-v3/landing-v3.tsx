@@ -43,6 +43,15 @@ const WaitlistMap = dynamic(() => import("./scenes/waitlist-map").then((m) => m.
 
 // Hand-placed: what the page asks for once it is open (scenes/launch-cta.tsx). Keep this import, and the `open` branches below, when re-porting.
 import { CloseSignUp, HeaderSignUp, HeroSignUp, SIGN_IN_URL, SIGN_UP_LABEL, SIGN_UP_URL, VENUE_LABEL, venueMail } from "./scenes/launch-cta";
+// Hand-placed: the split scenes' styles, with the page's own and not with each scene's script, so they all travel in the
+// page itself (next.config.ts, inlineCss) and nothing waits for a second request. Keep them last, in this order, when re-porting.
+import "./scenes/wedding-tools/wedding-tools.css";
+import "./scenes/gift/gift-card.css";
+import "./scenes/gift/gift-handover.css";
+import "./scenes/timeline/guest-timeline.css";
+import "./scenes/tile-map.css";
+import "./scenes/venue-map.css";
+import "./scenes/waitlist.css";
 
 const USE_CASE = { Venue: "venues", "Something else": "other" };
 // What each choice reads as on the page. The stored values above are unchanged.
@@ -578,6 +587,9 @@ class LandingV3 extends React.Component<any, any> {
 <main id="main" tabIndex="-1">
 <section className="hero" id="tasks" aria-labelledby="hero-title" data-reveal="hero">
 <div className="hero-ink">
+{/* Hand-placed: the hero appears whole. The page's styles arrive with it, so a slow connection could draw the wordmark
+    before the words under it had come, and move it up when they did. The second rule sits after the last of them. */}
+<style>{".ss .hero-ink > .hero-in { display: none }"}</style>
 <div className="wrap hero-in">
 <HeroWordmark>
 <p className="lede rise d2">Made for wedding venues. It keeps the work of every wedding in one place, in plain English, and gives each couple you book a private plan of their own. Nothing to set up.</p>
@@ -599,6 +611,7 @@ class LandingV3 extends React.Component<any, any> {
 </>)}
 </HeroWordmark>
 </div>
+<style>{".ss .hero-ink > .hero-in { display: block }"}</style>
 </div>
 {/* Hand-placed (eval run 4): --hb-at is when the board's first frame starts to come up, with the wordmark's draw, so the band under the hero is never empty (scenes/hero-signal.css). */}
 <div className="wrap hero-in hero-board" style={{ '--hb-at': BOARD_AT } as React.CSSProperties}>

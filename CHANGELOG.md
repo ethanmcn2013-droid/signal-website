@@ -8,6 +8,10 @@ carries what coalesced across the suite. Convention: BRAND.md Â§6.5
 look-back · look-ahead · mark · week). No retroactive rewrite of
 entries before 2026-05-22; the vocabulary starts at the next pass.
 
+## 2026-12-22 · S·220 · tightens · The first screen arrives in half the time
+
+The page's styles now travel inside the page. On a phone with a slow connection the first screen used to wait for fifteen more files, and now it draws as soon as the page itself arrives. The privacy notice and the terms open the same way. The wordmark and the words under it appear together, so nothing moves up while the page loads. In the wedding tools demonstration, the words beside each number on a phone sit at their normal spacing.
+
 ## 2026-12-22 · S·219 · tightens · The couple's phone keeps its corners
 
 In the last two steps of the venue demonstration, the top corners of the phone's screen could turn square on a computer with a graphics card. The two paper pages on that screen now carry its corners themselves. On a phone the venue totals read in full from the start, and the figure beside the map does the counting.

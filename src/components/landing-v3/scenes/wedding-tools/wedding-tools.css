@@ -718,10 +718,11 @@
   .ss #tools .wt-pill-dt, .ss #tools .wt-tabs { display: none; }
   .ss #tools .wt-dock-m { display: block; width: 136px; height: 100%; margin-left: auto; }
   .ss #tools .wt-v { padding: 4.5cqi 4.5cqi 4.5cqi; row-gap: 4cqi; }
-  /* A little more room between a headline's words, so the ring round its 80 never touches them (eval run 1). */
+  /* A little more room round a headline's number, so the ring round its 80 never touches the words beside it (eval run 1).
+     The smaller words keep their own spacing: they inherited the number's, which left gaps in "coming to dinner". */
   .ss #tools .wt-h { font-size: max(40px, calc(12.4cqi * var(--wt-k))); white-space: normal; word-spacing: 0.06em; }
-  .ss #tools .wt-hw { font-size: 0.46em; letter-spacing: -0.02em; }
-  .ss #tools .wt-of { display: block; margin: 1cqi 0 0; font-size: max(13px, calc(3.8cqi * var(--wt-k))); letter-spacing: 0; }
+  .ss #tools .wt-hw { font-size: 0.46em; letter-spacing: -0.02em; word-spacing: normal; }
+  .ss #tools .wt-of { display: block; margin: 1cqi 0 0; font-size: max(13px, calc(3.8cqi * var(--wt-k))); letter-spacing: 0; word-spacing: normal; }
   .ss #tools .wt-hw-u { display: none; }
   .ss #tools .wt-of-u { display: inline; }
   .ss #tools .wt-q { margin-top: 0.8cqi; font-size: max(13px, calc(3.6cqi * var(--wt-k))); }

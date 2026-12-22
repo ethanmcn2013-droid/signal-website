@@ -351,6 +351,10 @@ const nextConfig: NextConfig = {
     // hero, manifesto, products, closing; the full barrel ships ~5× what
     // we call. The other four products carry the same shape (Phase 6.2).
     optimizePackageImports: ["motion"],
+    // Styles travel in the page, not as files the browser must ask for before it can draw anything. On a phone on
+    // slow 4G the home page asked for fifteen; its first picture came at about 1.6 seconds and now comes at about 0.8.
+    // Production builds only, and only a page's first load: moving between pages still uses the files.
+    inlineCss: true,
   },
   // Bundle the per-entry dispatch files into the /dispatch + RSS server
   // functions. Without this, readDispatchEntries() in src/lib/changelog.ts
