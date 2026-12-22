@@ -8,6 +8,10 @@ carries what coalesced across the suite. Convention: BRAND.md Â§6.5
 look-back · look-ahead · mark · week). No retroactive rewrite of
 entries before 2026-05-22; the vocabulary starts at the next pass.
 
+## 2026-12-22 · S·219 · tightens · The couple's phone keeps its corners
+
+In the last two steps of the venue demonstration, the top corners of the phone's screen could turn square on a computer with a graphics card. The two paper pages on that screen now carry its corners themselves.
+
 ## 2026-12-22 · S·218 · tightens · The home page opens with half the work
 
 A phone used to style the whole page twice before showing it, and downloaded every photograph while the wordmark was still being drawn. It now styles the page once and leaves the photographs until the opening has played. The page carries only its own styles, a little over half of what it sent before, and it no longer grows as it finishes loading. Demonstrations that are off screen rest, and the wordmark puts its drawing lines away once it has settled. The design and its movement are the same.
