@@ -189,6 +189,9 @@
 .ss #venues .gi-ground { position: absolute; inset: 0; z-index: 2; background: radial-gradient(90% 46% at 50% 54%, rgba(111, 104, 238, 0.2), rgba(79, 70, 229, 0.06) 56%, rgba(79, 70, 229, 0) 80%), var(--gi-night); opacity: 0; }
 .ss #venues .gi-mail { z-index: 3; }
 .ss #venues .gi-sheet { position: absolute; inset: 0; z-index: 4; background: var(--gi-paper); opacity: 0; }
+/* The two paper pages have the screen's corners too. When their motion ends, Chrome drawing with a graphics card
+   can stop rounding them by the screen's clip, and the top corners went square for the last two steps. */
+.ss #venues :is(.gi-sheet, .gi-wel) { border-radius: 52px; }
 .ss #venues .gi-pcard { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
 .ss #venues .gi-wel { z-index: 6; }
 .ss #venues .gi-scrim { position: absolute; inset: 0; z-index: 7; background: var(--gi-paper); border-radius: 52px; opacity: 0; pointer-events: none; }

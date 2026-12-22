@@ -22,8 +22,9 @@
  *   3000   Limerick's ring goes out once more; 3400 the Replay control fades in; 3600 rest. The film
  *          ends on the 24, where the headline began.
  *
- * Below 600px the counts sit far above the map, so one live figure in the caption slot ticks with the
- * wave ("Ireland 1,302", then "The United Kingdom 11,150"), and that wave runs 1400ms; the close moves with it.
+ * Below 600px the counts sit far above the map, so they show their totals throughout and one live figure
+ * in the caption slot ticks with the wave ("Ireland 1,302", then "The United Kingdom 11,150"); that wave
+ * runs 1400ms, and the close moves with it.
  *
  * That last picture is the rest picture: what the server sends, what reduced motion and ?rest show,
  * and what a sequence cut short (the visitor scrolls away, or the keyboard arrives) jumps to.
@@ -48,7 +49,8 @@ import "./venue-map.css";
 
 /** How long a choice dims everything outside its reach (it returns over 480ms, venue-map.css). */
 const DIM_MS = 2400;
-/** Where the counts sit too far above the map to be read while it plays: the live figure takes the caption slot. */
+/** Where the counts sit too far above the map to be read while it plays: they keep their totals, and the live figure
+ *  counts in the caption slot. */
 const NARROW = "(max-width: 599px)";
 /** The most venues any one square holds: the key's top end. */
 const TOP = Math.max(...REACH_TILES.map((t) => t.v));
@@ -112,6 +114,10 @@ export function VenueMap({ onJoin, open = false }: { onJoin?: () => void; open?:
       let state: "waiting" | "playing" | "rest" = "rest";
       const PLAY = ["rc-prime", "rc-playing", "rc-closing", "rc-replayable", "rc-ie-in", "rc-uk-in"];
 
+      const count = (ie: number, britain: number) => {
+        if (nIe) updateText(nIe, fmt(ie));
+        if (nBritain) updateText(nBritain, fmt(britain));
+      };
       const clear = () => {
         timers.forEach((t) => window.clearTimeout(t));
         timers.length = 0;
@@ -129,8 +135,7 @@ export function VenueMap({ onJoin, open = false }: { onJoin?: () => void; open?:
         // Eval run 3: the ring's class goes too, or lifting m-still below starts its animation again and Limerick
         // pulses a second time after Replay has come in. One pulse, before Replay.
         mapEl.querySelector(".rc-pulse")?.classList.remove("go");
-        if (nIe) updateText(nIe, fmt(REACH.ireland));
-        if (nBritain) updateText(nBritain, fmt(REACH.britain));
+        count(REACH.ireland, REACH.britain);
         void el.offsetWidth;
         el.classList.remove("m-still");
         state = "rest";
@@ -140,8 +145,7 @@ export function VenueMap({ onJoin, open = false }: { onJoin?: () => void; open?:
         el.classList.add("m-still", "rc-prime");
         map.calm();
         map.lit(0);
-        if (nIe) updateText(nIe, fmt(REACH.limerick));
-        if (nBritain) updateText(nBritain, "0");
+        if (!narrow()) count(REACH.limerick, 0);
         void el.offsetWidth;
         el.classList.remove("m-still");
         state = "waiting";
@@ -149,8 +153,9 @@ export function VenueMap({ onJoin, open = false }: { onJoin?: () => void; open?:
       };
       const play = () => {
         clear();
-        const span = narrow() ? BEAT.britainSpanPhone : BEAT.britainSpan;
-        const shift = narrow() ? phoneShift() : 0;
+        const small = narrow();
+        const span = small ? BEAT.britainSpanPhone : BEAT.britainSpan;
+        const shift = small ? phoneShift() : 0;
         sched = schedule(map, span);
         state = "playing";
         mark("playing");
@@ -187,8 +192,7 @@ export function VenueMap({ onJoin, open = false }: { onJoin?: () => void; open?:
           const ms = (performance.now() - t0) / m.slow;
           const ie = countAt(sched.ie, ms, REACH.limerick, REACH.ireland);
           const britain = countAt(sched.britain, ms, 0, REACH.britain);
-          if (nIe) updateText(nIe, fmt(ie));
-          if (nBritain) updateText(nBritain, fmt(britain));
+          if (!small) count(ie, britain);
           if (liveFig) updateText(liveFig, ms < BEAT.ireland ? `Limerick ${fmt(REACH.limerick)}` : ms < BEAT.britain ? `Ireland ${fmt(ie)}` : `The United Kingdom ${fmt(britain)}`);
           raf = ms < BEAT.close + shift ? requestAnimationFrame(tick) : 0;
         };
