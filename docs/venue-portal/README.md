@@ -9,6 +9,13 @@ The current customer-facing model is **Signal Studio Account**. See
 Phase B instrumentation may begin under the Account contract. No
 sponsor-facing production route exists.
 
+Amended on one point on 2 December 2026: venue staff may give and withdraw
+plans from a signed-in console in the App. See
+[ADR-009](../architecture/ADR-009-venue-console.md) and the HQ decision
+`venue-console-2026-12-02`. The privacy boundary, the suppression rules and
+the rule that a venue never enters a couple's work are unchanged. Where this
+contract says a venue cannot mint or revoke, read it with that amendment.
+
 Signal Studio has two venue-facing responsibilities. They stay separate:
 
 1. **Signal HQ Access** is the founder/operator control plane. It owns venue
