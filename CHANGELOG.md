@@ -10,7 +10,7 @@ entries before 2026-05-22; the vocabulary starts at the next pass.
 
 ## 2026-12-22 · S·219 · tightens · The couple's phone keeps its corners
 
-In the last two steps of the venue demonstration, the top corners of the phone's screen could turn square on a computer with a graphics card. The two paper pages on that screen now carry its corners themselves.
+In the last two steps of the venue demonstration, the top corners of the phone's screen could turn square on a computer with a graphics card. The two paper pages on that screen now carry its corners themselves. On a phone the venue totals read in full from the start, and the figure beside the map does the counting.
 
 ## 2026-12-22 · S·218 · tightens · The home page opens with half the work
 
