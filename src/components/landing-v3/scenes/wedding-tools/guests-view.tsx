@@ -106,27 +106,29 @@ export function GuestsView() {
         </aside>
         {/* The Lynches' own reply, on their link: it rises from their row and folds back into it. */}
         <div className="wt-reply" data-reply="" data-film-cover="">
-          <p className="wt-rp-k">Mara &amp; Finn · 18 September 2027</p>
-          <p className="wt-rp-t">{lynch.name}</p>
-          <p className="wt-rp-s">One reply for all four of you</p>
-          <ul className="wt-rp-l">
-            {lynch.people.map((x) => (
-              <li key={x.name}>
-                <span>{x.name}</span>
-                <span className="wt-rp-c" data-tick="">
-                  <i className="wt-rp-box">
-                    <svg viewBox="0 0 12 12" aria-hidden="true">
-                      <path d="M2.5 6.4 5 8.8 9.6 3.6" pathLength={1} />
-                    </svg>
-                  </i>
-                  Coming
-                </span>
-              </li>
-            ))}
-          </ul>
-          <span className="wt-rp-b" data-btn="send">
-            Send reply
-          </span>
+          <div className="wt-reply-paper">
+            <p className="wt-rp-k">Mara &amp; Finn · 18 September 2027</p>
+            <p className="wt-rp-t">{lynch.name}</p>
+            <p className="wt-rp-s">One reply for all four of you</p>
+            <ul className="wt-rp-l">
+              {lynch.people.map((x) => (
+                <li key={x.name}>
+                  <span>{x.name}</span>
+                  <span className="wt-rp-c" data-tick="">
+                    <i className="wt-rp-box">
+                      <svg viewBox="0 0 12 12" aria-hidden="true">
+                        <path d="M2.5 6.4 5 8.8 9.6 3.6" pathLength={1} />
+                      </svg>
+                    </i>
+                    Coming
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <span className="wt-rp-b" data-btn="send">
+              Send reply
+            </span>
+          </div>
         </div>
       </div>
     </div>

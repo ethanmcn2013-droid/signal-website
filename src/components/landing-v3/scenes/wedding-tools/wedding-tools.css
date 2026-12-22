@@ -260,13 +260,23 @@
   bottom: calc(100% * 3 / 8);
   z-index: 3;
   width: max(250px, 29cqi);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+  border-radius: 10px;
+  opacity: 0;
+  visibility: hidden;
+}
+/* The window opens from the row. The paper keeps its natural size, so
+   lines, ticks and button stay fixed relative to the bottom throughout. */
+.ss #tools .wt-reply-paper {
+  flex: none;
   padding: 1.7cqi 1.8cqi 1.8cqi;
   border: 1px solid var(--line-2);
   border-radius: max(10px, 1.1cqi);
   background: var(--surface);
   box-shadow: var(--shadow);
-  opacity: 0;
-  visibility: hidden;
 }
 .ss #tools .wt-rp-k { font-size: max(var(--wt-min), calc(1.2cqi * var(--wt-k))); line-height: 1.3; color: var(--wt-mute); }
 .ss #tools .wt-rp-t { margin-top: 0.8cqi; font-size: max(15px, calc(1.6cqi * var(--wt-k))); line-height: 1.2; font-weight: 600; letter-spacing: -0.015em; }
@@ -732,7 +742,8 @@
   .ss #tools .wt-st { gap: 2cqi; font-size: max(13px, calc(3.6cqi * var(--wt-k))); }
   .ss #tools .wt-st-d { width: 8px; height: 8px; }
   .ss #tools .wt-gv .wt-row-x, .ss #tools .wt-tally { display: none; }
-  .ss #tools .wt-reply { right: 0; bottom: 0; width: 82cqi; padding: 4cqi 4.5cqi; border-radius: 12px; }
+  .ss #tools .wt-reply { right: 0; bottom: 0; width: 82cqi; }
+  .ss #tools .wt-reply-paper { padding: 4cqi 4.5cqi; border-radius: 12px; }
   .ss #tools .wt-rp-k, .ss #tools .wt-rp-s, .ss #tools .wt-rp-c { font-size: 13px; }
   .ss #tools .wt-rp-t { margin-top: 2cqi; font-size: 16px; }
   .ss #tools .wt-rp-l { margin-top: 3cqi; }

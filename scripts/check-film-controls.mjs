@@ -42,6 +42,30 @@ try {
     return bar.width > 0 && bar.width <= track.width && Math.abs(bar.left - track.left) < 1;
   }), "progress fill escaped its track");
 
+  // Inspect the visible reply at both ends of the reveal and during the fold.
+  // Read actual geometry so this also catches clipped labels and stretched ticks.
+  await position("tools");
+  await page.waitForFunction(() => document.querySelector(".wt-reply").getAnimations()
+    .some(a => a.effect.getTiming().duration === 380));
+  const reply = await page.locator(".wt-reply").evaluate(async card => {
+    const paper = card.querySelector(".wt-reply-paper");
+    const ticks = card.querySelectorAll("[data-tick]");
+    const samples = [];
+    while (card.closest(".fs-frame").dataset.beat === "reply" && samples.length < 720) {
+      const r = card.getBoundingClientRect();
+      const p = paper.getBoundingClientRect();
+      const visible = getComputedStyle(card).opacity;
+      if (+visible > 0) samples.push([r.height, p.height, r.bottom - p.bottom]);
+      await new Promise(requestAnimationFrame);
+    }
+    return { samples, ticks: ticks.length };
+  });
+  assert.equal(reply.ticks, 4);
+  const heights = reply.samples.map(([h]) => h);
+  const full = Math.max(...heights);
+  assert.ok(full > 200 && heights[0] < full && heights.at(-1) < full, "reply did not open and close");
+  assert.ok(reply.samples.every(([, h, d]) => Math.abs(h - full) < 1 && Math.abs(d) < 1), "reply contents shifted");
+
   for (const id of ["tools", "venues", "timeline", "tools", "venues", "sample"]) {
     await position(id);
     await page.waitForTimeout(350);

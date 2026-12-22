@@ -1858,10 +1858,13 @@ export function WeddingTools() {
         const card = s.el.reply;
         const row = s.box(s.el.lynch);
         const c = s.box(card);
-        const fromInset = `inset(${Math.max(0, c.h - row.h).toFixed(1)}px 0px 0px 0px round 10px)`;
+        // Keep the 10px curve throughout without rebuilding an animated
+        // rounded clip path over the translucent card on each frame.
+        const closed = Math.min(row.h, c.h) + "px";
+        const open = c.h + "px";
         card.style.visibility = "visible";
         A(card, [{ opacity: 0 }, { opacity: 1, offset: 0.3 }, { opacity: 1 }], { d: 360, e: "linear" });
-        A(card, [{ clipPath: fromInset, transform: "translateY(6px)" }, { clipPath: "inset(0px 0px 0px 0px round 10px)", transform: "none" }], { d: 380 });
+        A(card, [{ height: closed, transform: "translateY(6px)" }, { height: open, transform: "none" }], { d: 380 });
         const inner = card.querySelectorAll(".wt-rp-k, .wt-rp-t, .wt-rp-s, .wt-rp-l li, .wt-rp-b");
         inner.forEach((e, n) => A(e, [{ opacity: 0, transform: "translateY(5px)" }, { opacity: 1, transform: "none" }], { d: 240, delay: 120 + n * 30 }));
         // Resolve both colours before scheduling the four staggered ticks.
@@ -1880,7 +1883,7 @@ export function WeddingTools() {
         // It folds back into their row.
         await k.at(1480);
         inner.forEach((e) => A(e, [{ opacity: 1 }, { opacity: 0 }], { d: 120, e: CURVE.in }));
-        A(card, [{ clipPath: "inset(0px 0px 0px 0px round 10px)" }, { clipPath: fromInset }], { d: 360, delay: 0, e: CURVE.grow });
+        A(card, [{ height: open }, { height: closed }], { d: 360, delay: 0, e: CURVE.grow });
         A(card, [{ opacity: 1 }, { opacity: 1, offset: 0.7 }, { opacity: 0 }], { d: 360, e: "linear" });
         await k.at(1480 + 340);
         s.setStatus(s.el.lynchSt, "coming");

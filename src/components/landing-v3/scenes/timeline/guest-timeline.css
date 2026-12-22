@@ -745,3 +745,18 @@
     will-change: transform;
   }
 }
+
+/* Preserve the same thumbnail curves without rasterizing rounded photo clips
+   as the desktop sheet first scrolls into view. Keep the radius fallback. */
+@media (min-width: 1081px) and (prefers-reduced-motion: no-preference) {
+  @supports (mask-image: url("")) {
+    .ss #timeline .tg-row-img {
+      border-radius: 0;
+      mask: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 66 44%27%3E%3Crect width=%2766%27 height=%2744%27 rx=%276%27/%3E%3C/svg%3E") 0 0/100% 100% no-repeat;
+    }
+    .ss #timeline .tg-dot img {
+      border-radius: 0;
+      mask: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 56 56%27%3E%3Ccircle cx=%2728%27 cy=%2728%27 r=%2728%27/%3E%3C/svg%3E") 0 0/100% 100% no-repeat;
+    }
+  }
+}

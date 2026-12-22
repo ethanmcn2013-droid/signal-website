@@ -454,6 +454,11 @@
 @media (min-width: 1081px) and (prefers-reduced-motion: no-preference) {
   /* The desktop picture source includes the fixed shade and colour treatment. */
   .ss #venues .gi-lock-wall { filter: none; }
+  /* Keep the large photograph separate from the shell and symbols during
+     the phone entrance and the crossfade. Release it once the mail leaves. */
+  .ss #venues .fs-frame[data-film="playing"]:is([data-beat="send"], [data-beat="arrive"], [data-beat="email"]) .gi-lock-wall {
+    will-change: transform;
+  }
   .ss #venues .gi-lock-shade { display: none; }
   /* The device travels as one piece. Keep the screen, notification,
      individual email lines and the opening envelope on the film clock. */
