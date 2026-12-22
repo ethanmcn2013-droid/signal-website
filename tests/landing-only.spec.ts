@@ -79,6 +79,8 @@ test("landing-only routing, desktop/mobile navigation and real waitlist persiste
       const secondary = await page.locator('a[href^="/"]').evaluateAll(links => links.map(link => link.getAttribute("href")).filter(href => href !== "/" && !href?.startsWith("/#")));
       expect(secondary.filter(href => !(LANDING_ONLY_PAGES as readonly (string | null)[]).includes(href))).toEqual([]);
       await expect(page.locator(".hero-form")).toBeVisible();
+      // Before launch nothing on the page offers an account (src/lib/launch.ts).
+      await expect(page.locator('a[href*="/sign-up"], a[href*="/sign-in"]')).toHaveCount(0);
       // Let the real entrance animation finish; do not disable motion for evidence.
       await page.locator(".hero .rise").evaluateAll(async elements => {
         await document.fonts.ready;

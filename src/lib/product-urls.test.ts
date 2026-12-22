@@ -109,10 +109,19 @@ describe("product URL contract", () => {
     // Nothing opens a new tab, and no link leaves the umbrella: the Timeline section's sample link went when the
     // app's demo page was switched off in production (it said "This link has reached its end.").
     assert.doesNotMatch(homeSources, /target=["']_blank["']/);
+    // Launch day: the one way into the app is an account, and only once src/lib/launch.ts says the product is
+    // open. Every such link is behind `open` (scenes/launch-cta.tsx). That the page built before launch holds none
+    // is checked on the page itself, in tests/landing-only.spec.ts.
+    const gated = homeSources
+      .replace(/open \? (?:<li>)?<a href=\{SIGN_(?:IN|UP)_URL\}/g, "")
+      .replace(readFileSync(new URL("../components/landing-v3/scenes/launch-cta.tsx", import.meta.url), "utf8"), "");
     assert.deepEqual(
-      [...homeSources.matchAll(/href=\{([^}]+)\}/g)].map((match) => match[1]).filter((value) => /URL|SRC|ORIGIN/.test(value)),
+      [...gated.matchAll(/href=\{([^}]+)\}/g)].map((match) => match[1]).filter((value) => /URL|SRC|ORIGIN/.test(value)),
       [],
     );
+    for (const [use] of gated.matchAll(/.{0,9}<(?:HeaderSignUp|HeroSignUp|CloseSignUp)\b/g)) {
+      assert.match(use, /\{open \? </, `${use} is behind the launch switch`);
+    }
     assert.doesNotMatch(homeSources, /app\.signalstudio\.ie/);
     assert.doesNotMatch(
       homeSources,

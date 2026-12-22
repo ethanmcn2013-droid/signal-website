@@ -38,6 +38,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from "re
 import { readMotion } from "../motion/scene";
 import { setSlow } from "../film/slow";
 import { answerParts, areaOf, captionOf, setArea, tagOf } from "./area";
+import { venueMail } from "./launch-cta";
 import { FindSquare, useArea } from "./find-your-square";
 import { GRID, HOME, REACH, REACH_TILES } from "./reach-tiles";
 import { glideTo } from "./glide";
@@ -78,7 +79,7 @@ const ROWS: readonly { label: string; n: number; place: string; note?: string }[
   { label: "After that", n: REACH.britain, place: "the United Kingdom" },
 ];
 
-export function VenueMap({ onJoin }: { onJoin?: () => void }) {
+export function VenueMap({ onJoin, open = false }: { onJoin?: () => void; open?: boolean }) {
   const ref = useRef<HTMLElement>(null);
   const area = useArea();
   const picked = areaOf(area);
@@ -354,9 +355,15 @@ export function VenueMap({ onJoin }: { onJoin?: () => void }) {
                   <p className="rc-ans-t">
                     {parts!.name}: <b className="rc-ans-n">{parts!.count}</b>. {parts!.where}
                   </p>
-                  <a href="#waitlist" className="btn btn-solid rc-join" onClick={() => onJoin?.()}>
-                    Join the waitlist from {picked.name}
-                  </a>
+                  {open ? (
+                    <a href={venueMail(picked.name)} className="btn btn-solid rc-join">
+                      Set up your venue in {picked.name}
+                    </a>
+                  ) : (
+                    <a href="#waitlist" className="btn btn-solid rc-join" onClick={() => onJoin?.()}>
+                      Join the waitlist from {picked.name}
+                    </a>
+                  )}
                 </div>
               ) : null}
             </div>

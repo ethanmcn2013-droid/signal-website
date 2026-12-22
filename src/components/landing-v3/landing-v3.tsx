@@ -39,6 +39,9 @@ const GuestTimeline = dynamic(() => import("./scenes/timeline/guest-timeline").t
 const VenueMap = dynamic(() => import("./scenes/venue-map").then((m) => m.VenueMap), { ssr: true });
 const WaitlistMap = dynamic(() => import("./scenes/waitlist-map").then((m) => m.WaitlistMap), { ssr: true });
 
+// Hand-placed: what the page asks for once it is open (scenes/launch-cta.tsx). Keep this import, and the `open` branches below, when re-porting.
+import { CloseSignUp, HeaderSignUp, HeroSignUp, SIGN_IN_URL, SIGN_UP_LABEL, SIGN_UP_URL, VENUE_LABEL, venueMail } from "./scenes/launch-cta";
+
 const USE_CASE = { Venue: "venues", "Something else": "other" };
 // What each choice reads as on the page. The stored values above are unchanged.
 const RUN_LABEL = { Venue: "A wedding venue", "Something else": "Something else" };
@@ -524,12 +527,23 @@ class LandingV3 extends React.Component<any, any> {
 
   render() {
     const v = this.renderVals();
+    const open = this.props.open === true;
+    const facts = (
+<div className="wl-foot">
+<ul className="wl-facts" aria-label="About Signal Studio" data-m="" style={{'--d': '220ms'}}>
+<li>Workspace data stored in the EU</li>
+<li>No advertising trackers</li>
+<li>Your work is never used to train a model</li>
+</ul>
+<p className="wl-privacy" data-m="" style={{'--d': '260ms'}}><a href="/privacy">Privacy notice</a></p>
+</div>
+    );
     // Hand-placed (eval run 4): the page opens at its top, under the hero's ink and its wordmark, so the header's two
     // states for that place (data-under-ink, data-wm) are in the server's page: its first frame is already right.
     // HeaderGround and the wordmark keep them current from then on (scenes/site-header.tsx, scenes/hero-wordmark.tsx).
     return (
 <div id="top" className={`ss ${v.themeClass}`} ref={v.setRoot} style={{minHeight: '100vh', width: '100%'}} data-under-ink="" data-wm="" suppressHydrationWarning>
-<a href="#waitlist" className="skip">Skip to the waitlist</a>
+<a href="#waitlist" className="skip">{open ? "Skip to sign up" : "Skip to the waitlist"}</a>
 <header className="hdr">
 <HeaderGround />
 <div className="wrap">
@@ -538,15 +552,17 @@ class LandingV3 extends React.Component<any, any> {
 <div className="nav-links">
 <a href="#venues">For venues</a>
 <a href="#pricing">Pricing</a>
+{open ? <a href={SIGN_IN_URL}>Sign in</a> : null}
 <span className="nav-pill" aria-hidden="true" />
 </div>
 <div className="nav-r">
-<a href="#waitlist" className="btn btn-line btn-sm nav-join"><span>Join<span className="nav-join-x"> the waitlist</span></span><svg className="nav-join-a" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" focusable="false" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" /></svg></a>
+{open ? <HeaderSignUp /> : (<a href="#waitlist" className="btn btn-line btn-sm nav-join"><span>Join<span className="nav-join-x"> the waitlist</span></span><svg className="nav-join-a" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" focusable="false" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" /></svg></a>)}
 <details className="nav-menu">
 <summary className="nav-menu-b"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16" /></svg><span className="nav-menu-t">Menu</span></summary>
 <ul className="nav-menu-p">
 <li><a href="#venues">For venues</a></li>
 <li><a href="#pricing">Pricing</a></li>
+{open ? <li><a href={SIGN_IN_URL}>Sign in</a></li> : null}
 </ul>
 </details>
 </div>
@@ -559,6 +575,7 @@ class LandingV3 extends React.Component<any, any> {
 <div className="wrap hero-in">
 <HeroWordmark>
 <p className="lede rise d2">Made for wedding venues. It keeps the work of every wedding in one place, in plain English, and gives each couple you book a private plan of their own. Nothing to set up.</p>
+{open ? <HeroSignUp /> : (<>
 {(v.wl.showForm) ? (<>
 <form className="hero-form rise d3" method="post" noValidate={true} onSubmit={v.wl.submitHero} aria-busy={v.wl.busy}>
 <label htmlFor="hero-email" className="hero-l">Email address</label>
@@ -573,6 +590,7 @@ class LandingV3 extends React.Component<any, any> {
 <p className="hero-done rise" id="hero-done" tabIndex={-1}><span className="hd-ck" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></span><span className="hd-t">You are on the list. We will email <b>{v.wl.email}</b> once, on {LAUNCH}, the day it opens.</span></p>
 </>) : null}
 <p className="trust rise d3">Everyone on the list gets access on {LAUNCH}. <a href="/privacy" className="trust-priv">Privacy notice</a></p>
+</>)}
 </HeroWordmark>
 </div>
 </div>
@@ -584,14 +602,14 @@ class LandingV3 extends React.Component<any, any> {
 <WeddingTools />
 <GiftHandover />
 <GuestTimeline />
-<VenueMap onJoin={v.venueCta} />
+<VenueMap onJoin={v.venueCta} open={open} />
 <section className="sec pr-sec" id="pricing" aria-labelledby="price-title" data-reveal="pricing">
 <div className="wrap">
 {/* Hand-placed: the pricing section (landing-review/build/07-pricing.md). Ask who is here, then show them their plan.
     The entrance is scenes/pricing-enter.tsx (data-pe parts); the rules are scenes/pricing.css. Keep when re-porting. */}
 <header className="pr-head">
 <h2 className="h2 pr-title" id="price-title" data-m="">Pick the plan that fits.</h2>
-<p className="sub" data-m="" style={{'--d': '40ms'}}>Prices for launch on {LAUNCH}. Joining the waitlist is free.</p>
+<p className="sub" data-m="" style={{'--d': '40ms'}}>{open ? "Creating an account is free. Pick a plan when you are ready." : <>Prices for launch on {LAUNCH}. Joining the waitlist is free.</>}</p>
 <div className="pr-ask" role="group" aria-labelledby="pr-ask-q" data-m="" style={{'--d': '100ms'}}>
 <p className="pr-ask-q" id="pr-ask-q">What do you run?</p>
 <div className="chips">
@@ -619,9 +637,9 @@ class LandingV3 extends React.Component<any, any> {
 <li data-pe="row" style={{'--d': '180ms'}}>You see who has opened their gift. Their plans stay private.</li>
 </ul>
 <div className="plan-cta" data-pe="cta" style={{'--d': '200ms'}}>
-<a href="#waitlist" className="btn plan-btn" onClick={v.venueCta}>Join the waitlist</a>
+{open ? <a href={venueMail()} className="btn plan-btn">{VENUE_LABEL}</a> : <a href="#waitlist" className="btn plan-btn" onClick={v.venueCta}>Join the waitlist</a>}
 <p className="plan-mail">Billed monthly from the day you start.</p>
-<p className="plan-mail plan-mail-2">or write to <a href="mailto:hello@signalstudio.ie?subject=Venues">hello@signalstudio.ie</a></p>
+{open ? <p className="plan-mail plan-mail-2">This writes to <a href={venueMail()}>hello@signalstudio.ie</a>. We set it up with you.</p> : <p className="plan-mail plan-mail-2">or write to <a href="mailto:hello@signalstudio.ie?subject=Venues">hello@signalstudio.ie</a></p>}
 </div>
 </article>
 <article className={`plan plan-pro ${v.hiPro}`} aria-labelledby="plan-pro" data-pe="card" style={{'--d': '80ms'}}>
@@ -638,7 +656,7 @@ class LandingV3 extends React.Component<any, any> {
 <li data-pe="row" style={{'--d': '290ms'}}>Month to month, cancel any time</li>
 </ul>
 <div className="plan-cta" data-pe="cta" style={{'--d': '340ms'}}>
-<a href="#waitlist" className="btn plan-btn">Join the waitlist</a>
+{open ? <a href={SIGN_UP_URL} className="btn plan-btn">{SIGN_UP_LABEL}</a> : <a href="#waitlist" className="btn plan-btn">Join the waitlist</a>}
 <p className="plan-mail">Two weeks free, then €12{'\u00a0'}a{'\u00a0'}month.<span className="pr-vat-n"> Prices exclude{'\u00a0'}VAT.</span></p>
 </div>
 </article>
@@ -651,6 +669,7 @@ class LandingV3 extends React.Component<any, any> {
 <div className="cl-form">
 {/* Hand-placed: the close (landing-review/build/08-waitlist.md). A date, the form, three facts; the map beside it is the reward.
     The entrance (data-m) and the map's motion are scenes/waitlist-map.tsx; the rules are scenes/waitlist.css. Keep when re-porting. */}
+{open ? <CloseSignUp facts={facts} /> : (<>
 <h2 className="h2" id="wl-title" data-m="">{(v.wl.done) ? (<span className="wl-done-h" id="close-done" tabIndex={-1}>You are on the list.</span>) : (<>Opening <span className="nw">{LAUNCH}.</span></>)}</h2>
 {(v.wl.done) ? (<p className="wl-date">We open on {LAUNCH}.</p>) : (<p className="sub" data-m="" style={{'--d': '40ms'}}>Project management for weddings, open that day to everyone on the list. We send one email, your invitation. Joining is free.</p>)}
 {(v.wl.showForm) ? (<>
@@ -686,14 +705,7 @@ class LandingV3 extends React.Component<any, any> {
 <div className="wl-go" data-m="" style={{'--d': '200ms'}}>
 <button type="submit" className={`btn btn-solid wl-btn wl-submit ${v.wl.btnCls}`} aria-disabled={v.wl.busy}><span className="wl-spin" aria-hidden="true" /><span>{v.wl.btnLabel}</span></button>
 </div>
-<div className="wl-foot">
-<ul className="wl-facts" aria-label="About Signal Studio" data-m="" style={{'--d': '220ms'}}>
-<li>Workspace data stored in the EU</li>
-<li>No advertising trackers</li>
-<li>Your work is never used to train a model</li>
-</ul>
-<p className="wl-privacy" data-m="" style={{'--d': '260ms'}}><a href="/privacy">Privacy notice</a></p>
-</div>
+{facts}
 </form>
 </>) : null}
 {(v.wl.done) ? (<>
@@ -708,8 +720,9 @@ class LandingV3 extends React.Component<any, any> {
 <button type="button" className="btn btn-line btn-sm" onClick={v.wl.reset}>Use a different email</button>
 </div>
 </>) : null}
+</>)}
 </div>
-<WaitlistMap joined={v.joinedClose} />
+<WaitlistMap joined={v.joinedClose} open={open} />
 </div>
 </section>
 </main>
@@ -731,8 +744,8 @@ class LandingV3 extends React.Component<any, any> {
 </div>
 </div>
 </footer>
-<QuietSticky selector="#pricing .pr-ask, #pricing .plan, #waitlist .wl-form" onChange={v.onQuiet} />
-<div className={`sticky-cta ${v.stickyCls}`} aria-hidden={v.stickyHidden}><a href="#waitlist" className="btn btn-solid" tabIndex={v.stickyTab}>Join the waitlist</a></div>
+<QuietSticky selector="#pricing .pr-ask, #pricing .plan, #waitlist .wl-form, #waitlist .lc-close" onChange={v.onQuiet} />
+<div className={`sticky-cta ${v.stickyCls}`} aria-hidden={v.stickyHidden}>{open ? <a href={SIGN_UP_URL} className="btn btn-solid" tabIndex={v.stickyTab}>{SIGN_UP_LABEL}</a> : <a href="#waitlist" className="btn btn-solid" tabIndex={v.stickyTab}>Join the waitlist</a>}</div>
 </div>
     );
   }
