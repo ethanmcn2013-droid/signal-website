@@ -101,6 +101,7 @@ class LandingV3 extends React.Component<any, any> {
       const q = new URLSearchParams(window.location.search).get('theme');
       const forced = q === 'light' || q === 'dark' ? q : null;
       const pick = () => this.setState({ theme: forced || (mq.matches ? 'dark' : 'light') });
+      if (forced) document.documentElement.setAttribute('data-home-theme', forced);
       pick(); mq.addEventListener('change', pick); this.mq = () => mq.removeEventListener('change', pick);
     } catch (e) {}
     // tests and tooling wait on this: the page has hydrated and its runtime is live,
@@ -252,6 +253,7 @@ class LandingV3 extends React.Component<any, any> {
     if (this.mqWide) this.mqWide();
     if (this.unArea) this.unArea();
     if (this.unPrepare) this.unPrepare();
+    document.documentElement.removeAttribute('data-home-theme');
     if (this.root && this.onPress) this.root.removeEventListener('pointerdown', this.onPress);
     if (this.root && this.onFocusIn) this.root.removeEventListener('focusin', this.onFocusIn);
     if (this.onKeyNav) document.removeEventListener('keydown', this.onKeyNav, true);

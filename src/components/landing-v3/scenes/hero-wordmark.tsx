@@ -23,8 +23,7 @@
  * The small script at the end runs before first paint. It reads ?slow=N (every time N times longer)
  * and ?rest (the settled picture). The full draw plays on every load (?again shows the short return:
  * the settled picture with the ring traced and the dot landing; ?play is still accepted and does
- * nothing). It clears the old seven-day memory key, so no browser keeps it. It also sets --u, user units per CSS pixel, so the outlines keep their weight at any
- * width. The page's root arrives marked as under the hero's ink with the wordmark in view (landing-v3.tsx), so the
+ * nothing). It clears the old seven-day memory key, so no browser keeps it. The page's root arrives marked as under the hero's ink with the wordmark in view (landing-v3.tsx), so the
  * header shows only its ring and dot from its first frame; the script unmarks it when the page opens elsewhere (a
  * link to a section), and an effect keeps it current. Reduced motion shows the settled picture at once (hero-wordmark.css).
  */
@@ -314,15 +313,14 @@ if(!e.hasAttribute("data-hw")&&!matchMedia("(prefers-reduced-motion: reduce)").m
   e.setAttribute("data-prep","");
   setTimeout(function(){e.removeAttribute("data-prep")},1200);
 }
-var b=e.querySelector(".hw-sv-b"),c=b&&b.getBoundingClientRect();if(c&&c.width){e.style.setProperty("--u",(${r2(WB)}/c.width).toFixed(4));if(c.bottom<=80)o.removeAttribute("data-wm")}})()`;
+if(window.scrollY>0){var b=e.querySelector(".hw-sv-b"),c=b&&b.getBoundingClientRect();if(c&&c.width&&c.bottom<=80)o.removeAttribute("data-wm")}})()`;
 
 export function HeroWordmark({ children }: { children?: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const el = ref.current;
-    const svg = el?.querySelector(".hw-sv-b");
-    if (!el || !svg) return;
+    if (!el) return;
     // A cold renderer can spend the first few frames painting the sheet.
     // Wait for two short intervals after hydration. The inline timer bounds
     // this even on a busy machine or a background tab.
@@ -343,17 +341,6 @@ export function HeroWordmark({ children }: { children?: ReactNode }) {
       if (e.animationName === "hw-settle" && !el.hasAttribute("data-hw")) el.setAttribute("data-hw", "drawn");
     };
     el.addEventListener("animationend", drawn);
-    // the outlines keep their weight in CSS pixels at any width: keep user units per pixel current
-    const ro =
-      typeof ResizeObserver === "undefined"
-        ? null
-        : new ResizeObserver(([entry]) => {
-            const w = entry.contentRect.width;
-            if (!w) return;
-            const unit = (WB / w).toFixed(4);
-            if (unit !== el.style.getPropertyValue("--u")) el.style.setProperty("--u", unit);
-          });
-    ro?.observe(svg);
     // while the wordmark is on screen the header shows only its ring and dot (site-header.css)
     const io =
       typeof IntersectionObserver === "undefined"
@@ -366,7 +353,6 @@ export function HeroWordmark({ children }: { children?: ReactNode }) {
     return () => {
       cancelAnimationFrame(frame);
       el.removeEventListener("animationend", drawn);
-      ro?.disconnect();
       io?.disconnect();
     };
   }, []);

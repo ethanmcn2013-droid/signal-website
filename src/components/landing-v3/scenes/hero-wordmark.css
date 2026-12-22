@@ -14,7 +14,9 @@
  */
 
 .ss .hw {
-  --u: 0.868; /* user units per CSS pixel; set before first paint by the hero's script */
+  /* User units per CSS pixel, so the outlines keep their weight on screen at any width: 1px over one unit (--k), as a
+     plain number. In CSS, not measured by script: measuring laid the page out twice before its first paint. */
+  --u: tan(atan2(1px, var(--k)));
   --k: 0.1cqw; /* one wordmark unit */
   --ox: 0; /* where the second word starts, from the stage's corner, in units */
   --oy: 0;
