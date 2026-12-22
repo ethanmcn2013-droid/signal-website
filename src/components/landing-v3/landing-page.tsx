@@ -1,3 +1,4 @@
+import { isPreLaunch } from "@/lib/launch";
 import LandingV3 from "./landing-v3";
 import { HERO_BOOT } from "./scenes/hero-data";
 
@@ -26,7 +27,8 @@ export function LandingPage() {
       <script dangerouslySetInnerHTML={{ __html: BOOT }} />
       {/* The hero's first frame: the messages' place, not the board (scenes/hero-data.ts). Keep when re-porting. */}
       <script dangerouslySetInnerHTML={{ __html: HERO_BOOT }} />
-      <LandingV3 />
+      {/* The launch switch, read once on the server: waitlist until it is open, accounts after (scenes/launch-cta.tsx). */}
+      <LandingV3 open={!isPreLaunch()} />
     </>
   );
 }

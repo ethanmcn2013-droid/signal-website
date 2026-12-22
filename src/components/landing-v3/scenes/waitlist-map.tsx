@@ -40,7 +40,7 @@ function labelFor(joined: boolean, area: string | null) {
   return `Map of Ireland and the United Kingdom, one square for each county or postcode area. ${lit}${area ? ` Your area, ${area}, is in colour.` : ""}`;
 }
 
-export function WaitlistMap({ joined }: { joined: boolean }) {
+export function WaitlistMap({ joined, open = false }: { joined: boolean; open?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const area = useArea();
   const handle = useRef<ReturnType<typeof mapHandle> | null>(null);
@@ -181,9 +181,12 @@ export function WaitlistMap({ joined }: { joined: boolean }) {
   return (
     <div ref={ref} className="wl-side dk g-ink">
       <TileMap className="wl-map rc-soft" label={labelFor(joined, area)} lit={joined ? 2 : 1} pick={area} homeTag="Limerick" />
-      <p className="wl-wait" data-on={joined ? undefined : ""} aria-hidden={joined ? "true" : undefined}>
-        Join and the map lights across to the United Kingdom.
-      </p>
+      {/* Once the page is open there is nothing to join (launch-cta.tsx). */}
+      {open ? null : (
+        <p className="wl-wait" data-on={joined ? undefined : ""} aria-hidden={joined ? "true" : undefined}>
+          Join and the map lights across to the United Kingdom.
+        </p>
+      )}
       <p className="wl-cap">Made in Limerick. Opening across Ireland first, then the United Kingdom.</p>
     </div>
   );
