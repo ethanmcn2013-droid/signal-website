@@ -14,7 +14,9 @@
  */
 
 .ss .hw {
-  --u: 0.868; /* user units per CSS pixel; set before first paint by the hero's script */
+  /* User units per CSS pixel, so the outlines keep their weight on screen at any width: 1px over one unit (--k), as a
+     plain number. In CSS, not measured by script: measuring laid the page out twice before its first paint. */
+  --u: tan(atan2(1px, var(--k)));
   --k: 0.1cqw; /* one wordmark unit */
   --ox: 0; /* where the second word starts, from the stage's corner, in units */
   --oy: 0;
@@ -330,10 +332,12 @@
 }
 
 /* ── Settled: ?rest, reduced motion, and a return visit (which adds the half-second signature) ── */
+/* The construction goes first, once it is all out of sight (hero-wordmark.tsx). */
+.ss .hw[data-built] :is(.hw-scaf, .hw-pts) { display: none; }
 .ss .hw[data-hw] :is(.hw-scaf, .hw-pts, .hw-drop),
 .ss .hw[data-hw] .hw-k::after { display: none; }
 .ss .hw[data-hw] :is(.hw-rule, .hw-bound, .hw-drop),
-.ss .hw[data-hw] :is(.hw-stage, .hw-line) *,
+.ss .hw[data-hw] :is(.hw-stage, .hw-line) :where(.hw-gl, .hw-l, .hw-ring, .hw-pt, .hw-pts, .hw-dot, .hw-k),
 .ss .hw[data-hw] .hw-stop::before { animation: none; }
 .ss .hw[data-hw="rest"] .hw-below > .rise { animation: none; }
 /* A returning visitor is not made to wait: everything is set, the ring is traced and the dot lands as it closes. */
@@ -417,8 +421,9 @@
 }
 
 /* The sheet starts immediately. Keep all later cues on a single clock, including
-   the two pseudo-elements, the form and the board. No script means no hold. */
-.ss .hw[data-prep] :is(.hw-svg :not(.hw-gl-h), .hw-k, .hw-drop, .hw-below > .rise),
+   the two pseudo-elements, the form and the board. No script means no hold.
+   The moving parts are named: a universal selector here restyles the whole drawing when the hold lifts. */
+.ss .hw[data-prep] :is(.hw-svg :is(.hw-gl-v, .hw-gl-p, .hw-l, .hw-ring, .hw-pt, .hw-pts, .hw-dot), .hw-k, .hw-drop, .hw-below > .rise),
 .ss .hw[data-prep] .hw-k0::after,
 .ss .hw[data-prep] .hw-stop::before,
 .ss .hero:has(.hw[data-prep]) .hero-board :is(.bf-line, .rise) {

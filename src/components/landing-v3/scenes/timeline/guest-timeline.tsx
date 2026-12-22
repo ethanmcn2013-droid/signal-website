@@ -272,13 +272,13 @@ function createScene(root: HTMLElement, section: HTMLElement, pointer: Pointer) 
   /* The counter. */
   const setCounter = (n: number) => {
     const t = counterText(n);
-    el.rollA.textContent = t.figure;
-    el.rollB.textContent = "";
+    updateText(el.rollA, t.figure);
+    updateText(el.rollB, "");
     el.rollA.style.transform = "";
     el.rollB.style.transform = "";
     const [a, b] = el.figL.children;
-    a.textContent = t.line[0];
-    b.textContent = t.line[1];
+    updateText(a, t.line[0]);
+    updateText(b, t.line[1]);
     root.toggleAttribute("data-today", n <= 0);
     el.fig.dataset.n = t.figure;
   };
@@ -304,8 +304,8 @@ function createScene(root: HTMLElement, section: HTMLElement, pointer: Pointer) 
       r.classList.toggle("is-next", !!row?.next);
       if (!row) continue;
       const c = rowCount(row.days);
-      r.querySelector("[data-rn]")!.textContent = c.n;
-      r.querySelector("[data-ru]")!.textContent = c.unit;
+      updateText(r.querySelector("[data-rn]")!, c.n);
+      updateText(r.querySelector("[data-ru]")!, c.unit);
     }
   };
   const setPage = (at: number) => {
@@ -696,14 +696,14 @@ export function GuestTimeline() {
         await k.at(t + 120);
         if (k.ctx.cancelled) return;
         const fig = s.el.fig;
+        updateText(s.el.rollB, next.figure);
         const w0 = s.el.rollA.offsetWidth;
-        s.el.rollB.textContent = next.figure;
         // The new value's own width (the spans keep to their words: guest-timeline.css), in layout pixels.
         const w1 = s.el.rollB.offsetWidth;
         fig.dataset.n = next.figure;
         const [a, b] = s.el.figL.children;
-        a.textContent = next.line[0];
-        b.textContent = next.line[1];
+        updateText(a, next.line[0]);
+        updateText(b, next.line[1]);
         s.mark("data-today", n <= 0);
         // The grid already fits the wider number. Move only the neighbouring
         // text and clip the visible digits to the same eased width as before.
@@ -726,8 +726,8 @@ export function GuestTimeline() {
         await k.at(t + 120 + 220);
         if (k.ctx.cancelled) return;
         // Landed: the new number alone, at its own width.
-        s.el.rollA.textContent = next.figure;
-        s.el.rollB.textContent = "";
+        updateText(s.el.rollA, next.figure);
+        updateText(s.el.rollB, "");
         for (const r of runs) r?.cancel();
       })();
     };

@@ -171,7 +171,7 @@ function Photo() {
   return (
     <picture>
       <source media="(max-width: 1080px)" srcSet={PHOTO_MID} width={960} height={640} />
-      <img data-full-photo="" src={PHOTO_LARGE} alt="" width={1536} height={1024} loading="eager" decoding="async" />
+      <img data-full-photo="" src={PHOTO_LARGE} alt="" width={1536} height={1024} loading="lazy" decoding="async" />
     </picture>
   );
 }
@@ -357,7 +357,7 @@ export function TimelinePage({ pick, pickInstant, onPick }: TimelinePageProps) {
                     onClick={() => onPick(i)}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element -- a drawn page: a plain thumbnail */}
-                    <img src={photoSmall(m)} alt="" width={480} height={320} loading="eager" decoding="async" />
+                    <img src={photoSmall(m)} alt="" width={480} height={320} loading="lazy" decoding="async" />
                   </button>
                   <span className="tg-mt" aria-hidden="true">
                     <span className="tg-next">Next</span>
@@ -366,12 +366,12 @@ export function TimelinePage({ pick, pickInstant, onPick }: TimelinePageProps) {
                   </span>
                   <span className="tg-card" data-card={i} aria-hidden="true">
                     {/* eslint-disable-next-line @next/next/no-img-element -- a drawn page: a plain photo */}
-                    <img data-photo="" src={photoSmall(m)} alt="" width={480} height={320} loading="eager" decoding="async" />
+                    <img data-photo="" src={photoSmall(m)} alt="" width={480} height={320} loading="lazy" decoding="async" />
                     <span className="tg-card-t">{m.title}</span>
                   </span>
                   <span className={`tg-card tg-pcard${pick === i ? " is-on" : ""}${pick === i && pickInstant ? " is-instant" : ""}`} aria-hidden="true">
                     {/* eslint-disable-next-line @next/next/no-img-element -- a drawn page: a plain photo */}
-                    <img src={photoSmall(m)} alt="" width={480} height={320} loading="eager" decoding="async" />
+                    <img src={photoSmall(m)} alt="" width={480} height={320} loading="lazy" decoding="async" />
                     <span className="tg-card-t">{m.title}</span>
                   </span>
                 </li>
@@ -417,7 +417,7 @@ export function TimelinePage({ pick, pickInstant, onPick }: TimelinePageProps) {
                       </span>
                       <span className="tg-row-when">{m.when}</span>
                       {/* eslint-disable-next-line @next/next/no-img-element -- a drawn page: a plain thumbnail */}
-                      <img className="tg-row-img" src={photoSmall(m)} alt="" width={480} height={320} loading="eager" decoding="async" />
+                      <img className="tg-row-img" src={photoSmall(m)} alt="" width={480} height={320} loading="lazy" decoding="async" />
                     </li>
                     );
                   })}
@@ -428,7 +428,7 @@ export function TimelinePage({ pick, pickInstant, onPick }: TimelinePageProps) {
                 <span className="tg-all-row">
                   {MOMENTS.map((m) => (
                     // eslint-disable-next-line @next/next/no-img-element -- a drawn page: a plain thumbnail
-                    <img key={m.id} src={photoSmall(m)} alt="" width={480} height={320} loading="eager" decoding="async" />
+                    <img key={m.id} src={photoSmall(m)} alt="" width={480} height={320} loading="lazy" decoding="async" />
                   ))}
                 </span>
               </div>

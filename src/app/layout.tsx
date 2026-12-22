@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import "./globals.css";
+import "./site.css";
 import { SiteHeader } from "@/components/legal/site-header";
 import { DevBanner } from "@/components/dev-banner";
 import { SITE_URL } from "@/lib/site-url";
@@ -11,7 +11,6 @@ import { STUDIO_BROWSER_ICONS } from "@/lib/brand/browser-icons";
 import { SHARE_CARD } from "@/lib/brand/share-card";
 import { SOCIAL_PROFILE_URLS } from "@/lib/social-profiles";
 import { recurringPrice } from "@/lib/structured-offer";
-import { HOME_THEME_COLOR, SHELL_FLOOR } from "@/components/home/theme-color";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -72,18 +71,11 @@ export const metadata: Metadata = {
  *
  * Every route paints white with a light colour scheme (D4, layer 0: no grey
  * void on a cross-origin first load, no dark UA canvas on a dark device).
- * Two page roots are the exception, and the document takes each one's floor
- * so the scrollbar, the overscroll area and native controls match the page.
- *
- * The home page is landing v3, root `.ss`. It is light unless the device or
- * the page says dark: the script sets `.ss.dark` or `.ss.light` once it runs
- * (the device setting, or `?theme=`), and before that, or with no script,
- * its stylesheet follows the device through `.ss:not(.light)`. The rules
- * below read the same three states, so the document and the page agree
- * before and after the script. The floors are in theme-color.ts.
- *
- * The retained marketing shell (About, Pricing) is root `.lp`, dark first
- * with a light theme, on its own floor.
+ * A page with a floor of its own carries the rule itself, so the scrollbar,
+ * the overscroll area and native controls match it: the home page in
+ * landing-page.tsx (HOME_CANVAS_CSS), the retained marketing shell in
+ * home.css. Keep `html:has(...)` out of here: with one on the page, Chrome
+ * checks the document again for every element any script adds.
  *
  * This is a style block, not a style attribute, so a later rule can change
  * it without `!important`.
@@ -91,18 +83,6 @@ export const metadata: Metadata = {
 const ROOT_CANVAS_CSS = [
   "html{background:#fff;color-scheme:light}",
   "body{background:#fff}",
-  // Landing v3.
-  `html:has(.ss){background:${HOME_THEME_COLOR.light}}`,
-  `html:has(.ss.dark){background:${HOME_THEME_COLOR.dark};color-scheme:dark}`,
-  `@media (prefers-color-scheme: dark){html:has(.ss:not(.light)){background:${HOME_THEME_COLOR.dark};color-scheme:dark}}`,
-  "html:has(.ss) body{background:transparent}",
-  // The retained shell.
-  `html:has(.lp){background:${SHELL_FLOOR.dark};color-scheme:dark}`,
-  `html:has(.lp[data-theme="light"]){background:${SHELL_FLOOR.light};color-scheme:light}`,
-  "html:has(.lp) body{background:transparent}",
-  // No script, light device: the shell follows the device in CSS (home.css),
-  // and so does the document behind it.
-  `@media (prefers-color-scheme: light){html:has(.lp:not(.js)){background:${SHELL_FLOOR.light};color-scheme:light}}`,
 ].join("");
 
 const PRE_ORDER = "https://schema.org/PreOrder";

@@ -149,11 +149,15 @@
 }
 
 .lp *, .lp *::before, .lp *::after { box-sizing: border-box; }
-/* The document behind the page takes the page's floor from the layout's own
-   head style (src/app/layout.tsx, from theme-color.ts), so overscroll and the
-   first frame are the page's colour. The header's height lives here so the
-   scroll padding can read it: every in-page link, deep link and focused
-   control lands clear of the header. */
+/* The document behind the page takes the page's floor (--lp-floor), so overscroll
+   and the first frame are the page's colour. With no script it follows the
+   device, as the shell does. */
+html:has(.lp) { background: rgb(12 12 13); color-scheme: dark; } /* ds-allow: --lp-floor, dark */
+html:has(.lp[data-theme="light"]) { background: rgb(244 243 241); color-scheme: light; } /* ds-allow: --lp-floor, light */
+html:has(.lp) body { background: transparent; }
+@media (prefers-color-scheme: light) { html:has(.lp:not(.js)) { background: rgb(244 243 241); color-scheme: light; } } /* ds-allow: --lp-floor, light */
+/* The header's height lives here so the scroll padding can read it: every
+   in-page link, deep link and focused control lands clear of the header. */
 html:has(.lp) { --lp-nav-h: 60px; -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--lp-nav-h) + 24px); overflow-x: clip; }
 @media (max-height: 30em) { html:has(.lp) { --lp-nav-h: 48px; } }
 @media (max-height: 21.25em) { html:has(.lp) { scroll-padding-top: 12px; } }

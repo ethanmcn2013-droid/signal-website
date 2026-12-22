@@ -30,6 +30,8 @@ import { getArea, setArea, subscribeArea } from "./scenes/area";
 import { FindSquare } from "./scenes/find-your-square";
 // Hand-placed: the launch date, written once (sample-wedding.ts).
 import { LAUNCH } from "./sample-wedding";
+// Hand-placed: photographs and off-screen stages are got ready once the opening is over. Keep this import, and its call in componentDidMount, when re-porting.
+import { prepareWhenIdle } from "./motion/prepare";
 // Hand-placed (round 3, PR 2): the scenes below the first screen, split out (see the note at their imports above).
 const GiftHandover = dynamic(() => import("./scenes/gift/gift-handover").then((m) => m.GiftHandover), { ssr: true });
 // Hand-placed: the couple's three tools, drawn for the page, under the hero (scenes/wedding-tools/). Keep when re-porting.
@@ -99,6 +101,7 @@ class LandingV3 extends React.Component<any, any> {
       const q = new URLSearchParams(window.location.search).get('theme');
       const forced = q === 'light' || q === 'dark' ? q : null;
       const pick = () => this.setState({ theme: forced || (mq.matches ? 'dark' : 'light') });
+      if (forced) document.documentElement.setAttribute('data-home-theme', forced);
       pick(); mq.addEventListener('change', pick); this.mq = () => mq.removeEventListener('change', pick);
     } catch (e) {}
     // tests and tooling wait on this: the page has hydrated and its runtime is live,
@@ -122,6 +125,7 @@ class LandingV3 extends React.Component<any, any> {
     if (!root) return;
     this.root = root;
     root.setAttribute('data-motion', '');
+    this.unPrepare = prepareWhenIdle(root);
     // In-page links all arrive the same way: a short trip glides, a long one jumps most of the way
     // and glides the last stretch. Focus follows, so keyboard and screen-reader users land too.
     this.onAnchor = (e) => {
@@ -248,6 +252,8 @@ class LandingV3 extends React.Component<any, any> {
     if (this.mq) this.mq();
     if (this.mqWide) this.mqWide();
     if (this.unArea) this.unArea();
+    if (this.unPrepare) this.unPrepare();
+    document.documentElement.removeAttribute('data-home-theme');
     if (this.root && this.onPress) this.root.removeEventListener('pointerdown', this.onPress);
     if (this.root && this.onFocusIn) this.root.removeEventListener('focusin', this.onFocusIn);
     if (this.onKeyNav) document.removeEventListener('keydown', this.onKeyNav, true);

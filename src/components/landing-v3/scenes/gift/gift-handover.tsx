@@ -29,7 +29,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { createPortal } from "react-dom";
 import { CURVE, FilmCanvas, FilmPointer, FilmStage, boxIn, useFilm, usePointer, type Beat, type BeatCtx, type Pointer, type Pt } from "../../film";
 import { readMotion } from "../../motion/scene";
-import { CARD, EASE, TRAVEL, cardParts, openIt, sampled, sealIt, setCard, turnCard, turnCardReduced, writeCard, bezier, OPEN, type AnimFn, type CardParts, type Face } from "./gift-card";
+import { CARD, EASE, TRAVEL, cardParts, openIt, sampled, sealIt, setCard, turnCard, turnCardReduced, writeCard, writeDate, bezier, OPEN, type AnimFn, type CardParts, type Face } from "./gift-card";
 import { GiftDesk } from "./gift-desk";
 import { GiftPhone } from "./gift-phone";
 import { GiftRegister } from "./gift-register";
@@ -650,7 +650,7 @@ export function GiftHandover() {
           const v = NAMES.slice(0, c);
           s.setField(s.el.names, v, true);
           p.names = v;
-          writeCard(s.dcard, p.names, p.date);
+          writeCard(s.dcard, p.names, p.date, true);
         }
         await k.at(t0 + end + 40);
         s.setField(s.el.names, NAMES, false);
@@ -678,7 +678,7 @@ export function GiftHandover() {
           const v = DATE.slice(0, c);
           s.setField(s.el.date, v, true);
           p.date = v;
-          writeCard(s.dcard, p.names, p.date);
+          writeDate(s.dcard, v);
         }
         await k.at(t0 + end + 40);
         s.setField(s.el.date, DATE, false);

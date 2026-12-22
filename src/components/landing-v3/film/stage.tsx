@@ -79,7 +79,8 @@ export function FilmStage({ film: f, children, aspect, interactive, className, f
       const height = entry.borderBoxSize?.[0]?.blockSize ?? bar.getBoundingClientRect().height;
       const value = Math.ceil(height) + "px";
       cancelAnimationFrame(frame);
-      if (root.style.getPropertyValue("--fs-bar-h") === value) return;
+      // Writing it restyles everything in the stage, and the stylesheet's figure is nearly always right.
+      if (getComputedStyle(root).getPropertyValue("--fs-bar-h").trim() === value) return;
       frame = requestAnimationFrame(() => root.style.setProperty("--fs-bar-h", value));
     });
     ro.observe(bar, { box: "border-box" });

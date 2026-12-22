@@ -366,7 +366,8 @@
 /* ── Phones and tablets: the canvas steps aside; one act at a time, filling the frame ── */
 @media (max-width: 1080px) {
   .ss #venues .gi-fs { margin-top: 24px; }
-  .ss #venues .gi-sc { width: auto; height: clamp(600px, calc(100svh - var(--hdr-h, 64px) - var(--fs-bar-h, 88px)), 960px); --fp-h: 18px; }
+  /* Its height is its own, so it can be skipped while it is far from the screen (film/stage.css). */
+  .ss #venues .gi-sc { width: auto; height: clamp(600px, calc(100svh - var(--hdr-h, 64px) - var(--fs-bar-h)), 960px); --fp-h: 18px; content-visibility: auto; }
   .ss #venues .gi-touch { width: 28px; height: 28px; margin: -14px 0 0 -14px; }
 
   /* The desk, compact: the title strip, the card, the form, the year. */
