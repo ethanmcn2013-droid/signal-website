@@ -1,0 +1,58 @@
+/* The page once it is open (launch-cta.tsx). Nothing here matches while the page is the waitlist page. */
+
+/* The header: "Sign in" reads as a link beside the pill; it moves into the menu with the others. */
+.ss > .hdr .nav-join .lc-narrow { display: none; }
+@media (max-width: 760px) {
+  .ss > .hdr .nav-join .lc-wide { display: none; }
+  .ss > .hdr .nav-join .lc-narrow { display: inline; }
+}
+
+/* The hero: the button stands under "Studio", level with the paragraph's first lines. */
+.ss .hero-ink .hw-below > .lc-hero { margin: 3px 0 0; }
+.ss .hero-ink .lc-go {
+  min-height: 56px;
+  padding: 0 22px 0 26px;
+  gap: 12px;
+  border-radius: 12px;
+  background: var(--hw-action);
+  color: var(--hw-white);
+  font-size: 17px;
+  letter-spacing: -0.01em;
+}
+.ss .lc-a { flex: none; width: 16px; height: 16px; transition: transform var(--t-change) var(--ease-out); }
+.ss .hero-ink .lc-go:focus-visible { outline: 2px solid var(--hw-white); outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) {
+  .ss .hero-ink .lc-go:hover { background: color-mix(in srgb, var(--hw-action) 86%, var(--lv3-c-000000)); }
+  .ss .lc-go:hover .lc-a { transform: translateX(3px); }
+}
+.ss .lc-note { margin: 4px 0 0; font-size: 15px; line-height: 24px; color: var(--ink-2); text-wrap: balance; }
+.ss .lc-go + .lc-note { margin-top: 18px; }
+.ss .lc-note a {
+  display: inline-block;
+  padding: 10px 2px;
+  margin: -10px -2px;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--line-2);
+  text-underline-offset: 3px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ss .lc-note a:hover { text-decoration-color: currentColor; }
+}
+
+/* The close: two buttons in a row, one above the other on a phone. */
+.ss #waitlist .lc-close { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+.ss #waitlist.wl-ink .lc-second { min-height: 52px; padding: 0 22px; background: transparent; border-color: var(--wl-rule); color: var(--wl-fg); }
+@media (hover: hover) and (pointer: fine) {
+  .ss #waitlist.wl-ink .lc-second:hover { background: var(--wl-fill); }
+}
+
+@media (max-width: 760px) {
+  .ss .hero-ink .hw-below > .lc-hero { margin-top: 26px; }
+  .ss .hero-ink .lc-go { width: 100%; }
+  .ss #waitlist .lc-close .btn { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ss .lc-a { transition: none; }
+  .ss .lc-go:hover .lc-a { transform: none; }
+}

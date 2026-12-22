@@ -1,11 +1,14 @@
 import { RingDotMark } from "@/components/brand/ring-dot-mark";
+import { createAccountCta, isPreLaunch, WAITLIST_CTA_LABEL } from "@/lib/launch";
+import { tasksSignUpUrl } from "@/lib/product-urls";
 
 /**
  * The header on the pages a visitor can open beside the landing page while
  * the launch boundary is up (src/lib/landing-only.ts): the privacy notice,
  * the terms, and a page that is not found. The wider estate's nav links to
  * Pricing, About and Waitlist, which only redirect while the boundary is up,
- * so this carries the two links that go somewhere: home, and the waitlist.
+ * so this carries the two links that go somewhere: home, and the waitlist
+ * (creating an account, once src/lib/launch.ts says the product is open).
  *
  * Geometry is the header contract's (56px, sticky, the 1240px grid). Sizes
  * are written in pixels: the numeric spacing utilities resolve through the
@@ -15,6 +18,7 @@ import { RingDotMark } from "@/components/brand/ring-dot-mark";
  * it opens the way it does for any first visit and lands on its own section.
  */
 export function LandingOnlyHeader() {
+  const open = !isPreLaunch();
   return (
     <header
       className="sticky top-0 z-40 w-full"
@@ -37,10 +41,10 @@ export function LandingOnlyHeader() {
         </a>
         {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
         <a
-          href="/#waitlist"
+          href={open ? tasksSignUpUrl() : "/#waitlist"}
           className="inline-flex min-h-[44px] items-center justify-center whitespace-nowrap rounded-[10px] border border-[color:var(--hairline)] px-[16px] text-[14px] font-semibold text-ink no-underline transition-colors hover:border-[color:var(--ink-faint)] sm:min-h-[40px]"
         >
-          Join the waitlist
+          {open ? createAccountCta().label : WAITLIST_CTA_LABEL}
         </a>
       </div>
     </header>
