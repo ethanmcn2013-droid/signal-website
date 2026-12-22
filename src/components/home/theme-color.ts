@@ -11,16 +11,6 @@ export const HOME_THEME_COLOR = {
   light: "rgb(255, 255, 255)", // ds-allow: the light floor, --bg on .ss (white, December 2026)
 } as const;
 
-/**
- * The floor of the retained marketing shell (About and Pricing, root `.lp`):
- * --lp-floor in home.css. The root layout paints the document with it on
- * those pages. They are behind the launch boundary today.
- */
-export const SHELL_FLOOR = {
-  dark: "rgb(12, 12, 13)", // ds-allow: the dark floor, --lp-floor
-  light: "rgb(244, 243, 241)", // ds-allow: the light floor, --lp-floor
-} as const;
-
 export type HomeTheme = keyof typeof HOME_THEME_COLOR;
 
 /** Where the visitor's own choice of theme is kept, on their device, for this page only. */

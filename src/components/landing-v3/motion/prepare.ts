@@ -7,7 +7,7 @@
  * skipped stages out, one per idle moment, so neither is left to the frame that first shows them.
  */
 const PHOTOS = "#venues img[loading=lazy], #timeline img[loading=lazy]";
-const STAGES = ".fs.has-ar .fs-scene";
+const STAGES = ".fs.has-ar .fs-scene, #venues .gi-sc, #timeline .tg-screen";
 /** The drawing and the board's entrance are over by now, even on a slow machine. */
 const OPENING_MS = 6500;
 

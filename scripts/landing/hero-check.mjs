@@ -21,7 +21,7 @@ try {
       await page.waitForTimeout(3000);
       const sample = await page.evaluate(() => {
         const hw = document.querySelector("#hw");
-        const start = hw.querySelector(".hw-pts").getAnimations()[0].startTime;
+        const start = hw.querySelector(".hw-dot").getAnimations()[0].startTime;
         if (start == null || hw.hasAttribute('data-prep')) throw Error('Pen never started');
         const from = start + Number(hw.style.getPropertyValue("--run"));
         const duration = Number(hw.style.getPropertyValue("--run-dur"));

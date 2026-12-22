@@ -20,14 +20,14 @@
  * keystroke only changes a character's colour), so its space is held, nothing shifts, and a screen
  * reader or a translator reads the sentence as it is. The drawing is an image labelled "Signal Studio".
  *
- * The small script at the end runs before first paint. It reads ?slow=N (every time N times longer)
+ * The small script at the start runs before first paint. It reads ?slow=N (every time N times longer)
  * and ?rest (the settled picture). The full draw plays on every load (?again shows the short return:
  * the settled picture with the ring traced and the dot landing; ?play is still accepted and does
  * nothing). It clears the old seven-day memory key, so no browser keeps it. The page's root arrives marked as under the hero's ink with the wordmark in view (landing-v3.tsx), so the
  * header shows only its ring and dot from its first frame; the script unmarks it when the page opens elsewhere (a
  * link to a section), and an effect keeps it current. Reduced motion shows the settled picture at once (hero-wordmark.css).
  */
-import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { WORDMARK, type Guide, type Pt } from "./hero-wordmark-data";
 import "./hero-signal.css";
 import "./hero-wordmark.css";
@@ -176,38 +176,66 @@ function stops(g: Guide) {
   ];
 }
 
+/** A guide's two ends, tails included. */
+function ends([kind, x1, y1, x2, y2, tail]: Guide) {
+  return kind === "h" ? { sx: x1 - tail, sy: y1, ex: x2 + tail, ey: y2 } : { sx: x1, sy: y1 - tail, ex: x2, ey: y2 + tail };
+}
+
+/**
+ * The construction lines of one word. A line fades along its length and not across it, so lines of one length and
+ * tone share one gradient: the 22 uprights had one each, and their stops were a third of everything a browser had to
+ * style before it could show the page.
+ */
+function Guides({ list, id, only }: { list: Guide[]; id: string; only?: "narrow" }) {
+  const fades: string[] = [];
+  return (
+    <>
+      {list.map((g, i) => {
+        const [kind, , , , , , alpha, purple] = g;
+        const { sx, sy, ex, ey } = ends(g);
+        const key = `${kind} ${kind === "h" ? `${sx} ${ex}` : `${sy} ${ey}`} ${alpha} ${purple}`;
+        const first = !fades.includes(key);
+        if (first) fades.push(key);
+        const fade = `${id}${fades.indexOf(key)}`;
+        return (
+          <Fragment key={i}>
+            {first ? (
+              <linearGradient id={fade} gradientUnits="userSpaceOnUse" x1={sx} y1={sy} x2={ex} y2={ey}>
+                {stops(g).map(([o, a], k) => (
+                  <stop key={k} offset={o.toFixed(4)} className={purple ? "hw-gs-p" : "hw-gs"} stopOpacity={a.toFixed(4)} />
+                ))}
+              </linearGradient>
+            ) : null}
+            <GuideLine g={g} fade={fade} only={only} />
+          </Fragment>
+        );
+      })}
+    </>
+  );
+}
+
 /**
  * One construction line. It draws from its start (the mark's own centre lines open from their middle)
  * and retracts the same way: horizontals off to the right, verticals on down.
  */
-function GuideLine({ g, id, only }: { g: Guide; id: string; only?: "narrow" }) {
-  const [kind, x1, y1, x2, y2, tail, , purple] = g;
-  const sx = kind === "h" ? x1 - tail : x1;
-  const sy = kind === "v" ? y1 - tail : y1;
-  const ex = kind === "h" ? x2 + tail : x2;
-  const ey = kind === "v" ? y2 + tail : y2;
+function GuideLine({ g, fade, only }: { g: Guide; fade: string; only?: "narrow" }) {
+  const [kind, x1, y1, , , , , purple] = g;
+  const { sx, sy, ex, ey } = ends(g);
   const frac = x1 / W;
   const delay = purple ? T.ring - 120 : kind === "h" ? T.hLines + (y1 > H / 2 ? T.hLineStep : 0) : T.vLines + frac * T.vLineSpan;
   const dur = purple ? 320 : kind === "h" ? T.hLineDur : T.vLineDur;
   const out = purple ? refineAt(glyphs.length) : kind === "h" ? T.refine : T.refine + frac * (glyphs.length * T.refineStep);
   const outDur = kind === "h" && !purple ? glyphs.length * T.refineStep + T.refineDur : T.retractDur;
   return (
-    <>
-      <linearGradient id={id} gradientUnits="userSpaceOnUse" x1={sx} y1={sy} x2={ex} y2={ey}>
-        {stops(g).map(([o, a], k) => (
-          <stop key={k} offset={o.toFixed(4)} className={purple ? "hw-gs-p" : "hw-gs"} stopOpacity={a.toFixed(4)} />
-        ))}
-      </linearGradient>
-      <line
-        className={`hw-gl hw-gl-${purple ? "p" : kind}${only ? " hw-narrow" : ""}`}
-        x1={sx}
-        y1={sy}
-        x2={ex}
-        y2={ey}
-        stroke={`url(#${id})`}
-        style={v({ "--d": Math.round(delay), "--dur": dur, "--o": Math.round(out), "--odur": outDur })}
-      />
-    </>
+    <line
+      className={`hw-gl hw-gl-${purple ? "p" : kind}${only ? " hw-narrow" : ""}`}
+      x1={sx}
+      y1={sy}
+      x2={ex}
+      y2={ey}
+      stroke={`url(#${fade})`}
+      style={v({ "--d": Math.round(delay), "--dur": dur, "--o": Math.round(out), "--odur": outDur })}
+    />
   );
 }
 
@@ -312,8 +340,7 @@ const BOOT = `(function(){var e=document.getElementById("hw");if(!e)return;try{v
 if(!e.hasAttribute("data-hw")&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&(!h||h==="#top"||h==="#tasks")){
   e.setAttribute("data-prep","");
   setTimeout(function(){e.removeAttribute("data-prep")},1200);
-}
-if(window.scrollY>0){var b=e.querySelector(".hw-sv-b"),c=b&&b.getBoundingClientRect();if(c&&c.width&&c.bottom<=80)o.removeAttribute("data-wm")}})()`;
+}})()`;
 
 export function HeroWordmark({ children }: { children?: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -335,12 +362,16 @@ export function HeroWordmark({ children }: { children?: ReactNode }) {
       else frame = requestAnimationFrame(ready);
     };
     if (el.hasAttribute("data-prep")) frame = requestAnimationFrame(ready);
-    // Once the name is drawn, its construction (some 700 anchors, handles and guides, all invisible by now) leaves
-    // the picture, so the films below do not carry it on every frame. The settled rules are the ones ?rest uses.
-    const drawn = (e: AnimationEvent) => {
-      if (e.animationName === "hw-settle" && !el.hasAttribute("data-hw")) el.setAttribute("data-hw", "drawn");
+    // The construction (anchors, handles and guides, some 500 parts) leaves the picture as soon as the last guide has
+    // retracted, so the typing and the films below do not carry it on every frame. It also leaves the outline on the
+    // page's own pixels: over the finished parts' layers an ordinary screen showed it a little soft, for good.
+    // The rest lets go as the full stop settles, with the rules ?rest uses.
+    const ended = (e: AnimationEvent) => {
+      if (el.hasAttribute("data-hw")) return;
+      if (e.animationName === "hw-shrink") el.setAttribute("data-built", "");
+      if (e.animationName === "hw-settle") el.setAttribute("data-hw", "drawn");
     };
-    el.addEventListener("animationend", drawn);
+    el.addEventListener("animationend", ended);
     // while the wordmark is on screen the header shows only its ring and dot (site-header.css)
     const io =
       typeof IntersectionObserver === "undefined"
@@ -352,7 +383,7 @@ export function HeroWordmark({ children }: { children?: ReactNode }) {
     if (stage) io?.observe(stage);
     return () => {
       cancelAnimationFrame(frame);
-      el.removeEventListener("animationend", drawn);
+      el.removeEventListener("animationend", ended);
       io?.disconnect();
     };
   }, []);
@@ -360,6 +391,8 @@ export function HeroWordmark({ children }: { children?: ReactNode }) {
   const horizontals = guides.filter((g) => g[0] === "h" && !g[7]);
   return (
     <div ref={ref} className="hw" id="hw" suppressHydrationWarning style={VARS}>
+      {/* First, so the drawing below is styled once, already held: after it, its thousand elements were styled twice. */}
+      <script dangerouslySetInnerHTML={{ __html: BOOT }} />
       {/* the sheet's two outer bounds: they stay */}
       <span className="hw-bound hw-bound-l" aria-hidden="true" />
       <span className="hw-bound hw-bound-r" aria-hidden="true" />
@@ -371,19 +404,14 @@ export function HeroWordmark({ children }: { children?: ReactNode }) {
         <span className="hw-rule hw-rule-b hw-rule-2" aria-hidden="true" />
         <svg className="hw-svg hw-sv-a" viewBox={`${WORD_A.x0} 0 ${r2(WA)} ${H}`} width={r2(WA)} height={H} focusable="false" aria-hidden="true">
           <g className="hw-scaf hw-lines">
-            {horizontals.map((g, i) => (
-              <GuideLine key={`h${i}`} g={g} id={`hw-ga-h${i}`} />
-            ))}
-            {guides.map((g, i) => (g[0] === "v" && g[8] === 0 ? <GuideLine key={i} g={g} id={`hw-ga${i}`} /> : null))}
+            <Guides list={[...horizontals, ...guides.filter((g) => g[0] === "v" && g[8] === 0)]} id="hw-ga" />
           </g>
           <Letters word={0} />
         </svg>
         <svg className="hw-svg hw-sv-b" viewBox={`${WORD_B.x0} 0 ${r2(WB)} ${H}`} width={r2(WB)} height={H} focusable="false" aria-hidden="true">
           <g className="hw-scaf hw-lines">
-            {horizontals.map((g, i) => (
-              <GuideLine key={`h${i}`} g={["h", WORD_B.x0, g[2], W, g[4], g[5], g[6], 0, 1]} id={`hw-gb-h${i}`} only="narrow" />
-            ))}
-            {guides.map((g, i) => (g[8] === 1 ? <GuideLine key={i} g={g} id={`hw-gb${i}`} /> : null))}
+            <Guides list={horizontals.map((g) => ["h", WORD_B.x0, g[2], W, g[4], g[5], g[6], 0, 1])} id="hw-gn" only="narrow" />
+            <Guides list={guides.filter((g) => g[8] === 1)} id="hw-gb" />
           </g>
           <Letters word={1} />
           <g className="hw-g hw-g-mark" style={v({ "--ld": T.ringDur, "--f": refineAt(glyphs.length) })}>
@@ -410,7 +438,6 @@ export function HeroWordmark({ children }: { children?: ReactNode }) {
       {/* the dot that leaves the mark for the headline */}
       <span className="hw-drop" aria-hidden="true" />
       {children ? <div className="hw-below">{children}</div> : null}
-      <script dangerouslySetInnerHTML={{ __html: BOOT }} />
     </div>
   );
 }

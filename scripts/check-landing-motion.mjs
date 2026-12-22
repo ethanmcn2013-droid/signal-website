@@ -22,9 +22,9 @@ async function tour(width, height, pass) {
   const segments = [];
   await page.goto(process.env.BASE_URL || "http://127.0.0.1:3000/");
   await page.waitForFunction(() => window.__ssBoot?.ready);
-  // Read it while the opening plays: its drawing layers are put away once it has settled.
+  // Read it from the pen itself, while the opening plays: every part is put away once its work is done.
   await page.waitForTimeout(2500);
-  const pen = await page.evaluate(() => document.querySelector(".hw-pts").getAnimations()[0].startTime + 190);
+  const pen = await page.evaluate(() => document.querySelector(".hw-dot").getAnimations()[0].startTime + 190);
   // Font loading and hydration shift the pen start. Let its full final
   // window elapse before starting the first scroll.
   await page.waitForFunction(end => window.framesSeen.at(-1) >= end, pen + 4440);

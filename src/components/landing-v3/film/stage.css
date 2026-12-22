@@ -8,7 +8,9 @@
 /* ---------- The stage ---------- */
 
 .ss .fs {
-  --fs-bar-h: 88px;
+  /* The bar's usual height, from the rules below it: a stage is then the right size from the first paint, and
+     stage.tsx only writes the measured height where a long caption makes it differ. */
+  --fs-bar-h: 108px;
   /* The space kept between the floating header and the frame's top when the frame is scrolled under it. */
   --fs-gap: 24px;
   /* The width at which the frame and its bar fit the screen under the floating header. */
@@ -36,8 +38,8 @@
    (round 3, PR 5): on a short screen the bar is compact and the gap under the header 12px, so at 1366x768 a 1.6
    stage is about 960x600 and at 1280x720 about 928x580, with the whole bar on screen. */
 .ss .fs.has-ar { width: min(100%, max(900px, var(--fs-fit))); margin-inline: auto; }
-/* The bar's real height on a computer: 12px over a 44px row. With the 88px above as the first guess, each stage grew by
-   32px once stage.tsx had measured its bar, and the page under it moved. */
+/* Without the chapter rail on its own row; then, on a computer, one line of caption beside a 44px button. */
+@media (min-width: 761px) { .ss .fs { --fs-bar-h: 64px; } }
 @media (min-width: 1081px) { .ss .fs { --fs-bar-h: 56px; } }
 @media (min-width: 1081px) and (max-height: 860px) {
   .ss .fs { --fs-gap: 12px; }
@@ -55,8 +57,10 @@
 }
 .ss .fs-scene { position: relative; height: 100%; }
 /* A stage well away from the screen is not styled, laid out or painted: a page this size otherwise pays for all four
-   films on every frame of the one that plays. Only where the frame has a shape of its own, so nothing can move.
-   motion/prepare.ts lays each one out while the page is idle, so it is ready before it is reached. */
+   films on every frame of the one that plays, and a phone lays all four out before it can answer a tap. Only on a box
+   whose size does not come from what is in it, so nothing can move: here the frame has a shape of its own; from 1080px
+   down each scene says which box that is. motion/prepare.ts lays each one out while the page is idle, so it is ready
+   before it is reached. */
 @media (min-width: 1081px) {
   .ss .fs.has-ar .fs-scene { content-visibility: auto; }
 }

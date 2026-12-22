@@ -705,6 +705,7 @@
   /* The 4:5 card: its own shape (the kit lets a phone scene set its height), the scene filling it. */
   .ss #tools .fs.has-ar { --stage-ar: 0.8 !important; }
   .ss #tools .fs.has-ar .fs-frame { aspect-ratio: 0.8; }
+  .ss #tools .fs-scene { content-visibility: auto; }
   /* Kept to the screen's height, as before round 3 (the kit's stage no longer narrows to a height budget): the
      card and its bar fit under the header, narrowing rather than running off the screen; 520px tall at the least
      on a tablet. */
