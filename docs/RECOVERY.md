@@ -18,7 +18,7 @@ plan; the **action items at the bottom are not done until checked off.**
 | **Turso** | every product's database | data unreachable / unwritable | backups + restore (this doc) |
 | **Clerk** | identity, sessions | no one can sign in (public pages still render) | none — read-only/guest UX degrades gracefully |
 | **Resend** | transactional + briefing email | email doesn't send | crons retry next run; no data loss |
-| **Upstash** (when provisioned) | rate-limit + cache | limiter fails *open* (allows) by design | none needed — degradation is safe |
+| **Upstash** (Redis) | short-lived attempt counters; no primary data | gift codes and most Timeline checks refuse until it is back; guest replies and AI checks carry on | restore the store or its settings, redeploy, then test a gift code and a shared Timeline link (`app/docs/guides/redis-rate-protection.md`) |
 
 The only provider whose failure can cause **permanent loss** is Turso. Everything else
 is availability, not durability. So Turso backups are the priority.

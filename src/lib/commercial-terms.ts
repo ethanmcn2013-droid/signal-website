@@ -21,11 +21,7 @@ export function formatEuroCents(amountCents: number): string {
 export function requireVerifiedAmount(plan: CommercialPlanId): number {
   const value = commercialTerms.plans[plan];
   const amount =
-    "amountCents" in value
-      ? value.amountCents
-      : "monthlyAmountCents" in value
-        ? value.monthlyAmountCents
-        : value.annualAmountCents;
+    "amountCents" in value ? value.amountCents : value.monthlyAmountCents;
   if (typeof amount !== "number") {
     throw new Error("No verified amount for plan: " + plan);
   }

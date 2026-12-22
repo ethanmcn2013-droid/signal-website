@@ -70,6 +70,8 @@
     },
     "venue": {
       "publicName": "Venue Edition",
+      "monthlyAmountCents": 12500,
+      "monthlyTerm": "month_to_month",
       "annualAmountCents": 150000,
       "priceBasis": "vat_exclusive",
       "founding": {
@@ -107,6 +109,7 @@
   },
   "unresolved": [],
   "resolvedSinceV1": {
+    "venue_monthly_price": "Founder's call of 17 December 2026, recorded 22 December 2026: EUR 125 a month excluding VAT, month to month, as the home page states. The annual and Founding 25 amounts are unchanged by this entry.",
     "venue_activation_allowance": "D-020 (every booked couple, unlimited) is superseded by the founder's call of 16 December 2026, applied 21 December 2026: 80 couple workspaces a year, then EUR 5 for each extra couple. Going over notifies and never blocks.",
     "venue_calendar_month_semantics": "Resolved by D-020 and D-022. With no allowance there is no reset boundary to define, and the couple term is computed in days from the redemption instant and the wedding date, never in calendar months."
   }

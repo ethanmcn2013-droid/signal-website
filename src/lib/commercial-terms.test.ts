@@ -18,7 +18,8 @@ test("exports only verified consumer prices as usable amounts", () => {
   assert.equal(formatEuroCents(requireVerifiedAmount("student")), "€9.99");
   assert.equal(formatEuroCents(requireVerifiedAmount("pro")), "€12");
   assert.equal(formatEuroCents(requireVerifiedAmount("event")), "€89");
-  assert.equal(formatEuroCents(requireVerifiedAmount("venue")), "€1,500");
+  assert.equal(formatEuroCents(requireVerifiedAmount("venue")), "€125");
+  assert.equal(COMMERCIAL_TERMS.plans.venue.monthlyTerm, "month_to_month");
   assert.equal(
     COMMERCIAL_TERMS.plans.venue.annualAmountCents,
     VENUE_EDITION_ANNUAL_PRICE_CENTS,
