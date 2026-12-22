@@ -8,6 +8,10 @@ carries what coalesced across the suite. Convention: BRAND.md Â§6.5
 look-back · look-ahead · mark · week). No retroactive rewrite of
 entries before 2026-05-22; the vocabulary starts at the next pass.
 
+## 2026-12-22 · S·218 · tightens · The home page opens with half the work
+
+A phone used to style the whole page twice before showing it, and downloaded every photograph while the wordmark was still being drawn. It now styles the page once and leaves the photographs until the opening has played. The page carries only its own styles, a little over half of what it sent before, and it no longer grows as it finishes loading. Demonstrations that are off screen rest, and the wordmark puts its drawing lines away once it has settled. The design and its movement are the same.
+
 ## 2026-12-21 · S·217 · tightens · The board prepares before the ring closes
 
 On desktop the board measures its columns while the page prepares the drawing. The messages dim and fold into the board, and the progress bar keeps its rounded sweep. The invitation prepares the fixed surfaces for its controls while the words, symbols and presses move independently.
