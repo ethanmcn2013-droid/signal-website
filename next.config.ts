@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { compileAhead } from "./src/lib/compile-ahead";
 import { LANDING_ONLY, LANDING_ONLY_SECTIONS, LANDING_ONLY_SOURCE } from "./src/lib/landing-only";
 import { TIMELINE_SHOWCASE_URL } from "./src/lib/product-urls";
 
@@ -345,6 +346,10 @@ const nextConfig: NextConfig = {
       afterFiles: [],
       fallback: [],
     };
+  },
+  compiler: {
+    // The browser compiles the scripts as they arrive, away from the thread that draws the page (src/lib/compile-ahead.ts).
+    runAfterProductionCompile: ({ distDir }) => compileAhead(distDir),
   },
   experimental: {
     // Tree-shake heavy barrel imports — motion is used across reveal
