@@ -36,7 +36,7 @@ Other infrastructure facts retain their prior verification dates.
 | Clerk | app “Signal Studio” | Auth for the unified app only; studio hosts the GDPR webhook receiver |
 | Stripe | (founder dashboard) | Billing for the unified app; 5 prices, 1 env var each |
 | Resend | domain `signalstudio.ie` | Transactional email from the app |
-| GitHub | org `ethanmcn2013-droid` | Production repos: `studio`, `app`; supporting repos include `signal-motion`, `signal-directors`, `signal-design-system`, `signal-review`, and `collateral`. Legacy product repos are archived |
+| GitHub | org `ethanmcn2013-droid` | Production repos: `signal-website` (local folder `studio`) and `signal-app` (local folder `app`); supporting repos include `signal-films`, `signal-directors`, `signal-design-system`, `signal-review`, and `signal-brand-assets`. Legacy product repos are archived |
 | Google Workspace | `signalstudio.ie` MX | Mailbox email (separate from Resend sending) |
 | GA4 | property `G-YHBS152PJK` | Client-side analytics on both apps, no secret |
 

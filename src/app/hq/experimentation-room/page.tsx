@@ -70,7 +70,7 @@ const LAB: Experiment[] = [
     note: "The full five-direction exploration that produced The Brief. Held on the branch as the record of how the opener was found.",
   },
   {
-    href: "https://github.com/ethanmcn2013-droid/studio/tree/direction-c-daily-signal",
+    href: "https://github.com/ethanmcn2013-droid/signal-website/tree/direction-c-daily-signal",
     external: true,
     name: "Umbrella · the Daily Signal",
     state: "PARKED",

@@ -355,7 +355,7 @@ const remotionHooks: CuratorAsset[] = remotionHookDefinitions.map(
       src: `/brand/assets/remotion-hooks/r-${number.padStart(3, "0")}.png`,
       videoSrc: `/brand/assets/remotion-hooks/r-${number.padStart(3, "0")}.mp4`,
       source: `signal-motion/${folder} · ${branch}`,
-      sourceHref: `https://github.com/ethanmcn2013-droid/signal-motion/tree/${branch}/src/compositions/${folder}`,
+      sourceHref: `https://github.com/ethanmcn2013-droid/signal-films/tree/${branch}/src/compositions/${folder}`,
       motionPreview: { number, closing, collection },
     };
   },
