@@ -20,9 +20,9 @@ does not override this section or
 
 | Product | Position | Marketing | App module | Status |
 |---|---|---|---|---|
-| Signal Tasks | Execution clarity | `signalstudio.ie/tasks` | `app.signalstudio.ie/app/tasks` | Live in the unified app |
-| Signal Timeline | Direction clarity | `signalstudio.ie/timeline` | `app.signalstudio.ie/app/timeline` | Live in the unified app |
-| Home | Daily orientation, not a product | `signalstudio.ie/features/daily-briefing` | `app.signalstudio.ie/app/home` | Authenticated front door; Full Briefing at `/app/home/briefing` |
+| Signal Tasks | Execution clarity | `signalstudio.ie/tasks` | `app.signalstudio.ie/tasks` | Live in the unified app |
+| Signal Timeline | Direction clarity | `signalstudio.ie/timeline` | `app.signalstudio.ie/timeline` | Live in the unified app |
+| Home | Daily orientation, not a product | None | `app.signalstudio.ie/app` | The signed-in front door |
 
 **Marketing origin:** signalstudio.ie · **App origin:** app.signalstudio.ie ·
 **Defensive:** signalhq.ie (301 redirects to signalstudio.ie)
@@ -177,11 +177,11 @@ Single canonical address: **`hello@signalstudio.ie`**. Not `contact@`, not `supp
 ### URLs
 - Production marketing: product pages on `signalstudio.ie`, for example
   `/tasks` and `/timeline`.
-- Production app: one origin, `app.signalstudio.ie`, with module entries such
-  as `/app/tasks` and `/app/timeline`.
-- Retired functional paths such as `/app/board`, `/app/plan`, and
-  `/app/brief` are compatibility inputs only. They redirect to the
-  product-named entries and must not appear in new navigation or copy.
+- Production app: one origin, `app.signalstudio.ie`. Its pages start with the
+  wedding's name, as in `/aoife-and-conor-3f2b8c/tasks`. A link that can't name
+  a wedding uses `/tasks` or `/timeline`.
+- The old paths under `/app/` still forward and must not appear in new
+  navigation or copy.
 - Legacy product subdomains are compatibility or public-service origins, not
   canonical marketing homes or separate apps. See
   `docs/architecture/SUITE_URL_AND_NAMING_CONTRACT.md`.

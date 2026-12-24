@@ -15,7 +15,7 @@ relatedMetric: Weekly active workspaces
 
 ## What it is
 
-Home at `/app/home` is the signed-in front door. It replaces the former task-list Home (Late, Due today, Due this week, waiting groups and the Projects rail) with four sections in a fixed order:
+Home is the signed-in front door, at the address that ends with the wedding's name (`/aoife-and-conor-3f2b8c`). It replaces the former task-list Home (Late, Due today, Due this week, waiting groups and the Projects rail) with four sections in a fixed order:
 
 1. **Next big day.** The soonest Project target date counts down, with a burn-up chart against a straight plan line, the gap when behind, stages on the baseline, one status, a next step (catch up, or what is due this week) and a link to the timeline. A pager moves through up to five dated Projects. A second Project behind plan is named in a "Needs a look" footnote.
 2. **Done this week.** This week's finished tasks, day by day, beside the same days last week, with the comparison spelled out to the same weekday.

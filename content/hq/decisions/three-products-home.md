@@ -47,6 +47,10 @@ candidate and Preview receipts, not a production release claim.
 
 ## Canonical routes
 
+**Replaced on 2026-12-24** by `wedding-in-the-path-2026-12-23`: signed-in pages
+are at `app.signalstudio.ie/{wedding}/{page}`. The addresses below still
+forward, and Notes and the briefing have since been retired.
+
 - Private Notes tool: `/app/notes`.
 - Core work routes: `/app/tasks`, `/app/timeline`.
 - Home: `/app/home`.

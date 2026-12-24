@@ -8,6 +8,10 @@ carries what coalesced across the suite. Convention: BRAND.md Â§6.5
 look-back · look-ahead · mark · week). No retroactive rewrite of
 entries before 2026-05-22; the vocabulary starts at the next pass.
 
+## 2026-12-24 · S·220 · reads · The App puts the wedding's name first
+
+Four changes in the App have their records here: a shorter sidebar with tabs on Home, one currency for each wedding, the wedding's name in every address, and the one question that asks a couple for it. The address contract and the naming rules say the same as the App's own copies. Nothing on the site itself looks or links differently.
+
 ## 2026-12-22 · S·219 · tightens · The couple's phone keeps its corners
 
 In the last two steps of the venue demonstration, the top corners of the phone's screen could turn square on a computer with a graphics card. The two paper pages on that screen now carry its corners themselves. On a phone the venue totals read in full from the start, and the figure beside the map does the counting.
