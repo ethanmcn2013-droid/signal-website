@@ -22,7 +22,8 @@ wedding date. How they do it was delegated.
   extend a venue gift's access, as the gift's own form already did. It never
   shortens it.
 - After a date has been cleared, the next one set on the Timeline is saved
-  everywhere or not at all, and Undo takes it back everywhere.
+  everywhere or not at all. Undo takes it back everywhere, unless another date
+  has been saved since. That one stands.
 - Changing a wedding's date takes someone who can manage the wedding.
 
 ## Reason
