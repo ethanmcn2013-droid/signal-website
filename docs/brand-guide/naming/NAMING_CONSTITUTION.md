@@ -1,7 +1,7 @@
 # Signal Studio naming constitution
 
 Status: ratified  
-Effective: 2026-07-25  
+Effective: 2026-07-25. Signed-in addresses changed on 2026-12-24.  
 Scope: public marketing, the unified app, product chrome, documentation, links, and redirects
 
 This file is the naming authority for Signal Studio. The technical URL map is
@@ -43,16 +43,15 @@ Marketing paths use product IDs, for example:
 - `signalstudio.ie/tasks`
 - `signalstudio.ie/timeline`
 
-Signed-in routes use the same product IDs:
+Signed-in addresses start with the wedding's name, then the page:
 
-- Tasks: `app.signalstudio.ie/app/tasks`
-- Timeline: `app.signalstudio.ie/app/timeline`
+- Tasks: `app.signalstudio.ie/aoife-and-conor-3f2b8c/tasks`
+- Timeline: `app.signalstudio.ie/aoife-and-conor-3f2b8c/timeline`
 
-The product name is the stable top-level route. Views inside Tasks sit below
-`/app/tasks`, for example `/app/tasks/list`, `/app/tasks/timeline`, and
-`/app/tasks/calendar`. Retired functional nouns such as `/app/board`,
-`/app/plan`, and `/app/brief` are compatibility inputs only. They redirect to
-the product-named entries and must not be used in new links.
+A link that can't name a wedding uses `app.signalstudio.ie/tasks` or
+`app.signalstudio.ie/timeline`. Views inside Tasks sit below it, as
+`/tasks/list` and `/tasks/calendar`. The old addresses under `/app/` still
+open the right page and must not be used in new links.
 
 Legacy hosts such as `notes.signalstudio.ie` are compatibility entry points,
 not canonical marketing names and not separate products or apps.
