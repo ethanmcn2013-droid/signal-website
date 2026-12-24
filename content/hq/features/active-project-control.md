@@ -13,6 +13,13 @@ relatedCampaign: Founder LinkedIn Build-in-Public
 relatedMetric: Cross-product orientation — can someone in Notes say which project they are in
 ---
 
+## Where it is now
+
+Since 24 December 2026 (App pull request 401) the control is the open wedding's name at the
+top of the sidebar. The centre-run control and phone strip described below are no longer
+shown. What is careful about it still holds: it asks before it can lose work, and it never
+names a project the server has not proved. See `sidebar-and-home-tabs-2026-12-23`.
+
 ## What it is
 
 The project you are working in now has a permanent home in the Studio Bar's centre run —
