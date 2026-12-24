@@ -1,6 +1,6 @@
 # Signal Studio website
 
-The `studio` repository contains Signal Studio's public website and internal HQ and Atlas surfaces. The signed-in App's source lives in [Signal App](https://github.com/ethanmcn2013-droid/app).
+The `signal-website` repository contains Signal Studio's public website and internal HQ and Atlas surfaces. It was called `studio` until 24 December 2026, and its local folder still is. The signed-in App's source lives in [signal-app](https://github.com/ethanmcn2013-droid/signal-app).
 
 The public website is [signalstudio.ie](https://signalstudio.ie).
 
@@ -23,7 +23,7 @@ Browser tests start their own loopback server and refuse an occupied port. The d
 
 ## Temporary landing-only mode
 
-The pre-launch boundary is owned by [Delivery issue 153](https://github.com/ethanmcn2013-droid/signal-studio-workspace/issues/153).
+The pre-launch boundary is owned by [Delivery issue 153](https://github.com/ethanmcn2013-droid/signal-ops/issues/153).
 `src/lib/landing-only.ts` keeps it reversible: set `LANDING_ONLY` to `false` and rebuild to restore the retained marketing routes, secondary links, sitemap entries and signed-in launcher behavior.
 No secondary page source is removed. While enabled, public secondary URLs, including trailing-slash variants, return HTTP 302 to `/` with tracking queries retained; homepage section anchors and its waitlist server action remain available. Private HQ/API operations, the password-gated lender asset, metadata, supporting media and retired-domain compatibility keep their existing boundaries.
 
