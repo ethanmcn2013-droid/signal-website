@@ -87,7 +87,14 @@
 
 /* ---------- The window and its size ---------- */
 
+/* The window's height and scale, worked out on .win-wrap and read by the window in it. They stop there: passed on down,
+   fitting the height (sample-board.tsx) restyled the six hundred parts inside, in the middle of the hero's drawing. */
+@property --bv-h { syntax: "*"; inherits: false; }
+@property --bv-k { syntax: "*"; inherits: false; }
+
 .ss .win.bv {
+  --bv-h: inherit;
+  --bv-k: inherit;
   position: relative;
   display: flex;
   height: var(--bv-h, 640px);

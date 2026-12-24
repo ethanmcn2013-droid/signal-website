@@ -450,7 +450,7 @@ export const SampleBoard = forwardRef<BoardHandle, BoardProps>(function SampleBo
   useEffect(() => {
     const m = readMotion();
     slowRef.current = m.slow;
-    winRef.current?.style.setProperty("--b-slow", String(m.slow));
+    if (m.slow !== 1) winRef.current?.style.setProperty("--b-slow", String(m.slow)); // board-life.css says 1
     // eslint-disable-next-line react-hooks/set-state-in-effect -- ?slow is read once, on the client
     setMeterMs(LIFE.meter * m.slow);
     const ts = timers;

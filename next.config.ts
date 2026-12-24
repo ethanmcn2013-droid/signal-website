@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { compileAhead } from "./src/lib/compile-ahead";
 import { LANDING_ONLY, LANDING_ONLY_SECTIONS, LANDING_ONLY_SOURCE } from "./src/lib/landing-only";
 import { TIMELINE_SHOWCASE_URL } from "./src/lib/product-urls";
 
@@ -346,11 +347,19 @@ const nextConfig: NextConfig = {
       fallback: [],
     };
   },
+  compiler: {
+    // The browser compiles the scripts as they arrive, away from the thread that draws the page (src/lib/compile-ahead.ts).
+    runAfterProductionCompile: ({ distDir }) => compileAhead(distDir),
+  },
   experimental: {
     // Tree-shake heavy barrel imports — motion is used across reveal
     // hero, manifesto, products, closing; the full barrel ships ~5× what
     // we call. The other four products carry the same shape (Phase 6.2).
     optimizePackageImports: ["motion"],
+    // Styles travel in the page, not as files the browser must ask for before it can draw anything. On a phone on
+    // slow 4G the home page asked for fifteen; its first picture came at about 1.6 seconds and now comes at about 0.8.
+    // Production builds only, and only a page's first load: moving between pages still uses the files.
+    inlineCss: true,
   },
   // Bundle the per-entry dispatch files into the /dispatch + RSS server
   // functions. Without this, readDispatchEntries() in src/lib/changelog.ts

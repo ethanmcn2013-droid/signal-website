@@ -33,16 +33,31 @@ import { LAUNCH } from "./sample-wedding";
 // Hand-placed: photographs and off-screen stages are got ready once the opening is over. Keep this import, and its call in componentDidMount, when re-porting.
 import { prepareWhenIdle } from "./motion/prepare";
 // Hand-placed (round 3, PR 2): the scenes below the first screen, split out (see the note at their imports above).
-const GiftHandover = dynamic(() => import("./scenes/gift/gift-handover").then((m) => m.GiftHandover), { ssr: true });
+// Every scene is memoised. This component renders again for each key typed in a form, and as the bar at the foot of the
+// screen comes, goes or turns quiet, which is just as a film scrolls in or out. The scenes take nothing from it that
+// changes then, so they sit those out: without this each one drew all five films again. Give them stable props only.
+const GiftHandover = React.memo(dynamic(() => import("./scenes/gift/gift-handover").then((m) => m.GiftHandover), { ssr: true }));
 // Hand-placed: the couple's three tools, drawn for the page, under the hero (scenes/wedding-tools/). Keep when re-porting.
-const WeddingTools = dynamic(() => import("./scenes/wedding-tools/wedding-tools").then((m) => m.WeddingTools), { ssr: true });
+const WeddingTools = React.memo(dynamic(() => import("./scenes/wedding-tools/wedding-tools").then((m) => m.WeddingTools), { ssr: true }));
 // Hand-placed: how venues pay, and the guest Timeline drawn in the page (landing-review/build/05-timeline.md). Keep when re-porting.
-const GuestTimeline = dynamic(() => import("./scenes/timeline/guest-timeline").then((m) => m.GuestTimeline), { ssr: true });
-const VenueMap = dynamic(() => import("./scenes/venue-map").then((m) => m.VenueMap), { ssr: true });
-const WaitlistMap = dynamic(() => import("./scenes/waitlist-map").then((m) => m.WaitlistMap), { ssr: true });
+const GuestTimeline = React.memo(dynamic(() => import("./scenes/timeline/guest-timeline").then((m) => m.GuestTimeline), { ssr: true }));
+const VenueMap = React.memo(dynamic(() => import("./scenes/venue-map").then((m) => m.VenueMap), { ssr: true }));
+const WaitlistMap = React.memo(dynamic(() => import("./scenes/waitlist-map").then((m) => m.WaitlistMap), { ssr: true }));
+const HeroBoard = React.memo(BoardFilm);
+const Pricing = React.memo(PricingEnter);
+const Ground = React.memo(HeaderGround);
 
 // Hand-placed: what the page asks for once it is open (scenes/launch-cta.tsx). Keep this import, and the `open` branches below, when re-porting.
 import { CloseSignUp, HeaderSignUp, HeroSignUp, SIGN_IN_URL, SIGN_UP_LABEL, SIGN_UP_URL, VENUE_LABEL, venueMail } from "./scenes/launch-cta";
+// Hand-placed: the split scenes' styles, with the page's own and not with each scene's script, so they all travel in the
+// page itself (next.config.ts, inlineCss) and nothing waits for a second request. Keep them last, in this order, when re-porting.
+import "./scenes/wedding-tools/wedding-tools.css";
+import "./scenes/gift/gift-card.css";
+import "./scenes/gift/gift-handover.css";
+import "./scenes/timeline/guest-timeline.css";
+import "./scenes/tile-map.css";
+import "./scenes/venue-map.css";
+import "./scenes/waitlist.css";
 
 const USE_CASE = { Venue: "venues", "Something else": "other" };
 // What each choice reads as on the page. The stored values above are unchanged.
@@ -72,6 +87,8 @@ class LandingV3 extends React.Component<any, any> {
     this.setRoot = (el) => { if (el) this.root = el; };
     // Hand-placed: the sticky bar goes quiet while a film stage, the pricing cards or the waitlist form is in view.
     this.onQuiet = (q) => { if (q !== this.state.quiet) this.setState({ quiet: q }); };
+    // One function for good, so the venue map it is handed to need not draw again (see the scenes above).
+    this.venueCta = () => { this.setState({ run: 'Venue', flashRun: true }); this.later(() => this.setState({ flashRun: false }), 1400); };
     this.state.theme = null;
   }
 
@@ -509,7 +526,7 @@ class LandingV3 extends React.Component<any, any> {
       // the answer to "What do you run?" points at the plan that fits
       hiOrg: run === 'Venue' ? 'is-hi' : '',
       hiPro: run && run !== 'Venue' ? 'is-hi' : '',
-      venueCta: () => { this.setState({ run: 'Venue', flashRun: true }); this.later(() => this.setState({ flashRun: false }), 1400); },
+      venueCta: this.venueCta,
       // Hand-placed: quiet keeps the bar's place but fades it and takes it out of the tab order (film/quiet-sticky.css).
       stickyCls: sticky ? (this.state.quiet ? 'on is-quiet' : 'on') : '', stickyHidden: sticky && !this.state.quiet ? 'false' : 'true', stickyTab: sticky && !this.state.quiet ? '0' : '-1',
       onQuiet: this.onQuiet,
@@ -551,7 +568,7 @@ class LandingV3 extends React.Component<any, any> {
 <div id="top" className={`ss ${v.themeClass}`} ref={v.setRoot} style={{minHeight: '100vh', width: '100%'}} data-under-ink="" data-wm="" suppressHydrationWarning>
 <a href="#waitlist" className="skip">{open ? "Skip to sign up" : "Skip to the waitlist"}</a>
 <header className="hdr">
-<HeaderGround />
+<Ground />
 <div className="wrap">
 <nav className="nav" aria-label="Main">
 <a href="#top" className="mark" aria-label="Signal Studio home"><span className="lv" aria-hidden="true"><svg className="lv-mark" viewBox="0 0 16 16" focusable="false" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" strokeWidth="2" /><circle cx="8" cy="8" r="2.87" fill="currentColor" /></svg></span><span className="mark-w">Signal Studio</span></a>
@@ -578,6 +595,9 @@ class LandingV3 extends React.Component<any, any> {
 <main id="main" tabIndex="-1">
 <section className="hero" id="tasks" aria-labelledby="hero-title" data-reveal="hero">
 <div className="hero-ink">
+{/* Hand-placed: the hero appears whole. The page's styles arrive with it, so a slow connection could draw the wordmark
+    before the words under it had come, and move it up when they did. The second rule sits after the last of them. */}
+<style>{".ss .hero-ink > .hero-in { display: none }"}</style>
 <div className="wrap hero-in">
 <HeroWordmark>
 <p className="lede rise d2">Made for wedding venues. It keeps the work of every wedding in one place, in plain English, and gives each couple you book a private plan of their own. Nothing to set up.</p>
@@ -599,16 +619,17 @@ class LandingV3 extends React.Component<any, any> {
 </>)}
 </HeroWordmark>
 </div>
+<style>{".ss .hero-ink > .hero-in { display: block }"}</style>
 </div>
 {/* Hand-placed (eval run 4): --hb-at is when the board's first frame starts to come up, with the wordmark's draw, so the band under the hero is never empty (scenes/hero-signal.css). */}
 <div className="wrap hero-in hero-board" style={{ '--hb-at': BOARD_AT } as React.CSSProperties}>
-<BoardFilm />
+<HeroBoard />
 </div>
 </section>
 <WeddingTools />
 <GiftHandover />
 <GuestTimeline />
-<VenueMap onJoin={v.venueCta} open={open} />
+<VenueMap onJoin={this.venueCta} open={open} />
 <section className="sec pr-sec" id="pricing" aria-labelledby="price-title" data-reveal="pricing">
 <div className="wrap">
 {/* Hand-placed: the pricing section (landing-review/build/07-pricing.md). Ask who is here, then show them their plan.
@@ -669,7 +690,7 @@ class LandingV3 extends React.Component<any, any> {
 </div>
 </div>
 </section>
-<PricingEnter />
+<Pricing />
 <section className="sec cl-sec field wl-ink" id="waitlist" aria-labelledby="wl-title" data-reveal="waitlist">
 <div className="wrap cl-grid">
 <div className="cl-form">

@@ -1,5 +1,6 @@
 import { isPreLaunch } from "@/lib/launch";
 import LandingV3 from "./landing-v3";
+import { FIRST_SCREEN_BOOT } from "./motion/first-screen";
 import { HERO_BOOT } from "./scenes/hero-data";
 import { HOME_THEME_COLOR } from "@/components/home/theme-color";
 
@@ -41,6 +42,8 @@ export function LandingPage() {
       <script dangerouslySetInnerHTML={{ __html: BOOT }} />
       {/* The hero's first frame: the messages' place, not the board (scenes/hero-data.ts). Keep when re-porting. */}
       <script dangerouslySetInnerHTML={{ __html: HERO_BOOT }} />
+      {/* The sections under the hero wait their turn, so the first screen shows sooner (motion/first-screen.ts). Keep when re-porting. */}
+      <script dangerouslySetInnerHTML={{ __html: FIRST_SCREEN_BOOT }} />
       {/* The launch switch, read once on the server: waitlist until it is open, accounts after (scenes/launch-cta.tsx). */}
       <LandingV3 open={!isPreLaunch()} />
     </>

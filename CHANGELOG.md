@@ -8,6 +8,9 @@ carries what coalesced across the suite. Convention: BRAND.md Â§6.5
 look-back · look-ahead · mark · week). No retroactive rewrite of
 entries before 2026-05-22; the vocabulary starts at the next pass.
 
+## 2026-12-24 · S·221 · tightens · The first screen arrives in half the time
+
+The page's styles now travel inside the page. On a phone with a slow connection the first screen used to wait for fifteen more files, and now it draws as soon as the page itself arrives. The privacy notice and the terms open the same way. The wordmark and the words under it appear together, so nothing moves up while the page loads. In the wedding tools demonstration, the words beside each number on a phone sit at their normal spacing.
 ## 2026-12-24 · S·220 · reads · The App puts the wedding's name first
 
 Four changes in the App have their records here: a shorter sidebar with tabs on Home, one currency for each wedding, the wedding's name in every address, and the one question that asks a couple for it. The address contract and the naming rules say the same as the App's own copies. Nothing on the site itself looks or links differently.

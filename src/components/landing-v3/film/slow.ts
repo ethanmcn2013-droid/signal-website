@@ -18,7 +18,11 @@ export function slowRoot(el: SlowHost): Styled {
   return (el.closest(".ss") as Styled | null) ?? el;
 }
 
-/** Set `?slow=N` for the whole page from any element inside it. N is 1 to 20 (motion/clock.ts, readSwitches). */
+/**
+ * Set `?slow=N` for the whole page from any element inside it. N is 1 to 20 (motion/clock.ts, readSwitches).
+ * motion.css already says 1. Writing it again changes nothing on screen, but every element inherits it, so the
+ * browser restyled the whole page as the first film got ready.
+ */
 export function setSlow(el: SlowHost, slow: number) {
-  slowRoot(el).style.setProperty("--m-slow", String(slow));
+  if (slow !== 1) slowRoot(el).style.setProperty("--m-slow", String(slow));
 }
