@@ -8,7 +8,7 @@ priority: High
 effort: Large
 impact: High
 owner: Ethan
-lastVerified: 2026-12-22
+lastVerified: 2026-12-24
 ---
 
 ## Started · 2 December 2026
@@ -29,25 +29,19 @@ couple-side redesign, schools.
 
 ## Where it stands
 
-Nothing is built against a database yet. The three founder gates this work
-started behind were all passed on 2 December 2026:
+Founder's word on 24 December 2026: build it for real and put it live. See
+`content/hq/decisions/venue-console-live-2026-12-24.md`. The December demo is
+kept on the App tag `venue-console-demo-2026-12-24` and replaces the Ink look.
 
-- the architecture: Option 1 of `docs/architecture/ADR-009-venue-console.md`,
-  approved;
-- the decision that amends Phase A,
-  `content/hq/decisions/venue-console-2026-12-02.md`, confirmed;
-- the design direction: a hybrid of Register and Compliments, with the look
-  locked to Ink on 3 December 2026 (dark throughout the console), on the App
-  branch `design/venue-console-directions`.
+What it does: a home page that says what needs doing, a year map of weddings,
+giving a plan by link, room layouts the venue builds and publishes to couples,
+the venue's own seal, a team with roles and invitations, and its own sign-in
+address. On the couple's side, Seating offers the venue's published rooms and
+sends one final guest number.
 
-Nothing is on the App's `main` yet. The switch that keeps the console off in
-production, the rules for roles, plan states and what a venue may see, and
-the review fixtures are on the App branch `feat/venue-console`.
+Its ten tables are in production, added on 24 December 2026 with a verified
+backup and nothing existing changed.
 
-Next, on isolated local databases and invented data only: the additive
-migration and the server work behind that switch, and the picked design taken
-to the 9.5 bar. Still the founder's: the open questions in the decision record
-and ADR-009, and every production gate.
-
-Everything in the build uses invented venues and couples. No real venue is
-named and no venue is contacted.
+Still the founder's: the wording that tells couples what a venue sees, totals
+of use (off), the key and spending limit for drawn seals (off), which real
+venues are set up, and the open questions in the 2 December decision record.
