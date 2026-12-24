@@ -21,6 +21,8 @@ wedding date. How they do it was delegated.
 - Saying the day on the Timeline also dates the steps in the plan and can
   extend a venue gift's access, as the gift's own form already did. It never
   shortens it.
+- After a date has been cleared, the next one set on the Timeline is saved
+  everywhere or not at all, and Undo takes it back everywhere.
 - Changing a wedding's date takes someone who can manage the wedding.
 
 ## Reason
@@ -44,8 +46,13 @@ venue's gift said its date was separate from the project's.
   as they already did on the form.
 - An ordinary member could move the Timeline's date before, and now cannot on a
   wedding.
-- A date cleared before this change can still show on that wedding's Timeline.
-  Nothing tells it apart from a day the couple meant to keep.
+- A date cleared before this change may not be gone, because nothing says which
+  page came last. Cleared on the gift's form, it returns to the couple's own
+  pages if their Timeline had kept it. Guests are not told it on their reply
+  page until the couple save it again. Cleared on the project page, it can stay
+  on that wedding's Timeline until a date is next saved.
+- If the Timeline can't be reached when a date is cleared, the old day stays
+  there until the next save. The App tries twice, then logs it.
 
 ## Notes
 
