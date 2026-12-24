@@ -29,21 +29,21 @@ export const PRODUCT_MARKETING_URLS: Readonly<Record<ProductId, string>> =
     signal: `${STUDIO_ORIGIN}/signal`,
   });
 
+/**
+ * Signed-in pages start with the wedding's name (docs/architecture/SUITE_URL_AND_NAMING_CONTRACT.md).
+ * This site can't know which wedding someone has open, so it uses the addresses
+ * that open the last one they chose. Notes and Signal are retired; theirs is Home.
+ */
 export const PRODUCT_APP_PATHS: Readonly<Record<ProductId, string>> =
   Object.freeze({
-    notes: "/app/notes",
-    tasks: "/app/tasks",
-    timeline: "/app/timeline",
-    signal: "/app/signal",
+    notes: "/app",
+    tasks: "/tasks",
+    timeline: "/timeline",
+    signal: "/app",
   });
 
-/**
- * Home — the authenticated front door (Signal → Home consolidation,
- * 2026-08-04). Not a product. The daily briefing (Today's Signal) and the
- * Full Briefing were retired on 2026-10-20; the app redirects
- * /app/home/briefing and /app/signal to /app/home.
- */
-export const HOME_APP_URL = `${APP_ORIGIN}/app/home`;
+/** Home, the signed-in front door. Not a product. It opens the last wedding someone chose. */
+export const HOME_APP_URL = `${APP_ORIGIN}/app`;
 
 export const PRODUCT_APP_URLS: Readonly<Record<ProductId, string>> =
   Object.freeze({

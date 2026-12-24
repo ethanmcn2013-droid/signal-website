@@ -11,8 +11,8 @@ area: product architecture
 
 **Superseded on 2026-08-04 by `three-products-home`.** The two-origin and
 one-application decisions remain; the four-product lineup and `/app/signal`
-destination below are historical provenance. Current routes are defined in
-that decision and the App URL/naming contract.
+destination below are historical provenance. The `/app/*` addresses below were
+replaced on 2026-12-24 by `wedding-in-the-path-2026-12-23`; they still forward.
 
 Signal Studio is one application with four products in this order:
 

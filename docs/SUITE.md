@@ -36,24 +36,24 @@ The fixed suite spine places Tasks before Timeline.
 
 | Product | Job | Marketing | Canonical app entry |
 |---|---|---|---|
-| Signal Tasks | Execution clarity. Run the work. | `signalstudio.ie/tasks` | `app.signalstudio.ie/app/tasks` |
-| Signal Timeline | Direction clarity. Author and publish the work's milestone story. | `signalstudio.ie/timeline` | `app.signalstudio.ie/app/timeline` |
+| Signal Tasks | Execution clarity. Run the work. | `signalstudio.ie/tasks` | `app.signalstudio.ie/tasks` |
+| Signal Timeline | Direction clarity. Author and publish the work's milestone story. | `signalstudio.ie/timeline` | `app.signalstudio.ie/timeline` |
 
 `signalstudio.ie` is the company and marketing origin.
 `app.signalstudio.ie` is the only canonical signed-in application origin.
 The product rail uses short labels, such as Tasks and Timeline, in the fixed
 order. It never presents separate applications.
 
-Tasks views sit below the Tasks product:
+Every signed-in page starts with the wedding's name. Tasks views sit below the
+Tasks product:
 
-- Board: `/app/tasks`
-- List: `/app/tasks/list`
-- Schedule: `/app/tasks/timeline`
-- Calendar: `/app/tasks/calendar`
+- Board: `/{wedding}/tasks`
+- List: `/{wedding}/tasks/list`
+- Calendar: `/{wedding}/tasks/calendar`
 
-`/app/timeline` is reserved for Signal Timeline. Retired paths such as
-`/app/board`, `/app/plan`, and `/app/brief` are compatibility inputs only and
-must not be emitted by current navigation.
+The old paths under `/app/` still forward and must not be emitted by current
+navigation. The rules are in
+`docs/architecture/SUITE_URL_AND_NAMING_CONTRACT.md`.
 
 ## Deployment and source topology
 
