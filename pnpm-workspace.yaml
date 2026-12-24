@@ -14,7 +14,10 @@ allowBuilds:
 # Remove each override when all supported consumers no longer resolve an affected version.
 overrides:
   browserslist: 4.28.8 # GHSA-c83g-rgw3-j3cx and GHSA-73wf-gq98-2v4g; patched in 4.28.7+
-  ws: 8.21.3 # GHSA-96hv-2xvq-fx4p; patched in 8.21.0+
+  # December 2026: no release of these parents, in the major version used here, asks for a patched copy.
+  "@esbuild-kit/core-utils>esbuild": 0.25.12 # GHSA-67mh-4wv8-2f99; drizzle-kit itself already uses this esbuild
+  "htmlparser2@8>domutils": 4.1.2 # GHSA-qx47-vpjg-465w and five more; patched in 4.1.0+, there is no 3.x fix
+  "mermaid@11>katex": 0.18.2 # GHSA-238p-pmpm-9mq7; patched in 0.18.2+, mermaid first asks for it in 12.2
 
 # Temporary exact-version exceptions for the 2026-09-22 critical Next.js fix.
 # Remove each entry once its version has aged past the effective minimum-age policy.
