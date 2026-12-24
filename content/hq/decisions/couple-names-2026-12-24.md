@@ -5,7 +5,7 @@ category: Product
 date: 2026-12-24
 status: Active
 reviewDate: 2027-06-24
-relatedObjects: [app PR 415, name-the-wedding-2026-12-23, weddings-wedge]
+relatedObjects: [app PR 413, name-the-wedding-2026-12-23, weddings-wedge]
 ---
 
 ## Decision
