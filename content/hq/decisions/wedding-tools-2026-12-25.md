@@ -5,7 +5,7 @@ category: Product
 date: 2026-12-25
 status: Active
 reviewDate: 2027-06-25
-relatedObjects: [app PR 425, app PR 424, app PR 423, one-wedding-date-2026-12-24, couple-places-2026-12-24, couple-names-2026-12-24, one-currency-per-wedding-2026-12-23, wedding-guest-list]
+relatedObjects: [app PR 426, app PR 425, app PR 424, app PR 423, one-wedding-date-2026-12-24, couple-places-2026-12-24, couple-names-2026-12-24, one-currency-per-wedding-2026-12-23, wedding-guest-list]
 ---
 
 ## Decision
@@ -45,14 +45,17 @@ different numbers.
 
 - The older screens stay in the code as the way back. Once a couple has opened
   the new tools, no release older than app PR 424 may serve again.
-- When both change the same thing within seconds, or one of them was offline, a
-  few rare pairs of presses can still lose something. That is mended in the
-  release after this one, long before a couple uses it.
+- When both change the same thing within seconds, or one of them was offline,
+  the first release could lose something in a few rare pairs of presses. The
+  second one (app PR 426) mended that. A few small cases are left, such as food
+  entered without a connection, which counts over a guest's newer answer about
+  food. They are in the workspace notes.
 - The public walkthrough still shows the older screens. It is switched off
   until launch and has to be made again before then.
 
 ## Notes
 
-Live since 25 December 2026, 00:20 (`3d100240`). The way back without older code
-is the setting `NEXT_PUBLIC_WEDDING_TOOLS=off`. What is left is in the
-workspace, `later/wedding-tools.md`.
+Live since 25 December 2026, 00:20 (`3d100240`), the second release since 12:30
+(`d4fc4720`). There is no third: what was found after it is in the workspace,
+`later/wedding-tools.md`. The way back without older code is the setting
+`NEXT_PUBLIC_WEDDING_TOOLS=off`.
