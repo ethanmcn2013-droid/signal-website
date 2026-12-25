@@ -8,6 +8,8 @@ lastVerified: 2026-10-14
 
 # Wedding guest list
 
+Replaced on 25 December 2026 by the new Guests: see `wedding-tools`. What follows is the evidence for the screens before it.
+
 A Wedding project has a guest list organized around invitation households. People can be added as adults or children, plus-ones can be named later, and replies can be set for a household or changed for one person. Meal choices and dietary needs sit with each guest. Search and filters help manage the list; import previews group matching email addresses into households; the caterer export includes attending guests and only the selected columns. Seating and Budget remain coming soon.
 
 ## Source and evidence
