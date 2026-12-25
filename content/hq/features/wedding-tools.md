@@ -20,7 +20,11 @@ What one of the couple does turns up at the other within 20 seconds, sooner whil
 
 ## Source and evidence
 
-App pull request 425, live since 25 December 2026, 00:20 (`3d100240`). Afterwards all three were used in the live app like a couple would: 74 guests pasted in one go, replies from two guests' own pages, a budget with 13 costs, 61 people seated at 11 tables, two windows on one wedding at the same moment, both looks. The demo it was built from is kept, with its scorecards: Guests 8.7, Money 8.7, Seating 8.5, all three together 8.7.
+App pull request 425, live since 25 December 2026, 00:20 (`3d100240`). Afterwards all three were used in the live app like a couple would: 74 guests pasted in one go, replies from two guests' own pages, a budget with 13 costs, 61 people seated at 11 tables, two windows on one wedding at the same moment, both looks.
+
+The second release followed the same day: app pull request 426, live since 12:30 (`d4fc4720`). It mended what judges, readers and test users had found in the first. When both change the same thing at the same moment, no guest and no payment gets lost any more; a few rare cases about food, a price or an Undo are left. Whoever hasn't said what they eat can be asked in one round. The founder decided that there is no third release: everything found after it is in the workspace notes.
+
+The demo it was built from is kept, with its scorecards: Guests 8.7, Money 8.7, Seating 8.5, all three together 8.7.
 
 ## Not done yet
 
